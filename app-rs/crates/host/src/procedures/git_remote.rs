@@ -242,13 +242,13 @@ async fn fetch_in(
 
 pub async fn fetch_branches(ctx: Ctx, call: Call) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((branches, missing_only)) = fetch_input(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let env = crate::git_env::for_repo(&root).await;
     match fetch_in(&root, &env, branches, missing_only, NETWORK_LIMIT).await {
@@ -258,7 +258,7 @@ pub async fn fetch_branches(ctx: Ctx, call: Call) -> Answer {
             }
             Answer::Value(Output::json(json!({ "fetched": fetched })))
         }
-        Fetched::Unstarted => Answer::Original,
+        Fetched::Unstarted => Answer::Refused,
         Fetched::Failed(text) => git_failure(text, &call.path),
         Fetched::TimedOut => git_failure(timed_out("fetchBranches"), &call.path),
     }
@@ -399,13 +399,13 @@ async fn linked_head(ctx: &Ctx, workspace_id: String) -> Option<Option<String>> 
 
 pub async fn push(ctx: Ctx, call: Call) -> Answer {
     let Some((_, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(head) = linked_head(&ctx, id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let env = crate::git_env::for_repo(&root).await;
     match push_in(&root, &env, head.as_deref(), NETWORK_LIMIT).await {
@@ -704,7 +704,7 @@ mod tests {
             } else {
                 fetch_branches(ctx.clone(), call).await
             };
-            assert!(matches!(answer, Answer::Original), "{path}");
+            assert!(matches!(answer, Answer::Refused), "{path}");
         }
     }
 }

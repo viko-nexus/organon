@@ -106,7 +106,6 @@ fn fake() -> Arc<Fake> {
 
 fn host(api: &str, extra: &[(&str, &str)]) -> Ctx {
     let mut pairs = vec![
-        ("ORGANON_NEXT_HOST_REST", "1"),
         ("ORGANON_API_URL", api),
         ("AUTH_TOKEN", "session-secret"),
         ("ORGANIZATION_ID", "org-1"),
@@ -117,7 +116,7 @@ fn host(api: &str, extra: &[(&str, &str)]) -> Ctx {
     ];
     pairs.extend_from_slice(extra);
     let ctx = super::super::tests::ctx(&pairs);
-    ctx.set_original_version("1.2.3".into());
+    ctx.set_migrated();
     ctx
 }
 
@@ -133,7 +132,7 @@ fn value(answer: Answer) -> Value {
         Answer::Value(Output::Value { json, .. }) => json,
         Answer::Value(Output::Undefined) => panic!("undefined"),
         Answer::Error(shape, _) => panic!("error {shape}"),
-        Answer::Original => panic!("original"),
+        Answer::Refused => panic!("original"),
     }
 }
 
@@ -143,7 +142,7 @@ fn refused(answer: Answer) -> (String, String) {
             shape["data"]["code"].as_str().unwrap_or("").to_owned(),
             shape["message"].as_str().unwrap_or("").to_owned(),
         ),
-        Answer::Original => ("original".into(), String::new()),
+        Answer::Refused => ("original".into(), String::new()),
         Answer::Value(_) => panic!("answered"),
     }
 }
@@ -158,7 +157,7 @@ async fn info_mints_once_and_keeps_the_organization() -> std::io::Result<()> {
     let ctx = host(&local_api(fake.clone()).await?, &[]);
     let info = value(super::info(ctx.clone(), call("host.info", None)).await);
     assert_eq!(info["hostId"], "host-1");
-    assert_eq!(info["version"], "1.2.3");
+    assert_eq!(info["version"], ctx.host_version().unwrap());
     assert_eq!(info["installSource"], "desktop");
     assert_eq!(info["organization"]["slug"], "local");
     assert_eq!(info["platform"], platform_and_arch().0);
@@ -241,7 +240,7 @@ async fn a_port_fetch_refuses_is_the_originals() {
     let ctx = host("http://127.0.0.1:9", &[]);
     assert!(matches!(
         super::info(ctx, call("host.info", None)).await,
-        Answer::Original
+        Answer::Refused
     ));
 }
 
@@ -314,25 +313,6 @@ fn the_session_token_never_shows_in_debug() {
 }
 
 #[tokio::test]
-async fn a_token_file_the_original_must_move_aside_is_its_answer() -> std::io::Result<()> {
-    let fake = fake();
-    let home = tempfile::tempdir()?;
-    // Not a file: the original quarantines it, then mints from AUTH_TOKEN.
-    std::fs::create_dir(home.path().join("auth-token.enc"))?;
-    let dir = home.path().to_string_lossy().into_owned();
-    let ctx = host(
-        &local_api(fake.clone()).await?,
-        &[("ORGANON_HOME_DIR", &dir)],
-    );
-    assert!(matches!(
-        super::info(ctx, call("host.info", None)).await,
-        Answer::Original
-    ));
-    assert!(asked(&fake).is_empty());
-    Ok(())
-}
-
-#[tokio::test]
 async fn a_token_file_moved_aside_here_mints_from_the_boot_token() -> std::io::Result<()> {
     let fake = fake();
     let home = tempfile::tempdir()?;
@@ -340,10 +320,7 @@ async fn a_token_file_moved_aside_here_mints_from_the_boot_token() -> std::io::R
     let dir = home.path().to_string_lossy().into_owned();
     let ctx = host(
         &local_api(fake.clone()).await?,
-        &[
-            ("ORGANON_HOME_DIR", &dir),
-            ("ORGANON_NEXT_AUTH_QUARANTINE", "1"),
-        ],
+        &[("ORGANON_HOME_DIR", &dir)],
     );
     let info = value(super::info(ctx, call("host.info", None)).await);
     assert_eq!(info["hostId"], "host-1");
@@ -387,7 +364,7 @@ async fn update_status_is_idle_with_the_last_marker() -> std::io::Result<()> {
             ("ORGANON_HOST_INSTALL_SOURCE", "cli"),
         ],
     );
-    assert!(matches!(super::update_status(cli).await, Answer::Original));
+    assert!(matches!(super::update_status(cli).await, Answer::Refused));
     Ok(())
 }
 
@@ -452,14 +429,13 @@ async fn info_waits_for_the_originals_version() -> std::io::Result<()> {
     let fake = fake();
     let api = local_api(fake.clone()).await?;
     let ctx = super::super::tests::ctx(&[
-        ("ORGANON_NEXT_HOST_REST", "1"),
         ("ORGANON_API_URL", &api),
         ("AUTH_TOKEN", "session-secret"),
         ("ORGANIZATION_ID", "org-1"),
     ]);
     assert!(matches!(
         super::info(ctx, call("host.info", None)).await,
-        Answer::Original
+        Answer::Refused
     ));
     assert!(asked(&fake).is_empty());
     Ok(())
@@ -529,7 +505,7 @@ async fn update_leaves_an_unreachable_or_rejected_session_to_the_original() -> s
             owner.clone()
         )
         .await,
-        Answer::Original
+        Answer::Refused
     ));
 
     let fake = fake();
@@ -537,7 +513,7 @@ async fn update_leaves_an_unreachable_or_rejected_session_to_the_original() -> s
     let rejected = host(&local_api(fake.clone()).await?, &[]);
     assert!(matches!(
         super::update(rejected, call("system.update", Some(json!({}))), owner).await,
-        Answer::Original
+        Answer::Refused
     ));
     assert_eq!(asked(&fake).len(), 1);
     Ok(())

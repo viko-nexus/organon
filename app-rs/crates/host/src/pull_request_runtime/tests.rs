@@ -1103,7 +1103,7 @@ async fn a_created_workspace_is_synced_at_once() {
 }
 
 /// What the original's runtime heard from its git watcher and event bus now comes through the
-/// bridge, even when the original is not reached.
+/// bridge, even when the clients cannot be told.
 #[tokio::test]
 async fn the_bridge_hands_git_changes_and_new_workspaces_to_the_runtime() {
     use crate::bridge::{Bridge, Message, WorkspaceChange};
@@ -1119,9 +1119,9 @@ async fn the_bridge_hands_git_changes_and_new_workspaces_to_the_runtime() {
         .set("/w/new", "next", "sn", Some(("acme", "web", "next")));
     h.heads("acme", "next", json!([pr(6, "next", "sn", "open", None)]));
     h.details(6, "sn", json!([]), json!([]), false);
-    let bridge = Bridge::new("http://127.0.0.1:1", "s".into(), reqwest::Client::new());
+    let bridge = Bridge::new(tokio::sync::broadcast::channel(8).0, None);
     bridge.hand_pull_requests_to(&h.runtime);
-    let sent = bridge
+    let _ = bridge
         .publish(&[
             Message::GitChanged {
                 workspace_id: "moved".into(),
@@ -1133,7 +1133,6 @@ async fn the_bridge_hands_git_changes_and_new_workspaces_to_the_runtime() {
             },
         ])
         .await;
-    assert!(sent.is_err(), "nothing listens on port 1");
     for _ in 0..200 {
         if h.link_of("moved").is_some() && h.link_of("new").is_some() {
             break;

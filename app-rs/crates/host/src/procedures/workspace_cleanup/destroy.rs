@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use super::ops::{self, Deleted, ProjectRoot};
 use super::{TEARDOWN_TIMEOUT, Workspace, run_teardown_command, teardown_command, workspace};
-use crate::bridge::{Bridge, CANCEL_NAMING_TIMEOUT, Message, WorkspaceChange};
+use crate::bridge::{Bridge, Message, WorkspaceChange};
 use crate::procedures::{Answer, Ctx, input, read_db, write_db};
 use crate::terminal_layer::TerminalLayer;
 use crate::trpc::{Call, Output, procedure_error};
@@ -71,14 +71,14 @@ fn delete_input(call: &Call) -> Option<Input> {
 pub async fn destroy(ctx: Ctx, call: Call) -> Answer {
     match destroy_input(&call) {
         Some(input) => run(ctx, &call.path, input).await,
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
 pub async fn delete(ctx: Ctx, call: Call) -> Answer {
     match delete_input(&call) {
         Some(input) => run(ctx, &call.path, input).await,
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -200,7 +200,7 @@ struct Host {
 /// The original's guard, claimed under `claim` for the whole run; released on every way out.
 async fn run(ctx: Ctx, path: &str, input: Input) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(layer), Some(app_home), Some(home), Some(claim)) = (
         bridge.terminals_ready().await,
@@ -208,7 +208,7 @@ async fn run(ctx: Ctx, path: &str, input: Input) -> Answer {
         ctx.home.clone(),
         crate::js::random_uuid(),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = input.workspace_id.clone();
     match bridge.claim_destroy(&id, &claim).await {
@@ -224,7 +224,7 @@ async fn run(ctx: Ctx, path: &str, input: Input) -> Answer {
                 "[workspace-cleanup] could not claim {id}, the original deletes it: {error:#}"
             );
             release(&bridge, &id, &claim).await;
-            return Answer::Original;
+            return Answer::Refused;
         }
     }
     let host = Host {
@@ -238,7 +238,7 @@ async fn run(ctx: Ctx, path: &str, input: Input) -> Answer {
     match answer {
         Some(Ok(value)) => Answer::Value(Output::json(value)),
         Some(Err(failure)) => failure.answer(path),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -302,13 +302,9 @@ async fn claimed(
     let cancel = Message::CancelNaming {
         workspace_id: id.clone(),
     };
-    if let Err(error) = host
-        .bridge
-        .publish_once(&[cancel], CANCEL_NAMING_TIMEOUT)
-        .await
-    {
+    if let Err(error) = host.bridge.publish(&[cancel]).await {
         eprintln!(
-            "[workspace-cleanup] naming for {id} was not cancelled, the original deletes it: {error:#}"
+            "[workspace-cleanup] naming for {id} was not cancelled, so it is not deleted: {error:#}"
         );
         return None;
     }

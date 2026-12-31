@@ -152,13 +152,13 @@ fn staging_paths(input: &Map<String, Value>) -> Option<Vec<String>> {
 /// `gitStagePathsTask`: `git --literal-pathspecs add -A|reset HEAD -- <paths>`.
 async fn stage_paths(ctx: Ctx, call: Call, command: &[&str]) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(paths) = staging_paths(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut args = vec!["--literal-pathspecs"];
     args.extend_from_slice(command);
@@ -166,7 +166,7 @@ async fn stage_paths(ctx: Ctx, call: Call, command: &[&str]) -> Answer {
     args.extend(paths.iter().map(String::as_str));
     let env = crate::git_env::for_repo(&root).await;
     if run(&env, &root, &args).await.is_err() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     mark(&bridge, id).await;
     success()
@@ -183,15 +183,15 @@ pub async fn unstage_file(ctx: Ctx, call: Call) -> Answer {
 /// A write of the whole worktree: each command in turn, then the mark.
 async fn whole(ctx: Ctx, call: Call, commands: &[&[&str]]) -> Answer {
     let Some((_, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let env = crate::git_env::for_repo(&root).await;
     for command in commands {
         if run(&env, &root, command).await.is_err() {
-            return Answer::Original;
+            return Answer::Refused;
         }
     }
     mark(&bridge, id).await;
@@ -234,7 +234,7 @@ async fn status(root: &str) -> Option<super::git::Status> {
 
 pub async fn discard_changes(ctx: Ctx, call: Call) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(file) = input
         .get("filePath")
@@ -242,13 +242,13 @@ pub async fn discard_changes(ctx: Ctx, call: Call) -> Answer {
         .filter(|f| safe_relative_path(f))
         .map(str::to_owned)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(status) = status(&root).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let untracked = status
         .files
@@ -263,7 +263,7 @@ pub async fn discard_changes(ctx: Ctx, call: Call) -> Answer {
             .is_ok()
     };
     if !done {
-        return Answer::Original;
+        return Answer::Refused;
     }
     mark(&bridge, id).await;
     success()
@@ -299,18 +299,18 @@ fn staged_plan(status: &super::git::Status) -> (Vec<String>, Vec<String>, Vec<St
 
 pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
     let Some((_, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(status) = status(&root).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (reset, checkout, delete) = staged_plan(&status);
     // The original refuses an unsafe path partway, after git has run; none is taken here.
     if !delete.iter().all(|p| safe_relative_path(p)) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let env = crate::git_env::for_repo(&root).await;
     // From here on a failure is answered, not handed on: the plan comes from the status, so
@@ -404,13 +404,13 @@ async fn commit_in(
 
 pub async fn commit(ctx: Ctx, call: Call) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((message, stage_all)) = commit_input(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let env = crate::git_env::for_repo(&root).await;
     match commit_in(&root, &env, &message, stage_all, COMMIT_LIMIT).await {
@@ -422,7 +422,7 @@ pub async fn commit(ctx: Ctx, call: Call) -> Answer {
             let (shape, meta) = procedure_error("BAD_REQUEST", "Nothing to commit", &call.path);
             Answer::Error(shape, meta)
         }
-        Commit::Unstarted => Answer::Original,
+        Commit::Unstarted => Answer::Refused,
         Commit::Failed(text) => failure_answer(Failure::Git(text), &call.path),
         Commit::TimedOut => failure_answer(Failure::Git(COMMIT_TIMED_OUT.into()), &call.path),
     }
@@ -430,18 +430,18 @@ pub async fn commit(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn set_base_branch(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !input.get("workspaceId").is_some_and(Value::is_string) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let base = match input.get("baseBranch") {
         Some(Value::Null) => None,
         Some(Value::String(b)) => Some(b.clone()),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let current = super::git::git(&root, &["rev-parse", "--abbrev-ref", "HEAD"])
         .await
@@ -463,7 +463,7 @@ pub async fn set_base_branch(ctx: Ctx, call: Call) -> Answer {
                 .await
                 .is_err()
             {
-                return Answer::Original;
+                return Answer::Refused;
             }
         }
         // The original swallows a failed unset (no such key, or a lock held throughout).
@@ -696,8 +696,7 @@ pub(super) mod tests {
 
     #[tokio::test]
     async fn the_mark_names_the_workspace() {
-        let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let (bridge, seen) = crate::bridge::testing::recording();
         mark(&bridge, "w1".into()).await;
         let seen = seen.lock().map(|s| s.clone()).unwrap_or_default();
         assert_eq!(
@@ -713,6 +712,6 @@ pub(super) mod tests {
             input: Some(json!({ "json": { "workspaceId": "w" } })),
         };
         let ctx = super::super::tests::ctx(&[]);
-        assert!(matches!(stage_all(ctx, call).await, Answer::Original));
+        assert!(matches!(stage_all(ctx, call).await, Answer::Refused));
     }
 }

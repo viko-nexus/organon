@@ -132,13 +132,13 @@ pub(super) fn to_cloud_shape(ctx: &Ctx, row: &Map<String, Value>) -> Value {
 
 pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     if ctx.organization_id.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((id, patch)) = super::input::object(&call).as_ref().and_then(patch_input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let viewer = caller.user_id.clone();
     let (read_id, read_viewer) = (id.clone(), viewer.clone());
@@ -150,7 +150,7 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     .await;
     let Some(Some((current, tags))) = current else {
         // Not there: the original's NOT_FOUND.
-        return Answer::Original;
+        return Answer::Refused;
     };
     if patch.name.is_none() && patch.branch.is_none() && patch.tags.is_none() {
         return cloud_shape(&ctx, &current, tags);
@@ -171,14 +171,11 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         let cancel = Message::CancelNaming {
             workspace_id: id.clone(),
         };
-        if let Err(error) = bridge
-            .publish_once(&[cancel, chosen], crate::bridge::CANCEL_NAMING_TIMEOUT)
-            .await
-        {
+        if let Err(error) = bridge.publish(&[cancel, chosen]).await {
             eprintln!(
-                "[front-door] naming for {id} was not settled, so the original takes the call: {error:#}"
+                "[front-door] naming for {id} was not settled, so the call is refused: {error:#}"
             );
-            return Answer::Original;
+            return Answer::Refused;
         }
     }
     let now = super::agent_configs::now_ms();
@@ -225,7 +222,7 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     })
     .await;
     let Some(Some((updated, tags))) = written else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let message = Message::Workspace {
         workspace_id: id.clone(),

@@ -1,5 +1,3 @@
-use axum::http::StatusCode;
-
 use super::*;
 use crate::bridge::testing::Seen;
 
@@ -13,10 +11,9 @@ struct Chat {
 }
 
 impl Chat {
-    async fn start(url: &str, terminals: &Terminals, session: &str, queued: &[&str]) -> Self {
-        let bridge = Bridge::new(url, "s3cret".into(), reqwest::Client::new());
+    async fn start(terminals: &Terminals, session: &str, queued: &[&str]) -> Self {
         let report = Report {
-            reviewer: Reviewer::new("host.db".into(), None, bridge, Default::default()),
+            reviewer: Reviewer::new("host.db".into(), None, Default::default()),
             terminals: terminals.clone(),
             status: Status::new(session, "claude", "native", Some(7)),
             session: session.into(),
@@ -62,8 +59,8 @@ impl Chat {
     }
 }
 
-fn terminals(url: &str) -> Terminals {
-    Terminals::new(Bridge::new(url, "s3cret".into(), reqwest::Client::new()))
+fn terminals(bridge: Bridge) -> Terminals {
+    Terminals::new(bridge)
 }
 
 /// Everything told so far has arrived.
@@ -96,9 +93,9 @@ fn shown(sent: &[Value]) -> (Vec<&Value>, Vec<&Value>) {
 
 #[tokio::test]
 async fn a_turn_shows_its_state_and_ends_with_the_agents_own_reply() {
-    let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let terminals = terminals(&url);
-    let chat = Chat::start(&url, &terminals, "c1", &[]).await;
+    let (bridge, seen) = crate::bridge::testing::recording();
+    let terminals = terminals(bridge);
+    let chat = Chat::start(&terminals, "c1", &[]).await;
     chat.status("idle");
     chat.status("running");
     chat.reply("é".repeat(5000).as_str(), None);
@@ -143,9 +140,9 @@ async fn a_turn_shows_its_state_and_ends_with_the_agents_own_reply() {
 
 #[tokio::test]
 async fn a_stop_by_the_owner_is_quiet_and_a_failure_is_not() {
-    let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let terminals = terminals(&url);
-    let chat = Chat::start(&url, &terminals, "c1", &[]).await;
+    let (bridge, seen) = crate::bridge::testing::recording();
+    let terminals = terminals(bridge);
+    let chat = Chat::start(&terminals, "c1", &[]).await;
     for (status, kind) in [
         ("interrupted", None),
         ("interrupted", Some("host_stopped")),
@@ -176,9 +173,9 @@ async fn a_stop_by_the_owner_is_quiet_and_a_failure_is_not() {
 
 #[tokio::test]
 async fn the_queue_and_background_work_are_listed() {
-    let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let terminals = terminals(&url);
-    let chat = Chat::start(&url, &terminals, "c1", &["kept"]).await;
+    let (bridge, seen) = crate::bridge::testing::recording();
+    let terminals = terminals(bridge);
+    let chat = Chat::start(&terminals, "c1", &["kept"]).await;
     let prompt = |id: &str, queued: bool| json!({"type":"item","turnId":id,"item":{"id":id,"kind":"user_message","queued":queued,"content":["long"]}});
     chat.says(prompt("next", true));
     chat.says(prompt("kept", false));
@@ -216,17 +213,17 @@ async fn the_queue_and_background_work_are_listed() {
 
 #[tokio::test]
 async fn a_terminal_shows_its_newest_chat_and_goes_back_to_one_that_still_runs() {
-    let (url, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    let terminals = terminals(&url);
+    let (bridge, seen) = crate::bridge::testing::recording();
+    let terminals = terminals(bridge);
     let last = async || {
         arrived(&terminals).await;
         let sent = sent(&seen);
         let event = sent.iter().rfind(|e| !e["terminal"].is_null()).unwrap();
         event["terminal"].clone()
     };
-    let first = Chat::start(&url, &terminals, "c1", &[]).await;
+    let first = Chat::start(&terminals, "c1", &[]).await;
     first.status("running");
-    let second = Chat::start(&url, &terminals, "c2", &[]).await;
+    let second = Chat::start(&terminals, "c2", &[]).await;
     second.status("idle");
     second.stop().await;
     let back = last().await;
@@ -240,45 +237,11 @@ async fn a_terminal_shows_its_newest_chat_and_goes_back_to_one_that_still_runs()
         "it takes the terminal from no chat of host-service"
     );
 
-    let third = Chat::start(&url, &terminals, "c3", &[]).await;
+    let third = Chat::start(&terminals, "c3", &[]).await;
     first.status("idle");
     first.stop().await;
     assert_eq!(last().await["chat"]["sessionId"], "c3");
     third.stop().await;
     assert_eq!(last().await["chat"], Value::Null);
     assert!(terminals.lock().is_empty());
-}
-
-#[tokio::test]
-async fn a_host_service_that_does_not_answer_holds_up_no_chat() {
-    let stuck = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}", stuck.local_addr().unwrap());
-    let report = Report {
-        reviewer: Reviewer::new(
-            "host.db".into(),
-            None,
-            Bridge::new(&url, "s3cret".into(), reqwest::Client::new()),
-            Default::default(),
-        ),
-        terminals: terminals(&url),
-        status: Status::new("c1", "claude", "native", None),
-        session: "c1".into(),
-        workspace: "w1".into(),
-        terminal: Some("t1".into()),
-        queued: HashSet::new(),
-        commands: mpsc::channel(1).0.downgrade(),
-    };
-    let (events, seen) = broadcast::channel(EVENTS);
-    let (end, ended) = oneshot::channel();
-    let done = tokio::spawn(report.follow(Value::Null, seen, ended, oneshot::channel().0));
-    for _ in 0..EVENTS {
-        events
-            .send(json!({"event":{"type":"session","session":{"status":"running"}}}))
-            .unwrap();
-    }
-    end.send(()).unwrap();
-    tokio::time::timeout(Duration::from_secs(1), done)
-        .await
-        .expect("the chat's events are read while host-service is stuck")
-        .unwrap();
 }

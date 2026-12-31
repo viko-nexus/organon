@@ -118,17 +118,17 @@ pub async fn list_project_worktrees(ctx: Ctx, call: Call) -> Answer {
             .and_then(Value::as_str)
             .map(str::to_owned)
     }) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(Some(repo)) = project_folder(&ctx, project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !is_directory(&repo) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let records = list_worktrees(&repo).await;
     let Some(rows) = live_workspaces(&ctx, project_id).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut by_branch: BTreeMap<String, String> = BTreeMap::new();
     let mut by_path: BTreeMap<String, String> = BTreeMap::new();
@@ -138,13 +138,13 @@ pub async fn list_project_worktrees(ctx: Ctx, call: Call) -> Answer {
         }
         if !path.is_empty() {
             let Some(normalized) = normalize(&path) else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             by_path.insert(normalized, id);
         }
     }
     let Some(main) = normalize(&repo) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut worktrees = Vec::new();
     for record in records {
@@ -155,7 +155,7 @@ pub async fn list_project_worktrees(ctx: Ctx, call: Call) -> Answer {
             continue;
         };
         let Some(normalized) = normalize(&record.path) else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         let workspace_id = by_path
             .get(&normalized)
@@ -321,14 +321,10 @@ fn should_refetch_remote(project_id: &str) -> bool {
 
 pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     let Some(search) = search_input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
-    // The first page asks for a fetch: the original's own until ORGANON_NEXT_HOST_REST_2.
-    if search.refresh && !ctx.next_host_rest_2 {
-        return Answer::Original;
-    }
     let Some(folder) = project_folder(&ctx, search.project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(repo) = folder else {
         return Answer::Value(Output::json(
@@ -336,7 +332,7 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
         ));
     };
     if !is_directory(&repo) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     // The first page fetches, once per project per 30 s.
     if search.refresh && should_refetch_remote(&search.project_id) {
@@ -401,7 +397,7 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
         Err(()) => Vec::new(),
     };
     let Some(rows) = live_workspaces(&ctx, search.project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let workspace_branches: HashSet<String> = rows
         .into_iter()
@@ -447,7 +443,7 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
             }
             // `Number.parseInt(timestamp, 10)`: anything but plain digits is the original's.
             let Ok(last_commit) = timestamp.parse::<i64>() else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             index.insert(name.to_owned(), branches.len());
             branches.push(Branch {
@@ -465,7 +461,7 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
     if let Some(query) = &search.query {
         // `toLowerCase` and Rust's agree on ASCII; other names are the original's.
         if branches.iter().any(|b| !b.name.is_ascii()) {
-            return Answer::Original;
+            return Answer::Refused;
         }
         let query = query.to_lowercase();
         branches.retain(|b| b.name.to_lowercase().contains(&query));
@@ -545,7 +541,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_first_page_fetches_once_per_thirty_seconds_with_the_flag() {
+    async fn the_first_page_fetches_once_per_thirty_seconds() {
         let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
         let remote = dir.path().join("remote");
         std::fs::create_dir_all(&remote).unwrap_or_else(|e| panic!("{e}"));
@@ -571,20 +567,7 @@ mod tests {
             path: "workspaceCreation.searchBranches".into(),
             input: Some(json!({ "json": { "projectId": "fetch-p1", "refresh": refresh } })),
         };
-        let off = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
-        assert!(matches!(
-            search_branches(off.clone(), call(true)).await,
-            Answer::Original
-        ));
-        assert_eq!(
-            names(search_branches(off, call(false)).await),
-            Some(vec!["main".to_owned()])
-        );
-
-        let on = super::super::tests::ctx(&[
-            ("HOST_DB_PATH", db.as_str()),
-            ("ORGANON_NEXT_HOST_REST_2", "1"),
-        ]);
+        let on = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
         let mut fetched = names(search_branches(on.clone(), call(true)).await).unwrap_or_default();
         fetched.sort();
         assert_eq!(fetched, ["later", "main"]);
@@ -628,10 +611,7 @@ mod tests {
         )
         .unwrap_or_else(|e| panic!("{e}"));
         let db = db.to_string_lossy().into_owned();
-        let on = super::super::tests::ctx(&[
-            ("HOST_DB_PATH", db.as_str()),
-            ("ORGANON_NEXT_HOST_REST_2", "1"),
-        ]);
+        let on = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
         let call = Call {
             path: "workspaceCreation.searchBranches".into(),
             input: Some(json!({ "json": { "projectId": "fetch-offline", "refresh": true } })),
@@ -640,16 +620,6 @@ mod tests {
             names(search_branches(on, call).await),
             Some(vec!["main".to_owned()])
         );
-        // A missing project with the flag off stays the original's, as before 6-5h.
-        let off = super::super::tests::ctx(&[("HOST_DB_PATH", db.as_str())]);
-        let missing = Call {
-            path: "workspaceCreation.searchBranches".into(),
-            input: Some(json!({ "json": { "projectId": "missing", "refresh": true } })),
-        };
-        assert!(matches!(
-            search_branches(off, missing).await,
-            Answer::Original
-        ));
     }
 
     #[test]

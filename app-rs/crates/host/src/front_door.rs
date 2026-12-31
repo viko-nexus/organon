@@ -1,54 +1,47 @@
-//! The front door: owns the host port, answers ported procedures in Rust and hands the rest,
-//! HTTP and WebSocket alike, to the original host-service behind it.
+//! The front door: owns the host port and answers host-service's routes and procedures. A call
+//! it does not answer is refused; no host-service runs behind it (phase 13 R4).
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::extract::ws::{self, WebSocket, WebSocketUpgrade};
 use axum::extract::{FromRequestParts, Path, Request, State};
-use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get, post};
 use futures_util::{SinkExt, StreamExt};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite;
-use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
 use crate::git_watcher::{self, GitWatcher};
 use crate::procedures::{self, Answer, Caller, Ctx};
-use crate::trpc::{self, Call, ChunkIds, Renumber};
+use crate::trpc::{self, Call, ChunkIds};
 
 pub struct FrontDoor {
-    upstream: String,
     client: reqwest::Client,
     ctx: Ctx,
     secret: String,
     allowed_origins: Vec<String>,
     native: std::sync::OnceLock<Arc<crate::native_chat::NativeChat>>,
     git_watcher: Arc<GitWatcher>,
-    /// The folders watched for the `fs:` watches of `/events` (`ORGANON_NEXT_FILE_EVENTS=1`).
+    /// The folders watched for the `fs:` watches of `/events`.
     file_watches: Arc<crate::file_watch::Watches>,
-    /// The pull request runtime, which host-service does not start behind this host.
+    /// The pull request runtime.
     pull_requests: Option<Arc<crate::pull_request_runtime::Runtime>>,
-    /// The workspace naming job (`ORGANON_NEXT_NAMING=1` with `ORGANON_NEXT_EVENTS=1`, 7-10a).
-    _naming: Option<Arc<crate::procedures::workspace_naming::Naming>>,
-    /// The terminal layer, once started (`ORGANON_NEXT_TERMINALS=1`, 6-4d-4).
+    /// The workspace naming job (7-10a).
+    _naming: Arc<crate::procedures::workspace_naming::Naming>,
+    /// The terminal layer, once started (6-4d-4).
     terminals: std::sync::OnceLock<Arc<crate::terminal_layer::TerminalLayer>>,
-    /// What the original broadcasts to every `/events` client, in order (`ORGANON_NEXT_EVENTS=1`).
+    /// What is broadcast to every `/events` client, in order.
     events: tokio::sync::broadcast::Sender<ws::Utf8Bytes>,
-    /// The last batch sent per original process (`epoch`), so a retried batch is sent once.
-    events_seen: Mutex<std::collections::HashMap<String, u64>>,
     rust_calls: AtomicU64,
-    original_calls: AtomicU64,
-    /// Plain `health.check`s: the desktop and the CLI asking whether the original itself answers.
-    /// They go there by design until host-service retires, so they are not fallbacks.
-    probe_calls: AtomicU64,
-    /// The original's calls by procedure, to see what is left to move.
-    original_paths: Mutex<BTreeMap<String, u64>>,
+    /// The tRPC calls refused ([`procedures::refusal`]), and by procedure: what is left to port.
+    refused_calls: AtomicU64,
+    refused_paths: Mutex<BTreeMap<String, u64>>,
 }
 
 impl FrontDoor {
@@ -67,40 +60,17 @@ impl FrontDoor {
         }
     }
 
-    pub fn new(
-        upstream: String,
-        secret: String,
-        mut ctx: Ctx,
-        allowed_origins: Vec<String>,
-    ) -> Arc<Self> {
+    pub fn new(secret: String, mut ctx: Ctx, allowed_origins: Vec<String>) -> Arc<Self> {
         let client = reqwest::Client::builder()
             .connect_timeout(std::time::Duration::from_secs(5))
             .build()
             .unwrap_or_default();
         let events = tokio::sync::broadcast::channel(EVENTS_QUEUE).0;
-        let mut bridge = crate::bridge::Bridge::new(&upstream, secret.clone(), client.clone());
-        if ctx.next_destroy_lock {
-            bridge = bridge.with_workspace_lock();
+        let mut bridge = crate::bridge::Bridge::new(events.clone(), ctx.db_path.clone());
+        if let Some(home) = ctx.home.clone() {
+            bridge = bridge.with_session_accounts(home, ctx.usage.clone());
         }
-        if ctx.next_activity {
-            bridge = bridge.with_activity(ctx.db_path.clone());
-        }
-        if ctx.next_chat_bindings {
-            bridge = bridge.with_chat_bindings();
-            if ctx.next_session_account
-                && let Some(home) = ctx.home.clone()
-            {
-                bridge = bridge.with_session_accounts(home, ctx.usage.clone());
-            }
-        }
-        if ctx.next_host_only {
-            bridge = bridge.host_only();
-        }
-        ctx.bridge = Some(if ctx.next_events {
-            bridge.with_events(events.clone(), ctx.db_path.clone())
-        } else {
-            bridge
-        });
+        ctx.bridge = Some(bridge);
         let pull_requests = ctx
             .db_path
             .is_some()
@@ -108,14 +78,12 @@ impl FrontDoor {
         if let (Some(runtime), Some(bridge)) = (&pull_requests, &ctx.bridge) {
             bridge.hand_pull_requests_to(runtime);
         }
-        let naming = (ctx.next_naming && ctx.next_events)
-            .then(|| crate::procedures::workspace_naming::Naming::new(ctx.clone(), events.clone()));
-        if let (Some(naming), Some(bridge)) = (&naming, &ctx.bridge) {
-            bridge.hand_naming_to(naming);
+        let naming = crate::procedures::workspace_naming::Naming::new(ctx.clone(), events.clone());
+        if let Some(bridge) = &ctx.bridge {
+            bridge.hand_naming_to(&naming);
         }
         let git_watcher = GitWatcher::new(ctx.clone());
         Arc::new(Self {
-            upstream: upstream.trim_end_matches('/').to_owned(),
             client,
             ctx,
             secret,
@@ -127,11 +95,9 @@ impl FrontDoor {
             _naming: naming,
             terminals: std::sync::OnceLock::new(),
             events,
-            events_seen: Mutex::default(),
             rust_calls: AtomicU64::new(0),
-            original_calls: AtomicU64::new(0),
-            probe_calls: AtomicU64::new(0),
-            original_paths: Mutex::default(),
+            refused_calls: AtomicU64::new(0),
+            refused_paths: Mutex::default(),
         })
     }
 
@@ -181,14 +147,12 @@ impl FrontDoor {
         tokio::spawn(async move {
             ctx.database_ready().await;
             runtime.start();
-            if ctx.next_pr_created && ctx.next_events {
-                follow_created(events.subscribe(), |id| runtime.created(id)).await;
-            }
+            follow_created(events.subscribe(), |id| runtime.created(id)).await;
         });
     }
 
     /// Starts the terminal layer from `config` once the database the agent store loads is migrated
-    /// ([`Ctx::database_ready`]). Until then every terminal call goes to the original.
+    /// ([`Ctx::database_ready`]). Until then the terminal calls wait for it.
     pub fn start_terminals(self: &Arc<Self>, config: crate::terminal_layer::Config) {
         let door = self.clone();
         if let Some(bridge) = &self.ctx.bridge {
@@ -219,25 +183,23 @@ impl FrontDoor {
         tokio::spawn(crate::procedures::purge_deleted_projects(self.ctx.clone()));
     }
 
-    /// The attachment store's daily sweep, with `next_attachment_sweep`.
+    /// The attachment store's daily sweep.
     pub fn start_attachment_sweep(self: &Arc<Self>) {
         tokio::spawn(crate::procedures::sweep_attachment_store(self.ctx.clone()));
     }
 
-    /// The project name and Claude context backfills, once, with `next_boot_backfill`.
+    /// The project name and Claude context backfills, once.
     pub fn start_boot_backfill(self: &Arc<Self>) {
         tokio::spawn(crate::procedures::boot_backfill(self.ctx.clone()));
     }
 
-    /// Writes and keeps the host manifest for this host's `port`, with `next_host_manifest`, once
-    /// its `health.check` answers (the database is ready).
+    /// Writes and keeps the host manifest for this host's `port`, once its `health.check` answers
+    /// (the database is ready).
     pub fn start_host_manifest(self: &Arc<Self>, port: u16) {
         let ctx = &self.ctx;
-        let (true, Some(dir), Some(organization_id)) = (
-            ctx.next_host_manifest,
-            ctx.host_manifest_dir(),
-            ctx.organization_id.clone(),
-        ) else {
+        let (Some(dir), Some(organization_id)) =
+            (ctx.host_manifest_dir(), ctx.organization_id.clone())
+        else {
             return;
         };
         let manifest = crate::host_manifest::Manifest {
@@ -270,7 +232,7 @@ impl FrontDoor {
     }
 
     /// The terminal layer, waiting for it while it starts.
-    async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
+    pub async fn terminal_layer(&self) -> Option<Arc<crate::terminal_layer::TerminalLayer>> {
         if let Some(layer) = self.terminals.get() {
             return Some(layer.clone());
         }
@@ -278,7 +240,7 @@ impl FrontDoor {
         self.terminals.get().cloned()
     }
 
-    /// The way to the original that this host's parts use (git watcher, terminals, chats).
+    /// The queue and runners this host's parts tell of their writes (git watcher, terminals, chats).
     pub fn bridge(&self) -> Option<crate::bridge::Bridge> {
         self.ctx.bridge.clone()
     }
@@ -289,39 +251,11 @@ impl FrontDoor {
         })
     }
 
-    /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
-    /// version it installed. Every 30 s, or every second while it is unknown.
-    pub fn track_original_version(self: &Arc<Self>) {
-        if self.upstream.is_empty() {
-            return;
-        }
-        let door = self.clone();
-        tokio::spawn(async move {
-            loop {
-                let known = door.ctx.original_version().is_some();
-                if let Some(version) = door.read_original_version().await {
-                    door.ctx.set_original_version(version);
-                } else {
-                    door.ctx.forget_original_version();
-                }
-                let wait = if known { 30 } else { 1 };
-                tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
-            }
-        });
-    }
-
-    /// Counts the calls of a `/trpc/` request the original answers whole.
-    fn count_whole(&self, path: &str) {
-        if let Some(paths) = path.strip_prefix("/trpc/") {
-            paths.split(',').for_each(|path| self.count_original(path));
-        }
-    }
-
-    fn count_original(&self, path: &str) {
+    fn count_refused(&self, path: &str) {
         // A caller picks the names, so only this many are kept.
         const MAX_PATHS: usize = 500;
-        self.original_calls.fetch_add(1, Ordering::Relaxed);
-        if let Ok(mut paths) = self.original_paths.lock() {
+        self.refused_calls.fetch_add(1, Ordering::Relaxed);
+        if let Ok(mut paths) = self.refused_paths.lock() {
             if let Some(calls) = paths.get_mut(path) {
                 *calls += 1;
             } else if paths.len() < MAX_PATHS && path.len() <= 100 {
@@ -329,43 +263,20 @@ impl FrontDoor {
             }
         }
     }
-
-    async fn read_original_version(&self) -> Option<String> {
-        let text = self
-            .client
-            .post(format!("{}/trpc/health.check?batch=1", self.upstream))
-            .header("trpc-accept", "application/jsonl")
-            .header(header::CONTENT_TYPE, "application/json")
-            // An original that accepts calls but answers none has no version to vouch for.
-            .timeout(std::time::Duration::from_secs(2))
-            .body("{}")
-            .send()
-            .await
-            .ok()?
-            .text()
-            .await
-            .ok()?;
-        match trpc::decode_stream(&text).ok()?.first()? {
-            trpc::Outcome::Result(trpc::Output::Value { json, .. }) => {
-                json.get("version")?.as_str().map(str::to_owned)
-            }
-            _ => None,
-        }
-    }
 }
 
 pub fn router(door: Arc<FrontDoor>) -> Router {
     Router::new()
         .route("/next/stats", get(stats))
-        .route("/next/pull-requests/{action}", post(pull_requests_route))
-        .route("/next/terminals/{action}", post(terminals_route))
-        .route("/next/workspace-lock", post(workspace_lock_route))
-        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/browser/{pane}/cdp", any(browser_cdp_route))
         .route("/chat-v3/trpc/{*paths}", any(chat_trpc))
         .route("/trpc/{*paths}", any(trpc_route))
         .fallback(any(fallback))
+        .layer(axum::middleware::from_fn_with_state(
+            door.clone(),
+            cors_here,
+        ))
         .with_state(door)
 }
 
@@ -374,12 +285,8 @@ const CORS_ALLOW_HEADERS: &str =
     "Content-Type,Authorization,trpc-accept,x-organon-client-machine-id,x-organon-user-id";
 const CORS_ALLOW_METHODS: &str = "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY";
 
-/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), host-service's `cors()` here: every
-/// preflight answered 204 before any route, and every answer told its allowed origin.
-pub fn host_only_cors(app: Router, door: Arc<FrontDoor>) -> Router {
-    app.layer(axum::middleware::from_fn_with_state(door, cors_here))
-}
-
+/// host-service's `cors()`: every preflight answered 204 before any route, and every answer told
+/// its allowed origin (7-8c-4).
 async fn cors_here(
     State(door): State<Arc<FrontDoor>>,
     request: Request,
@@ -455,9 +362,9 @@ pub fn router_with_native_agents(
         door.ctx.app_home(),
         crate::procedures::attachments::root(&door.ctx),
         door.ctx.bridge.clone(),
-        // With `ORGANON_NEXT_USAGE=1` the pools and the memory review read this host's one
-        // quota cache, which also answers `usage.quota`; otherwise they ask the original.
-        door.ctx.next_usage.then(|| door.ctx.clone()),
+        // The pools and the memory review read this host's one quota cache, which also answers
+        // `usage.quota`.
+        Some(door.ctx.clone()),
     );
     let native = Arc::new(native);
     tokio::spawn(native.clone().purge_daily());
@@ -469,10 +376,6 @@ pub fn router_with_native_agents(
     }
     Router::new()
         .route("/next/stats", get(stats))
-        .route("/next/pull-requests/{action}", post(pull_requests_route))
-        .route("/next/terminals/{action}", post(terminals_route))
-        .route("/next/workspace-lock", post(workspace_lock_route))
-        .route("/next/events", post(events_route).layer(EVENTS_BODY_LIMIT))
         .route("/terminal/{*rest}", any(terminal_route))
         .route("/browser/{pane}/cdp", any(browser_cdp_route))
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
@@ -483,6 +386,10 @@ pub fn router_with_native_agents(
         .route("/next/chats/cut-off/{answer}", any(native_cut_off))
         .fallback(any(fallback))
         .layer(axum::Extension(native))
+        .layer(axum::middleware::from_fn_with_state(
+            door.clone(),
+            cors_here,
+        ))
         .with_state(door)
 }
 
@@ -512,7 +419,7 @@ async fn native_trpc(
         && (parts.uri.query() == Some("batch=1") || parts.uri.query().is_none());
     let body = match read_body(body, 2 * 1024 * 1024).await {
         Ok(Read::Whole(body)) => body,
-        Ok(Read::TooLarge(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+        Ok(Read::TooLarge) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     };
     let payload = serde_json::from_slice::<Value>(&body).ok();
@@ -664,10 +571,8 @@ async fn native_trpc(
     native_answers(&door, &parts.headers, batch, &[&name], vec![result])
 }
 
-/// tRPC answers for calls this host ran: a batch answers each call in order, and its status is
-/// the calls' shared status, or 207 when they differ, as tRPC's fetch adapter answers.
-/// A create that only the original could have started, with no original: a failed start as
-/// Node's router answers it (INTERNAL_SERVER_ERROR), which the pane shows instead of retrying.
+/// A create of a chat this host does not start: a failed start as Node's router answered it
+/// (INTERNAL_SERVER_ERROR), which the pane shows instead of retrying.
 fn no_chat_here(door: &FrontDoor, headers: &HeaderMap, name: &str, batch: bool) -> Response {
     let mut answers = name
         .split(',')
@@ -682,6 +587,8 @@ fn no_chat_here(door: &FrontDoor, headers: &HeaderMap, name: &str, batch: bool) 
     response
 }
 
+/// tRPC answers for calls this host ran: a batch answers each call in order, and its status is
+/// the calls' shared status, or 207 when they differ, as tRPC's fetch adapter answers.
 fn native_answers(
     door: &FrontDoor,
     headers: &HeaderMap,
@@ -721,9 +628,8 @@ fn native_answers(
     response
 }
 
-/// Host procedures that take a Rust-owned chat: answered here, or in host-service, which reads the
-/// `chat.db` both hosts share and comes back here to start, resume or prompt the chat.
-const NODE_TAKES: [&str; 6] = [
+/// Host procedures that take a Rust-owned chat, answered by their procedures.
+const CHAT_PROCEDURES: [&str; 6] = [
     "sessions.create",
     "sessions.get",
     "sessions.read",
@@ -732,9 +638,8 @@ const NODE_TAKES: [&str; 6] = [
     "panes.newTab",
 ];
 
-/// Host procedures that name a Rust-owned chat reach Node only when they are in `NODE_TAKES`. The
-/// CLI's `sessions.send` and `sessions.close` run in Rust; any other such call is refused. The only host
-/// subscription (`ports`) takes no chat, so WebSockets on this path go to the original as before.
+/// Host procedures that name a Rust-owned chat run only when they are in `CHAT_PROCEDURES`, or are
+/// the CLI's `sessions.send` and `sessions.close`; any other such call is refused.
 async fn native_host_trpc(
     State(door): State<Arc<FrontDoor>>,
     axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
@@ -746,8 +651,7 @@ async fn native_host_trpc(
     let (parts, body) = request.into_parts();
     let body = match read_body(body, BATCH_BODY_LIMIT).await {
         Ok(Read::Whole(body)) => body,
-        // Too large to check for a Rust-owned chat, so it does not reach Node either.
-        Ok(Read::TooLarge(_)) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+        Ok(Read::TooLarge) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     };
     let paths = parts.uri.path().strip_prefix("/trpc/").unwrap_or_default();
@@ -758,7 +662,7 @@ async fn native_host_trpc(
     if !calls.is_empty()
         && calls
             .iter()
-            .all(|call| NODE_TAKES.contains(&call.path.as_str()))
+            .all(|call| CHAT_PROCEDURES.contains(&call.path.as_str()))
     {
         return trpc_route(State(door), Request::from_parts(parts, Body::from(body))).await;
     }
@@ -797,7 +701,7 @@ async fn native_host_trpc(
     response
 }
 
-/// True when the query or the body could carry a Rust-owned session ID to Node, whatever the
+/// True when the query or the body could carry a Rust-owned session ID, whatever the
 /// field name, batch shape, repeated query key or encoding: every decoded query value and the
 /// body are searched as text and, when they are JSON, as decoded strings at any depth.
 fn names_rust_session(query: &str, body: &[u8]) -> bool {
@@ -875,7 +779,8 @@ pub(crate) async fn native_sessions_command(
     Ok(answer)
 }
 
-/// A chat host-service starts itself, for the CLI or an automation. `null` leaves it to Node.
+/// A chat host-service starts for the CLI or an automation, while it still ships (R6 removes
+/// both routes). `null`: an agent this host does not run.
 async fn native_host_create(
     State(door): State<Arc<FrontDoor>>,
     axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
@@ -1010,120 +915,6 @@ async fn native_ws(
     }
 }
 
-/// host-service's own callers: `refresh` after a pull request write, which waits, and `created`
-/// for a workspace it made. 404 when this host runs no runtime.
-async fn pull_requests_route(
-    State(door): State<Arc<FrontDoor>>,
-    Path(action): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let Some(runtime) = door.pull_requests.clone() else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    let input: Value = serde_json::from_slice(&body).unwrap_or_default();
-    let ids: Option<Vec<String>> = input
-        .get("workspaceIds")
-        .and_then(Value::as_array)
-        .and_then(|ids| {
-            ids.iter()
-                .map(|id| id.as_str().map(str::to_owned))
-                .collect()
-        });
-    match (action.as_str(), ids) {
-        ("refresh", Some(ids)) => runtime.refresh_by_workspaces(ids).await,
-        ("created", Some(ids)) => ids.iter().for_each(|id| runtime.created(id)),
-        _ => return StatusCode::BAD_REQUEST.into_response(),
-    }
-    axum::Json(json!({ "ok": true })).into_response()
-}
-
-/// `/next/workspace-lock`: the delete and restore guard for the original's own deletes and
-/// restores, when this host holds it (7-12). The body and answer are those of the original's
-/// `/front-door/workspace-delete` claim, check and release.
-async fn workspace_lock_route(
-    State(door): State<Arc<FrontDoor>>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    use crate::bridge::WorkspaceBusy;
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let Some(lock) = door.ctx.bridge.as_ref().and_then(|b| b.workspace_lock()) else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    let input: Value = serde_json::from_slice(&body).unwrap_or_default();
-    let text = |key: &str| {
-        input
-            .get(key)
-            .and_then(Value::as_str)
-            .filter(|v| !v.is_empty())
-    };
-    let (Some(action), Some(workspace_id), Some(claim)) =
-        (text("action"), text("workspaceId"), text("claim"))
-    else {
-        return StatusCode::BAD_REQUEST.into_response();
-    };
-    let data = match action {
-        "claim" => {
-            let kind = match input.get("kind") {
-                None => WorkspaceBusy::Delete,
-                Some(kind) => match serde_json::from_value(kind.clone()) {
-                    Ok(kind) => kind,
-                    Err(_) => return StatusCode::BAD_REQUEST.into_response(),
-                },
-            };
-            match lock.claim(workspace_id, claim, kind) {
-                Ok(()) => json!({ "claimed": true }),
-                Err(busy) => json!({ "claimed": false, "busy": busy }),
-            }
-        }
-        "check" => json!({ "held": lock.holds(workspace_id, claim) }),
-        "release" => json!({ "released": lock.release(workspace_id, claim) }),
-        _ => return StatusCode::BAD_REQUEST.into_response(),
-    };
-    axum::Json(json!({ "result": { "data": data } })).into_response()
-}
-
-/// `/next/terminals/{action}`: the terminal layer for the original's own callers (6-4d-4b-2).
-async fn terminals_route(
-    State(door): State<Arc<FrontDoor>>,
-    Path(action): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let Some(layer) = door.terminal_layer().await else {
-        return StatusCode::SERVICE_UNAVAILABLE.into_response();
-    };
-    let Ok(input) = serde_json::from_slice::<Value>(&body) else {
-        return (
-            StatusCode::BAD_REQUEST,
-            axum::Json(json!({ "error": "Invalid body" })),
-        )
-            .into_response();
-    };
-    match crate::terminal_api::handle(&layer, &action, input).await {
-        None => StatusCode::NOT_FOUND.into_response(),
-        Some(Err(crate::terminal_api::BadInput(error))) => (
-            StatusCode::BAD_REQUEST,
-            axum::Json(json!({ "error": error })),
-        )
-            .into_response(),
-        Some(Ok(answer)) => axum::Json(answer).into_response(),
-    }
-}
-
-/// Node keeps a batch under 1 MB; a single larger event is sent alone.
-const EVENTS_BODY_LIMIT: axum::extract::DefaultBodyLimit =
-    axum::extract::DefaultBodyLimit::max(8 << 20);
-
 /// Calls `created` with each new workspace in the clients' queue, until the queue closes. A new
 /// worktree is git-idle, so nothing else syncs it before the sweep (host-service's
 /// `subscribeToWorkspaceEvents`). Missed ones when it falls behind wait for that sweep.
@@ -1160,64 +951,11 @@ fn created_workspace(text: &str) -> Option<String> {
 /// How many broadcasts a client may be behind before it is closed; it reconnects and refetches.
 const EVENTS_QUEUE: usize = 4096;
 
-/// `/next/events`: the original's broadcasts, in order, for every `/events` client (6-4e-5a).
-async fn events_route(
-    State(door): State<Arc<FrontDoor>>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    if !door.ctx.next_events {
-        return StatusCode::NOT_FOUND.into_response();
-    }
-    let Ok(mut body) = serde_json::from_slice::<Value>(&body) else {
-        return bad_events();
-    };
-    let (Some(epoch), Some(seq)) = (
-        body.get("epoch").and_then(Value::as_str).map(str::to_owned),
-        body.get("seq").and_then(Value::as_u64),
-    ) else {
-        return bad_events();
-    };
-    let Some(Value::Array(events)) = body.get_mut("events").map(Value::take) else {
-        return bad_events();
-    };
-    // Held while sending: a retry that overlaps its timed-out first try is sent once, in order.
-    let mut seen = door
-        .events_seen
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
-    if seen.get(&epoch).is_some_and(|&last| seq <= last) {
-        return axum::Json(json!({ "ok": true, "duplicate": true })).into_response();
-    }
-    seen.insert(epoch, seq);
-    for event in &events {
-        // No client connected is not a failure: the original drops the event too.
-        let _ = door.events.send(event.to_string().into());
-    }
-    drop(seen);
-    axum::Json(json!({ "ok": true })).into_response()
-}
-
-fn bad_events() -> Response {
-    (
-        StatusCode::BAD_REQUEST,
-        axum::Json(json!({ "error": "Invalid body" })),
-    )
-        .into_response()
-}
-
-/// `/terminal/*` with `wsAuth`: the layer's routes once it runs, else the original's.
+/// `/terminal/*` with `wsAuth`: the layer's routes, once it runs.
 async fn terminal_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
     let Some(layer) = door.terminal_layer().await else {
-        return fallback(State(door), request).await;
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
-    // The original answers a CORS preflight for every route.
-    if request.method() == Method::OPTIONS {
-        return fallback(State(door), request).await;
-    }
     if !door.ws_authenticated(&request.uri().to_string(), request.headers()) {
         return unauthorized();
     }
@@ -1248,18 +986,15 @@ fn unauthorized() -> Response {
         .into_response()
 }
 
-/// `registerBrowserCdpRoute` with `ORGANON_NEXT_BROWSER=1` (7-6b): a CDP client's socket relayed to
-/// the desktop bridge's socket for the pane. Anything else goes to the original.
+/// `registerBrowserCdpRoute` (7-6b): a CDP client's socket relayed to the desktop bridge's socket
+/// for the pane.
 async fn browser_cdp_route(
     State(door): State<Arc<FrontDoor>>,
     Path(pane): Path<String>,
     request: Request,
 ) -> Response {
-    if !door.ctx.next_browser
-        || request.method() == Method::OPTIONS
-        || !is_websocket(request.headers())
-    {
-        return fallback(State(door), request).await;
+    if !is_websocket(request.headers()) {
+        return StatusCode::NOT_FOUND.into_response();
     }
     if !door.ws_authenticated(&request.uri().to_string(), request.headers()) {
         return unauthorized();
@@ -1281,7 +1016,7 @@ async fn browser_cdp_route(
 /// `ws`'s default `maxPayload` (100 MiB), for both sockets: a CDP screenshot can pass 16 MiB.
 const CDP_MAX_PAYLOAD: usize = 100 << 20;
 
-/// What the original buffers of a client's frames while the bridge's socket opens.
+/// What host-service buffered of a client's frames while the bridge's socket opens.
 const CDP_PENDING_FRAMES: usize = 64;
 const CDP_PENDING_BYTES: usize = 4 * 1024 * 1024;
 
@@ -1357,7 +1092,7 @@ async fn cdp_relay(
                     }
                     _ => return,
                 };
-                // The overflowing frame is counted, as the original counts it.
+                // The overflowing frame is counted, as host-service counted it.
                 bytes += size;
                 if pending.len() >= CDP_PENDING_FRAMES || bytes > CDP_PENDING_BYTES {
                     let _ = client.send(close(1009, "CDP frame backlog exceeded")).await;
@@ -1383,42 +1118,25 @@ async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Respon
         return StatusCode::UNAUTHORIZED.into_response();
     }
     let rust = door.rust_calls.load(Ordering::Relaxed);
-    let original = door.original_calls.load(Ordering::Relaxed);
-    let total = rust + original;
+    let refused = door.refused_calls.load(Ordering::Relaxed);
+    let total = rust + refused;
+    // The names from when host-service answered what this host did not.
     axum::Json(json!({
         "rustCalls": rust,
-        "originalCalls": original,
-        "probeCalls": door.probe_calls.load(Ordering::Relaxed),
-        "fallbackRate": if total == 0 { 0.0 } else { original as f64 / total as f64 },
-        "originalPaths": door.original_paths.lock().map(|p| p.clone()).unwrap_or_default(),
-        "migrationFailed": door.ctx.migration_failed(),
+        "originalCalls": refused,
+        "fallbackRate": if total == 0 { 0.0 } else { refused as f64 / total as f64 },
+        "originalPaths": door.refused_paths.lock().map(|p| p.clone()).unwrap_or_default(),
     }))
     .into_response()
 }
 
-const HOP_BY_HOP: [&str; 8] = [
-    "connection",
-    "keep-alive",
-    "proxy-authenticate",
-    "proxy-authorization",
-    "te",
-    "trailer",
-    "transfer-encoding",
-    "upgrade",
-];
-
-fn forwardable(name: &HeaderName) -> bool {
-    name != header::HOST && name != header::CONTENT_LENGTH && !HOP_BY_HOP.contains(&name.as_str())
-}
-
-/// How much of a `/trpc/` body Rust reads to split a batch. The original has no limit, so a
-/// larger body goes to it as it arrives.
+/// How much of a `/trpc/` body this host reads.
 const BATCH_BODY_LIMIT: usize = 64 * 1024 * 1024;
 
-/// A request body read up to `limit`, or the whole body again, as a stream, when it is larger.
+/// A request body read up to `limit`.
 enum Read {
     Whole(Bytes),
-    TooLarge(reqwest::Body),
+    TooLarge,
 }
 
 async fn read_body(body: Body, limit: usize) -> Result<Read, axum::Error> {
@@ -1428,13 +1146,10 @@ async fn read_body(body: Body, limit: usize) -> Result<Read, axum::Error> {
     while let Some(chunk) = stream.next().await {
         let chunk = chunk?;
         size += chunk.len();
-        chunks.push(chunk);
         if size > limit {
-            let read = futures_util::stream::iter(chunks.into_iter().map(Ok::<_, axum::Error>));
-            return Ok(Read::TooLarge(reqwest::Body::wrap_stream(
-                read.chain(stream),
-            )));
+            return Ok(Read::TooLarge);
         }
+        chunks.push(chunk);
     }
     Ok(Read::Whole(chunks.concat().into()))
 }
@@ -1444,23 +1159,30 @@ struct Turn {
     door: Arc<FrontDoor>,
     tx: mpsc::UnboundedSender<Bytes>,
     ids: Arc<Mutex<ChunkIds>>,
-    headers: HeaderMap,
     caller: Caller,
+    authenticated: bool,
 }
 
 impl Turn {
-    /// Answers one call in Rust, or hands it to the original, and waits until it is written.
-    async fn answer(&self, index: usize, mut call: Call, procedure: procedures::Procedure) {
+    /// Answers one call, and waits until it is written. A call with no procedure here is refused.
+    async fn answer(&self, index: usize, mut call: Call, procedure: Option<procedures::Procedure>) {
         procedures::sessions::name_resume(&mut call);
         let path = call.path.clone();
-        // A panic in a procedure must still settle its call.
-        let answer = procedures::settle(
-            &procedure,
-            self.door.ctx.clone(),
-            call.clone(),
-            self.caller.clone(),
-        )
-        .await;
+        let answer = match procedure {
+            Some(procedure) if procedure.protected && !self.authenticated => {
+                // `protectedProcedure`'s refusal (trpc/index.ts).
+                let message = "Invalid or missing authentication token.";
+                let (shape, meta) = trpc::procedure_error("UNAUTHORIZED", message, &path);
+                Answer::Error(shape, meta)
+            }
+            // A panic in a procedure must still settle its call.
+            Some(procedure) => {
+                self.door.rust_calls.fetch_add(1, Ordering::Relaxed);
+                procedures::settle(&procedure, self.door.ctx.clone(), call, self.caller.clone())
+                    .await
+            }
+            None => Answer::Refused,
+        };
         let lines = match answer {
             Answer::Value(output) => match self.ids.lock() {
                 Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
@@ -1471,18 +1193,10 @@ impl Turn {
                 )],
             },
             Answer::Error(shape, meta) => vec![trpc::error_line(index, &shape, &meta)],
-            Answer::Original => {
-                self.door.rust_calls.fetch_sub(1, Ordering::Relaxed);
-                self.door.count_original(&path);
-                forward_calls(
-                    &self.door,
-                    &self.headers,
-                    vec![(index, call)],
-                    &self.tx,
-                    &self.ids,
-                )
-                .await;
-                return;
+            Answer::Refused => {
+                self.door.count_refused(&path);
+                let (shape, meta) = procedures::refusal(&path);
+                vec![trpc::error_line(index, &shape, &meta)]
             }
         };
         for line in lines {
@@ -1491,9 +1205,7 @@ impl Turn {
     }
 }
 
-/// With no original (`ORGANON_NEXT_HOST_ONLY=1`, 7-8c-4), what only it answers.
-pub(crate) const NO_ORIGINAL: &str = "no original host-service runs";
-/// A create with no original that this host does not start (7-8c-5).
+/// A create this host does not start (7-8c-5).
 pub(crate) const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
 /// A call to a chat Node made, before its pane opened it again here.
 const NODE_CHAT_STOPPED: &str = "This chat stopped. Open it again from its pane to go on.";
@@ -1514,59 +1226,6 @@ async fn node_chat_stopped(door: &FrontDoor, id: &str) -> anyhow::Error {
 /// A chat call no host answers: an unknown procedure or an input this host
 /// does not read.
 const NO_CHAT_CALL_HERE: &str = "This chat call is not answered here";
-
-fn no_original() -> Response {
-    (StatusCode::SERVICE_UNAVAILABLE, NO_ORIGINAL).into_response()
-}
-
-/// The original's address: none with `host_only`, which refuses one, else the one given.
-pub fn upstream_for(host_only: bool, upstream: Option<String>) -> anyhow::Result<String> {
-    match (host_only, upstream) {
-        (true, Some(_)) => anyhow::bail!(
-            "ORGANON_NEXT_HOST_ONLY is set together with ORGANON_NEXT_UPSTREAM: not starting"
-        ),
-        (true, None) => Ok(String::new()),
-        (false, Some(upstream)) => Ok(upstream),
-        (false, None) => anyhow::bail!("ORGANON_NEXT_UPSTREAM is required"),
-    }
-}
-
-async fn proxy_http(
-    door: &FrontDoor,
-    method: Method,
-    path_and_query: &str,
-    headers: &HeaderMap,
-    body: impl Into<reqwest::Body>,
-) -> Response {
-    if door.upstream.is_empty() {
-        return no_original();
-    }
-    let url = format!("{}{}", door.upstream, path_and_query);
-    let mut request = door.client.request(method, url).body(body);
-    for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
-        request = request.header(name, value);
-    }
-    match request.send().await {
-        Ok(upstream) => {
-            let mut response = Response::builder().status(upstream.status());
-            for (name, value) in upstream
-                .headers()
-                .iter()
-                .filter(|(n, _)| !HOP_BY_HOP.contains(&n.as_str()))
-            {
-                response = response.header(name, value);
-            }
-            response
-                .body(Body::from_stream(upstream.bytes_stream()))
-                .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response())
-        }
-        Err(error) => (
-            StatusCode::BAD_GATEWAY,
-            format!("original host-service: {error}"),
-        )
-            .into_response(),
-    }
-}
 
 /// One call of a chat read request; `query` is None for a call `chat.db` does not answer.
 struct ChatCall {
@@ -1630,7 +1289,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
             value.as_bytes() == b"application/jsonl" || value.as_bytes() == b"text/event-stream"
         })
     {
-        return fallback(State(door), request).await;
+        return StatusCode::NOT_FOUND.into_response();
     }
     let uri = request.uri().clone();
     let native = request
@@ -1638,7 +1297,7 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
         .get::<Arc<crate::native_chat::NativeChat>>()
         .cloned();
     let Some((calls, batch)) = chat_queries(&uri) else {
-        return fallback(State(door), request).await;
+        return StatusCode::NOT_FOUND.into_response();
     };
     let answer = async {
         let mut answers: Vec<Option<Value>> = calls.iter().map(|_| None).collect();
@@ -1730,21 +1389,14 @@ async fn chat_trpc(State(door): State<Arc<FrontDoor>>, request: Request) -> Resp
 }
 
 async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    // No procedure here is a subscription (`ports.subscribe` went in R1).
     if is_websocket(request.headers()) {
-        return fallback(State(door), request).await;
+        return StatusCode::NOT_FOUND.into_response();
     }
-    let (mut parts, body) = request.into_parts();
-    let path_and_query = parts
-        .uri
-        .path_and_query()
-        .map_or("/", |p| p.as_str())
-        .to_owned();
+    let (parts, body) = request.into_parts();
     let body = match read_body(body, BATCH_BODY_LIMIT).await {
         Ok(Read::Whole(body)) => body,
-        Ok(Read::TooLarge(body)) => {
-            door.count_whole(parts.uri.path());
-            return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
-        }
+        Ok(Read::TooLarge) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     };
     let batch = trpc::is_batch(parts.uri.query());
@@ -1764,8 +1416,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         .path()
         .strip_prefix("/trpc/")
         .and_then(|paths| trpc::parse_calls(paths, parts.uri.query(), &body).ok());
-    // tRPC reads a JSON body only for `application/json`; GET falls back to JSON. Any other
-    // content type is the original's to answer (UNSUPPORTED_MEDIA_TYPE, or form data).
+    // tRPC reads a JSON body only for `application/json`; GET falls back to JSON.
     let content_type = parts
         .headers
         .get(header::CONTENT_TYPE)
@@ -1776,7 +1427,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             && !content_type.starts_with("multipart/form-data")
             && !content_type.starts_with("application/octet-stream"));
     // tRPC answers a streaming request only as a batch, and only by GET or POST; a mutation
-    // only by POST. Anything else is the original's to refuse.
+    // only by POST.
     let method_ok = parts.method == Method::POST
         || (parts.method == Method::GET
             && calls
@@ -1784,10 +1435,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
                 .is_some_and(|c| !c.iter().any(|c| procedures::is_mutation(&c.path))));
     let (Some(calls), true, true, true) = (calls, wants_stream || plain, method_ok, json_body)
     else {
-        if parts.method != Method::OPTIONS {
-            door.count_whole(parts.uri.path());
-        }
-        return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
+        return refused_request(&door, &parts, batch);
     };
 
     let authenticated = door.authenticated(&parts.headers);
@@ -1810,36 +1458,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
         .iter()
-        .map(|call| {
-            procedures::lookup(&call.path, &door.ctx).filter(|p| !p.protected || authenticated)
-        })
+        .map(|call| procedures::lookup(&call.path, &door.ctx))
         .collect();
-    let mut here = answered_here.iter().filter(|p| p.is_some()).count() as u64;
     // A batch of mutations: tRPC starts its calls together, and the ones that write without
-    // waiting write in the order sent. Split between two hosts not even that holds, so such a
-    // batch goes to the original whole; one Rust answers runs its calls one after another.
+    // waiting write in the order sent; this host runs them one after another.
     let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
-    // A plain answer is not spliced from two hosts either. A plain `health.check` is the CLI and
-    // the desktop asking whether the original itself still answers; with `next_self_start` this
-    // host is the one asked about.
-    let probe = |path: &str| plain && path == "health.check" && !door.ctx.self_starts();
-    if (in_order || plain) && here < calls.len() as u64
-        || calls.iter().any(|call| probe(&call.path))
-    {
-        here = 0;
-    }
-    door.rust_calls.fetch_add(here, Ordering::Relaxed);
-    for (call, procedure) in calls.iter().zip(&answered_here) {
-        if probe(&call.path) {
-            door.probe_calls.fetch_add(1, Ordering::Relaxed);
-        } else if here == 0 || procedure.is_none() {
-            door.count_original(&call.path);
-        }
-    }
-    if here == 0 {
-        return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
-    }
-
     let reads_chats = calls.iter().zip(&answered_here).any(|(call, here)| {
         let chats = ["sessions.", "skillLearning.", "accountPools."];
         here.is_some()
@@ -1863,13 +1486,8 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         .iter()
         .zip(&answered_here)
         .any(|(call, here)| here.is_some() && call.path.starts_with("workspaces.create"));
-    if creates && door.ctx.next_first_agents {
+    if creates {
         caller.native = door.native.get().cloned();
-    }
-    if plain {
-        // For a call Rust hands back to the original.
-        let stream = HeaderValue::from_static("application/jsonl");
-        parts.headers.insert("trpc-accept", stream);
     }
     let (tx, mut rx) = mpsc::unbounded_channel::<Bytes>();
     // Dropped with the answer stream, when the client has gone.
@@ -1877,43 +1495,28 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     caller.gone = procedures::Gone::watching(gone);
     let ids = Arc::new(Mutex::new(ChunkIds::after_head(calls.len())));
     let _ = tx.send(Bytes::from(trpc::head_line(calls.len())));
-
-    let mut elsewhere: Vec<(usize, Call)> = Vec::new();
-    let mut in_sequence: Vec<(usize, Call, procedures::Procedure)> = Vec::new();
-    for (index, (call, procedure)) in calls.into_iter().zip(answered_here).enumerate() {
-        match procedure {
-            Some(procedure) if in_order => in_sequence.push((index, call, procedure)),
-            Some(procedure) => {
-                let turn = Turn {
-                    door: door.clone(),
-                    tx: tx.clone(),
-                    ids: ids.clone(),
-                    headers: parts.headers.clone(),
-                    caller: caller.clone(),
-                };
-                tokio::spawn(async move { turn.answer(index, call, procedure).await });
-            }
-            None => elsewhere.push((index, call)),
-        }
-    }
-    if !in_sequence.is_empty() {
-        let turn = Turn {
-            door: door.clone(),
-            tx: tx.clone(),
-            ids: ids.clone(),
-            headers: parts.headers.clone(),
-            caller: caller.clone(),
-        };
+    let turn = Arc::new(Turn {
+        door: door.clone(),
+        tx: tx.clone(),
+        ids,
+        caller,
+        authenticated,
+    });
+    let calls = calls.into_iter().zip(answered_here).enumerate();
+    if in_order {
+        let calls: Vec<_> = calls.collect();
         tokio::spawn(async move {
-            for (index, call, procedure) in in_sequence {
+            for (index, (call, procedure)) in calls {
                 turn.answer(index, call, procedure).await;
             }
         });
-    }
-    if !elsewhere.is_empty() {
-        let (door, tx, ids, headers) =
-            (door.clone(), tx.clone(), ids.clone(), parts.headers.clone());
-        tokio::spawn(async move { forward_calls(&door, &headers, elsewhere, &tx, &ids).await });
+    } else {
+        for (index, (call, procedure)) in calls {
+            let turn = turn.clone();
+            tokio::spawn(async move { turn.answer(index, call, procedure).await });
+        }
+        // Its sender too: a plain answer is written once every sender is gone.
+        drop(turn);
     }
     drop(tx);
 
@@ -1930,139 +1533,49 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     if plain {
         let mut lines = Vec::new();
         while let Some(line) = rx.recv().await {
-            if line.is_empty() {
-                return StatusCode::BAD_GATEWAY.into_response();
-            }
             lines.extend_from_slice(&line);
         }
         drop(reader);
-        let answer = trpc::plain_answer(&String::from_utf8_lossy(&lines), batch);
-        return match answer {
-            Ok((status, answer)) => (
-                StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
-                response_headers,
-                axum::Json(answer),
-            )
-                .into_response(),
-            Err(error) => {
-                eprintln!("[front-door] could not write a plain answer: {error}");
-                StatusCode::BAD_GATEWAY.into_response()
-            }
-        };
+        return plain_response(&String::from_utf8_lossy(&lines), batch, response_headers);
     }
     let stream = futures_util::stream::unfold((rx, reader), |(mut rx, reader)| async move {
         let bytes = rx.recv().await?;
-        if bytes.is_empty() {
-            let broken = std::io::Error::other("the original host-service broke off its answer");
-            // Nothing follows a broken stream.
-            rx.close();
-            return Some((Err(broken), (rx, reader)));
-        }
-        Some((Ok(bytes), (rx, reader)))
+        Some((Ok::<_, std::convert::Infallible>(bytes), (rx, reader)))
     });
     (response_headers, Body::from_stream(stream)).into_response()
 }
 
-/// Sent in place of a line to break the response off. Lines are never empty.
-const BREAK: Bytes = Bytes::new();
-
-/// Sends the calls Rust does not answer to the original as one batch, and splices its
-/// stream into ours.
-async fn forward_calls(
-    door: &FrontDoor,
-    headers: &HeaderMap,
-    calls: Vec<(usize, Call)>,
-    tx: &mpsc::UnboundedSender<Bytes>,
-    ids: &Mutex<ChunkIds>,
-) {
-    let paths: Vec<&str> = calls.iter().map(|(_, c)| c.path.as_str()).collect();
-    let body: Map<String, Value> = calls
-        .iter()
-        .enumerate()
-        .filter_map(|(i, (_, c))| c.input.clone().map(|input| (i.to_string(), input)))
-        .collect();
-    if door.upstream.is_empty() {
-        for (index, call) in &calls {
-            let error = trpc::internal_error(&call.path, NO_ORIGINAL);
-            let _ = tx.send(Bytes::from(trpc::error_line(
-                *index,
-                &error,
-                &BTreeMap::new(),
-            )));
-        }
-        return;
-    }
-    let url = format!("{}/trpc/{}?batch=1", door.upstream, paths.join(","));
-    let mut request = door.client.post(url).body(Value::Object(body).to_string());
-    for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
-        request = request.header(name, value);
-    }
-    request = request.header(header::CONTENT_TYPE, "application/json");
-
-    let fail_all = |message: String| {
-        for (index, call) in &calls {
-            let _ = tx.send(Bytes::from(trpc::error_line(
-                *index,
-                &trpc::internal_error(&call.path, &message),
-                &BTreeMap::new(),
-            )));
-        }
-    };
-    let upstream = match request.send().await {
-        Ok(upstream) if upstream.status().is_success() => upstream,
-        Ok(upstream) => {
-            return fail_all(format!(
-                "original host-service answered {}",
-                upstream.status()
-            ));
-        }
+/// One JSON answer for the lines of a stream.
+fn plain_response(lines: &str, batch: bool, headers: HeaderMap) -> Response {
+    match trpc::plain_answer(lines, batch) {
+        Ok((status, answer)) => (
+            StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+            headers,
+            axum::Json(answer),
+        )
+            .into_response(),
         Err(error) => {
-            if error.is_connect() {
-                door.ctx.forget_original_version();
-            }
-            return fail_all(format!("original host-service: {error}"));
-        }
-    };
-    let mut renumber = Renumber::new(calls.iter().map(|(i, _)| *i).collect());
-    // Bytes, not text: a UTF-8 character can be split across two network chunks.
-    let mut pending: Vec<u8> = Vec::new();
-    let mut body = upstream.bytes_stream();
-    while let Some(chunk) = body.next().await {
-        let Ok(chunk) = chunk else {
-            // The original broke off its answer, as it does when superjson throws while
-            // writing one: break ours too, so the client fails the same way.
-            let _ = tx.send(BREAK);
-            return;
-        };
-        pending.extend_from_slice(&chunk);
-        while let Some(end) = pending.iter().position(|&b| b == b'\n') {
-            let raw: Vec<u8> = pending.drain(..=end).collect();
-            let rewritten = match (std::str::from_utf8(&raw), ids.lock()) {
-                (Ok(raw), Ok(mut ids)) => renumber.line(raw, &mut ids),
-                (Err(error), _) => Err(error.to_string()),
-                (_, Err(_)) => Err("chunk ids poisoned".into()),
-            };
-            match rewritten {
-                Ok(Some(line)) => {
-                    let _ = tx.send(Bytes::from(line));
-                }
-                Ok(None) => {}
-                Err(error) => eprintln!("[front-door] dropped a line from the original: {error}"),
-            }
+            eprintln!("[front-door] could not write a plain answer: {error}");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }
-    for index in renumber.unsettled() {
-        let path = calls
-            .iter()
-            .find(|(i, _)| *i == index)
-            .map_or("", |(_, c)| c.path.as_str());
-        let message = "original host-service closed the stream before answering";
-        let _ = tx.send(Bytes::from(trpc::error_line(
-            index,
-            &trpc::internal_error(path, message),
-            &BTreeMap::new(),
-        )));
+}
+
+/// A `/trpc/` request tRPC would not read as calls (its method, content type or shape): every
+/// call it names is refused, in one JSON answer.
+fn refused_request(door: &FrontDoor, parts: &axum::http::request::Parts, batch: bool) -> Response {
+    let paths = parts.uri.path().strip_prefix("/trpc/").unwrap_or_default();
+    let paths = percent_encoding::percent_decode_str(paths).decode_utf8_lossy();
+    let paths: Vec<&str> = paths.split(',').collect();
+    let mut lines = trpc::head_line(paths.len());
+    for (index, path) in paths.iter().enumerate() {
+        door.count_refused(path);
+        let (shape, meta) = procedures::refusal(path);
+        lines.push_str(&trpc::error_line(index, &shape, &meta));
     }
+    let mut headers = HeaderMap::new();
+    door.cors_headers(&parts.headers, &mut headers);
+    plain_response(&lines, batch, headers)
 }
 
 fn is_websocket(headers: &HeaderMap) -> bool {
@@ -2071,129 +1584,35 @@ fn is_websocket(headers: &HeaderMap) -> bool {
         .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"websocket"))
 }
 
+/// `/events`, the one WebSocket route without its own; any other route is not found.
 async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
-    // Node serves no chat route (7-r7, D-128); its `cors()` still answers preflights.
-    if request.method() != Method::OPTIONS && request.uri().path().starts_with("/chat-v3/") {
+    if !is_websocket(request.headers()) || request.uri().path() != "/events" {
         return StatusCode::NOT_FOUND.into_response();
     }
-    let is_websocket = is_websocket(request.headers());
-    let (mut parts, body) = request.into_parts();
-    let path_and_query = parts
-        .uri
-        .path_and_query()
-        .map_or("/", |p| p.as_str())
-        .to_owned();
-    if is_websocket {
-        return match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
-            Ok(upgrade) => proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await,
-            Err(rejection) => rejection.into_response(),
-        };
+    let path_and_query = request.uri().to_string();
+    let (mut parts, _) = request.into_parts();
+    if !door.ws_authenticated(&path_and_query, &parts.headers) {
+        return unauthorized();
     }
-    let body = reqwest::Body::wrap_stream(body.into_data_stream());
-    proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await
-}
-
-const WS_FORWARDED: [&str; 4] = [
-    "authorization",
-    "sec-websocket-protocol",
-    "origin",
-    "cookie",
-];
-
-async fn proxy_ws(
-    door: &FrontDoor,
-    path_and_query: &str,
-    headers: &HeaderMap,
-    upgrade: WebSocketUpgrade,
-) -> Response {
-    let events = path_and_query.split('?').next() == Some("/events");
-    let ctx = &door.ctx;
-    if events && ctx.next_events_direct && ctx.next_events && ctx.next_file_events {
-        if !door.ws_authenticated(path_and_query, headers) {
-            return unauthorized();
-        }
-        door.rust_calls.fetch_add(1, Ordering::Relaxed);
-        let broadcasts = door.events.subscribe();
-        let takers = Takers {
-            git: Some(git_watcher::Client::new(door.git_watcher.clone())),
-            files: Some(crate::file_events::Client::new(
-                door.ctx.clone(),
-                door.file_watches.clone(),
-            )),
-        };
-        return upgrade.on_upgrade(move |client| pump(client, None, takers, Some(broadcasts)));
-    }
-    // Before the original answers: what it broadcasts meanwhile is kept for this client.
-    let broadcasts = (events && door.ctx.next_events).then(|| door.events.subscribe());
-    match connect_ws(door, path_and_query, headers).await {
-        Ok((upstream, protocol)) => {
-            let git = events.then(|| git_watcher::Client::new(door.git_watcher.clone()));
-            let files = (events && door.ctx.next_file_events).then(|| {
-                crate::file_events::Client::new(door.ctx.clone(), door.file_watches.clone())
-            });
-            let takers = Takers { git, files };
-            upgrade_ws(upgrade, upstream, protocol, takers, broadcasts)
-        }
-        Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
-            .unwrap_or(StatusCode::BAD_GATEWAY)
-            .into_response(),
-        Err(error) => (
-            StatusCode::BAD_GATEWAY,
-            format!("original host-service: {error}"),
-        )
-            .into_response(),
-    }
-}
-
-async fn connect_ws(
-    door: &FrontDoor,
-    path_and_query: &str,
-    headers: &HeaderMap,
-) -> Result<(Upstream, Option<String>), tungstenite::Error> {
-    if door.upstream.is_empty() {
-        let refused = tungstenite::http::Response::builder()
-            .status(StatusCode::SERVICE_UNAVAILABLE.as_u16())
-            .body(None)
-            .map_err(tungstenite::Error::HttpFormat)?;
-        return Err(tungstenite::Error::Http(Box::new(refused)));
-    }
-    let url = format!(
-        "{}{}",
-        door.upstream.replacen("http", "ws", 1),
-        path_and_query
-    );
-    let mut request = url.into_client_request()?;
-    for (name, value) in headers.iter() {
-        if WS_FORWARDED.contains(&name.as_str()) || name.as_str().starts_with("x-organon-") {
-            request.headers_mut().insert(name.clone(), value.clone());
-        }
-    }
-    let (upstream, response) = tokio_tungstenite::connect_async(request).await?;
-    let protocol = response
-        .headers()
-        .get(header::SEC_WEBSOCKET_PROTOCOL)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
-    Ok((upstream, protocol))
-}
-
-fn upgrade_ws(
-    upgrade: WebSocketUpgrade,
-    upstream: Upstream,
-    protocol: Option<String>,
-    takers: Takers,
-    broadcasts: Option<Broadcasts>,
-) -> Response {
-    let upgrade = match protocol {
-        Some(protocol) => upgrade.protocols([protocol]),
-        None => upgrade,
+    let upgrade = match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
+        Ok(upgrade) => upgrade,
+        Err(rejection) => return rejection.into_response(),
     };
-    upgrade.on_upgrade(move |client| pump(client, Some(upstream), takers, broadcasts))
+    door.rust_calls.fetch_add(1, Ordering::Relaxed);
+    let broadcasts = door.events.subscribe();
+    let takers = Takers {
+        git: Some(git_watcher::Client::new(door.git_watcher.clone())),
+        files: Some(crate::file_events::Client::new(
+            door.ctx.clone(),
+            door.file_watches.clone(),
+        )),
+    };
+    upgrade.on_upgrade(move |client| pump(client, None, takers, Some(broadcasts)))
 }
 
 type Broadcasts = tokio::sync::broadcast::Receiver<ws::Utf8Bytes>;
 
-/// What this host answers of an `/events` client's own messages, instead of the original.
+/// What this host answers of an `/events` client's own messages.
 #[derive(Default)]
 struct Takers {
     git: Option<git_watcher::Client>,

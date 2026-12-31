@@ -1,7 +1,6 @@
 //! The terminal layer behind the front door (phase 13, 6-4d-4a): the pty daemon's supervisor,
 //! the sessions with their routes, the reaper, the port scanner and the agent store, joined the
-//! way host-service joins them. It runs only with `ORGANON_NEXT_TERMINALS=1`; until the switch
-//! host-service keeps its own and this host passes every terminal call to it.
+//! way host-service joined them.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -23,47 +22,27 @@ use crate::terminal::{DaemonSocket, ExitEvent, Hooks, Launch, LaunchRequest, Ter
 use crate::terminal_agents::hook::{Effects, Lifecycle};
 use crate::terminal_agents::{Store, sweep};
 
-/// The messages to the original's bridge, sent one batch after another in the order they were
-/// queued: a binding's copy must arrive before the lifecycle event that readers act on.
-const LIFECYCLE_TIMEOUT: Duration = Duration::from_secs(10);
-
+/// The messages published one batch after another in the order they were queued.
 #[derive(Clone)]
 pub struct Notifier {
     queue: Option<tokio::sync::mpsc::UnboundedSender<Vec<Message>>>,
     store: Arc<Store>,
-    /// The bridge tells the `/events` clients itself, so an added port wants its label here.
-    tells_clients: bool,
 }
 
 impl Notifier {
     fn new(bridge: Option<Bridge>, store: Arc<Store>) -> Self {
-        let tells_clients = bridge.as_ref().is_some_and(Bridge::tells_clients);
         let queue = bridge.map(|bridge| {
             let (queue, mut batches) = tokio::sync::mpsc::unbounded_channel::<Vec<Message>>();
             tokio::spawn(async move {
                 while let Some(batch) = batches.recv().await {
-                    // A lifecycle event goes once: a second try after a slow answer would
-                    // chime and touch the workspace twice.
-                    let once = batch
-                        .iter()
-                        .any(|m| matches!(m, Message::AgentLifecycle { .. }));
-                    let sent = if once {
-                        bridge.publish_once(&batch, LIFECYCLE_TIMEOUT).await
-                    } else {
-                        bridge.publish(&batch).await
-                    };
-                    if let Err(error) = sent {
+                    if let Err(error) = bridge.publish(&batch).await {
                         eprintln!("[terminal-layer] the bridge did not take an event: {error:#}");
                     }
                 }
             });
             queue
         });
-        Self {
-            queue,
-            store,
-            tells_clients,
-        }
+        Self { queue, store }
     }
 
     fn send(&self, batch: Vec<Message>) {
@@ -106,15 +85,14 @@ impl Notifier {
     }
 }
 
-/// `port:changed` for one scanner event, with an added port's label when this host tells the
-/// clients itself.
+/// `port:changed` for one scanner event, with an added port's label.
 async fn port_changed(
     ports: &Arc<Ports>,
     notifier: &Notifier,
     kind: &str,
     port: crate::ports::DetectedPort,
 ) -> Option<Message> {
-    let label = if kind == "add" && notifier.tells_clients {
+    let label = if kind == "add" {
         let (ports, store, port) = (ports.clone(), notifier.store.clone(), port.clone());
         tokio::task::spawn_blocking(move || ports.label(&port, |id| root(&store, id)))
             .await
@@ -149,34 +127,20 @@ fn root(store: &Store, workspace: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// What a recorded hook sets off, in the original until its parts move.
+/// What a recorded hook sets off.
 struct LayerEffects {
     notifier: Notifier,
-    bridge: Option<Bridge>,
 }
 
 impl Effects for LayerEffects {
+    /// A session account this host does not capture itself has none.
     fn capture_account(
         &self,
-        agent: Option<&str>,
-        profile: &str,
-        api_key: bool,
+        _agent: Option<&str>,
+        _profile: &str,
+        _api_key: bool,
     ) -> BoxFuture<'static, Option<serde_json::Value>> {
-        let Some(bridge) = self.bridge.clone() else {
-            return Box::pin(async { None });
-        };
-        let input = serde_json::json!({ "agentId": agent, "profile": profile, "apiKey": api_key });
-        Box::pin(async move {
-            bridge
-                .call(
-                    "/front-door/session-account",
-                    &input,
-                    Duration::from_secs(10),
-                )
-                .await
-                .ok()
-                .filter(|account| !account.is_null())
-        })
+        Box::pin(async { None })
     }
 
     fn bindings_changed(&self, workspace: &str, at: i64) {
@@ -219,16 +183,13 @@ pub struct Config {
     pub plain_shell: bool,
     /// Tests: whether this host reaches `trustd`, instead of asking `security`.
     pub host_trustd: Option<bool>,
-    /// The original's event bus, naming jobs and account capture (6-4d-4b).
+    /// What runs after the layer's writes (6-4d-4b).
     pub bridge: Option<Bridge>,
 }
 
 impl Config {
-    /// None unless `ORGANON_NEXT_TERMINALS=1` and everything the layer needs is set.
+    /// None unless everything the layer needs is set.
     pub fn from_env(ctx: &Ctx, get: impl Fn(&str) -> Option<String>) -> Option<Self> {
-        if get("ORGANON_NEXT_TERMINALS").as_deref() != Some("1") {
-            return None;
-        }
         let home = ctx.home.clone()?;
         let organization = ctx.organization_id.clone()?;
         let tmp = ctx.tmpdir.clone()?;
@@ -436,7 +397,6 @@ impl TerminalLayer {
             app_home: config.app_home,
             effects: LayerEffects {
                 notifier: notifier.clone(),
-                bridge: config.bridge,
             },
             notifier,
             started: Mutex::default(),
@@ -556,7 +516,7 @@ mod port_label_tests {
     use super::*;
 
     #[tokio::test]
-    async fn an_added_port_carries_its_label_when_this_host_tells_clients() {
+    async fn an_added_port_carries_its_label() {
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("host.db");
         let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -592,11 +552,7 @@ mod port_label_tests {
             Some(Message::PortChanged { label, .. }) => label,
             other => panic!("not a port: {other:?}"),
         };
-        let telling = Notifier {
-            queue: None,
-            store: store.clone(),
-            tells_clients: true,
-        };
+        let telling = Notifier { queue: None, store };
         let add = port_changed(&ports, &telling, "add", port("w1")).await;
         assert_eq!(label(add), Some("web".into()));
         let remove = port_changed(&ports, &telling, "remove", port("w1")).await;
@@ -604,15 +560,6 @@ mod port_label_tests {
         // An empty checkout path has no labels, as in the original.
         let empty = port_changed(&ports, &telling, "add", port("w2")).await;
         assert_eq!(label(empty), None);
-        let quiet = Notifier {
-            queue: None,
-            store,
-            tells_clients: false,
-        };
-        assert_eq!(
-            label(port_changed(&ports, &quiet, "add", port("w1")).await),
-            None
-        );
         ports.stop();
     }
 }

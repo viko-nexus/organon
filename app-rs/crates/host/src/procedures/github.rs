@@ -25,13 +25,13 @@ const SUMMARY_UNITS: usize = 280;
 const CACHE_TTL: Duration = Duration::from_secs(2 * 60);
 const CACHE_LIMIT: usize = 200;
 /// What `url-template` leaves as it is in a path value: the unreserved characters.
-const PATH_VALUE: &AsciiSet = &NON_ALPHANUMERIC
+pub(super) const PATH_VALUE: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
     .remove(b'_')
     .remove(b'.')
     .remove(b'~');
 
-static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+pub(super) static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
     // Node's `fetch` reads no proxy settings.
     reqwest::Client::builder()
         .user_agent("organon-next-host")
@@ -327,7 +327,7 @@ const JSON_TYPES: [&str; 4] = [
 ];
 
 /// `createTokenAuth`: a leading `token ` or `bearer ` dropped, then `bearer` for a JWT.
-fn bare_token(token: &str) -> &str {
+pub(super) fn bare_token(token: &str) -> &str {
     let lower = token.to_ascii_lowercase();
     for prefix in ["token", "bearer"] {
         if lower.starts_with(prefix) && token[prefix.len()..].starts_with(' ') {
@@ -337,7 +337,7 @@ fn bare_token(token: &str) -> &str {
     token
 }
 
-fn authorization(token: &str) -> String {
+pub(super) fn authorization(token: &str) -> String {
     if token.split('.').count() == 3 {
         format!("bearer {token}")
     } else {
@@ -440,7 +440,7 @@ async fn fetch(ctx: &Ctx, token: &str, path: &str) -> Fetched {
 
 pub async fn get_work_item(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let text = |key| {
         input
@@ -457,11 +457,11 @@ pub async fn get_work_item(ctx: Ctx, call: Call) -> Answer {
             .and_then(Value::as_i64)
             .filter(|n| (1..=MAX_SAFE).contains(n)),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let name = format!("{owner}/{repo}");
     let Some(token) = crate::git_env::github_token().await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let token = bare_token(&token);
     let key = format!("{}:{name}#{kind}#{number}", credential_key(token));
@@ -479,7 +479,7 @@ pub async fn get_work_item(ctx: Ctx, call: Call) -> Answer {
     // `githubRequestError` reads the message, which holds the names, before it reaches the caller.
     let not_found = |message: String| {
         if reclassified(&message) {
-            return Answer::Original;
+            return Answer::Refused;
         }
         let (shape, meta) = procedure_error("NOT_FOUND", &message, &call.path);
         Answer::Error(shape, meta)
@@ -499,7 +499,7 @@ pub async fn get_work_item(ctx: Ctx, call: Call) -> Answer {
             };
             return not_found(format!("{what} #{number} not found in {name}."));
         }
-        Fetched::Other => return Answer::Original,
+        Fetched::Other => return Answer::Refused,
     };
     if kind == "issue" {
         match data.get("pull_request") {
@@ -510,12 +510,12 @@ pub async fn get_work_item(ctx: Ctx, call: Call) -> Answer {
                     "#{number} in {name} is a pull request, not an issue."
                 ));
             }
-            Some(_) => return Answer::Original,
+            Some(_) => return Answer::Refused,
         }
     }
     let Some(item) = work_item(kind, &name, &data) else {
         forget(&key);
-        return Answer::Original;
+        return Answer::Refused;
     };
     keep(key, item.clone(), started);
     Answer::Value(Output::json(item))

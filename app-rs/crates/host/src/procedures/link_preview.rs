@@ -484,15 +484,15 @@ impl Loader {
 pub async fn get(_: Ctx, call: Call) -> Answer {
     static LOADER: LazyLock<Option<Loader>> = LazyLock::new(|| Loader::new(is_public, TIMEOUT));
     let (Some(input), Some(loader)) = (super::input::object(&call), LOADER.as_ref()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(url) = input.get("url").and_then(Value::as_str) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let with_image = match input.get("image") {
         None => false,
         Some(Value::Bool(image)) => *image,
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let preview = loader.load(url, with_image).await;
     Answer::Value(Output::json(preview.unwrap_or_else(|_| empty())))

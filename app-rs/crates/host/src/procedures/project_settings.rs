@@ -46,7 +46,7 @@ fn input(call: &Call) -> Option<(String, Map<String, Value>)> {
 
 fn answer(call: &Call, written: Option<Done>) -> Answer {
     match written {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(Done::Value(value)) => Answer::Value(Output::json(value)),
         Some(Done::NotFound(message)) => Answer::not_found(&message, &call.path),
     }
@@ -96,7 +96,7 @@ async fn update_local(
     value: Value,
 ) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let now = super::agent_configs::now_ms();
     let project_id = id.clone();
@@ -160,14 +160,14 @@ async fn set_column(
 
 pub async fn update(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(name) = input
         .get("name")
         .and_then(Value::as_str)
         .filter(|n| !n.is_empty())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let name = json!(name);
     update_local(ctx, call, id, "name", name).await
@@ -189,10 +189,10 @@ fn icon_input(value: Option<&Value>) -> Option<Value> {
 
 pub async fn set_icon(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(icon) = icon_input(input.get("icon")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     update_local(ctx, call, id, "icon", icon).await
 }
@@ -214,25 +214,25 @@ fn color_input(value: Option<&Value>) -> Option<Value> {
 
 pub async fn set_color(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(color) = color_input(input.get("color")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     update_local(ctx, call, id, "color", color).await
 }
 
 pub async fn set_worktree_base_dir(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = match input.get("path") {
         Some(Value::Null) => None,
         Some(Value::String(path)) => Some(path.as_str()),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let Some(home) = ctx.home.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // Normalized before the project is looked up, as the original does.
     let Ok(base_dir) = normalize_worktree_base_dir(path, &home) else {
@@ -256,14 +256,14 @@ pub async fn set_worktree_base_dir(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn set_naming_instructions(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let instructions = match input.get("instructions") {
         Some(Value::Null) => None,
         Some(Value::String(s)) if code_points(s) <= MAX_NAMING_INSTRUCTIONS_LENGTH => {
             Some(js::trim(s).to_owned()).filter(|t| !t.is_empty())
         }
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let out = json!({ "namingInstructions": instructions });
     let written = set_column(
@@ -307,10 +307,10 @@ fn sparse_input(value: Option<&Value>) -> Option<Vec<String>> {
 
 pub async fn set_sparse_checkout_paths(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(paths) = sparse_input(input.get("paths")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `serializeSparseCheckoutPaths`: JSON.stringify writes a string array as serde does.
     let stored = if paths.is_empty() {
@@ -333,17 +333,17 @@ pub async fn set_sparse_checkout_paths(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn set_branch_prefix(ctx: Ctx, call: Call) -> Answer {
     let Some((id, input)) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mode = match input.get("mode") {
         Some(Value::Null) => None,
         Some(Value::String(m)) if BRANCH_PREFIX_MODES.contains(&m.as_str()) => Some(m.clone()),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let custom = match input.get("customPrefix") {
         None | Some(Value::Null) => None,
         Some(Value::String(s)) => Some(s.clone()),
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let not_found = format!("Project not set up locally: {id}");
     let written = set_column(
@@ -548,10 +548,7 @@ mod tests {
             "project.update",
             json!({ "projectId": LIVE, "name": "New" }),
         );
-        assert!(matches!(
-            update(ctx.clone(), rename).await,
-            Answer::Original
-        ));
+        assert!(matches!(update(ctx.clone(), rename).await, Answer::Refused));
         assert_eq!(column(&ctx, LIVE, "name"), json!(""));
     }
 }

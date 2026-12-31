@@ -1178,7 +1178,7 @@ impl NativeChat {
         quota: Option<crate::procedures::Ctx>,
     ) -> (Self, mpsc::UnboundedReceiver<Leaving>) {
         let (moves, leaving) = mpsc::unbounded_channel();
-        let accounts = Accounts::new(bridge.clone(), quota, app_home.as_deref());
+        let accounts = Accounts::new(quota, app_home.as_deref());
         let native = Self {
             db,
             agents,
@@ -1471,17 +1471,16 @@ impl NativeChat {
         Ok(self.pools().await)
     }
 
-    fn reviewer(&self, bridge: crate::bridge::Bridge) -> crate::memory::review::Reviewer {
+    fn reviewer(&self) -> crate::memory::review::Reviewer {
         let slots = self.reviewing.clone();
-        crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), bridge, slots)
+        crate::memory::review::Reviewer::new(self.db.clone(), self.app_home.clone(), slots)
             .with_quota(self.accounts.quota().cloned())
     }
 
     /// The owner's yes to a skill that a review offered in the notice `item`. Returns the notice's
     /// `skill` as it is now.
     pub(crate) async fn save_skill(&self, id: &str, item: &str) -> Result<Value> {
-        let bridge = self.bridge.clone().context("Organon is not ready yet")?;
-        let (turn, item) = self.reviewer(bridge).save_offered(id, item).await?;
+        let (turn, item) = self.reviewer().save_offered(id, item).await?;
         let skill = item["skill"].clone();
         let live = self.sessions.lock().await.get(id).cloned();
         let told = match live {
@@ -1536,10 +1535,10 @@ impl NativeChat {
         let checkpoints = Checkpoints::new(self.db.clone(), session.id.clone(), workspace.clone());
         let report = self
             .bridge
-            .clone()
-            .zip(self.terminals.clone())
-            .map(|(bridge, terminals)| crate::chat_report::Report {
-                reviewer: self.reviewer(bridge),
+            .as_ref()
+            .and(self.terminals.clone())
+            .map(|terminals| crate::chat_report::Report {
+                reviewer: self.reviewer(),
                 terminals,
                 // `agentIdForHarness`: an agent is known by its CLI.
                 status: crate::chat_report::Status::new(

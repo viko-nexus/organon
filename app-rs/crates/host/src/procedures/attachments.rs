@@ -2,10 +2,9 @@
 //! storage.ts): the per-org store under `HOST_MANIFEST_DIR/attachments`, one folder per
 //! attachment with its bytes and a `metadata.json`.
 //!
-//! Every error goes to the original, so its messages reach the client; each check it makes
-//! before writing is made here first. The daily sweep (sweep.ts) runs here with
-//! `ORGANON_NEXT_ATTACHMENT_SWEEP=1` (phase 13 step 7-14), else in the original
-//! (`importFromCloud` was removed on 2026-12-22, D-112).
+//! An error host-service worded is refused; each check it made before writing is made here
+//! first. The daily sweep (sweep.ts) runs here (phase 13 step 7-14; `importFromCloud` was
+//! removed on 2026-12-22, D-112).
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -287,11 +286,11 @@ fn store(root: &str, upload: Upload) -> Option<Value> {
 
 pub async fn upload(ctx: Ctx, call: Call) -> Answer {
     let Some(root) = root(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // Up to 25 MiB of base64 is decoded and checked: off the async threads.
     match blocking(move || store(&root, upload_input(&call)?)).await {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(json) => {
             let no_name = json["originalFilename"].is_null();
             let output = Output::json(json);
@@ -476,11 +475,11 @@ fn stamp(mut metadata: Map<String, Value>, now: u64) -> String {
 
 pub async fn read(ctx: Ctx, call: Call) -> Answer {
     let (Some(root), Some(id)) = (root(&ctx), uuid_input(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     blocking(move || hand_out(&root, &id))
         .await
-        .map_or(Answer::Original, |v| Answer::Value(Output::json(v)))
+        .map_or(Answer::Refused, |v| Answer::Value(Output::json(v)))
 }
 
 // ── delete ───────────────────────────────────────────────────────────
@@ -634,12 +633,8 @@ fn read_doomed(doomed: &str, cutoff: u64) -> Option<Value> {
     (used < cutoff as f64).then_some(metadata)
 }
 
-/// The sweep host-service runs at start and every day after (`ATTACHMENT_SWEEP_INTERVAL_MS`),
-/// with `next_attachment_sweep`.
+/// The sweep host-service ran at start and every day after (`ATTACHMENT_SWEEP_INTERVAL_MS`).
 pub(crate) async fn sweep_daily(ctx: Ctx) {
-    if !ctx.next_attachment_sweep {
-        return;
-    }
     let Some(root) = root(&ctx) else {
         eprintln!("[host-service] attachment sweep failed: no attachment folder");
         return;
@@ -657,11 +652,11 @@ pub(crate) async fn sweep_daily(ctx: Ctx) {
 
 pub async fn delete(ctx: Ctx, call: Call) -> Answer {
     let (Some(root), Some(id)) = (root(&ctx), uuid_input(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     blocking(move || remove(&root, &id))
         .await
-        .map_or(Answer::Original, |v| Answer::Value(Output::json(v)))
+        .map_or(Answer::Refused, |v| Answer::Value(Output::json(v)))
 }
 
 #[cfg(test)]

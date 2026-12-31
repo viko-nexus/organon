@@ -1,13 +1,10 @@
-//! A client's `fs:watch` and `fs:watch-file` on `/events` with `ORGANON_NEXT_FILE_EVENTS=1`:
-//! answered by this host with the original's frames; every other message still reaches the
-//! original (6-4f-b).
+//! A client's `fs:watch` and `fs:watch-file` on `/events`: answered by this host with the
+//! original's frames (6-4f-b); `/events` needs no original (7-7a).
 
 use std::path::Path;
 use std::time::Duration;
 
 use axum::Router;
-use axum::extract::ws::{Message, WebSocketUpgrade};
-use axum::routing::get;
 use futures_util::{SinkExt, StreamExt};
 use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
@@ -26,24 +23,11 @@ async fn spawn(app: Router) -> String {
     addr.to_string()
 }
 
-/// A front door on a new database with these worktrees, before an original whose `/events`
-/// sends back every message it gets.
-async fn front_door(folder: &Path, worktrees: &[(&str, &str)], flag: bool) -> String {
-    let flags: &[&str] = if flag {
-        &["ORGANON_NEXT_FILE_EVENTS"]
-    } else {
-        &[]
-    };
-    door_with(folder, worktrees, flags, true).await
-}
-
-/// [`front_door`] with these flags on, and without an original at all unless `original`.
-async fn door_with(
+/// A host on a new database with these worktrees, and the bridge its own parts publish through.
+async fn door(
     folder: &Path,
     worktrees: &[(&str, &str)],
-    flags: &[&str],
-    original: bool,
-) -> String {
+) -> (String, organon_next_host::bridge::Bridge) {
     let db = folder.join("host.db");
     let migrations =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
@@ -59,36 +43,20 @@ async fn door_with(
         .expect("workspace");
     }
     row.commit().expect("commit");
-    let echo = Router::new().route(
-        "/events",
-        get(|ws: WebSocketUpgrade| async move {
-            ws.on_upgrade(|mut socket| async move {
-                while let Some(Ok(Message::Text(text))) = socket.recv().await {
-                    let _ = socket.send(Message::Text(text)).await;
-                }
-            })
-        }),
-    );
-    let upstream = if original {
-        spawn(echo).await
-    } else {
-        // A port nothing listens on.
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-        listener.local_addr().expect("addr").to_string()
-    };
     let db = db.to_string_lossy().into_owned();
-    let flags: Vec<String> = flags.iter().map(|flag| (*flag).to_owned()).collect();
-    let ctx = Ctx::from_env(|name| match name {
-        "HOST_DB_PATH" => Some(db.clone()),
-        name if flags.iter().any(|flag| flag == name) => Some("1".into()),
-        _ => None,
-    });
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-    spawn(router(door)).await
+    let ctx = Ctx::from_env(|name| (name == "HOST_DB_PATH").then(|| db.clone()));
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+    let bridge = door.bridge().expect("a bridge");
+    (spawn(router(door)).await, bridge)
+}
+
+async fn front_door(folder: &Path, worktrees: &[(&str, &str)]) -> String {
+    door(folder, worktrees).await.0
 }
 
 async fn connect(addr: &str) -> Client {
-    let (socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/events"))
+    let url = format!("ws://{addr}/events?token=s3cret");
+    let (socket, _) = tokio_tungstenite::connect_async(url)
         .await
         .expect("connected");
     socket
@@ -107,13 +75,12 @@ async fn next_text(client: &mut Client) -> String {
     }
 }
 
-/// The next message is the original's echo of `marker`: nothing came before it.
+/// The next message is this host's refusal of a watch on the workspace `marker`: nothing came
+/// before it.
 async fn nothing_before(client: &mut Client, marker: &str) {
-    client
-        .send(tungstenite::Message::text(marker))
-        .await
-        .unwrap();
-    assert_eq!(next_text(client).await, marker);
+    send(client, json!({ "type": "fs:watch", "workspaceId": marker })).await;
+    let error = json!({ "type": "error", "message": format!("Workspace not found: {marker}") });
+    assert_eq!(next_text(client).await, error.to_string());
 }
 
 /// Writes `file` until a frame names it; FSEvents may miss what happens just after a start.
@@ -147,23 +114,10 @@ fn scratch() -> (tempfile::TempDir, String) {
 }
 
 #[tokio::test]
-async fn flag_off_leaves_fs_watches_to_the_original() {
-    let (dir, root) = scratch();
-    let addr = front_door(dir.path(), &[("w", &root)], false).await;
-    let mut client = connect(&addr).await;
-    let watch = json!({ "type": "fs:watch", "workspaceId": "w" }).to_string();
-    client
-        .send(tungstenite::Message::text(watch.clone()))
-        .await
-        .unwrap();
-    assert_eq!(next_text(&mut client).await, watch);
-}
-
-#[tokio::test]
-async fn a_folder_watch_sends_its_events_and_the_original_the_rest() {
+async fn a_folder_watch_sends_its_events() {
     let (dir, root) = scratch();
     let gone = dir.path().join("gone").to_string_lossy().into_owned();
-    let addr = front_door(dir.path(), &[("w", &root), ("gone", &gone)], true).await;
+    let addr = front_door(dir.path(), &[("w", &root), ("gone", &gone)]).await;
     let mut client = connect(&addr).await;
 
     send(
@@ -237,7 +191,7 @@ async fn a_folder_watch_sends_its_events_and_the_original_the_rest() {
 #[tokio::test]
 async fn a_file_watch_is_checked_limited_and_only_where_the_folder_watch_is_blind() {
     let (dir, root) = scratch();
-    let addr = front_door(dir.path(), &[("w", &root)], true).await;
+    let addr = front_door(dir.path(), &[("w", &root)]).await;
     let mut client = connect(&addr).await;
     let watch_file =
         |path: &str| json!({ "type": "fs:watch-file", "workspaceId": "w", "absolutePath": path });
@@ -291,12 +245,6 @@ async fn a_file_watch_is_checked_limited_and_only_where_the_folder_watch_is_blin
     assert_eq!(next_text(&mut client).await, error.to_string());
 }
 
-const DIRECT: [&str; 3] = [
-    "ORGANON_NEXT_EVENTS",
-    "ORGANON_NEXT_FILE_EVENTS",
-    "ORGANON_NEXT_EVENTS_DIRECT",
-];
-
 /// The upgrade is refused as `wsAuth` refuses it.
 async fn refused(url: String) {
     match tokio_tungstenite::connect_async(url).await {
@@ -309,12 +257,12 @@ async fn refused(url: String) {
     }
 }
 
-/// With `ORGANON_NEXT_EVENTS_DIRECT=1` (7-7a) `/events` needs no original: this host checks
-/// `wsAuth`'s secret, answers the watches and sends the broadcasts, and drops the rest.
+/// `/events` checks `wsAuth`'s secret, answers the watches, sends the broadcasts and drops the
+/// rest (7-7a).
 #[tokio::test]
-async fn events_direct_serves_events_without_an_original() {
+async fn events_serves_the_watches_and_the_broadcasts() {
     let (dir, root) = scratch();
-    let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
+    let (addr, bridge) = door(dir.path(), &[("w", &root)]).await;
     refused(format!("ws://{addr}/events")).await;
     refused(format!("ws://{addr}/events?token=wrong!")).await;
     refused(format!("ws://{addr}/events?token=")).await;
@@ -347,37 +295,23 @@ async fn events_direct_serves_events_without_an_original() {
         .await
         .expect("bearer");
     let git = json!({ "type": "git:changed", "workspaceId": "w" });
-    let posted = reqwest::Client::new()
-        .post(format!("http://{addr}/next/events"))
-        .bearer_auth("s3cret")
-        .header("content-type", "application/json")
-        .body(json!({ "epoch": "e1", "seq": 1, "events": [git] }).to_string())
-        .send()
-        .await
-        .expect("posted");
-    assert_eq!(posted.status(), 200);
+    let changed = organon_next_host::bridge::Message::GitChanged {
+        workspace_id: "w".into(),
+        paths: None,
+    };
+    bridge.publish(&[changed]).await.expect("told");
     for client in [&mut client, &mut other] {
         let next: Value = serde_json::from_str(&next_text(client).await).unwrap();
         assert_eq!(next, git);
     }
 }
 
-/// Without `ORGANON_NEXT_FILE_EVENTS` the direct flag is ignored: the original still answers.
+/// A `git:watch` over the limit gets the original's refusal, addressed to its workspace, so the
+/// client drops the watch and asks again later.
 #[tokio::test]
-async fn events_direct_needs_file_events() {
+async fn a_git_watch_over_the_limit_is_refused() {
     let (dir, root) = scratch();
-    let flags = ["ORGANON_NEXT_EVENTS", "ORGANON_NEXT_EVENTS_DIRECT"];
-    let addr = door_with(dir.path(), &[("w", &root)], &flags, true).await;
-    let mut client = connect(&addr).await;
-    nothing_before(&mut client, "the original echoes").await;
-}
-
-/// With no original, a `git:watch` over the limit gets the original's refusal, addressed to its
-/// workspace, so the client drops the watch and asks again later.
-#[tokio::test]
-async fn events_direct_refuses_a_git_watch_over_the_limit() {
-    let (dir, root) = scratch();
-    let addr = door_with(dir.path(), &[("w", &root)], &DIRECT, false).await;
+    let addr = front_door(dir.path(), &[("w", &root)]).await;
     let (mut client, _) =
         tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
             .await

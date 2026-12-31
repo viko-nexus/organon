@@ -148,10 +148,10 @@ fn workspace_ids(call: &Call) -> Option<Vec<String>> {
 pub async fn get_by_workspaces(ctx: Ctx, call: Call) -> Answer {
     let (Some(runtime), Some(ids)) = (super::pull_request_runtime(&ctx), workspace_ids(&call))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(workspaces) = runtime.pull_requests_by_workspaces(ids).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(
         json!({ "workspaces": workspaces, "github": runtime.github_status() }),
@@ -161,7 +161,7 @@ pub async fn get_by_workspaces(ctx: Ctx, call: Call) -> Answer {
 pub async fn refresh_by_workspaces(ctx: Ctx, call: Call) -> Answer {
     let (Some(runtime), Some(ids)) = (super::pull_request_runtime(&ctx), workspace_ids(&call))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     runtime.refresh_by_workspaces(ids).await;
     Answer::Value(Output::json(json!({ "ok": true })))
@@ -169,7 +169,7 @@ pub async fn refresh_by_workspaces(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn history_by_workspaces(ctx: Ctx, call: Call) -> Answer {
     let Some(ids) = workspace_ids(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if ids.is_empty() {
         return Answer::Value(Output::json(json!({ "workspaces": [] })));
@@ -178,7 +178,7 @@ pub async fn history_by_workspaces(ctx: Ctx, call: Call) -> Answer {
     let Some(Some(mut by_workspace)) =
         read_db(&ctx, move |conn| history_rows(conn, &read_ids)).await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     for entries in by_workspace.values_mut() {
         entries.sort_by(|a, b| {
@@ -308,7 +308,7 @@ fn linked_workspace(
 /// as the original's `catch` does.
 pub async fn get_linked_workspace(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(project_id), Some(number)) = (
         input
@@ -320,16 +320,16 @@ pub async fn get_linked_workspace(ctx: Ctx, call: Call) -> Answer {
             .and_then(Value::as_i64)
             .filter(|n| (1..=MAX_SAFE).contains(n)),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(project) = live_project(&ctx, project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let repo = match project {
         Some((path, remote)) if !path.is_empty() => {
             match github_repo(&path, remote.as_deref()).await {
                 Ok(repo) => repo,
-                Err(()) => return Answer::Original,
+                Err(()) => return Answer::Refused,
             }
         }
         _ => None,
@@ -339,14 +339,14 @@ pub async fn get_linked_workspace(ctx: Ctx, call: Call) -> Answer {
         .as_ref()
         .is_some_and(|r| !r.owner.is_ascii() || !r.name.is_ascii())
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(workspace_id) = read_db(&ctx, move |conn| {
         linked_workspace(conn, &project_id, number, repo.as_ref())
     })
     .await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(json!({ "workspaceId": workspace_id })))
 }
@@ -355,7 +355,7 @@ pub async fn get_linked_workspace(ctx: Ctx, call: Call) -> Answer {
 /// suppressed, so the sweep does not link it again while its branch still matches.
 pub async fn unlink_from_workspace(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = super::workspace::input_string(&call, "workspaceId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         let current: Option<Option<String>> = tx
@@ -376,7 +376,7 @@ pub async fn unlink_from_workspace(ctx: Ctx, call: Call) -> Answer {
     .await;
     match written {
         Some(()) => Answer::Value(Output::json(json!({ "ok": true }))),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -444,7 +444,7 @@ fn check_runs(stored: &str) -> Option<Vec<Value>> {
 /// `git.getPullRequest`: the pull request the runtime last stored for this workspace.
 pub async fn get_pull_request(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = super::workspace::input_string(&call, "workspaceId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let columns = "pr_number, url, title, state, is_draft, review_decision, head_branch, updated_at, repo_owner, repo_name, checks_json";
     let found = linked(&ctx, id, columns, |r| {
@@ -477,7 +477,7 @@ pub async fn get_pull_request(ctx: Ctx, call: Call) -> Answer {
         Some(Linked::NoWorkspace) => Answer::not_found("Workspace not found", &call.path),
         Some(Linked::NoPullRequest) => Answer::Value(Output::json(Value::Null)),
         Some(Linked::Found(Some(Ok(found)))) => Answer::Value(Output::json(found)),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -497,7 +497,7 @@ pub async fn get_check_job_logs(ctx: Ctx, call: Call) -> Answer {
         super::workspace::input_string(&call, "workspaceId"),
         super::workspace::input_string(&call, "detailsUrl"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let found = linked(&ctx, id, "repo_owner, repo_name", |r| {
         Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
@@ -508,7 +508,7 @@ pub async fn get_check_job_logs(ctx: Ctx, call: Call) -> Answer {
         Some(Linked::NoWorkspace | Linked::NoPullRequest) => {
             return Answer::not_found("Workspace has no associated pull request", &call.path);
         }
-        None => return Answer::Original,
+        None => return Answer::Refused,
     };
     let Some(job) = job_id(&details_url) else {
         let message = "Check is not a GitHub Actions job with downloadable logs";
@@ -520,11 +520,11 @@ pub async fn get_check_job_logs(ctx: Ctx, call: Call) -> Answer {
         .ok()
         .filter(|job| *job <= MAX_SAFE.unsigned_abs())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match super::github::job_logs(&ctx, &owner, &repo, job).await {
         Some(logs) => Answer::Value(Output::json(json!({ "logs": logs }))),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 

@@ -312,8 +312,8 @@ fn search_items(chunk: &[&Target], stdout: &[u8]) -> Option<(Vec<Issue>, i64)> {
     Some((rows, total))
 }
 
-/// The page, or the original's refusal of a project that does not resolve (with
-/// `ORGANON_NEXT_HOST_REST_2=1`); `None` for the original to answer.
+/// The page, or the refusal of a project that does not resolve, worded as Node's; `None` to
+/// refuse.
 async fn answer(ctx: Ctx, call: Call) -> Option<Result<Value, Answer>> {
     let input = super::input::object(&call)?;
     let search = search(&input)?;
@@ -323,7 +323,7 @@ async fn answer(ctx: Ctx, call: Call) -> Option<Result<Value, Answer>> {
     }
     let targets = match resolved_targets(&ctx, &search).await? {
         Ok(targets) if !targets.is_empty() => targets,
-        Err(failure) if ctx.next_host_rest_2 => return Some(Err(failure.answer(&call.path))),
+        Err(failure) => return Some(Err(failure.answer(&call.path))),
         _ => return None,
     };
     let page = search.page;
@@ -481,7 +481,7 @@ pub async fn search_pull_requests(ctx: Ctx, call: Call) -> Answer {
     match answer(ctx, call).await {
         Some(Ok(value)) => Answer::Value(Output::json(value)),
         Some(Err(refused)) => refused,
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -514,7 +514,7 @@ mod tests {
     fn refusal(answer: Answer) -> Value {
         match answer {
             Answer::Error(shape, meta) => json!({ "shape": shape, "meta": meta }),
-            Answer::Original => json!("original"),
+            Answer::Refused => json!("original"),
             Answer::Value(_) => panic!("answered"),
         }
     }
@@ -531,7 +531,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_project_that_does_not_resolve_is_refused_as_the_original_refuses_it() {
+    async fn a_project_that_does_not_resolve_is_refused_as_the_original_words_it() {
         let folders = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
         let plain = folders.path().join("plain");
         let repo = folders.path().join("repo");
@@ -572,15 +572,7 @@ mod tests {
             ("blocked", blocked_path.as_str()),
             ("deleted", deleted.as_str()),
         ];
-        let flag = [("ORGANON_NEXT_HOST_REST_2", "1")];
-
-        let (_off_dir, off) = projects_db(&projects, &[]);
-        assert_eq!(
-            refusal(search_pull_requests(off, ask("plain", None)).await),
-            json!("original")
-        );
-
-        let (_dir, on) = projects_db(&projects, &flag);
+        let (_dir, on) = projects_db(&projects, &[]);
         let refused = |answer| {
             let r = refusal(answer);
             (
@@ -682,7 +674,7 @@ mod tests {
         };
         assert!(matches!(
             super::super::issue_search::search_github_issues(on.clone(), issues).await,
-            Answer::Original
+            Answer::Refused
         ));
         let empty = refusal(search_pull_requests(on, ask("empty", None)).await);
         assert_eq!(

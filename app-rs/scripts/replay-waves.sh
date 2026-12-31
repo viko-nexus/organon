@@ -20,7 +20,7 @@ for port in 48941 48942 48943; do
 done
 "$R/scripts/prepare-recording.sh" "$S" > "$S/recording.env" || exit 1
 source "$S/recording.env"
-export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
+export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5
 # Both hosts call a fake GitHub API (Octokit's address is test-only configurable) with the
 # fixture token, which comes before any stored credential.
 python3 -I "$R/scripts/fake-github-api.py" 48943 "$R/cases/github-api.json" > "$S/fake-github.log" 2>&1 &
@@ -62,7 +62,7 @@ cd "$R"
 failed=0
 for w in ${WAVES:-$(ls cases/*.calls.jsonl | sed 's|cases/||; s|\.calls\.jsonl||')}; do
   fx=(); [ -f "cases/$w.effects.json" ] && fx=(--effects "cases/$w.effects.json")
-  if ! "$BIN" record --calls "cases/$w.calls.jsonl" --out "cases/$w.cases.jsonl" ${fx[@]+"${fx[@]}"} > "$S/$w.record.log" 2>&1; then
+  if ! ORGANON_NEXT_TARGET=http://127.0.0.1:48941 "$BIN" record --calls "cases/$w.calls.jsonl" --out "cases/$w.cases.jsonl" ${fx[@]+"${fx[@]}"} > "$S/$w.record.log" 2>&1; then
     echo "$w | record failed: $(tail -1 "$S/$w.record.log")"; failed=1; continue
   fi
   for side in original:48941 front-door:48942; do

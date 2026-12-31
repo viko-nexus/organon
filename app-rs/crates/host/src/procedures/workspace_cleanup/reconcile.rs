@@ -3,7 +3,7 @@
 //! archived row whose worktree is still on disk. The delete resumes with best-effort teardown and
 //! never with force: uncommitted files block it and un-archive the row. A folder that may not be
 //! that worktree any more (made after the delete, on another branch, or unreadable) is left
-//! alone. Behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`.
+//! alone.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -168,7 +168,7 @@ async fn resume_interrupted(ctx: &Ctx) -> Option<usize> {
                 "[archived-workspace-reconcile] failed to finish interrupted delete of {id} at {path}: {}",
                 shape["message"]
             ),
-            Answer::Original => eprintln!(
+            Answer::Refused => eprintln!(
                 "[archived-workspace-reconcile] interrupted delete of {id} at {path} not resumed: this host cannot run it"
             ),
         }
@@ -176,11 +176,9 @@ async fn resume_interrupted(ctx: &Ctx) -> Option<usize> {
     Some(resumed)
 }
 
-/// Once, after the original answers, as host-service does at startup. Runs only while this host
-/// answers `workspaceCleanup.destroy`; the original must not reconcile then (6-4e-3d). Until
-/// then both may run: the shared delete guard lets only one delete a workspace at a time.
+/// Once, after the database is migrated, as host-service did at startup (6-4e-3d).
 pub(crate) async fn run(ctx: Ctx) {
-    if ctx.bridge.is_none() || !ctx.next_workspace_cleanup || ctx.db_path.is_none() {
+    if ctx.bridge.is_none() || ctx.db_path.is_none() {
         return;
     }
     ctx.database_ready().await;

@@ -1,11 +1,9 @@
-//! 6-5b, `ORGANON_NEXT_HOST_REST=1`: `git.getStatus` answers the refusals it gave back to the
-//! original, with the original's errors. Without the flag they still go there.
+//! 6-5b: `git.getStatus` answers the refusals it gave back to the original, with the original's
+//! errors.
 
 use std::path::Path;
 
 use axum::Router;
-use axum::http::StatusCode;
-use axum::routing::any;
 use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
 use organon_next_host::trpc::{Outcome, decode_stream};
@@ -19,9 +17,8 @@ async fn spawn(app: Router) -> String {
     addr.to_string()
 }
 
-/// A front door on a new database with a plain folder, gone and odd worktrees,
-/// before an original that fails every call it gets.
-async fn front_door(folder: &Path, rest: bool) -> String {
+/// A host on a new database with a plain folder, gone and odd worktrees.
+async fn front_door(folder: &Path) -> String {
     let db = folder.join("host.db");
     let migrations =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
@@ -46,18 +43,9 @@ async fn front_door(folder: &Path, rest: bool) -> String {
         )
         .expect("workspace");
     }
-    let original = Router::new().route(
-        "/trpc/{*paths}",
-        any(|| async { StatusCode::INTERNAL_SERVER_ERROR }),
-    );
-    let upstream = spawn(original).await;
     let db = db.to_string_lossy().into_owned();
-    let ctx = Ctx::from_env(|name| match name {
-        "HOST_DB_PATH" => Some(db.clone()),
-        "ORGANON_NEXT_HOST_REST" => rest.then(|| "1".to_owned()),
-        _ => None,
-    });
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let ctx = Ctx::from_env(|name| (name == "HOST_DB_PATH").then(|| db.clone()));
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     spawn(router(door)).await
 }
 
@@ -96,7 +84,7 @@ fn zod(issues: &str) -> String {
 #[tokio::test]
 async fn refusals_are_answered_as_the_original_words_them() {
     let folder = tempfile::tempdir().expect("folder");
-    let addr = front_door(folder.path(), true).await;
+    let addr = front_door(folder.path()).await;
     let ask = |id: &str| json!({ "json": { "workspaceId": id } });
     let not_found = ("NOT_FOUND".to_owned(), "Workspace not found".to_owned());
     assert_eq!(refusal(&addr, ask("no-such")).await, not_found);
@@ -134,10 +122,14 @@ async fn refusals_are_answered_as_the_original_words_them() {
         "{}",
         answer.1
     );
-    // A worktree that is a file is git's to fail on, in the original.
-    let (code, message) = refusal(&addr, ask("file")).await;
-    assert_eq!(code, "INTERNAL_SERVER_ERROR");
-    assert!(message.contains("original host-service"), "{message}");
+    // A worktree that is a file is git's to fail on, which this host does not model.
+    assert_eq!(
+        refusal(&addr, ask("file")).await,
+        (
+            "BAD_REQUEST".into(),
+            "This host does not answer git.getStatus with this input".into()
+        )
+    );
 
     let type_issue = |path: &str, received: &str| {
         format!(
@@ -175,21 +167,5 @@ async fn refusals_are_answered_as_the_original_words_them() {
     ] {
         let input = json!({ "json": input });
         assert_eq!(refusal(&addr, input).await, bad(zod(&issues)));
-    }
-}
-
-#[tokio::test]
-async fn without_the_flag_the_refusals_still_go_to_the_original() {
-    let folder = tempfile::tempdir().expect("folder");
-    let addr = front_door(folder.path(), false).await;
-    for input in [
-        json!({ "workspaceId": "plain" }),
-        json!({ "workspaceId": "no-such" }),
-        json!({ "workspaceId": "gone" }),
-        json!({}),
-    ] {
-        let (code, message) = refusal(&addr, json!({ "json": input })).await;
-        assert_eq!(code, "INTERNAL_SERVER_ERROR");
-        assert!(message.contains("original host-service"), "{message}");
     }
 }

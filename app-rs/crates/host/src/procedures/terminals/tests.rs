@@ -127,8 +127,7 @@ async fn without_the_layer_every_terminal_call_is_the_originals() {
 #[tokio::test]
 async fn calls_wait_for_a_starting_layer() {
     let mut ctx = Ctx::from_env(|_| None);
-    let bridge =
-        crate::bridge::Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+    let (bridge, _) = crate::bridge::testing::recording();
     ctx.bridge = Some(bridge.clone());
     assert!(lookup("terminal.list", &ctx).is_none());
     bridge.expect_terminals(true);
@@ -161,7 +160,7 @@ async fn host() -> Host {
     host_with(daemon_script(), None).await
 }
 
-async fn host_with(script: PathBuf, bridge: Option<&str>) -> Host {
+async fn host_with(script: PathBuf, bridge: Option<crate::bridge::Bridge>) -> Host {
     let dir = tempfile::tempdir().unwrap();
     // The daemon's socket path must stay short.
     let tmp = tempfile::Builder::new()
@@ -202,8 +201,7 @@ async fn host_with(script: PathBuf, bridge: Option<&str>) -> Host {
         development: false,
         plain_shell: true,
         host_trustd: Some(false),
-        bridge: bridge
-            .map(|url| crate::bridge::Bridge::new(url, "s".into(), reqwest::Client::new())),
+        bridge,
     })
     .unwrap();
     layer.start();
@@ -213,8 +211,7 @@ async fn host_with(script: PathBuf, bridge: Option<&str>) -> Host {
         "HOME" => Some(home_text.clone()),
         _ => None,
     });
-    let bridge =
-        crate::bridge::Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new());
+    let (bridge, _) = crate::bridge::testing::recording();
     bridge.hand_terminals_to(&layer);
     ctx.bridge = Some(bridge);
     Host {
@@ -236,7 +233,7 @@ impl Host {
             Answer::Value(Output::Value { json, .. }) => Ok(json),
             Answer::Value(Output::Undefined) => Ok(Value::Null),
             Answer::Error(shape, _) => Err(shape),
-            Answer::Original => panic!("{path} went to the original"),
+            Answer::Refused => panic!("{path} went to the original"),
         }
     }
 
@@ -406,11 +403,11 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
     h.layer.stop().await;
 }
 
-/// Without a daemon: a recorded hook reaches the original's bus, the copy of the bindings first.
+/// Without a daemon: a recorded hook reaches the bus, the copy of the bindings first.
 #[tokio::test]
-async fn a_hook_sends_the_bindings_then_the_lifecycle_to_the_original() {
-    let (url, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
-    let h = host_with(PathBuf::from("/nonexistent/main.ts"), Some(&url)).await;
+async fn a_hook_sends_the_bindings_then_the_lifecycle() {
+    let (bridge, seen) = crate::bridge::testing::recording();
+    let h = host_with(PathBuf::from("/nonexistent/main.ts"), Some(bridge)).await;
     crate::db::open_read_write(&h._dir.path().join("host.db"))
         .unwrap()
         .execute(
@@ -547,10 +544,10 @@ async fn the_local_api_answers_what_host_service_functions_return() {
     h.layer.stop().await;
 }
 
-/// `ORGANON_NEXT_SESSION_ACCOUNT=1` (7-11c): the hook's account comes from this host, and a case
-/// it does not model, or the flag off, still asks the original.
+/// The hook's account comes from this host (7-11c); a case it does not model, or no home, asks
+/// the layer, which has none.
 #[tokio::test]
-async fn the_hook_captures_a_session_account_here_behind_its_flag() {
+async fn the_hook_captures_a_session_account_here() {
     use crate::terminal_agents::hook::Effects;
     struct Original;
     impl Effects for Original {

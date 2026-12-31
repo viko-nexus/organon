@@ -64,17 +64,17 @@ pub async fn get_repo_contributors(ctx: Ctx, call: Call) -> Answer {
             .and_then(Value::as_str)
             .map(str::to_owned)
     }) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(Some((path, remote))) = super::pull_requests::live_project(&ctx, project_id).await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if path.is_empty() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Ok(Some(repo)) = super::pull_requests::github_repo(&path, remote.as_deref()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let key = format!("{}/{}", repo.owner.to_lowercase(), repo.name.to_lowercase());
     if let Some((at, list)) = LISTS.lock().unwrap().get(&key)
@@ -86,14 +86,14 @@ pub async fn get_repo_contributors(ctx: Ctx, call: Call) -> Answer {
     let endpoint = format!("repos/{}/{}/contributors", repo.owner, repo.name);
     let args = ["api", &endpoint, "-X", "GET", "-f", "per_page=100"];
     let Gh::Exited(out) = gh(&args, &crate::git_env::tool_env().await).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !out.status.success() || out.stdout.len() > GH_MAX_OUTPUT || out.stderr.len() > GH_MAX_OUTPUT
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(list) = contributors(&out.stdout) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     LISTS.lock().unwrap().insert(key, (started, list.clone()));
     Answer::Value(Output::json(list))

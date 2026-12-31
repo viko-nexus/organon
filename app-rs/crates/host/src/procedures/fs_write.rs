@@ -247,7 +247,7 @@ async fn prepare(ctx: &Ctx, call: &Call) -> Option<(String, serde_json::Map<Stri
 }
 
 fn answer(found: Option<Value>) -> Answer {
-    found.map_or(Answer::Original, |v| Answer::Value(Output::json(v)))
+    found.map_or(Answer::Refused, |v| Answer::Value(Output::json(v)))
 }
 
 // ── writeFile ────────────────────────────────────────────────────────
@@ -373,11 +373,11 @@ fn write_file_at(
 
 pub async fn write_file(ctx: Ctx, call: Call) -> Answer {
     let Some((_, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let tmpdir = ctx.tmpdir.clone();
     let (Some(path), Some(bytes)) = (string(&input, "absolutePath"), content(&input)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let options = match input.get("options") {
         None => Some((true, true)),
@@ -398,7 +398,7 @@ pub async fn write_file(ctx: Ctx, call: Call) -> Answer {
     // Both false is the original's plain error.
     let (Some((create, overwrite)), Some(if_match)) = (options.filter(|(c, w)| *c || *w), if_match)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {
@@ -421,13 +421,13 @@ pub async fn write_file(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn create_directory(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(path), Some(recursive)) = (
         string(&input, "absolutePath"),
         optional_bool(&input, "recursive"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {
@@ -467,14 +467,14 @@ fn is_leaf_name(name: &str) -> bool {
 
 pub async fn create_unique_entry(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(parent), Some(base), Some(kind)) = (
         string(&input, "parentAbsolutePath"),
         string(&input, "baseName"),
         string(&input, "kind").filter(|k| k == "directory" || k == "file"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !is_leaf_name(&base) {
         return answer(Some(json!({ "ok": false, "reason": "invalid-name" })));
@@ -538,10 +538,10 @@ fn removal_target(root: &str, path: &str) -> R<String> {
 
 pub async fn remove_empty_directory(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(path) = string(&input, "absolutePath") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {
@@ -577,12 +577,12 @@ pub async fn remove_empty_directory(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn remove_file_if_unchanged(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let tmpdir = ctx.tmpdir.clone();
     let (Some(path), Some(expected)) = (string(&input, "absolutePath"), string(&input, "revision"))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {
@@ -616,7 +616,7 @@ pub async fn remove_file_if_unchanged(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn delete_path(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `permanent` changes nothing here: host-service passes no `trashItem`, so every delete
     // is permanent (a known gap of the original, kept as it is).
@@ -624,7 +624,7 @@ pub async fn delete_path(ctx: Ctx, call: Call) -> Answer {
         string(&input, "absolutePath"),
         optional_bool(&input, "permanent"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {
@@ -683,13 +683,13 @@ fn case_only_rename(source: &str, destination: &str) -> R<bool> {
 
 pub async fn move_path(ctx: Ctx, call: Call) -> Answer {
     let Some((root, input)) = prepare(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(from), Some(to)) = (
         string(&input, "sourceAbsolutePath"),
         string(&input, "destinationAbsolutePath"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     answer(
         blocking(move || {

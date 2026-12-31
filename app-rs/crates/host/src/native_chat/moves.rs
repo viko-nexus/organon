@@ -15,7 +15,6 @@ use super::{
     profile, write,
 };
 use crate::{
-    bridge::Bridge,
     chat_journal::CreateReceipt,
     procedures::{
         Ctx,
@@ -172,8 +171,8 @@ impl Backup {
 }
 
 /// `defaultAccountAtLimit`: whether the login a new chat of this agent starts on has no usage left.
-pub(crate) async fn at_limit(bridge: &Bridge, quota: Option<&Ctx>, agent: &str) -> bool {
-    match logins(Some(bridge), quota).await {
+pub(crate) async fn at_limit(quota: Option<&Ctx>, agent: &str) -> bool {
+    match logins(quota).await {
         Ok(logins) => default_is_spent(&logins, agent),
         Err(error) => {
             eprintln!("[native-chat] usage could not be read: {error:#}");

@@ -1,5 +1,5 @@
 //! `workspaces.create` and `workspaces.createLocal` (trpc/router/workspaces/workspaces.ts) and
-//! their `Enqueued` variants, behind `ORGANON_NEXT_WORKSPACE_CREATE=1`: a new branch or a PR's
+//! their `Enqueued` variants: a new branch or a PR's
 //! branch in its own worktree, or a local workspace on the project's checkout, with the side
 //! effects in the original's order. The row and the git work are this host's; the
 //! `workspace:changed` event, the naming job, the first agents and the settle of an enqueued
@@ -463,8 +463,7 @@ pub(in crate::procedures) async fn git_env(ctx: &Ctx, repo: &str) -> Env {
     env
 }
 
-/// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once, with
-/// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13). One result per launch, in order; a launch this host does
+/// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once (7-13). One result per launch, in order; a launch this host does
 /// not start is surely not started.
 async fn launch_agents(
     ctx: &Ctx,
@@ -472,7 +471,7 @@ async fn launch_agents(
     workspace_id: &str,
     launches: &[Value],
 ) -> Vec<Value> {
-    if !(ctx.next_first_agents && super::super::agents::answers("agents.run", ctx)) {
+    if !super::super::agents::answers("agents.run", ctx) {
         return launches.iter().map(not_started_here).collect();
     }
     let ran = launches
@@ -528,7 +527,7 @@ async fn answered(
 /// without it a failure may have left an agent running.
 fn result_of(answer: Answer, not_started: bool) -> Option<Value> {
     match answer {
-        Answer::Original => None,
+        Answer::Refused => None,
         Answer::Value(output) => {
             let mut result = output.json_value();
             let fields = result.as_object_mut()?;
@@ -722,7 +721,7 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
         .as_ref()
         .map(|i| read_input(i, path == "workspaces.createLocal"))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `run` checks them again; here only to know whether a hand-back would lose a live pick.
     let here = chat_launches_here(&ctx, caller.native.as_ref());
@@ -733,7 +732,7 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
     let refuse = (!picks.is_empty()).then(|| handed_back(&picks, &input.agents, path));
     match run(ctx, input, caller, path).await {
         // The original keeps to the catalog and drops Fast mode, and it gets the body unchanged.
-        Answer::Original => refuse.unwrap_or(Answer::Original),
+        Answer::Refused => refuse.unwrap_or(Answer::Refused),
         answer => answer,
     }
 }
@@ -752,14 +751,6 @@ fn handed_back(picks: &[LivePicks], launches: &[Launch], path: &str) -> Answer {
     )
 }
 
-/// The original surely did not take the call: it was not reached, or it answered with an error.
-/// A timeout or a lost answer after the send may mean it runs the create.
-fn refused(error: &anyhow::Error) -> bool {
-    error
-        .downcast_ref::<reqwest::Error>()
-        .is_none_or(reqwest::Error::is_connect)
-}
-
 fn taken(target: &str) -> bool {
     std::fs::symlink_metadata(target).is_ok()
 }
@@ -773,13 +764,10 @@ fn path_taken(target: &str, path: &str) -> Answer {
     )
 }
 
-/// How long the original may take to take an enqueued create back: it checks and answers at once.
-const ENQUEUE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
-
 /// `createEnqueued` and `createLocalEnqueued`: the cheap checks, `{ workspaceId }` at once, then
 /// the create in the background, settled with `workspace:create-settled` over the bridge. A
-/// create this host hands back after the answer goes to the original's own enqueued call, which
-/// runs and settles it; only the prune and the base ref fetch may have run before.
+/// create this host refuses after the answer settles as failed; only the prune and the base ref
+/// fetch may have run before.
 pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let path = call.path.as_str();
     let local = path == "workspaces.createLocalEnqueued";
@@ -789,7 +777,7 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
             .map(|i| read_input(i, local)),
         ctx.bridge.clone(),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(workspace_id) = input.id.clone() else {
         return error(
@@ -807,51 +795,27 @@ pub(in crate::procedures) async fn create_enqueued(ctx: Ctx, call: Call, caller:
         if !strips.is_empty() {
             return handed_back(&strips, &input.agents, path);
         }
-        return Answer::Original;
+        return Answer::Refused;
     }
     let create = if local {
         "workspaces.createLocal"
     } else {
         "workspaces.create"
     };
-    let original = (format!("/trpc/{path}"), call.input.clone());
-    let headers: Vec<(&str, String)> = [
-        ("x-organon-user-id", caller.user_id.clone()),
-        (
-            "x-organon-client-machine-id",
-            caller.client_machine_id.clone(),
-        ),
-    ]
-    .into_iter()
-    .filter_map(|(name, value)| Some((name, value?)))
-    .collect();
+    let refused = match handed_back(&strips, &input.agents, path) {
+        _ if strips.is_empty() => crate::procedures::refusal(create).0,
+        Answer::Error(shape, _) => shape,
+        _ => unreachable!("handed_back answers an error"),
+    };
     let id = workspace_id.clone();
     tokio::spawn(async move {
         let event = match run(ctx, input, caller, create).await {
-            Answer::Original => {
-                let (route, body) = original;
-                let mut body = body.unwrap_or_else(|| json!({}));
-                if strip_live_picks(&mut body, &strips) {
-                    eprintln!(
-                        "[workspaces.createEnqueued] warn: the original runs create {id}, so its chat launches start with no live-only model, effort or Fast mode"
-                    );
-                }
-                let headers: Vec<(&str, &str)> =
-                    headers.iter().map(|(n, v)| (*n, v.as_str())).collect();
-                match bridge
-                    .call_as(&route, &body, ENQUEUE_TIMEOUT, &headers)
-                    .await
-                {
-                    Ok(_) => return,
-                    Err(e) if !refused(&e) => {
-                        eprintln!(
-                            "[workspaces.create] the original may run the enqueued create {id}, so it settles it: {e:#}"
-                        );
-                        return;
-                    }
-                    Err(e) => failed_settle(&id, &format!("{e:#}")),
-                }
-            }
+            Answer::Refused => failed_settle(
+                &id,
+                refused["message"]
+                    .as_str()
+                    .unwrap_or("The create was refused"),
+            ),
             Answer::Value(Output::Value { json, .. }) => settled(&id, &json),
             Answer::Value(Output::Undefined) => failed_settle(&id, "The create gave no answer"),
             Answer::Error(shape, _) => {
@@ -923,7 +887,7 @@ fn chat_launches_here(
     ctx: &Ctx,
     native: Option<&Arc<crate::native_chat::NativeChat>>,
 ) -> Option<Arc<crate::native_chat::NativeChat>> {
-    let on = ctx.next_first_agents && super::super::agents::answers("agents.run", ctx);
+    let on = super::super::agents::answers("agents.run", ctx);
     native.filter(|_| on).cloned()
 }
 
@@ -997,7 +961,7 @@ async fn check_launches(
         Some(Err(Refused::NotFound(m))) => Err(error("NOT_FOUND", &m, path)),
         Some(Err(Refused::BadRequest(m))) => Err(error("BAD_REQUEST", &m, path)),
         Some(Err(Refused::Internal(m))) => Err(internal(m, path)),
-        None | Some(Err(Refused::Original)) => Err(Answer::Original),
+        None | Some(Err(Refused::Original)) => Err(Answer::Refused),
     }
 }
 
@@ -1042,30 +1006,6 @@ fn refusal(
     Some(format!(
         "{what} cannot start this chat yet. Instead, pick a model and effort from the list and turn Fast mode off."
     ))
-}
-
-/// Takes the live `picks` out of a create's tRPC body for the original, which keeps to the
-/// catalog. Whether anything was taken.
-fn strip_live_picks(body: &mut Value, picks: &[LivePicks]) -> bool {
-    // `get_mut`, as indexing a missing key would add it as null.
-    let agents = body.get_mut("json").and_then(|json| json.get_mut("agents"));
-    let Some(agents) = agents.and_then(Value::as_array_mut) else {
-        return false;
-    };
-    let mut taken = false;
-    for picks in picks {
-        let Some(launch) = agents.get_mut(picks.launch).and_then(Value::as_object_mut) else {
-            continue;
-        };
-        for (key, live) in [
-            ("model", picks.model),
-            ("effort", picks.effort),
-            ("fast", picks.fast),
-        ] {
-            taken |= live && launch.remove(key).is_some();
-        }
-    }
-    taken
 }
 
 /// The options a chat launch's agent last reported live on its default login; `None` for a
@@ -1160,7 +1100,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         ctx.app_home(),
         ctx.organization_id.as_ref(),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let _held = match &input.id {
         Some(id) => Some(lock(format!("workspace-id:{id}")).await),
@@ -1173,15 +1113,15 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         return answer;
     }
     let Some(project) = local_project(&ctx, &input).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let repo = project.repo.clone();
 
     // A folder without git is a local workspace on the folder (D-77).
     if !input.local {
         match super::super::project_create::toplevel(&repo).await {
-            Err(()) => return Answer::Original,
-            Ok(None) if input.pr.is_some() => return Answer::Original,
+            Err(()) => return Answer::Refused,
+            Ok(None) if input.pr.is_some() => return Answer::Refused,
             Ok(None) => {
                 input.local = true;
                 input.branch = None;
@@ -1195,7 +1135,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         && let Some(id) = input.id.clone()
     {
         let Some(existing) = read_db(&ctx, move |c| find_workspace(c, &id)).await else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         if let Some(row) = existing {
             let text = |key: &str| row.get(key).and_then(Value::as_str).map(str::to_owned);
@@ -1236,7 +1176,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
             .as_ref()
             .is_some_and(|a| a.chars().count() > BRIDGE_ID_MAX)
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
 
     // `localProject.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx)`: with no settings row the
@@ -1247,7 +1187,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
             Some(Some(dir)) => dir,
             Some(None) => {
                 let Some(home) = ctx.home.clone() else {
-                    return Answer::Original;
+                    return Answer::Refused;
                 };
                 // A value that does not normalize is no legacy setting, as there.
                 let legacy = super::super::settings::normalize_worktree_base_dir(
@@ -1258,16 +1198,16 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
                 .flatten();
                 match write_db(&ctx, move |tx| seed_host_worktree_base_dir(tx, legacy)).await {
                     Some(dir) => dir,
-                    None => return Answer::Original,
+                    None => return Answer::Refused,
                 }
             }
-            None => return Answer::Original,
+            None => return Answer::Refused,
         },
     };
     let Some(sparse) = super::super::project::sparse_checkout_paths(
         project.sparse.clone().map(Value::String).as_ref(),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (folder_id, folder_name) = (project.id.clone(), project.name.clone());
     let Some(folder) = read_db(&ctx, move |c| {
@@ -1275,10 +1215,10 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     })
     .await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(new_id) = input.id.clone().or_else(js::random_uuid) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     // Terminals run in this host's terminal layer; a setup config it reads another way is the
@@ -1288,7 +1228,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     let setup_found = if run_setup {
         match initial_command(&repo, None, &project.id, &app_home) {
             Ok(found) => found.is_some(),
-            Err(()) => return Answer::Original,
+            Err(()) => return Answer::Refused,
         }
     } else {
         false
@@ -1297,17 +1237,17 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     let chain = match sole {
         Some(sole) if run_setup && input.wait_for_setup && !sole.chat => {
             let Some(layer) = &layer else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             match chain_command(&ctx, layer, &new_id, sole).await {
                 Ok(chain) => chain,
-                Err(()) => return Answer::Original,
+                Err(()) => return Answer::Refused,
             }
         }
         _ => None,
     };
     if (input.command.is_some() || setup_found) && layer.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
 
     let landed = if input.local {
@@ -1325,7 +1265,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         } else {
             match prefix_settings(&ctx, &project).await {
                 Some(prefix) => Some(prefix),
-                None => return Answer::Original,
+                None => return Answer::Refused,
             }
         };
         let new = NewWorktree {
@@ -1355,7 +1295,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         worktree,
     } = landed;
     let Some(workspace_id) = row.get("id").and_then(Value::as_str).map(str::to_owned) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     if !exists && want_ai {
@@ -1520,7 +1460,7 @@ async fn create_local(
     if let Some(id) = input.id.clone() {
         let existing = read_db(ctx, move |c| find_workspace(c, &id))
             .await
-            .ok_or(Answer::Original)?;
+            .ok_or(Answer::Refused)?;
         if let Some(row) = existing {
             let text = |key: &str| row.get(key).and_then(Value::as_str);
             if text("projectId") != Some(input.project_id.as_str())
@@ -1544,7 +1484,7 @@ async fn create_local(
     let unchanged = || async move {
         let id = project.id.clone();
         match read_db(ctx, move |c| read_project(c, &id)).await {
-            None => Err(Answer::Original),
+            None => Err(Answer::Refused),
             Some(None) => Err(error("NOT_FOUND", "Project no longer exists.", path)),
             Some(Some(now)) if now.repo != project.repo => Err(error(
                 "CONFLICT",
@@ -1556,7 +1496,7 @@ async fn create_local(
     };
     unchanged().await?;
     let branch = match super::super::project_create::toplevel(&project.repo).await {
-        Err(()) => return Err(Answer::Original),
+        Err(()) => return Err(Answer::Refused),
         Ok(None) => None,
         Ok(Some(_)) => match super::super::project_create::current_branch(&project.repo).await {
             Some(branch) => Some(branch),
@@ -1576,7 +1516,7 @@ async fn create_local(
             let id = project.id.clone();
             read_db(ctx, move |c| next_local_name(c, &id))
                 .await
-                .ok_or(Answer::Original)?
+                .ok_or(Answer::Refused)?
         }
     };
     let row = insert(
@@ -1700,7 +1640,7 @@ impl NewWorktree<'_> {
             workspace_on_branch(c, &project_id, &on_branch, &repo_path)
         })
         .await
-        .ok_or(Answer::Original)?;
+        .ok_or(Answer::Refused)?;
         if let Some(row) = existing {
             return Ok(Landed {
                 row,
@@ -1714,11 +1654,11 @@ impl NewWorktree<'_> {
             .await
             .is_some()
         {
-            return Err(Answer::Original);
+            return Err(Answer::Refused);
         }
         let target =
             match safe_resolve_worktree_path(self.folder, &branch, self.base_dir, self.app_home) {
-                None => return Err(Answer::Original),
+                None => return Err(Answer::Refused),
                 Some(Err(m)) => return Err(error("BAD_REQUEST", &m, path)),
                 Some(Ok(target)) => target,
             };
@@ -1729,15 +1669,15 @@ impl NewWorktree<'_> {
             app_home: self.app_home.to_owned(),
         };
         if !is_inside_project_worktrees_root(&target, &root) {
-            return Err(Answer::Original);
+            return Err(Answer::Refused);
         }
         let created =
             match worktree::add_branch_worktree(&env, repo, &plan, &target, self.sparse).await {
                 Ok(created) => created,
-                Err(AddFailure::HandBack) => return Err(Answer::Original),
+                Err(AddFailure::HandBack) => return Err(Answer::Refused),
                 // Claimed by a worktree the check missed: the original adopts it.
                 Err(AddFailure::Git(e)) if worktree::is_branch_in_use_by_worktree_error(&e) => {
-                    return Err(Answer::Original);
+                    return Err(Answer::Refused);
                 }
                 Err(AddFailure::Git(e)) => return Err(error("CONFLICT", &e, path)),
             };
@@ -1798,16 +1738,16 @@ impl NewWorktree<'_> {
     async fn run_pr(&self, env: &Env, number: u64) -> Result<Landed, Answer> {
         let (input, repo, path) = (self.input, self.project.repo.as_str(), self.path);
         let _held = lock(format!("pr:{}:{number}", self.project.id)).await;
-        let gh_env = gh_env().await.ok_or(Answer::Original)?;
+        let gh_env = gh_env().await.ok_or(Answer::Refused)?;
         let meta = pr::view(&gh_env, repo, number)
             .await
-            .ok_or(Answer::Original)?;
+            .ok_or(Answer::Refused)?;
         // A fork's PR is fetched into a remote of its own.
         if meta.is_cross_repository || js::trim(&meta.head_ref_name) != meta.head_ref_name {
-            return Err(Answer::Original);
+            return Err(Answer::Refused);
         }
         let branch = derive_pr_local_branch_name(Some(meta.number), &meta.head_ref_name, "", false)
-            .map_err(|_| Answer::Original)?;
+            .map_err(|_| Answer::Refused)?;
 
         let (project_id, on_branch, repo_path) =
             (self.project.id.clone(), branch.clone(), repo.to_owned());
@@ -1815,7 +1755,7 @@ impl NewWorktree<'_> {
             workspace_on_branch(c, &project_id, &on_branch, &repo_path)
         })
         .await
-        .ok_or(Answer::Original)?;
+        .ok_or(Answer::Refused)?;
         if let Some(row) = existing {
             return Ok(Landed {
                 row,
@@ -1833,7 +1773,7 @@ impl NewWorktree<'_> {
             .await
             .is_some()
         {
-            return Err(Answer::Original);
+            return Err(Answer::Refused);
         }
         if let Some(oid) = local.as_deref().filter(|_| !adopt) {
             let message = format!(
@@ -1845,7 +1785,7 @@ impl NewWorktree<'_> {
         }
         let target =
             match safe_resolve_worktree_path(self.folder, &branch, self.base_dir, self.app_home) {
-                None => return Err(Answer::Original),
+                None => return Err(Answer::Refused),
                 Some(Err(m)) => return Err(error("BAD_REQUEST", &m, path)),
                 Some(Ok(target)) => target,
             };
@@ -1856,7 +1796,7 @@ impl NewWorktree<'_> {
             app_home: self.app_home.to_owned(),
         };
         if !is_inside_project_worktrees_root(&target, &root) {
-            return Err(Answer::Original);
+            return Err(Answer::Refused);
         }
         // Not handed back: the original's PR rollback would remove what is there.
         if taken(&target) {
@@ -1889,7 +1829,7 @@ impl NewWorktree<'_> {
                     take_back_branch(env, repo, &branch, head, created_branch).await;
                     return Err(match failure {
                         AddFailure::HandBack if taken(&target) => path_taken(&target, path),
-                        AddFailure::HandBack => Answer::Original,
+                        AddFailure::HandBack => Answer::Refused,
                         AddFailure::Git(e) => error("CONFLICT", &e, path),
                     });
                 }
@@ -1956,8 +1896,10 @@ async fn take_back_branch(env: &Env, repo: &str, branch: &str, head: &str, made:
     }
 }
 
+mod adopt;
 mod session;
 
+pub(in crate::procedures) use adopt::adopt;
 pub(in crate::procedures) use session::create_session;
 
 #[cfg(test)]

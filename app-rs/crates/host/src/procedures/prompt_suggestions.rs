@@ -1,4 +1,4 @@
-//! `promptSuggestions.next` (trpc/router/prompt-suggestions), behind `ORGANON_NEXT_HOST_REST=1`
+//! `promptSuggestions.next` (trpc/router/prompt-suggestions)
 //! (6-5e): a chat's likely next prompt, from its agent's CLI run once with its tools off or
 //! read-only, on the memory review's one-shot runner.
 
@@ -157,7 +157,7 @@ async fn next_with(
     shell: impl Future<Output = crate::git_env::Env>,
 ) -> Answer {
     let Some(input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `resolveHostAgentConfig`: an agent config's own id, else the preset itself.
     let agent = input.agent.clone();
@@ -172,16 +172,16 @@ async fn next_with(
     })
     .await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let args = review::one_shot(&preset);
     // Presets with a safe one-shot flag this host has no runner for.
     if args.is_none() && matches!(preset.as_str(), "gemini" | "pi" | "mastracode") {
-        return Answer::Original;
+        return Answer::Refused;
     }
     // A NUL cannot go in an argument: the original's spawn throws on it.
     if input.user_message.contains('\0') || input.agent_message.contains('\0') {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(args) = args else {
         return answer(None);
@@ -538,7 +538,7 @@ mod tests {
         let _one_at_a_time = SLOTS.lock().await;
         let scratch = Scratch::new()?;
         let ctx = host(&scratch)?;
-        let original = |answer: Answer| matches!(answer, Answer::Original);
+        let original = |answer: Answer| matches!(answer, Answer::Refused);
         let me = Caller::default;
         assert!(original(
             ask(&ctx, &scratch, me(), exchange("work-gemini", "x")).await

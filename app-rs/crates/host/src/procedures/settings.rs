@@ -131,7 +131,7 @@ async fn upsert(ctx: &Ctx, columns: &'static [&'static str], values: Vec<Value>)
     .await;
     match written {
         Some(_) => success(),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -153,7 +153,7 @@ pub async fn branch_prefix_get(ctx: Ctx) -> Answer {
     // One read, as the original's: a write between two reads would mix two rows.
     let names = &["branch_prefix_mode", "branch_prefix_custom"];
     let Some(row) = columns(&ctx, names, true).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut values = row.unwrap_or_default().into_iter();
     let mode = values
@@ -206,10 +206,10 @@ pub async fn branch_prefix_git_info(ctx: Ctx) -> Answer {
         .clone()
         .filter(|h| std::path::Path::new(h).is_dir())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(env) = crate::git_env::shell_env().await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let login = async {
         match super::issues::gh(&["api", "user", "--jq", ".login"], &env).await {
@@ -232,7 +232,7 @@ pub async fn branch_prefix_git_info(ctx: Ctx) -> Answer {
     ];
     let read = async { tokio::join!(login, super::project_create::run(&home, &args)) };
     let Ok((login, config)) = tokio::time::timeout(WORKER_TASK_TIMEOUT, read).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let author = config
         .ok()
@@ -242,16 +242,16 @@ pub async fn branch_prefix_git_info(ctx: Ctx) -> Answer {
 
 pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mode = match input.get("mode") {
         Some(Value::String(m)) if BRANCH_PREFIX_MODES.contains(&m.as_str()) => m.clone(),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let custom = match input.get("customPrefix") {
         None | Some(Value::Null) => Value::Null,
         Some(Value::String(s)) => json!(s),
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     upsert(
         &ctx,
@@ -266,12 +266,12 @@ pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
 /// Both hosts' memory reviews read this host-wide preference.
 pub async fn memory_auto_update(ctx: Ctx, call: Call, write: bool) -> Answer {
     let Some(home) = ctx.app_home() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = std::path::Path::new(&home).join("memory/auto-update");
     let selected = if write {
         let Some(enabled) = input(&call).and_then(|input| input.get("enabled")?.as_bool()) else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         Some(enabled)
     } else {
@@ -323,7 +323,7 @@ fn memory_auto_update_defaults_off_and_only_changes_the_preference() -> std::io:
 
 pub async fn chat_retention_get(ctx: Ctx) -> Answer {
     let Some(days) = column(&ctx, "chat_retention_days", false).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let days = days
         .filter(|d| !d.is_null())
@@ -333,7 +333,7 @@ pub async fn chat_retention_get(ctx: Ctx) -> Answer {
 
 pub async fn chat_retention_set(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `z.number().int()` and one of the choices. `-0` is left to the original: it binds a
     // JavaScript `-0`, which this does not reproduce.
@@ -343,7 +343,7 @@ pub async fn chat_retention_set(ctx: Ctx, call: Call) -> Answer {
         .filter(|d| d.fract() == 0.0 && !(*d == 0.0 && d.is_sign_negative()))
         .and_then(|d| CHAT_RETENTION_CHOICES.into_iter().find(|c| *c as f64 == d));
     let Some(days) = days else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     upsert(&ctx, &["chat_retention_days"], vec![json!(days)]).await
 }
@@ -352,14 +352,14 @@ pub async fn chat_retention_set(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn claude_instructions_get(ctx: Ctx) -> Answer {
     let Some(stored) = column(&ctx, "claude_instructions", false).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let stored = stored.filter(|t| !t.is_null());
     let text = match &stored {
         None => DEFAULT_CLAUDE_INSTRUCTIONS,
         Some(Value::String(text)) => js::trim(text),
         // `.trim()` on a number throws there.
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     answer(json!({
         "text": text,
@@ -370,13 +370,13 @@ pub async fn claude_instructions_get(ctx: Ctx) -> Answer {
 
 pub async fn claude_instructions_set(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(Value::String(text)) = input.get("text") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if text.chars().count() > CLAUDE_INSTRUCTIONS_MAX {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let text = js::trim(text).to_owned();
     upsert(&ctx, &["claude_instructions"], vec![json!(text)]).await
@@ -423,22 +423,22 @@ fn worktree_location(ctx: &Ctx, base_dir: Value) -> Option<Value> {
 pub async fn worktree_location_get(ctx: Ctx) -> Answer {
     // No row: the original inserts one, from a legacy setting it reads from its environment.
     let Some(Some(base_dir)) = column(&ctx, "worktree_base_dir", false).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
-    worktree_location(&ctx, base_dir).map_or(Answer::Original, answer)
+    worktree_location(&ctx, base_dir).map_or(Answer::Refused, answer)
 }
 
 pub async fn worktree_location_set(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = match input.get("path") {
         Some(Value::Null) => None,
         Some(Value::String(path)) => Some(path.as_str()),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let Some(home) = ctx.home.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let base_dir = match normalize_worktree_base_dir(path, &home) {
         Ok(dir) => dir.map_or(Value::Null, Value::String),
@@ -448,7 +448,7 @@ pub async fn worktree_location_set(ctx: Ctx, call: Call) -> Answer {
         }
     };
     let Some(out) = worktree_location(&ctx, base_dir.clone()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match upsert(&ctx, &["worktree_base_dir"], vec![base_dir]).await {
         Answer::Value(_) => answer(out),
@@ -482,10 +482,7 @@ mod tests {
     async fn git_info_without_a_home_folder_goes_to_the_original() {
         let mut ctx = super::super::tests::ctx(&[]);
         ctx.home = Some("/nonexistent/organon-home".into());
-        assert!(matches!(
-            branch_prefix_git_info(ctx).await,
-            Answer::Original
-        ));
+        assert!(matches!(branch_prefix_git_info(ctx).await, Answer::Refused));
     }
 
     #[test]

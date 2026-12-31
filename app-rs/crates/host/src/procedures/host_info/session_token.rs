@@ -88,16 +88,7 @@ fn inspect(file: &Path, machine_id: fn() -> &'static str) -> Inspected {
     }
 }
 
-/// One read of the token file that leaves an unusable one to the original.
-pub(super) fn read(file: &Path, machine_id: fn() -> &'static str) -> Stored {
-    match inspect(file, machine_id) {
-        Inspected::Missing => Stored::Missing,
-        Inspected::Valid(token) => Stored::Token(token),
-        Inspected::Invalid(_) | Inspected::Failed | Inspected::Undecided => Stored::Original,
-    }
-}
-
-/// `loadToken` (`ORGANON_NEXT_AUTH_QUARANTINE=1`): an unusable file is renamed to
+/// `loadToken`: an unusable file is renamed to
 /// `<file>.corrupt-<ms>-<uuid>` and, as after any failure, there is no stored token, so the host
 /// mints from its boot `AUTH_TOKEN`. What only the original can tell goes to it, unmoved.
 // Like `loadToken`, this takes no auth lock: a `saveToken` that writes a new file between this
@@ -127,7 +118,7 @@ pub(super) fn load(file: &Path, machine_id: fn() -> &'static str) -> Stored {
     }
 }
 
-/// [`load`] where no original is left to ask (`ORGANON_NEXT_AUTH_UNDECIDED=1`, 7-8b): what only
+/// [`load`] where no original is left to ask (7-8b): what only
 /// it could tell counts as no stored token, as after a failed read. The file stays in place; the
 /// host mints with its boot token, and the desktop's own read leads to sign-in (7-16).
 pub(super) fn load_undecided_as_none(file: &Path, machine_id: fn() -> &'static str) -> Stored {
@@ -371,6 +362,15 @@ mod tests {
         assert!(matches!(loaded, Stored::Missing));
         assert!(file.exists());
         Ok(())
+    }
+
+    /// What one read of the file tells, without the repair or the quarantine of [`load`].
+    fn read(file: &Path, machine_id: fn() -> &'static str) -> Stored {
+        match inspect(file, machine_id) {
+            Inspected::Missing => Stored::Missing,
+            Inspected::Valid(token) => Stored::Token(token),
+            Inspected::Invalid(_) | Inspected::Failed | Inspected::Undecided => Stored::Original,
+        }
     }
 
     fn write(hex: &str) -> std::io::Result<(tempfile::TempDir, std::path::PathBuf)> {

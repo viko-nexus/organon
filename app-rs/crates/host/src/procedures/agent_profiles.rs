@@ -431,7 +431,7 @@ fn seed_default(conn: &Connection, backups: Value, now: i64) -> rusqlite::Result
 
 pub(super) fn answer(outcome: Option<Outcome>, path: &str) -> Answer {
     match outcome {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(Outcome::Value(v)) => Answer::Value(Output::json(v)),
         Some(Outcome::Refused(code, message)) => {
             let (shape, meta) = procedure_error(code, &message, path);
@@ -461,7 +461,7 @@ pub async fn list(ctx: Ctx) -> Answer {
 
 pub async fn get(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = input(&call).as_ref().and_then(id_of) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let outcome = read_db(&ctx, move |conn| {
         Ok(match read(conn, &id)? {
@@ -477,10 +477,10 @@ pub async fn get(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn create_agent(ctx: Ctx, call: Call) -> Answer {
     let Some(fields) = input(&call).as_ref().and_then(fields) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !fields.contains_key("name") {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let now = super::agent_configs::now_ms();
     answer(
@@ -491,14 +491,14 @@ pub async fn create_agent(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn update_agent(ctx: Ctx, call: Call) -> Answer {
     let Some(mut input) = input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(id) = id_of(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     input.remove("id");
     let Some(patch) = fields(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let now = super::agent_configs::now_ms();
     answer(
@@ -509,7 +509,7 @@ pub async fn update_agent(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn delete_agent(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = input(&call).as_ref().and_then(id_of) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let agent = id.clone();
     let outcome = write_db(&ctx, move |tx| delete(tx, &agent)).await;
@@ -524,7 +524,7 @@ pub async fn seed(ctx: Ctx, call: Call) -> Answer {
         .as_ref()
         .and_then(|i| backup_models(i.get("backupModels")?))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let now = super::agent_configs::now_ms();
     answer(

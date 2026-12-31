@@ -49,7 +49,7 @@ pub(super) async fn worktree_of(ctx: &Ctx, id: String) -> Option<String> {
     (readable && !plain_folder).then_some(path)
 }
 
-/// `resolveGitWorktreePath` whole, with the errors it throws (6-5b, `ORGANON_NEXT_HOST_REST=1`):
+/// `resolveGitWorktreePath` whole, with the errors it throws (6-5b):
 /// `Ok` for a folder git runs in, `Err(Some)` for Node's refusal, `Err(None)` for the original,
 /// which lets git fail on a path that is a file and words a database error its own way.
 pub(super) async fn git_worktree(
@@ -260,10 +260,10 @@ pub(crate) fn parse_status(raw: &str) -> Status {
 
 pub async fn workspace_git_status(ctx: Ctx, call: Call) -> Answer {
     let Some(path) = worktree(&ctx, &call, "id").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(raw) = git(&path, &["status", "--porcelain", "-b", "-u", "--null"]).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let status = parse_status(&raw);
     let clean = status.files.is_empty();
@@ -282,7 +282,7 @@ pub async fn workspace_git_status(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn list_branches(ctx: Ctx, call: Call) -> Answer {
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let raw = git(
         &path,
@@ -307,7 +307,7 @@ pub async fn list_branches(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn get_base_branch(ctx: Ctx, call: Call) -> Answer {
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let current = git(&path, &["rev-parse", "--abbrev-ref", "HEAD"])
         .await
@@ -415,10 +415,10 @@ pub(super) async fn base_comparison(cwd: &str, explicit: Option<String>) -> Opti
 
 pub async fn list_commits(ctx: Ctx, call: Call) -> Answer {
     let Ok(explicit) = optional_string(&call, "baseBranch") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let base = base_ref(&path, explicit).await;
     let range = format!("{base}..HEAD");
@@ -622,13 +622,13 @@ pub(super) fn parse_name_status(raw: &str) -> Vec<(String, String, Option<String
 
 pub async fn get_commit_files(ctx: Ctx, call: Call) -> Answer {
     let Some(commit) = input_string(&call, "commitHash") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(from) = optional_string(&call, "fromHash") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let from = from
         .filter(|f| !f.is_empty())
@@ -658,7 +658,7 @@ pub async fn get_commit_files(ctx: Ctx, call: Call) -> Answer {
 }
 
 /// `getDefaultBranchName` (git-helpers.ts): `origin/HEAD`'s branch, `None` when unset.
-async fn default_branch(cwd: &str) -> Option<String> {
+pub(super) async fn default_branch(cwd: &str) -> Option<String> {
     let out = git(
         cwd,
         &["symbolic-ref", "refs/remotes/origin/HEAD", "--short"],
@@ -671,7 +671,7 @@ async fn default_branch(cwd: &str) -> Option<String> {
 
 pub async fn get_branch_sync_status(ctx: Ctx, call: Call) -> Answer {
     let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let current = git(&path, &["rev-parse", "--abbrev-ref", "HEAD"])
         .await
@@ -828,13 +828,13 @@ async fn load_file_diff(root: &str, category: &str, refs: &Refs, file: &str) -> 
 
 pub async fn get_diff(ctx: Ctx, call: Call) -> Answer {
     let (Some(file), Some(query)) = (input_string(&call, "path"), DiffQuery::parse(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !safe_relative_path(&file) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let category = query.category.clone();
     let refs = diff_refs(&root, query).await;
@@ -874,10 +874,10 @@ pub async fn get_diff_bulk(ctx: Ctx, call: Call) -> Answer {
         path_list(&call, "paths", 1, MAX_DIFF_BULK_PATHS),
         DiffQuery::parse(&call),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let category = query.category.clone();
     let refs = diff_refs(&root, query).await;
@@ -910,24 +910,24 @@ pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "side"),
         DiffQuery::parse(&call),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(input) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let max_bytes = match input.as_ref().and_then(|i| i.get("maxBytes")) {
         None => DIFF_SIDE_FILE_MAX_BYTES,
         Some(v) => match v.as_u64() {
             Some(n) if (1..=DIFF_SIDE_FILE_MAX_BYTES).contains(&n) => n,
-            _ => return Answer::Original,
+            _ => return Answer::Refused,
         },
     };
     let side_ok = side == "old" || side == "new";
     if !side_ok || !safe_relative_path(&file) || (query.category == "unstaged" && side == "new") {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let category = query.category.clone();
     let refs = diff_refs(&root, query).await;
@@ -951,10 +951,10 @@ pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
         return missing();
     }
     let Ok(size) = git(&root, &["cat-file", "-s", &oid]).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(size) = js::trim(&size).parse::<u64>() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if size > max_bytes {
         return Answer::Value(Output::json(json!({
@@ -962,7 +962,7 @@ pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
         })));
     }
     let Ok(bytes) = git_bytes(&root, &["cat-file", "-p", &oid]).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     use base64::Engine;
     Answer::Value(Output::json(json!({
@@ -1038,10 +1038,10 @@ pub async fn get_diff_patch(ctx: Ctx, call: Call) -> Answer {
         path_list(&call, "untrackedPaths", 0, MAX_DIFF_BULK_PATHS),
         DiffQuery::parse(&call),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let category = query.category.clone();
     let refs = diff_refs(&root, query).await;
@@ -1060,7 +1060,7 @@ pub async fn get_diff_patch(ctx: Ctx, call: Call) -> Answer {
         args.extend(paths);
     }
     let Ok(mut patch) = run_patch(&root, &args).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if let Some(untracked) = untracked.filter(|u| !u.is_empty()) {
         use futures_util::StreamExt;
@@ -1082,7 +1082,7 @@ pub async fn get_diff_patch(ctx: Ctx, call: Call) -> Answer {
         }
     }
     if patch.len() > MAX_PATCH_BYTES {
-        return Answer::Original;
+        return Answer::Refused;
     }
     Answer::Value(Output::json(
         json!({ "patch": String::from_utf8_lossy(&patch) }),

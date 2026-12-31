@@ -116,7 +116,7 @@ fn issue_content(stdout: &[u8]) -> Option<Output> {
 
 pub async fn get_content(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(project_id), Some(number)) = (
         input
@@ -128,17 +128,17 @@ pub async fn get_content(ctx: Ctx, call: Call) -> Answer {
             .and_then(Value::as_i64)
             .filter(|n| (1..=MAX_SAFE).contains(n)),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(Some((path, remote))) = super::pull_requests::live_project(&ctx, project_id).await
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if path.is_empty() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Ok(Some(repo)) = super::pull_requests::github_repo(&path, remote.as_deref()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let issue = number.to_string();
     let target = format!("{}/{}", repo.owner, repo.name);
@@ -150,16 +150,16 @@ pub async fn get_content(ctx: Ctx, call: Call) -> Answer {
     };
     match gh(&args, &crate::git_env::tool_env().await).await {
         Gh::Missing => failed("spawn gh ENOENT"),
-        Gh::Failed => Answer::Original,
+        Gh::Failed => Answer::Refused,
         Gh::Exited(out) if out.stdout.len() > GH_MAX_OUTPUT || out.stderr.len() > GH_MAX_OUTPUT => {
-            Answer::Original
+            Answer::Refused
         }
         // Node's `execFile` error: the command, then stderr as UTF-8.
         Gh::Exited(out) if !out.status.success() => match String::from_utf8(out.stderr) {
             Ok(stderr) => failed(&format!("Command failed: gh {}\n{stderr}", args.join(" "))),
-            Err(_) => Answer::Original,
+            Err(_) => Answer::Refused,
         },
-        Gh::Exited(out) => issue_content(&out.stdout).map_or(Answer::Original, Answer::Value),
+        Gh::Exited(out) => issue_content(&out.stdout).map_or(Answer::Refused, Answer::Value),
     }
 }
 

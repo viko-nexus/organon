@@ -124,7 +124,7 @@ async fn inspect_input_zod_refuses_goes_to_the_original() {
         path: "workspaceCleanup.inspect".into(),
         input: Some(json!({ "json": { "workspaceId": 1 } })),
     };
-    assert!(matches!(inspect(ctx, call).await, Answer::Original));
+    assert!(matches!(inspect(ctx, call).await, Answer::Refused));
 }
 
 #[test]
@@ -222,13 +222,8 @@ fn teardown_results_read_as_the_original_reads_them() {
 }
 
 #[test]
-fn inspect_is_answered_only_when_switched_on() {
-    let off = super::super::tests::ctx(&[("HOST_DB_PATH", "/x/host.db")]);
-    assert!(super::super::lookup("workspaceCleanup.inspect", &off).is_none());
-    let on = super::super::tests::ctx(&[
-        ("HOST_DB_PATH", "/x/host.db"),
-        ("ORGANON_NEXT_WORKSPACE_CLEANUP", "1"),
-    ]);
+fn inspect_is_answered_here() {
+    let on = super::super::tests::ctx(&[("HOST_DB_PATH", "/x/host.db")]);
     assert!(super::super::lookup("workspaceCleanup.inspect", &on).is_some());
     assert!(super::super::lookup("workspaceCleanup.destroy", &on).is_none());
 }

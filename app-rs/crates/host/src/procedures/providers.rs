@@ -167,11 +167,11 @@ pub async fn diagnostics(call: Call) -> Answer {
         .as_ref()
         .and_then(|input| input.get("provider")?.as_str().and_then(cli))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // No login shell environment read yet: the original declares this and refuses.
     let Some(env) = crate::git_env::shell_env().await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = env
         .get("PATH")
@@ -224,7 +224,7 @@ pub(crate) async fn read_live_options(
 
 pub async fn live_options(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let config = input
         .get("agentConfigId")
@@ -234,13 +234,13 @@ pub async fn live_options(ctx: Ctx, call: Call) -> Answer {
     let account = match input.get("account") {
         None => None,
         Some(Value::String(login)) => Some(login.clone()),
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let known = input
         .keys()
         .all(|key| key == "agentConfigId" || key == "account");
     let (true, Some(config)) = (known, config) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let found = read_live_options(&ctx, config, account).await;
     Answer::Value(Output::json(found.unwrap_or(Value::Null)))
@@ -327,7 +327,7 @@ mod tests {
             json!({"agentConfigId":"cfg","account":5}),
             json!({"agentConfigId":"cfg","extra":true}),
         ] {
-            assert!(matches!(ask(odd).await, Answer::Original));
+            assert!(matches!(ask(odd).await, Answer::Refused));
         }
     }
 

@@ -132,9 +132,6 @@ struct State {
     cached: Option<Cached>,
     agy_checked_at: f64,
     next_id: u64,
-    /// When a read last went to the original, which then loads and keeps its own readings for
-    /// five minutes: until they lapse, every read goes there, so one host polls the providers.
-    handed_back_at: Option<f64>,
 }
 
 struct Cached {
@@ -173,8 +170,7 @@ impl Cache {
     }
 
     /// `getQuota`: every account, from the cache while it is under five minutes old. While it
-    /// is fresh, a lapsed Antigravity login is read again every 30 seconds. `Unsupported` also
-    /// while the original holds the readings ([`Cache::hand_back`]).
+    /// is fresh, a lapsed Antigravity login is read again every 30 seconds.
     pub(crate) async fn quota(
         self: &Arc<Self>,
         sources: &Sources,
@@ -184,16 +180,6 @@ impl Cache {
             let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
             let state = &mut *guard;
             let now = now_ms();
-            if let Some(at) = state.handed_back_at {
-                if now - at < QUOTA_CACHE_TTL_MS {
-                    // The original loads again on a forced refresh.
-                    if force_refresh {
-                        state.handed_back_at = Some(now);
-                    }
-                    return Err(Unsupported);
-                }
-                state.handed_back_at = None;
-            }
             match state.cached.as_mut() {
                 Some(cached) if !force_refresh && now - cached.cached_at < QUOTA_CACHE_TTL_MS => {
                     if now - state.agy_checked_at >= AGY_RECHECK_MS {
@@ -235,18 +221,8 @@ impl Cache {
             if state.cached.as_ref().is_some_and(|c| c.id == id) {
                 state.cached = None;
             }
-            state.handed_back_at = Some(now_ms());
         }
         result
-    }
-
-    /// A quota read went to the original for a reason found outside [`Cache::quota`]: the
-    /// reads after it go there too until the original's readings lapse.
-    pub(crate) fn hand_back(&self) {
-        self.state
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .handed_back_at = Some(now_ms());
     }
 
     /// `cachedQuota = null`, as `removeAccount` does.

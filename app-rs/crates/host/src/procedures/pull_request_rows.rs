@@ -376,7 +376,7 @@ fn rows(project_id: &str, numbers: &[i64], stdout: &[u8]) -> Option<Vec<Value>> 
 
 pub async fn get_pull_request_row_details(ctx: Ctx, call: Call) -> Answer {
     let Some(projects) = projects(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // Every project resolves before any `gh` read, so a forwarded call spends no GitHub quota
     // twice.
@@ -385,15 +385,15 @@ pub async fn get_pull_request_row_details(ctx: Ctx, call: Call) -> Answer {
         let Some(Some((path, remote))) =
             super::pull_requests::live_project(&ctx, project_id.clone()).await
         else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         if path.is_empty() {
-            return Answer::Original;
+            return Answer::Refused;
         }
         let Ok(Some((repo, root))) =
             super::pull_requests::github_repo_and_root(&path, remote.as_deref()).await
         else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         resolved.push((project_id, numbers, repo, root));
     }
@@ -413,16 +413,16 @@ pub async fn get_pull_request_row_details(ctx: Ctx, call: Call) -> Answer {
         );
         let args = ["api", "graphql", "-f", &query, "-f", &owner, "-f", &name];
         let Gh::Exited(out) = gh_in(&args, &env, Some(&root)).await else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         if !out.status.success()
             || out.stdout.len() > GH_MAX_OUTPUT
             || out.stderr.len() > GH_MAX_OUTPUT
         {
-            return Answer::Original;
+            return Answer::Refused;
         }
         let Some(rows) = rows(&project_id, &numbers, &out.stdout) else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         all.extend(rows);
     }

@@ -22,7 +22,7 @@ use super::{
     store::{Scope, Store},
 };
 use crate::{
-    bridge::Bridge, chat_journal::ChatJournal, git_env::Env, js, native_chat,
+    chat_journal::ChatJournal, git_env::Env, js, native_chat,
     procedures::settings::memory_auto_update_file,
 };
 
@@ -49,8 +49,7 @@ pub(crate) struct Slots {
 pub(crate) struct Reviewer {
     pub(super) db: PathBuf,
     pub(super) app_home: Option<PathBuf>,
-    bridge: Bridge,
-    /// This host's own quota reads, tried before the original's.
+    /// This host's quota reads.
     quota: Option<crate::procedures::Ctx>,
     pub(super) slots: Arc<Slots>,
 }
@@ -69,16 +68,10 @@ pub(super) struct Chat {
 }
 
 impl Reviewer {
-    pub(crate) fn new(
-        db: PathBuf,
-        app_home: Option<String>,
-        bridge: Bridge,
-        slots: Arc<Slots>,
-    ) -> Self {
+    pub(crate) fn new(db: PathBuf, app_home: Option<String>, slots: Arc<Slots>) -> Self {
         Self {
             db,
             app_home: app_home.map(PathBuf::from),
-            bridge,
             quota: None,
             slots,
         }
@@ -144,7 +137,7 @@ impl Reviewer {
         let Some(asked) = asked? else {
             return Ok(None);
         };
-        if native_chat::at_limit(&self.bridge, self.quota.as_ref(), chat.preset).await {
+        if native_chat::at_limit(self.quota.as_ref(), chat.preset).await {
             let event = json!({"agent":chat.agent,"reason":"at_limit"});
             log_event(home, skipped, event);
             return Ok(None);

@@ -21,7 +21,7 @@ use super::git_remote::{NETWORK_LIMIT, branch_name, git_failure, known_branches,
 use super::git_write::{Failure, failure_answer, input, mark, run};
 use super::workspace_creation::{normalize, parse_worktrees};
 use super::{Answer, Ctx, read_db, write_db};
-use crate::bridge::{Bridge, CANCEL_NAMING_TIMEOUT, Message, WorkspaceChange};
+use crate::bridge::{Bridge, Message, WorkspaceChange};
 use crate::git_env::Env;
 use crate::trpc::{Call, Output, procedure_error};
 
@@ -30,11 +30,11 @@ async fn cancel_naming(bridge: &Bridge, workspace_id: &str) -> bool {
     let message = Message::CancelNaming {
         workspace_id: workspace_id.to_owned(),
     };
-    match bridge.publish_once(&[message], CANCEL_NAMING_TIMEOUT).await {
+    match bridge.publish(&[message]).await {
         Ok(()) => true,
         Err(error) => {
             eprintln!(
-                "[front-door] naming for {workspace_id} was not cancelled, so the original takes the call: {error:#}"
+                "[front-door] naming for {workspace_id} was not cancelled, so the call is refused: {error:#}"
             );
             false
         }
@@ -159,26 +159,26 @@ fn argument(input: &Map<String, Value>, key: &str) -> Option<String> {
 
 pub async fn checkout_branch(ctx: Ctx, call: Call) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(branch) = input
         .get("branch")
         .and_then(branch_name)
         .filter(|b| !b.contains('\0'))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !cancel_naming(&bridge, &id).await {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let env = crate::git_env::for_repo(&root).await;
     match checkout_in(&root, &env, &branch, NETWORK_LIMIT).await {
         Checkout::Done => {}
         Checkout::Refused(refusal) => return refusal.answer(&branch, &call.path),
-        Checkout::Unstarted => return Answer::Original,
+        Checkout::Unstarted => return Answer::Refused,
         Checkout::TimedOut => return git_failure(timed_out("checkoutBranch"), &call.path),
     }
     // Not recorded: the original runs the task again on the branch it is now on, which
@@ -186,7 +186,7 @@ pub async fn checkout_branch(ctx: Ctx, call: Call) -> Answer {
     // make it refuse the dirty tree instead, with HEAD already moved: the original's own
     // failed row write after the switch leaves the same state.
     let Some(recorded) = record_branch(&ctx, id.clone(), branch.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if let Err(error) = bridge.publish(&after_checkout(&id, recorded)).await {
         eprintln!("[front-door] checkout of {id} was not reported to the original: {error:#}");
@@ -210,28 +210,28 @@ async fn row_branch(ctx: &Ctx, workspace_id: String) -> Option<Option<String>> {
 
 pub async fn rename_branch(ctx: Ctx, call: Call) -> Answer {
     let Some((input, id, bridge)) = input(&ctx, &call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(old_name), Some(new_name)) =
         (argument(&input, "oldName"), argument(&input, "newName"))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !cancel_naming(&bridge, &id).await {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let env = crate::git_env::for_repo(&root).await;
     let Ok(listed) = run(&env, &root, &["branch", "--list", &old_name]).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // Background naming may have renamed the branch after the caller read it; then the row
     // holds the branch the workspace has now.
     let old_name = if crate::js::trim(&listed).is_empty() {
         let Some(branch) = row_branch(&ctx, id.clone()).await else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         branch.unwrap_or(old_name)
     } else {
@@ -260,7 +260,6 @@ pub async fn rename_branch(ctx: Ctx, call: Call) -> Answer {
 mod tests {
     use super::super::git_write::tests::{repo, test_env};
     use super::*;
-    use axum::http::StatusCode;
 
     fn git(root: &str, args: &[&str]) -> std::io::Result<String> {
         let out = std::process::Command::new("git")
@@ -414,7 +413,7 @@ mod tests {
     /// A host database with the workspace `w1` on `root`, and a context with a bridge.
     async fn host(
         root: &str,
-        bridge: StatusCode,
+        accepts: bool,
     ) -> anyhow::Result<(tempfile::TempDir, Ctx, crate::bridge::testing::Seen)> {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("host.db");
@@ -434,10 +433,10 @@ mod tests {
             [root],
         )?;
         drop(conn);
-        let (base, seen) = crate::bridge::testing::server(bridge).await;
+        let (bridge, seen) = crate::bridge::testing::recording_that(accepts);
         let path = path.to_string_lossy().into_owned();
         let mut ctx = super::super::tests::ctx(&[("HOST_DB_PATH", &path)]);
-        ctx.bridge = Some(Bridge::new(&base, "s".into(), reqwest::Client::new()));
+        ctx.bridge = Some(bridge);
         Ok((dir, ctx, seen))
     }
 
@@ -457,7 +456,7 @@ mod tests {
     #[tokio::test]
     async fn a_checkout_cancels_naming_then_records_the_branch() -> anyhow::Result<()> {
         let (_repo, root, _origin) = with_origin()?;
-        let (_db, ctx, seen) = host(&root, StatusCode::OK).await?;
+        let (_db, ctx, seen) = host(&root, true).await?;
         let input = json!({ "workspaceId": "w1", "branch": "local" });
         let answer = checkout_branch(ctx.clone(), call("git.checkoutBranch", input)).await;
         let Answer::Value(output) = answer else {
@@ -488,18 +487,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn without_the_cancel_the_original_takes_the_call() -> anyhow::Result<()> {
+    async fn without_the_cancel_the_call_is_refused() -> anyhow::Result<()> {
         let (_repo, root, _origin) = with_origin()?;
-        let (_db, ctx, seen) = host(&root, StatusCode::BAD_REQUEST).await?;
+        let (_db, ctx, seen) = host(&root, false).await?;
         let checkout = json!({ "workspaceId": "w1", "branch": "local" });
         let rename = json!({ "workspaceId": "w1", "oldName": "local", "newName": "x" });
         assert!(matches!(
             checkout_branch(ctx.clone(), call("git.checkoutBranch", checkout)).await,
-            Answer::Original
+            Answer::Refused
         ));
         assert!(matches!(
             rename_branch(ctx.clone(), call("git.renameBranch", rename)).await,
-            Answer::Original
+            Answer::Refused
         ));
         assert_eq!(head(&root)?, "main");
         assert_eq!(git(&root, &["branch", "--list", "local"])?, "local");
@@ -510,7 +509,7 @@ mod tests {
     #[tokio::test]
     async fn a_rename_runs_as_the_original_does() -> anyhow::Result<()> {
         let (_repo, root, origin) = with_origin()?;
-        let (_db, ctx, seen) = host(&root, StatusCode::OK).await?;
+        let (_db, ctx, seen) = host(&root, true).await?;
         let rename = |old: &str, new: &str| {
             let input = json!({ "workspaceId": "w1", "oldName": old, "newName": new });
             rename_branch(ctx.clone(), call("git.renameBranch", input))
@@ -524,7 +523,7 @@ mod tests {
                 shape["message"].as_str().unwrap_or_default().to_owned(),
             ),
             Answer::Value(output) => ("value".into(), output.json_value().to_string()),
-            Answer::Original => ("original".into(), String::new()),
+            Answer::Refused => ("original".into(), String::new()),
         };
         // `main` is on origin.
         assert_eq!(
@@ -573,11 +572,11 @@ mod tests {
         // A folder with a branch on its row but no repository: `git status` fails.
         let folder = tempfile::tempdir()?;
         let root = folder.path().to_string_lossy().into_owned();
-        let (_db, ctx, seen) = host(&root, StatusCode::OK).await?;
+        let (_db, ctx, seen) = host(&root, true).await?;
         let input = json!({ "workspaceId": "w1", "branch": "local" });
         assert!(matches!(
             checkout_branch(ctx.clone(), call("git.checkoutBranch", input)).await,
-            Answer::Original
+            Answer::Refused
         ));
         assert_eq!(
             sent(&seen),
@@ -589,7 +588,7 @@ mod tests {
     #[tokio::test]
     async fn input_the_schema_refuses_goes_to_the_original() -> anyhow::Result<()> {
         let (_repo, root, _origin) = with_origin()?;
-        let (_db, ctx, seen) = host(&root, StatusCode::OK).await?;
+        let (_db, ctx, seen) = host(&root, true).await?;
         for (path, input) in [
             (
                 "git.checkoutBranch",
@@ -622,7 +621,7 @@ mod tests {
             } else {
                 rename_branch(ctx.clone(), call(path, input.clone())).await
             };
-            assert!(matches!(answer, Answer::Original), "{input}");
+            assert!(matches!(answer, Answer::Refused), "{input}");
         }
         assert!(sent(&seen).is_empty());
         Ok(())

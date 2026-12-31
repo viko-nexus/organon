@@ -32,7 +32,7 @@ pub(super) async fn after_start(ctx: Ctx, call: Call, caller: super::Caller) -> 
     }
     match super::lookup(&call.path, &ctx) {
         Some(procedure) => (procedure.run)(ctx, call, caller).await,
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
@@ -43,7 +43,7 @@ pub(crate) fn layer(ctx: &Ctx) -> Option<Arc<TerminalLayer>> {
 pub(super) fn value(json: impl Serialize) -> Answer {
     match serde_json::to_value(json) {
         Ok(json) => Answer::Value(Output::json(json)),
-        Err(_) => Answer::Original,
+        Err(_) => Answer::Refused,
     }
 }
 
@@ -121,7 +121,7 @@ pub(super) fn colors(value: &Value) -> Option<Value> {
 /// `createSession` and `launchSession` (which needs a command).
 pub(super) async fn create_session(ctx: Ctx, call: Call, launch: bool) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let read = || -> Result<_, ()> {
         let workspace = string(&input, "workspaceId").ok_or(())?;
@@ -148,7 +148,7 @@ pub(super) async fn create_session(ctx: Ctx, call: Call, launch: bool) -> Answer
         ))
     };
     let Ok((workspace, terminal, command, cwd, theme, colors, cols, rows)) = read() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(terminal) = terminal.or_else(crate::js::random_uuid) else {
         return internal("no random id", &call.path);
@@ -168,15 +168,15 @@ pub(super) async fn create_session(ctx: Ctx, call: Call, launch: bool) -> Answer
 
 pub(super) async fn list(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Ok(input)) = (layer(&ctx), input::plain(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let workspace = match input {
         None => None,
         Some(Value::Object(map)) => match optional_string(&map, "workspaceId") {
             Ok(workspace) => workspace,
-            Err(()) => return Answer::Original,
+            Err(()) => return Answer::Refused,
         },
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let sessions = layer.terminals.list_live(workspace.as_deref()).await;
     value(json!({ "sessions": sessions }))
@@ -192,17 +192,17 @@ fn target(call: &Call) -> Option<(Map<String, Value>, String, String)> {
 
 pub(super) async fn has_running_process(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((_, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     value(json!({ "running": layer.terminals.has_running_process(&terminal, &workspace) }))
 }
 
 pub(super) async fn write_input(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(data) = string(&input, "data") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match layer.terminals.write_input(&terminal, &workspace, &data) {
         Ok(()) => value(json!({ "success": true })),
@@ -214,18 +214,18 @@ pub(super) async fn write_input(ctx: Ctx, call: Call) -> Answer {
 /// the original, which runs the chat.
 pub(super) async fn send(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(text) = string(&input, "text") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let submit = match input.get("submit") {
         None => true,
         Some(Value::Bool(b)) => *b,
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     if !submit && text.is_empty() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let store = layer.store.clone();
     let binding = match store.get_chat_or_terminal_agent(&terminal) {
@@ -237,7 +237,7 @@ pub(super) async fn send(ctx: Ctx, call: Call) -> Answer {
             .get_chat(&terminal)
             .is_some_and(|c| c.chat_session_id.is_some())
         {
-            return Answer::Original;
+            return Answer::Refused;
         }
         send_agent_message(&layer, &terminal, &workspace, &text, submit).await
     } else {
@@ -286,10 +286,10 @@ pub(super) async fn send_agent_message(
 
 pub(super) async fn snapshot(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(max_lines) = optional_positive(&input, "maxLines") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let max_lines = max_lines.map(|n| usize::try_from(n).unwrap_or(usize::MAX));
     match layer
@@ -306,13 +306,13 @@ pub(super) async fn snapshot(ctx: Ctx, call: Call) -> Answer {
 
 pub(super) async fn transcript(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let max = crate::terminal::mirror::HANDOFF_MAX_CHARS as u64;
     let max_chars = match optional_positive(&input, "maxChars") {
-        Ok(Some(n)) if n > max => return Answer::Original,
+        Ok(Some(n)) if n > max => return Answer::Refused,
         Ok(n) => n.map(|n| n as usize),
-        Err(()) => return Answer::Original,
+        Err(()) => return Answer::Refused,
     };
     match layer
         .terminals
@@ -343,10 +343,10 @@ fn origin_workspace(
 
 pub(super) async fn rename(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(title) = string(&input, "title").filter(|t| t.encode_utf16().count() <= 1_000) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let title = crate::terminal::title::normalize(&title);
     let id = terminal.clone();
@@ -372,7 +372,7 @@ pub(super) async fn rename(ctx: Ctx, call: Call) -> Answer {
 
 pub(super) async fn kill_session(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((_, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = call.path.as_str();
     let id = workspace.clone();
@@ -427,10 +427,10 @@ pub(super) async fn kill_session(ctx: Ctx, call: Call) -> Answer {
 
 pub(super) async fn dispose_workspace_sessions(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(workspace) = string(&input, "workspaceId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (terminated, failed) = layer.terminals.dispose_workspace(&workspace).await;
     value(json!({ "terminated": terminated, "failed": failed }))
@@ -438,10 +438,10 @@ pub(super) async fn dispose_workspace_sessions(ctx: Ctx, call: Call) -> Answer {
 
 pub(super) async fn dispose_worktree_sessions(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(worktree) = string(&input, "worktreePath") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (terminated, failed) = layer.terminals.dispose_worktree(&worktree).await;
     value(json!({ "terminated": terminated, "failed": failed }))
@@ -450,7 +450,7 @@ pub(super) async fn dispose_worktree_sessions(ctx: Ctx, call: Call) -> Answer {
 /// `terminal.daemon.*`.
 pub(super) async fn daemon(ctx: Ctx, call: Call) -> Answer {
     let Some(layer) = layer(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let supervisor = &layer.supervisor;
     let action = call.path.rsplit('.').next().unwrap_or_default().to_owned();
@@ -476,14 +476,14 @@ pub(super) async fn daemon(ctx: Ctx, call: Call) -> Answer {
         "update" => value(crate::pty_daemon::supervisor::update_json(
             &supervisor.update().await,
         )),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
 /// The `terminalAgents` reads and the writes that start no agent.
 pub(super) async fn agents(ctx: Ctx, call: Call) -> Answer {
     let Some(layer) = layer(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let action = call.path.rsplit('.').next().unwrap_or_default().to_owned();
     let input = if action == "list" {
@@ -492,7 +492,7 @@ pub(super) async fn agents(ctx: Ctx, call: Call) -> Answer {
         input::object(&call)
     };
     let Some(input) = input.filter(|input| agent_input_ok(&action, input)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = call.path.clone();
     // The store reads the database and files: off the async threads.
@@ -644,7 +644,7 @@ pub(super) fn agent_input_ok(action: &str, input: &Map<String, Value>) -> bool {
 /// `notifications.hook`, public: the agents' hook scripts post to it.
 pub(super) async fn notification_hook(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // zod's `.optional()` refuses a null where serde reads none.
     let nested_null = |key: &str| {
@@ -654,20 +654,17 @@ pub(super) async fn notification_hook(ctx: Ctx, call: Call) -> Answer {
             .is_some_and(|m| m.values().any(Value::is_null))
     };
     if input.values().any(Value::is_null) || nested_null("agent") || nested_null("subagent") {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Ok(input) = serde_json::from_value::<hook::HookInput>(Value::Object(input)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if input.check().is_err() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let effects = HookEffects {
         layer: layer.effects(),
-        capture: ctx
-            .next_session_account
-            .then(|| Some((ctx.home.clone()?, ctx.usage.clone())))
-            .flatten(),
+        capture: ctx.home.clone().map(|home| (home, ctx.usage.clone())),
     };
     match hook::hook(&layer.store, input, &effects).await {
         Ok(outcome) => value(outcome),
@@ -675,9 +672,8 @@ pub(super) async fn notification_hook(ctx: Ctx, call: Call) -> Answer {
     }
 }
 
-/// The layer's hook effects, with the session account captured here under
-/// `ORGANON_NEXT_SESSION_ACCOUNT=1` (7-11c); a case the port does not model still goes to the
-/// original.
+/// The layer's hook effects, with the session account captured here (7-11c); a case the port
+/// does not model has none.
 struct HookEffects<'a> {
     layer: &'a dyn hook::Effects,
     /// `os.homedir()` and the usage reads' environment.
@@ -728,7 +724,7 @@ impl hook::Effects for HookEffects<'_> {
 
 pub(super) async fn ports_get_all(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let ids: Option<Vec<String>> = input
         .get("workspaceIds")
@@ -740,7 +736,7 @@ pub(super) async fn ports_get_all(ctx: Ctx, call: Call) -> Answer {
                 .collect()
         });
     let Some(ids) = ids else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let wanted = ids.clone();
     let roots: HashMap<String, PathBuf> = read_db(&ctx, move |c| {
@@ -763,14 +759,14 @@ pub(super) async fn ports_get_all(ctx: Ctx, call: Call) -> Answer {
 
 pub(super) async fn ports_kill(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some((input, terminal, workspace))) = (layer(&ctx), target(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(port) = input
         .get("port")
         .and_then(positive_int)
         .and_then(|p| u16::try_from(p).ok())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     value(layer.ports.kill_port(&terminal, &workspace, port).await)
 }

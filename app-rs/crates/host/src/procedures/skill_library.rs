@@ -264,7 +264,7 @@ async fn run(
 ) -> Answer {
     let home = ctx.app_home().filter(|_| !ctx.paths_not_unicode);
     let (Some(home), Some(input)) = (home, input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let done = tokio::task::spawn_blocking(move || {
         let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);
