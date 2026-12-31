@@ -7,7 +7,7 @@ description: Walk the user through design or implementation decisions one at a t
 
 ## Prepare
 
-Before a design walkthrough, inspect the relevant code and record concrete bugs, inconsistencies, and decision points in `plans/<YYYYMMDD>-<topic>.md` or the appropriate app-scoped `plans/` directory. Preserve existing edits; never discard speculative or user-authored work without explicit approval.
+Before a design walkthrough, inspect the relevant code and record concrete bugs, inconsistencies, and decision points in the active phase file under `docs/plan/` at the repository root. Preserve existing edits; never discard speculative or user-authored work without explicit approval.
 
 Order decisions by dependency and leverage, not document order.
 

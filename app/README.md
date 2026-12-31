@@ -250,31 +250,17 @@ bun run --cwd packages/cli build  # Organon is not published
 
 ## Development
 
-Want to hack on Organon or contribute a PR? Clone the repository, add it to the
-installed Organon app, and create a workspace for your change:
+Clone the repository, add it to the installed Organon app, and create a workspace for your change.
+Run commands from `app/`:
 
 ```bash
-git clone https://github.com/viko-nexus/organon.git
-```
-
-Then run the development setup from that workspace terminal:
-
-```bash
-./.organon/setup.local.sh
+bun install
 bun run dev
 ```
 
-Run `setup.local.sh` once in every new worktree. It configures workspace-specific
-app identity and ports so the development desktop app can run alongside the
-installed Organon app and other development worktrees.
-
-No Neon account or third-party credentials are needed. `setup.local.sh` brings
-up a local Postgres + neon-proxy + Redis stack via Docker and seeds a dev account.
-Sign in with the **"Sign in as dev"** button (or `admin@local.test` / `organondev`).
-
-Prereqs for building from source (to use Organon, [install the app](#install) instead): [Bun](https://bun.sh/) v1.4.3+ (pinned in `.bun-version`), `docker`, `jq`, and [`gh`](https://cli.github.com/) (`brew install jq gh`).
-
-See [**DEVELOPMENT.md**](./DEVELOPMENT.md) for the full guide: what the setup script does, manual setup against real services, common commands, troubleshooting, and how to build the desktop app. Contribution process lives in [**CONTRIBUTING.md**](./CONTRIBUTING.md).
+Prereqs: [Bun](https://bun.sh/) v1.4.3+ (pinned in `.bun-version`) and, for the Rust host in
+`app-rs/`, a stable Rust toolchain. The signed build and install runbook is
+[docs/tech/build.md](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/docs/tech/build.md).
 
 ## Configuration
 
@@ -314,7 +300,7 @@ Configure workspace setup, teardown, and run scripts in `.organon/config.json`. 
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get set up and open a PR. Bugs and feature requests go in [issues](https://github.com/viko-nexus/organon/issues).
+Bugs and feature requests go in [issues](https://github.com/viko-nexus/organon/issues).
 
 <a href="https://github.com/viko-nexus/organon/graphs/contributors">
   <img src="" />

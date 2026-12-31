@@ -1,10 +1,9 @@
 # Organon Monorepo
 
-Organon is a desktop app that runs coding agents side by side, each in its own git worktree. This is its Turborepo monorepo: the Electron app is `apps/desktop`, shared code is in `packages/`, and tRPC connects them. `apps/api` and `apps/relay` remain only as a reference until phase 1 step 4 (see the root `AGENTS.md`).
+Organon is a desktop app that runs coding agents side by side, each in its own git worktree. This is its Turborepo monorepo: the Electron app is `apps/desktop` and shared code is in `packages/`. The host behind the desktop is the Rust host in `../app-rs` (see the root `AGENTS.md`).
 
-You're working inside an Organon workspace, an isolated checkout of this repo — a git worktree on a
-machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
-message means that, not an editor workspace.
+You're working inside an Organon workspace, an isolated checkout of this repo: a git worktree on
+this machine. "Workspace" in a user message means that, not an editor workspace.
 
 ## Project Structure
 
@@ -80,37 +79,11 @@ components/                                # Used in 2+ pages (last resort)
 
 The `src/components/ui/` and `src/components/ai-elements` directories contain shadcn/ui components. These use **kebab-case single files** (e.g., `button.tsx`, `base-node.tsx`) instead of the folder structure above. This is intentional—shadcn CLI expects this format for updates via `bunx shadcn@latest add`.
 
-## Database
-
-Drizzle ORM, schema in `packages/db/src/`. Follow `.agents/skills/db-migrations/SKILL.md` to generate
-migrations and to clear its production safety checklist before opening the PR. Never hand-edit `packages/db/drizzle/` (SQL, `meta/_journal.json`, snapshots) without
-explicit user confirmation, and never apply migrations against a shared or production database.
-
-## Releases
-
-Desktop, host-service, and cli share one version; cut releases on a dedicated branch. Runbook:
-`scripts/release/README.md`. A *canary* is a separate thing: `bash scripts/release-canary.sh
-[commit]` builds the rolling internal `desktop-canary` prerelease, not a versioned release.
-
 ## Plugins
 
-First-party plugins live in `plugins/<name>/`: a `plugin.json` manifest and `skills/`. A plugin
-ships no code — agents reach its tools through `/mcp/plugins/<marketplace>/<plugin>` on the API,
-which proxies to the vendor's MCP server or, for the plugins named in the `ORGANON_HOSTED_PLUGINS` constant,
-serves them from `packages/trpc/src/router/plugins/servers/`. A release is the git tag
-`<name>@<version>` on this repo — that tree is what a host
-downloads — and `packages/shared/src/plugins/manifests.generated.ts` is the bundle the API resolves
-against, which is generated and must never be hand-edited. Change the source, then
-`organon plugins publish <name> --bump patch`, which rewrites the marketplace entry in
-`.agent-marketplace.json` and the generated manifests; merging to main tags it. `bun run check:plugins` is what CI
-runs to catch a change that skipped that step; run it before pushing.
-
-Installed plugins are recorded once per machine in
-`$ORGANON_HOME_DIR/plugins/installed_plugins.json` (`ORGANON_HOME` is the CLI's install prefix and
-means nothing here). Every provisioner reads that one file — the desktop at boot, `plugins sync`,
-the host-service — because provisioning is declarative and reaps whatever is absent from the desired
-set. A caller that passes its own list instead makes the last writer delete the others' skills.
-Details: `docs/plugins.md`.
+The bundled `organon` plugin lives in `plugins/organon/`: a `plugin.json` manifest, `skills/` and
+`commands/`. The desktop build copies it into the app, and the desktop provisions its skills at
+boot. Details: `docs/plugins.md`.
 
 ## Orchestrating agents and workspaces
 
@@ -174,8 +147,7 @@ locale. After adding or changing strings, run `bun run check:i18n` (CI enforces 
 regenerates the catalogs and lists every untranslated message per locale. Write those
 translations yourself into each `locales/<locale>/messages.po` and commit the catalogs with
 the change — nothing on CI fills translations for you. Conventions: `packages/i18n/README.md`;
-terms that never translate: `packages/i18n/glossary.md`; strategy and phasing:
-`plans/20260826-i18n-strategy.md`.
+terms that never translate: `packages/i18n/glossary.md`.
 Directories listed in `packages/i18n/test/enforced-dirs.ts` must not contain hardcoded
 JSX text — add a directory there once it is fully converted. `errorMessage()` output is potentially
 translated and is display-only: logs, Sentry/PostHog, and error classification use
@@ -234,24 +206,12 @@ earns its place by catching a regression quickly.
 
 ## Further reading
 
-- `.agents/skills/`: CDP UI verification, mobile simulator verification, DB migrations, tRPC
-  compatibility, ticket format, and more. Read the matching `SKILL.md` when a task fits its
-  description.
-- `.agents/skills/autumn/SKILL.md`: read first for anything billing.
+- `.agents/skills/`: CDP UI verification, design decisions, redesign, Organon settings and ticket
+  format. Read the matching `SKILL.md` when a task fits its description.
 - `docs/agent-tooling.md`: where commands, skills, and per-agent-CLI config live.
-- `docs/plugins.md`: authoring, publishing, and installing marketplace plugins — the manifest
-  contract, the credential proxy, and which files are generated.
-- `docs/environment-variables.md`: read before adding an environment variable. Five places,
-  and missing one fails silently.
-- `packages/trpc/AGENTS.md`: read before changing any tRPC procedure, in `packages/trpc` or
-  `packages/host-service`. Released desktop, mobile, and CLI builds still call it.
-- `apps/desktop/AGENTS.md`: desktop specifics (notices, persisted renderer state).
-- `apps/mobile/AGENTS.md`: mobile structure and iOS-only scope.
-- `docs/cloud-sandbox-mismatches.md`: where cloud workspace sandboxes don't fit assumptions the
-  app makes about a machine someone owns. Read it before touching sandboxes, and add to it when
-  you find a new one.
-- `docs/cloud-sandbox-considerations.md`: what cloud sandboxes still owe before they leave the
-  team — billing, credential blast radius, untested behaviour.
+- `docs/plugins.md`: the bundled `organon` plugin and how its skills are provisioned.
+- `docs/environment-variables.md`: the runtime variables the launchers and the host set.
+- `apps/desktop/AGENTS.md`: desktop specifics (persisted renderer state).
 
 ## Contributor responsibility
 
