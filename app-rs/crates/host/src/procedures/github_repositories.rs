@@ -54,7 +54,7 @@ pub async fn list() -> Answer {
             _ => None,
         };
         let Some(entries) = entries else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         let last = entries.len() < PER_PAGE;
         repositories.extend(entries);

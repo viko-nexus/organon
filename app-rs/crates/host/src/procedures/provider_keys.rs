@@ -117,11 +117,11 @@ pub async fn save(call: Call) -> Answer {
 
 async fn save_with(bin: &str, call: Call) -> Answer {
     let (Some(account), Some(key)) = (string(&call, "configId"), string(&call, "key")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // Input zod refuses is the original's to refuse, in its words.
     if !is_account(&account) || !is_key(&key) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     match security(bin, &["-i"], Some(add_command(&account, &key))).await {
         Some(out) if out.status.success() && out.stderr.is_empty() => ok(),
@@ -135,7 +135,7 @@ pub async fn delete(call: Call) -> Answer {
 
 async fn delete_with(bin: &str, call: Call) -> Answer {
     let Some(account) = string(&call, "configId").filter(|id| is_account(id)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let args = ["delete-generic-password", "-s", SERVICE, "-a", &account];
     match security(bin, &args, None).await {

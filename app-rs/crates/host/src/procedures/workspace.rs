@@ -96,26 +96,26 @@ pub(super) fn text<'a>(row: &'a Row, key: &str) -> Option<&'a str> {
 
 pub async fn get(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = input_string(&call, "id") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(found) = read_db(&ctx, move |conn| find_workspace(conn, &id)).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(mut row) = found else {
         return Answer::not_found("Workspace not found", &call.path);
     };
     let Some(path) = text(&row, "worktreePath").map(Path::new) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(missing) = js::is_missing_path(path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let repository_missing = if missing {
         false
     } else {
         match js::is_worktree_repository_missing(path) {
             Some(value) => value,
-            None => return Answer::Original,
+            None => return Answer::Refused,
         }
     };
     row.insert("worktreeExists".into(), json!(!missing));
@@ -125,7 +125,7 @@ pub async fn get(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn repositories(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = input_string(&call, "workspaceId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let read = read_db(&ctx, move |conn| {
         let Some(row) = find_workspace(conn, &id)? else {
@@ -152,7 +152,7 @@ pub async fn repositories(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(found) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((row, repo_path)) = found else {
         return Answer::not_found("Workspace not found", &call.path);
@@ -178,16 +178,16 @@ fn utf16_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 
 pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Ok(input) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let include_archived = match &input {
         None => false,
         Some(Value::Object(input)) => match input.get("includeArchived") {
             None => false,
             Some(Value::Bool(value)) => *value,
-            Some(_) => return Answer::Original,
+            Some(_) => return Answer::Refused,
         },
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let viewer = caller.user_id.clone();
     let read = read_db(&ctx, move |conn| {
@@ -251,7 +251,7 @@ pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     })
     .await;
     let Some((rows, project_names, mut tags, exists)) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     let organization_id = ctx.organization_id.clone().unwrap_or_default();
@@ -263,7 +263,7 @@ pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         let created_at = int("createdAt").unwrap_or(0);
         let updated_at = int("updatedAt").filter(|v| *v != 0).unwrap_or(created_at);
         let Some(worktree_exists) = exists[index] else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         let name = text(row, "name")
             .filter(|n| !n.is_empty())

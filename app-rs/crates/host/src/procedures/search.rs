@@ -191,25 +191,25 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
         optional_str(&call, "includePattern"),
         optional_str(&call, "excludePattern"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(query) = optional(&call, "query")
         .ok()
         .flatten()
         .and_then(|v| v.as_str().map(str::to_owned))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Ok(include_hidden), Ok(limit)) = (
         optional_bool(&call, "includeHidden", false),
         optional_number(&call, "limit"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if workspace.as_deref().is_some_and(|w| !w.is_empty())
         == project.as_deref().is_some_and(|p| !p.is_empty())
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let trimmed = js::trim(&query).to_owned();
     if trimmed.is_empty() {
@@ -219,7 +219,7 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
         .await
         .and_then(|r| normalize_absolute(&r))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let query = normalize_for_glob(&trimmed);
     if query.is_empty() {
@@ -229,7 +229,7 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
         include.as_deref().unwrap_or(""),
         exclude.as_deref().unwrap_or(""),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let ranked = blocking({
         let root = root.clone();
@@ -243,7 +243,7 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(ranked) = ranked else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let matches: Vec<Value> = ranked
         .into_iter()
@@ -563,7 +563,7 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
         optional_str(&call, "excludePattern"),
         optional_number(&call, "limit"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(workspace), Some(query)) = (
         optional(&call, "workspaceId")
@@ -575,7 +575,7 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
             .flatten()
             .and_then(|v| v.as_str().map(str::to_owned)),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let query = js::trim(&query).to_owned();
     if query.is_empty() {
@@ -585,7 +585,7 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
         .await
         .and_then(|r| normalize_absolute(&r))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let args = ripgrep_args(
         &query,
@@ -594,7 +594,7 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
         exclude.as_deref().unwrap_or(""),
     );
     let Some(stdout) = run_ripgrep(&root, args).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let limit = safe_limit_f64(limit);
     let Some(matches) = parse_ripgrep(
@@ -602,7 +602,7 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
         &root,
         (limit * CANDIDATE_MULTIPLIER).ceil() as usize,
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let matches: Vec<Value> = rank_content(matches, &query, limit.trunc() as usize)
         .into_iter()

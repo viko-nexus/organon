@@ -1,7 +1,7 @@
 //! `sessions.installedAgents` (host-service/src/chat-agents/installedChatAgents.ts): the chat
 //! presets whose CLI is on the login shell's `PATH`. Organon's own wrapper folders do not count:
-//! they hold a wrapper for every agent that only forwards to the CLI. Behind
-//! `ORGANON_NEXT_HOST_REST=1` (6-5c). And `sessions.capabilities`: whether `agent` runs as a chat.
+//! they hold a wrapper for every agent that only forwards to the CLI. Since
+//! 6-5c. And `sessions.capabilities`: whether `agent` runs as a chat.
 
 use serde_json::json;
 
@@ -17,10 +17,10 @@ pub async fn capabilities(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         .and_then(|input| input.get("agent")?.as_str().map(str::to_owned))
         .filter(|agent| !agent.is_empty())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(chat) = write_db(&ctx, move |tx| launches_chat(tx, &agent)).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(
         json!({"supported": chat && caller.native.is_some()}),
@@ -53,7 +53,7 @@ pub async fn answer(ctx: Ctx) -> Answer {
 
 fn answer_from(ctx: &Ctx, env: &Env) -> Answer {
     let Some(app_home) = ctx.app_home() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `env.HOME || homedir()`.
     let Some(home) = env
@@ -61,7 +61,7 @@ fn answer_from(ctx: &Ctx, env: &Env) -> Answer {
         .filter(|h| !h.is_empty())
         .or(ctx.home.as_ref())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let wrapper_dir = crate::node_path::join(&[&app_home, "bin"]);
     let presets = installed_presets(env, &wrapper_dir, home);

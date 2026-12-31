@@ -1,9 +1,9 @@
-//! The create on scratch repositories and a migrated scratch database, with a stand-in for the
-//! original's bridge routes and `gh`. PRs come from a local bare `origin`. Only the ignored test
+//! The create on scratch repositories and a migrated scratch database, with a recording bridge
+//! and a stand-in `gh`. PRs come from a local bare `origin`. Only the ignored test
 //! runs a terminal layer, on a real daemon.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -12,40 +12,7 @@ use super::super::super::{Answer, Caller, lookup, settle, tests::ctx};
 use crate::native_chat::NativeChat;
 use crate::trpc::{Call, Output};
 
-type Seen = Arc<Mutex<Vec<(String, Value)>>>;
-
-/// The original's `/front-door/bridge` and its tRPC: records every body.
-async fn original() -> (String, Seen) {
-    use axum::{Router, extract::State, routing::post};
-    let seen: Seen = Arc::default();
-    let record = |route: &'static str| {
-        move |State(seen): State<Seen>, headers: axum::http::HeaderMap, body: String| async move {
-            let mut value: Value = serde_json::from_str(&body).unwrap_or_default();
-            let answer = if route == "trpc" {
-                json!({ "result": { "data": { "json": { "workspaceId": value["json"]["id"] } } } })
-            } else {
-                json!({ "applied": 1, "missing": [] })
-            };
-            if route == "trpc" {
-                let header = |name| headers.get(name).and_then(|v| v.to_str().ok());
-                value = json!({ "body": value, "user": header("x-organon-user-id"),
-                                "machine": header("x-organon-client-machine-id") });
-            }
-            seen.lock().unwrap().push((route.to_owned(), value));
-            axum::Json(answer)
-        }
-    };
-    let app = Router::new()
-        .route("/front-door/bridge", post(record("bridge")))
-        .route("/trpc/{*path}", post(record("trpc")))
-        .with_state(seen.clone());
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-        .await
-        .unwrap();
-    let base = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(async move { axum::serve(listener, app).await });
-    (base, seen)
-}
+type Seen = crate::bridge::testing::Seen;
 
 /// A `gh` that answers `gh pr view <n>` with `.git/pr-view-<n>.json` of the folder it runs in,
 /// and fails for anything else.
@@ -140,14 +107,9 @@ async fn host() -> Host {
         ("ORGANON_HOME_DIR", &home),
         ("ORGANIZATION_ID", "org"),
         ("HOST_CLIENT_ID", "host"),
-        ("ORGANON_NEXT_WORKSPACE_CREATE", "1"),
     ]);
-    let (base, seen) = original().await;
-    ctx.bridge = Some(crate::bridge::Bridge::new(
-        &base,
-        "s".into(),
-        reqwest::Client::new(),
-    ));
+    let (bridge, seen) = crate::bridge::testing::recording();
+    ctx.bridge = Some(bridge);
     Host {
         _dir: dir,
         root,
@@ -209,8 +171,12 @@ impl Host {
         String::from_utf8_lossy(&out.stdout).into_owned()
     }
 
+    /// What the bridge was told, each batch as `("bridge", {"messages": [...]})`.
     fn seen(&self) -> Vec<(String, Value)> {
-        self.seen.lock().unwrap().clone()
+        let seen = self.seen.lock().unwrap();
+        seen.iter()
+            .map(|(_, batch)| ("bridge".to_owned(), batch.clone()))
+            .collect()
     }
 
     /// What the stand-in has got once `done` holds it: the background of an enqueued create.
@@ -222,7 +188,7 @@ impl Host {
             }
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
-        panic!("the original never got it: {:?}", self.seen());
+        panic!("the bridge was never told: {:?}", self.seen());
     }
 
     /// PR `number` on a bare `origin`: one commit past `main`, at `refs/pull/<n>/head` and,
@@ -299,14 +265,8 @@ fn error_of(answer: Answer) -> Value {
 }
 
 #[tokio::test]
-async fn without_the_flag_the_original_answers() {
+async fn the_creates_are_answered_here() {
     let host = host().await;
-    let mut off = host.ctx.clone();
-    off.next_workspace_create = false;
-    assert!(lookup("workspaces.create", &off).is_none());
-    assert!(lookup("workspaces.createLocal", &off).is_none());
-    assert!(lookup("workspaces.createEnqueued", &off).is_none());
-    assert!(lookup("workspaces.createLocalEnqueued", &off).is_none());
     for path in [
         "workspaces.create",
         "workspaces.createLocal",
@@ -553,7 +513,7 @@ async fn what_this_host_does_not_run_goes_to_the_original_untouched() {
     ];
     for input in cases {
         let answer = host.call("workspaces.create", input.clone()).await;
-        assert!(matches!(answer, Answer::Original), "{input}");
+        assert!(matches!(answer, Answer::Refused), "{input}");
         assert_eq!(
             (host.rows(), host.worktrees(), host.branches()),
             before,
@@ -570,7 +530,7 @@ async fn what_this_host_does_not_run_goes_to_the_original_untouched() {
             json!({ "projectId": PROJECT, "name": "x" }),
         )
         .await;
-    assert!(matches!(answer, Answer::Original));
+    assert!(matches!(answer, Answer::Refused));
     assert_eq!((host.rows(), host.worktrees()), (before.0, before.1));
     assert!(host.seen().is_empty());
 }
@@ -771,7 +731,7 @@ async fn a_pr_this_host_does_not_run_goes_to_the_original_before_any_fetch() {
     ];
     for input in cases {
         let answer = host.call("workspaces.create", input.clone()).await;
-        assert!(matches!(answer, Answer::Original), "{input}");
+        assert!(matches!(answer, Answer::Refused), "{input}");
         assert_eq!(
             (
                 host.rows(),
@@ -883,73 +843,36 @@ async fn an_enqueued_create_answers_at_once_and_settles_over_the_bridge() {
 }
 
 #[tokio::test]
-async fn an_enqueued_create_handed_back_later_goes_to_the_originals_own_enqueue() {
+async fn an_enqueued_create_refused_after_its_answer_settles_as_failed() {
     let host = host().await;
-    // Handed back at once: the original answers the call itself.
+    // Refused at once: the call answers the refusal itself.
     let task = json!({ "projectId": PROJECT, "id": ID,
         "taskId": "33333333-3333-4333-8333-333333333333" });
     assert!(matches!(
         host.call("workspaces.createEnqueued", task).await,
-        Answer::Original
+        Answer::Refused
     ));
-    // Handed back after the answer: the original's own enqueue runs and settles it.
+    // Refused after the answer: the create settles as failed, with the refusal's words.
     git(
         &host.repo,
         &["worktree", "add", "-q", "-b", "elsewhere", "../elsewhere"],
     );
     let input = json!({ "projectId": PROJECT, "id": ID, "branch": "elsewhere" });
-    let (answer, _) = value(host.call("workspaces.createEnqueued", input.clone()).await);
+    let (answer, _) = value(host.call("workspaces.createEnqueued", input).await);
     assert_eq!(answer, json!({ "workspaceId": ID }));
     let seen = host
-        .seen_until(|seen| seen.iter().any(|(route, _)| route == "trpc"))
+        .seen_until(|seen| {
+            seen.iter()
+                .any(|(_, b)| b["messages"][0]["kind"] == "createSettled")
+        })
         .await;
+    let event = &seen[0].1["messages"][0]["event"];
+    assert_eq!(event["ok"], false, "{event}");
     assert_eq!(
-        seen,
-        [(
-            "trpc".into(),
-            json!({ "body": { "json": input }, "user": "u1", "machine": "m1" })
-        )]
+        event["error"],
+        "This host does not answer workspaces.create with this input"
     );
     assert!(host.rows().is_empty());
-}
-
-#[tokio::test]
-async fn only_a_sure_refusal_of_a_handed_back_create_settles_it() {
-    use axum::{Router, http::StatusCode, routing::post};
-    async fn serve(app: Router) -> String {
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .unwrap();
-        let base = format!("http://{}", listener.local_addr().unwrap());
-        tokio::spawn(async move { axum::serve(listener, app).await });
-        base
-    }
-    let error = |base: String| async move {
-        let bridge = crate::bridge::Bridge::new(&base, "s".into(), reqwest::Client::new());
-        let short = Duration::from_millis(200);
-        bridge.call("/trpc/x", &json!({}), short).await.unwrap_err()
-    };
-    let refusing = Router::new().route(
-        "/trpc/x",
-        post(|| async {
-            let body = json!({ "error": { "json": { "message": "no" } } });
-            (StatusCode::BAD_REQUEST, axum::Json(body))
-        }),
-    );
-    let silent = Router::new().route(
-        "/trpc/x",
-        post(|| async {
-            tokio::time::sleep(Duration::from_secs(5)).await;
-            "late"
-        }),
-    );
-    let closed = {
-        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
-        format!("http://{}", listener.local_addr().unwrap())
-    };
-    assert!(super::refused(&error(serve(refusing).await).await));
-    assert!(super::refused(&error(closed).await));
-    assert!(!super::refused(&error(serve(silent).await).await));
 }
 
 #[tokio::test]
@@ -1059,9 +982,7 @@ async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
 const ID2: &str = "33333333-3333-4333-8333-333333333333";
 
 async fn session_host() -> Host {
-    let mut host = host().await;
-    host.ctx.next_workspace_session = true;
-    host
+    host().await
 }
 
 impl Host {
@@ -1235,11 +1156,8 @@ async fn a_session_folder_skips_names_already_claimed() {
 }
 
 #[tokio::test]
-async fn a_session_it_does_not_reproduce_stays_the_original() {
+async fn a_session_it_does_not_reproduce_is_refused() {
     let host = session_host().await;
-    let mut off = host.ctx.clone();
-    off.next_workspace_session = false;
-    assert!(lookup("workspaces.createSession", &off).is_none());
     let cases = [
         json!({ "id": "not-a-uuid" }),
         json!({ "name": "" }),
@@ -1249,7 +1167,7 @@ async fn a_session_it_does_not_reproduce_stays_the_original() {
     ];
     for input in cases {
         let answer = host.call("workspaces.createSession", input.clone()).await;
-        assert!(matches!(answer, Answer::Original), "{input}");
+        assert!(matches!(answer, Answer::Refused), "{input}");
     }
     assert!(host.sessions().is_empty());
     assert!(host.session_rows().is_empty());
@@ -1273,7 +1191,7 @@ async fn a_launch_that_panics_fails_only_itself() {
 /// again. A failure that may have left an agent running does not.
 #[tokio::test]
 async fn a_launch_not_started_here_surely_failed() {
-    let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
+    let only = ctx(&[]);
     let launches = [
         json!({ "agent": "agy", "prompt": "hi", "surface": "chat" }),
         json!({ "agent": "aider", "prompt": "hi" }),
@@ -1503,50 +1421,13 @@ fn native_chats(harnesses: &[&str]) -> Arc<NativeChat> {
     Arc::new(native)
 }
 
-#[test]
-fn the_original_gets_a_create_without_its_live_picks() {
-    let mut body = json!({"json":{"projectId":"p","agents":[
-        {"agent":"claude","prompt":"x","surface":"chat","model":"opus[1m]","effort":"max","fast":"on"},
-        {"agent":"codex","prompt":"y","surface":"chat","model":"gpt-5","effort":"live"}
-    ]}});
-    let picks = [
-        super::LivePicks {
-            launch: 0,
-            model: true,
-            effort: false,
-            fast: true,
-        },
-        super::LivePicks {
-            launch: 1,
-            model: false,
-            effort: true,
-            fast: false,
-        },
-    ];
-    assert!(super::strip_live_picks(&mut body, &picks));
-    assert_eq!(
-        body["json"]["agents"],
-        json!([
-            {"agent":"claude","prompt":"x","surface":"chat","effort":"max"},
-            {"agent":"codex","prompt":"y","surface":"chat","model":"gpt-5"}
-        ])
-    );
-    assert!(!super::strip_live_picks(&mut body, &picks));
-    let mut none = json!({"json":{"projectId":"p"}});
-    assert!(!super::strip_live_picks(&mut none, &picks));
-    assert_eq!(none, json!({"json":{"projectId":"p"}}));
-    let mut null = json!({"json":{"projectId":"p","agents":null}});
-    assert!(!super::strip_live_picks(&mut null, &picks));
-    assert_eq!(null, json!({"json":{"projectId":"p","agents":null}}));
-}
-
-/// A create whose live picks were taken, but that this host hands to the original before it makes
-/// anything (here a project it does not have), is refused: the original would drop the picks.
+/// A create whose live picks were taken, but that this host refuses before it makes anything
+/// (here a project it does not have), says what to change.
 #[tokio::test]
-async fn a_create_with_live_picks_handed_back_before_it_makes_anything_is_refused() {
+async fn a_create_with_live_picks_refused_before_it_makes_anything_says_why() {
     use crate::pty_daemon::manifest::Namespace;
     use crate::terminal_layer::{Config, TerminalLayer};
-    let mut host = host().await;
+    let host = host().await;
     rusqlite::Connection::open(&host.db)
         .unwrap()
         .execute_batch(
@@ -1596,8 +1477,6 @@ async fn a_create_with_live_picks_handed_back_before_it_makes_anything_is_refuse
     })
     .unwrap();
     host.ctx.bridge.as_ref().unwrap().hand_terminals_to(&layer);
-    host.ctx.next_agents_run = true;
-    host.ctx.next_first_agents = true;
     let call = |path: &str, launch: Value| {
         let procedure = lookup(path, &host.ctx).expect("Rust's");
         let missing = "33333333-3333-4333-8333-333333333333";
@@ -1631,7 +1510,7 @@ async fn a_create_with_live_picks_handed_back_before_it_makes_anything_is_refuse
         // A launch with no live pick goes to the original as before.
         let catalog = json!({"agent":"claude-cfg","prompt":"x","surface":"chat","model":"opus"});
         assert!(
-            matches!(call(path, catalog).await, Answer::Original),
+            matches!(call(path, catalog).await, Answer::Refused),
             "{path}"
         );
     }

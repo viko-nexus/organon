@@ -1,7 +1,7 @@
 //! The `terminalAgents` procedures that start an agent (phase 13, 6-4e-2c), host-service's
 //! trpc/router/terminal-agents/terminal-agents.ts: `resume`, `getOrCreate`,
-//! `accountRestartCandidates` and `restartAccountSessions`, answered only with
-//! `ORGANON_NEXT_AGENT_RESUME=1`. A resume launches through `agents.run`'s own path, a session
+//! `accountRestartCandidates` and `restartAccountSessions`, answered here.
+//! A resume launches through `agents.run`'s own path, a session
 //! workspace's folder trusted first; a launch only the original can build the original resumes,
 //! after the claim is given back.
 
@@ -35,7 +35,7 @@ impl Outcome {
         match answer {
             Answer::Value(output) => Self::Value(output.json_value()),
             Answer::Error(shape, meta) => Self::Error(shape, meta),
-            Answer::Original => Self::Original,
+            Answer::Refused => Self::Original,
         }
     }
 
@@ -47,7 +47,7 @@ impl Outcome {
         match self {
             Self::Value(json) => Answer::Value(Output::json(json)),
             Self::Error(shape, meta) => Answer::Error(shape, meta),
-            Self::Original => Answer::Original,
+            Self::Original => Answer::Refused,
         }
     }
 
@@ -122,7 +122,7 @@ pub(super) async fn run(
     path: &str,
 ) -> Answer {
     if !agent_input_ok(action, &input) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let text = |key: &str| string(&input, key).unwrap_or_default();
     match action {
@@ -149,7 +149,7 @@ pub(super) async fn run(
         }
         "restartAccountSessions" => restart(ctx, layer, text("provider"), path).await.answer(),
         "getOrCreate" => get_or_create(layer, &input, path).await.answer(),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 

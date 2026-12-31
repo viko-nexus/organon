@@ -1,6 +1,5 @@
 use std::path::Path;
 
-use axum::http::StatusCode;
 use serde_json::{Value, json};
 
 use super::super::tests::{git, repo};
@@ -36,12 +35,9 @@ async fn host() -> Host {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let db = db.to_string_lossy().into_owned();
-    let mut ctx = super::super::super::tests::ctx(&[
-        ("HOST_DB_PATH", &db),
-        ("ORGANON_NEXT_WORKSPACE_CLEANUP", "1"),
-    ]);
-    let (base, seen) = crate::bridge::testing::server(StatusCode::OK).await;
-    ctx.bridge = Some(Bridge::new(&base, "s".into(), reqwest::Client::new()));
+    let mut ctx = super::super::super::tests::ctx(&[("HOST_DB_PATH", &db)]);
+    let (bridge, seen) = crate::bridge::testing::recording();
+    ctx.bridge = Some(bridge);
     Host {
         _dir: dir,
         root,
@@ -104,7 +100,7 @@ async fn purged(host: &Host, id: &str) -> Result<Value, Value> {
     match purge(host.ctx.clone(), call).await {
         Answer::Value(output) => Ok(output.json_value()),
         Answer::Error(shape, _) => Err(shape),
-        Answer::Original => panic!("went to the original"),
+        Answer::Refused => panic!("went to the original"),
     }
 }
 

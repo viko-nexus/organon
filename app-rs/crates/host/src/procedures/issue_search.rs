@@ -401,10 +401,6 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolve
         })),
         // Not a repository, or one without a GitHub remote: which of the two, asked again.
         Ok(None) => {
-            // Only a refusal Rust words needs to know which: the original words it otherwise.
-            if !ctx.next_host_rest_2 {
-                return Some(Err(Unresolved::Inspect(path)));
-            }
             // As the original's `tryRevParseGitRoot`: missing git, a refused permission, a
             // skipped `.git` above or a gone folder stay real errors.
             match super::project_create::toplevel(&path).await {
@@ -576,7 +572,7 @@ async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
 pub async fn search_github_issues(ctx: Ctx, call: Call) -> Answer {
     match answer(ctx, call).await {
         Some(value) => Answer::Value(Output::json(value)),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 

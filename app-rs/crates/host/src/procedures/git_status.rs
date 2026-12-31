@@ -24,8 +24,7 @@ pub(crate) use cache::{attach, record};
 
 use super::git::{
     Base, ChangedFile, Field, Numstat, StatusFile, base_comparison, file_status, files_json,
-    git_worktree, optional_string, parse_name_status, parse_numstat, parse_status, worktree,
-    zod_refusal,
+    git_worktree, optional_string, parse_name_status, parse_numstat, parse_status, zod_refusal,
 };
 use super::git_write::run;
 use super::workspace::input_string;
@@ -766,13 +765,8 @@ const STATUS_INPUT: [(&str, Field); 3] = [
 ];
 
 pub async fn get_status(ctx: Ctx, call: Call) -> Answer {
-    // With `ORGANON_NEXT_HOST_REST=1` (6-5b) the refusals are answered here, as Node words them.
-    let refused = |call: &Call| {
-        ctx.next_host_rest
-            .then(|| zod_refusal(call, &STATUS_INPUT))
-            .flatten()
-            .unwrap_or(Answer::Original)
-    };
+    // The refusals are worded as Node words them (6-5b).
+    let refused = |call: &Call| zod_refusal(call, &STATUS_INPUT).unwrap_or(Answer::Refused);
     let (Some(id), Ok(base), Ok(priority)) = (
         input_string(&call, "workspaceId"),
         optional_string(&call, "baseBranch"),
@@ -785,19 +779,12 @@ pub async fn get_status(ctx: Ctx, call: Call) -> Answer {
         Some("background") => true,
         Some(_) => return refused(&call),
     };
-    let root = if ctx.next_host_rest {
-        match git_worktree(&ctx, id.clone(), &call.path).await {
-            Ok(root) => root,
-            Err(refusal) => return refusal.unwrap_or(Answer::Original),
-        }
-    } else {
-        let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
-            return Answer::Original;
-        };
-        root
+    let root = match git_worktree(&ctx, id.clone(), &call.path).await {
+        Ok(root) => root,
+        Err(refusal) => return refusal.unwrap_or(Answer::Refused),
     };
     let Some(found) = status(&ctx, id, root, base, background).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut meta = BTreeMap::new();
     let mut files = |name: &str, files: &[ChangedFile]| files_json(name, files, &mut meta);
@@ -834,7 +821,7 @@ pub async fn get_diff_stats_by_workspaces(ctx: Ctx, call: Call) -> Answer {
         ids.filter(|ids| ids.len() <= MAX_DIFF_STATS_BATCH)
     });
     let (Some(ids), true) = (ids, ctx.bridge.is_some()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // A workspace that cannot be read is left out, as the original does.
     let one = |id: String| {
@@ -1006,8 +993,7 @@ mod tests {
         git(&origin, &["commit", "-q", "--allow-empty", "-m", "one"]).await?;
         git(&here, &["clone", "-q", "origin", "clone"]).await?;
         git(&origin, &["commit", "-q", "--allow-empty", "-m", "two"]).await?;
-        let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let (bridge, seen) = crate::bridge::testing::recording();
         let target = || ("origin".to_owned(), "main".to_owned());
         let read = |id: &str| (id.to_owned(), Instant::now());
         let repo = || (env.clone(), clone.clone());

@@ -810,10 +810,10 @@ async fn change(
     let (Some(home), Some(db), Some(input)) =
         (home, ctx.db_path.clone(), super::input::object(call))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(id) = agent_profiles::id_of(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let done = tokio::task::spawn_blocking(move || {
         let _one = CHANGING.lock().unwrap_or_else(PoisonError::into_inner);

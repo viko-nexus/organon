@@ -190,7 +190,7 @@ pub fn shell_env() -> Pin<Box<dyn Future<Output = Option<Env>> + Send>> {
 }
 
 /// The login shell's environment, else the fallback; after a read that failed, the fallback at
-/// once (6-5b, `ORGANON_NEXT_HOST_REST=1`).
+/// once (6-5b).
 pub fn tool_environment_once() -> Pin<Box<dyn Future<Output = Env> + Send>> {
     Box::pin(SHARED.tool_environment_once())
 }

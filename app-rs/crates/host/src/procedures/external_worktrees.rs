@@ -231,7 +231,7 @@ fn candidates(home: &str) -> Option<Candidates> {
 
 pub async fn detect(ctx: Ctx) -> Answer {
     let Some(home) = ctx.home.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let tracked = read_db(&ctx, |conn| {
         conn.prepare(
@@ -242,7 +242,7 @@ pub async fn detect(ctx: Ctx) -> Answer {
     })
     .await;
     let Some(tracked) = tracked else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let scan = async move {
         let tracked = tokio::task::spawn_blocking(move || {
@@ -293,7 +293,7 @@ pub async fn detect(ctx: Ctx) -> Answer {
         Some(repos)
     };
     let Ok(Some(repos)) = tokio::time::timeout(SCAN_LIMIT, scan).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let out: Vec<Value> = repos
         .into_iter()

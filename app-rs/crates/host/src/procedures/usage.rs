@@ -1,7 +1,7 @@
 //! `usage.logins` and `usage.sessionAccount` (trpc/router/usage/usage.ts), phase 13 step 6-3a:
-//! the Usage page's local-only reads, which call no provider. Answered only with
-//! `ORGANON_NEXT_USAGE=1`. The logins come from `profiles.ts` and `claude.ts`, a session's
-//! account check from `session-account.ts`. A case the port does not model goes to the original.
+//! the Usage page's local-only reads, which call no provider. The logins come from `profiles.ts`
+//! and `claude.ts`, a session's account check from `session-account.ts`. A case the port does not
+//! model is refused.
 //!
 //! Hard rule there, kept here: an API-billed profile's credential file is never opened, and
 //! tokens are only hashed, never refreshed or sent anywhere.
@@ -88,20 +88,15 @@ async fn defaults(ctx: &Ctx) -> Result<Selections, quota::Unsupported> {
 }
 
 /// `usage.quota`'s answer from the host's one cache. The local reads come first, so a case the
-/// port does not model calls no provider, and the reads after it go to the original too. The
-/// defaults are read again after the quota, as the original reads them per call.
+/// port does not model calls no provider. The defaults are read again after the quota, as the
+/// original reads them per call.
 async fn quota_output(ctx: &Ctx, force_refresh: bool) -> Result<Output, quota::Unsupported> {
     let cache = quota_cache(ctx)?;
-    let handed_back = |e| {
-        cache.hand_back();
-        e
-    };
-    let sources = quota::Sources::from_ctx(ctx).map_err(handed_back)?;
-    defaults(ctx).await.map_err(handed_back)?;
+    let sources = quota::Sources::from_ctx(ctx)?;
+    defaults(ctx).await?;
     let accounts = cache.quota(&sources, force_refresh).await?;
-    let (claude, codex) = defaults(ctx).await.map_err(handed_back)?;
-    quota::output(&accounts, claude.as_deref(), codex.as_deref())
-        .ok_or_else(|| handed_back(quota::Unsupported))
+    let (claude, codex) = defaults(ctx).await?;
+    quota::output(&accounts, claude.as_deref(), codex.as_deref()).ok_or(quota::Unsupported)
 }
 
 /// `usage.quota`'s accounts as it sends them: what the native chat's account pools and the
@@ -125,13 +120,13 @@ pub(super) async fn usage_quota(ctx: Ctx, call: Call) -> Answer {
         Ok(Some(Value::Object(input))) => match input.get("forceRefresh") {
             None => false,
             Some(Value::Bool(force)) => *force,
-            Some(_) => return Answer::Original,
+            Some(_) => return Answer::Refused,
         },
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     match quota_output(&ctx, force_refresh).await {
         Ok(output) => Answer::Value(output),
-        Err(quota::Unsupported) => Answer::Original,
+        Err(quota::Unsupported) => Answer::Refused,
     }
 }
 
@@ -142,8 +137,6 @@ const MAX_STATE_FILE_BYTES: u64 = 50 * 1024 * 1024;
 const CLAUDE_KEYCHAIN_SERVICE: &str = "Claude Code-credentials";
 const KEYCHAIN_ACCOUNT_FALLBACK: &str = "claude-code-user";
 const SECURITY_TIMEOUT: Duration = Duration::from_secs(5);
-/// A boot hand-off of one account's provisioning to the original.
-const PREPARE_TIMEOUT: Duration = Duration::from_secs(60);
 /// `execFile`'s default `maxBuffer`: more output than this is an error there.
 const MAX_BUFFER: usize = 1024 * 1024;
 
@@ -695,7 +688,7 @@ fn codex_logins(home: &str, env: &Env) -> Option<Vec<Value>> {
 /// `usage.logins`: local login discovery, safe to poll while a sign-in runs in a terminal.
 pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
     let Some(home) = home(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let env = ctx.usage.clone();
     let scan = {
@@ -717,7 +710,7 @@ pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
         .await
     };
     let Ok(Some((profiles, codex, default_email, default_files))) = scan else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let now = now_ms();
 
@@ -755,7 +748,7 @@ pub(super) async fn logins(ctx: Ctx, _call: Call) -> Answer {
     let (default, claude) = futures_util::join!(default, claude);
     let (Some(default), Some(claude)) = (default, claude.into_iter().collect::<Option<Vec<_>>>())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(json!({
         "homeDir": home,
@@ -785,11 +778,11 @@ fn history_host(ctx: &Ctx) -> Option<history::Host> {
 /// [`history`]; any input it does not reproduce goes to the original.
 pub(super) async fn usage_history(ctx: Ctx, call: Call) -> Answer {
     let (Some(days), Some(host)) = (days_input(&call), history_host(&ctx)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match history::history(&ctx, host, days).await {
         Ok(Some(value)) => Answer::Value(Output::json(value)),
-        Ok(None) => Answer::Original,
+        Ok(None) => Answer::Refused,
         Err(timed_out) => super::terminals::internal(timed_out.0, &call.path),
     }
 }
@@ -797,11 +790,11 @@ pub(super) async fn usage_history(ctx: Ctx, call: Call) -> Answer {
 /// `usage.leaderboardPayload`: the same entries bucketed by UTC day, with merged agent PRs.
 pub(super) async fn leaderboard_payload(ctx: Ctx, call: Call) -> Answer {
     let (Some(days), Some(host)) = (days_input(&call), history_host(&ctx)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match history::leaderboard_payload(&ctx, host, days).await {
         Ok(Some(value)) => Answer::Value(Output::json(value)),
-        Ok(None) => Answer::Original,
+        Ok(None) => Answer::Refused,
         Err(timed_out) => super::terminals::internal(timed_out.0, &call.path),
     }
 }
@@ -810,17 +803,17 @@ pub(super) async fn leaderboard_payload(ctx: Ctx, call: Call) -> Answer {
 /// is still the folder's.
 pub(super) async fn session_account(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Some(home)) = (super::terminals::layer(&ctx), home(&ctx)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(Value::String(workspace)), Some(Value::String(terminal)), Some(Value::Number(at))) = (
         input.get("workspaceId").cloned(),
         input.get("terminalId").cloned(),
         input.get("startedAt").cloned(),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let answer = tokio::task::spawn_blocking(move || {
         let bindings = layer
@@ -863,7 +856,7 @@ pub(super) async fn session_account(ctx: Ctx, call: Call) -> Answer {
     .await;
     match answer {
         Ok(Some(output)) => Answer::Value(output),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -1065,39 +1058,35 @@ fn pointer_and_column(agent: Option<&Value>) -> Option<(&'static str, &'static s
 
 /// `usage.setDefaultAccount`: the settings row, then the pointer, then, for a profile folder,
 /// its provisioning. A profile must be an account the quota cache lists, and is checked for
-/// what the port does not provision alike before anything is written; such a case goes to the
-/// original. Both writes are idempotent, so a pointer that cannot be written goes to the
-/// original as well, which writes both again and answers its own error.
-///
-/// A call handed back after the quota read keeps the reads after it in the original
-/// ([`quota::Cache::hand_back`]); the flag goes on only in 6-3e, with `usage.quota`.
+/// what the port does not provision alike before anything is written; such a case is refused
+/// with what to do. A pointer that cannot be written is refused.
 pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(app_home) = ctx.app_home().filter(|h| node_path::is_absolute(h)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let selection = match input.get("selection") {
         Some(Value::Null) => {
             return if set_default(&ctx, app_home, pointer, column, None).await {
                 success()
             } else {
-                Answer::Original
+                Answer::Refused
             };
         }
         Some(Value::String(selection)) => selection.clone(),
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let agent = agent_of(column);
     let Some(home) = home(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
-    let cache = match listed(&ctx, agent, &selection).await {
-        Some((cache, true)) => cache,
+    match listed(&ctx, agent, &selection).await {
+        Some((_, true)) => {}
         Some((_, false)) => {
             let message = format!(
                 "No {agent} login found at {selection} \u{2014} refresh usage and pick again."
@@ -1105,18 +1094,14 @@ pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
             let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
             return Answer::Error(shape, meta);
         }
-        None => return Answer::Original,
-    };
-    let back = || {
-        cache.hand_back();
-        Answer::Original
-    };
+        None => return Answer::Refused,
+    }
     let Some(provisioning) = Provisioning::checked(&ctx, agent, &selection, home, &app_home).await
     else {
-        return back();
+        return not_provisioned(agent, &selection, &call.path);
     };
     if !set_default(&ctx, app_home, pointer, column, Some(selection.clone())).await {
-        return back();
+        return Answer::Refused;
     }
     // Best effort, as the original's: a failed provisioning keeps the switch.
     if let Ok(Err(e)) = tokio::task::spawn_blocking(move || provisioning.run()).await {
@@ -1125,6 +1110,16 @@ pub(super) async fn set_default_account(ctx: Ctx, call: Call) -> Answer {
         );
     }
     success()
+}
+
+/// A profile [`Provisioning::checked`] refuses, such as one with its own `skills/`: refused before
+/// anything is written. shortcut: managed skills are not ported, a phase 13 follow-up.
+fn not_provisioned(agent: &str, selection: &str, path: &str) -> Answer {
+    let message = format!(
+        "This {agent} profile cannot be set up here yet: {selection} has files Organon does not copy alike, such as its own skills/ folder."
+    );
+    let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, path);
+    Answer::Error(shape, meta)
 }
 
 fn agent_of(column: &str) -> &'static str {
@@ -1139,7 +1134,6 @@ fn agent_of(column: &str) -> &'static str {
 async fn listed(ctx: &Ctx, agent: &str, selection: &str) -> Option<(Arc<quota::Cache>, bool)> {
     let cache = quota_cache(ctx).ok()?;
     let Ok(sources) = quota::Sources::from_ctx(ctx) else {
-        cache.hand_back();
         return None;
     };
     let accounts = cache.quota(&sources, false).await.ok()?;
@@ -1261,13 +1255,11 @@ impl Provisioning {
     }
 }
 
-/// `provisionSelectedAccounts` (account-provisioning.ts), once at host start while this host
-/// answers the usage writes; the original skips its own boot run then (6-3e-b).
+/// `provisionSelectedAccounts` (account-provisioning.ts), once at host start (6-3e-b).
 pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
-    if !ctx.next_usage || ctx.db_path.is_none() {
+    if ctx.db_path.is_none() {
         return;
     }
-    // The original has migrated the database once it answers, or with `next_self_start` this host.
     ctx.database_ready().await;
     let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
     let (Some(app_home), Some(home)) = (app_home, home(&ctx)) else {
@@ -1289,22 +1281,12 @@ pub(crate) async fn provision_selected_accounts(ctx: Ctx) {
             continue;
         };
         let checked = Provisioning::checked(&ctx, agent, &dir, home.clone(), &app_home).await;
-        // A profile this port does not provision alike, such as one with its own `skills/`,
-        // is handed to the original, which shares and provisions it as its own boot run does.
+        // shortcut: a profile this port does not provision alike, such as one with its own
+        // `skills/`, is skipped; the port of managed skills is a phase 13 follow-up.
         let Some(provisioning) = checked else {
-            let input = json!({"agent": agent, "dir": dir});
-            let handed = match ctx.bridge.as_ref() {
-                Some(bridge) => bridge
-                    .call("/front-door/provision-account", &input, PREPARE_TIMEOUT)
-                    .await
-                    .map(drop),
-                None => Err(anyhow::anyhow!("no bridge to the original")),
-            };
-            if let Err(e) = handed {
-                eprintln!(
-                    "[host-service] provisioning the selected account {dir} failed (continuing): {e}"
-                );
-            }
+            eprintln!(
+                "[host-service] warn: the selected account {dir} is not provisioned: this host does not provision it alike (its own skills/ folder?)"
+            );
             continue;
         };
         if let Ok(Err(e)) = tokio::task::spawn_blocking(move || provisioning.run()).await {
@@ -1398,7 +1380,7 @@ fn write_pointer(app_home: &str, name: &str, selection: &str) -> std::io::Result
 /// idempotent steps and answers its own error.
 pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
     let (Some(agent), Some(Value::String(selection)), Some(home), Some(app_home)) = (
@@ -1410,10 +1392,10 @@ pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
         home(&ctx),
         app_home,
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if agent != "claude" && agent != "codex" {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let env = ctx.usage.clone();
     let (claude, wanted, root) = (agent == "claude", selection.clone(), home.clone());
@@ -1435,31 +1417,51 @@ pub(super) async fn prepare_account(ctx: Ctx, call: Call) -> Answer {
             let (shape, meta) = crate::trpc::procedure_error("BAD_REQUEST", &message, &call.path);
             return Answer::Error(shape, meta);
         }
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     }
     let Some(provisioning) = Provisioning::checked(&ctx, &agent, &selection, home, &app_home).await
     else {
-        return Answer::Original;
+        return not_provisioned(&agent, &selection, &call.path);
     };
     match tokio::task::spawn_blocking(move || provisioning.run()).await {
         Ok(Ok(())) => success(),
-        _ => Answer::Original,
+        _ => Answer::Refused,
+    }
+}
+
+/// [`prepare_account`] for a pooled login before a chat moves to it.
+pub(crate) async fn prepare_account_here(
+    ctx: &Ctx,
+    agent: &str,
+    selection: &str,
+) -> anyhow::Result<()> {
+    let call = Call {
+        path: "usage.prepareAccount".into(),
+        input: Some(json!({"json":{"agent":agent,"selection":selection}})),
+    };
+    match prepare_account(ctx.clone(), call).await {
+        Answer::Value(_) => Ok(()),
+        Answer::Error(shape, _) => anyhow::bail!(
+            "{}",
+            shape["message"]
+                .as_str()
+                .unwrap_or("usage.prepareAccount failed")
+        ),
+        Answer::Refused => {
+            anyhow::bail!("this host cannot set up the {agent} login at {selection}")
+        }
     }
 }
 
 /// `usage.removeAccount`: a discovered profile's folder and, for Claude on macOS, its scoped
 /// Keychain items; then the default pointer, when it named that profile. Everything that could
 /// make the original answer differently is checked before the first delete, and goes to it.
-///
-/// ORGANON_NEXT_USAGE turns this on only in 6-3e, with the `usage.quota` arm, so the original's
-/// quota cache is no longer the reader by then. A call handed back after the quota read keeps
-/// the reads after it in the original ([`quota::Cache::hand_back`]).
 pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((pointer, column)) = pointer_and_column(input.get("agent")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let agent = if column == "default_claude_config_dir" {
         "claude"
@@ -1470,14 +1472,10 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     let (Some(Value::String(selection)), Some(home), Some(app_home)) =
         (input.get("selection").cloned(), home(&ctx), app_home)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some((cache, known)) = listed(&ctx, agent, &selection).await else {
-        return Answer::Original;
-    };
-    let back = || {
-        cache.hand_back();
-        Answer::Original
+        return Answer::Refused;
     };
     if !known {
         let message = format!("No removable {agent} profile at {selection}.");
@@ -1486,7 +1484,7 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     }
     // The original refuses these with its own error.
     let Some(dir) = removable_dir(&selection, &home, &ctx.usage) else {
-        return back();
+        return Answer::Refused;
     };
     let (db_app_home, wanted) = (app_home.clone(), selection.clone());
     let Some(Some(clear)) = super::read_db(&ctx, move |c| {
@@ -1494,7 +1492,7 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     })
     .await
     else {
-        return back();
+        return Answer::Refused;
     };
     if agent == "claude" && cfg!(target_os = "macos") {
         for service in keychain_services(&dir, &home) {
@@ -1510,10 +1508,10 @@ pub(super) async fn remove_account(ctx: Ctx, call: Call) -> Answer {
     // A failed delete is the original's to answer; it deletes again from where this stopped.
     let removed = tokio::task::spawn_blocking(move || remove_tree(&dir)).await;
     if !matches!(removed, Ok(Ok(()))) {
-        return back();
+        return Answer::Refused;
     }
     if clear && !set_default(&ctx, app_home, pointer, column, None).await {
-        return back();
+        return Answer::Refused;
     }
     cache.forget();
     success()
@@ -2101,10 +2099,10 @@ mod tests {
     }
 
     /// `usage.history` and `usage.leaderboardPayload` answer from a scratch home and host.db
-    /// (Cursor signed out through a `security` that finds nothing), and hand back what their
-    /// input schemas or host.db would refuse.
+    /// (Cursor signed out through a `security` that finds nothing), and refuse what their input
+    /// schemas or host.db would refuse.
     #[tokio::test]
-    async fn the_history_procedures_answer_and_hand_back() {
+    async fn the_history_procedures_answer_and_refuse() {
         let dir = tempfile::tempdir().unwrap();
         let home = dir.path().join("home");
         let now = now_ms();
@@ -2167,7 +2165,7 @@ mod tests {
                 } else {
                     leaderboard_payload(ctx.clone(), call(path, json!({ "days": days }))).await
                 };
-                assert!(matches!(answer, Answer::Original), "{path} {days}");
+                assert!(matches!(answer, Answer::Refused), "{path} {days}");
             }
         }
         // A host.db without the tables the original reads is the original's error to give.
@@ -2181,7 +2179,7 @@ mod tests {
             } else {
                 leaderboard_payload(ctx.clone(), call(path, json!({"days": 7}))).await
             };
-            assert!(matches!(answer, Answer::Original), "{path} without tables");
+            assert!(matches!(answer, Answer::Refused), "{path} without tables");
         }
     }
 
@@ -2240,27 +2238,16 @@ mod tests {
                 [profile.to_str().unwrap()],
             )
             .unwrap();
-        let start = |switched: bool| {
-            let vars = [
-                ("HOME", home.to_str().unwrap().to_owned()),
-                ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
-                ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
-                ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
-                (
-                    "ORGANON_NEXT_USAGE",
-                    if switched { "1" } else { "0" }.to_owned(),
-                ),
-            ];
-            let ctx = Ctx::from_env(move |key| {
-                vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())
-            });
-            ctx.set_original_version("9.9.9".into());
-            ctx
-        };
-        provision_selected_accounts(start(false)).await;
-        assert!(!app.join("state").exists(), "the original runs it");
-
-        provision_selected_accounts(start(true)).await;
+        let vars = [
+            ("HOME", home.to_str().unwrap().to_owned()),
+            ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
+            ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
+            ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
+        ];
+        let ctx =
+            Ctx::from_env(move |key| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+        ctx.set_migrated();
+        provision_selected_accounts(ctx).await;
         let pointer = std::fs::read_to_string(app.join("state/default-claude-config-dir"));
         assert_eq!(pointer.unwrap(), profile.to_str().unwrap());
         let skills = std::fs::read_link(profile.join("skills")).unwrap();
@@ -2271,7 +2258,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_selected_account_this_port_refuses_is_handed_to_the_original_at_start() {
+    async fn a_selected_account_this_port_refuses_is_skipped_at_start() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
         let (home, app) = (root.join("home"), root.join("app"));
@@ -2280,7 +2267,7 @@ mod tests {
         // Its own `skills/` folder with a skill in it, which the port does not provision alike.
         let claude = home.join(".claude-own");
         std::fs::create_dir_all(claude.join("skills/mine")).unwrap();
-        // A ledger `JSON.parse` would throw on: the original's to run.
+        // A ledger `JSON.parse` would throw on.
         let codex = home.join(".codex-odd");
         std::fs::create_dir_all(&codex).unwrap();
         std::fs::write(codex.join(".organon-profile.json"), "{").unwrap();
@@ -2300,63 +2287,22 @@ mod tests {
             )
             .unwrap();
 
-        // The original fails the first hand-off; the loop goes on to the next account.
-        let seen = Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
-        let record = seen.clone();
-        let app_router = axum::Router::new().route(
-            "/front-door/provision-account",
-            axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
-                let mut seen = record.lock().unwrap();
-                seen.push(body);
-                let status = if seen.len() == 1 {
-                    axum::http::StatusCode::INTERNAL_SERVER_ERROR
-                } else {
-                    axum::http::StatusCode::OK
-                };
-                let answer = if seen.len() == 1 {
-                    json!({"error": {"message": "no room"}})
-                } else {
-                    json!({"result": {"data": {"error": null}}})
-                };
-                (status, axum::Json(answer))
-            }),
-        );
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .unwrap();
-        let upstream = format!("http://{}", listener.local_addr().unwrap());
-        tokio::spawn(async move { axum::serve(listener, app_router).await });
-
         let vars = [
             ("HOME", home.to_str().unwrap().to_owned()),
             ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
             ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
             ("ORGANON_SECURITY_BIN", "/usr/bin/false".to_owned()),
-            ("ORGANON_NEXT_USAGE", "1".to_owned()),
         ];
-        let mut ctx =
+        let ctx =
             Ctx::from_env(move |key| vars.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
-        ctx.bridge = Some(crate::bridge::Bridge::new(
-            &upstream,
-            "s".into(),
-            reqwest::Client::new(),
-        ));
-        ctx.set_original_version("9.9.9".into());
+        ctx.set_migrated();
         provision_selected_accounts(ctx).await;
 
-        let seen = seen.lock().unwrap().clone();
-        assert_eq!(
-            seen,
-            [
-                json!({"agent": "claude", "dir": claude.to_str().unwrap()}),
-                json!({"agent": "codex", "dir": codex.to_str().unwrap()}),
-            ]
-        );
         assert!(
             std::fs::symlink_metadata(claude.join("skills"))
                 .unwrap()
                 .is_dir(),
-            "the port leaves the profile to the original"
+            "the profile is left as it is"
         );
     }
 }

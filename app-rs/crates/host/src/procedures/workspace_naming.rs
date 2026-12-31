@@ -1,5 +1,5 @@
-//! The workspace AI naming job (`workspace-naming-job.ts`, `workspace-title-jobs.ts`), behind
-//! `ORGANON_NEXT_NAMING=1` with `ORGANON_NEXT_EVENTS=1` (phase 13 7-10a): this host answers the
+//! The workspace AI naming job (`workspace-naming-job.ts`, `workspace-title-jobs.ts`),
+//! since phase 13 7-10a: this host answers the
 //! bridge's `startNaming`, `cancelNaming`, `branchChosen` and `nameChosen` itself. The launch
 //! agent's own headless CLI names the workspace with its small model, as `ai-workspace-names.ts`
 //! does, except that an agent at its usage limit is not asked. Every `agent:lifecycle` event the
@@ -804,12 +804,9 @@ impl Naming {
         if prompt.is_empty() || prompt.contains('\0') || reply.is_some_and(|r| r.contains('\0')) {
             return None;
         }
-        if let Some(bridge) = &self.ctx.bridge {
-            let quota = self.ctx.next_usage.then_some(&self.ctx);
-            if crate::native_chat::at_limit(bridge, quota, preset).await {
-                println!("[workspace-naming] {preset} is at its usage limit, so it names nothing");
-                return None;
-            }
+        if crate::native_chat::at_limit(Some(&self.ctx), preset).await {
+            println!("[workspace-naming] {preset} is at its usage limit, so it names nothing");
+            return None;
         }
         let mut env = match &self.env {
             Some(env) => env.clone(),

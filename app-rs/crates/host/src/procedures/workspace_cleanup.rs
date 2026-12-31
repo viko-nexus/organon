@@ -92,10 +92,10 @@ async fn worktree_state(worktree: &str, ignore_initial_commit: bool) -> Option<(
 /// `workspaceCleanup.inspect`: what the delete dialog warns about. Git failures warn nothing.
 pub async fn inspect(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = super::workspace::input_string(&call, "workspaceId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(found) = read_db(&ctx, move |conn| workspace(conn, &id)).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let shares = found.as_ref().is_some_and(|w| w.shares_project_checkout);
     let state = match &found {

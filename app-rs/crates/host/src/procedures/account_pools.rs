@@ -35,7 +35,7 @@ fn chosen(input: &serde_json::Map<String, Value>) -> Option<(String, Pool)> {
 
 pub async fn get(call: Call, caller: Caller) -> Answer {
     let Some(native) = caller.native else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     agent_profiles::answer(Some(Outcome::Value(native.pools().await)), &call.path)
 }
@@ -44,7 +44,7 @@ pub async fn set(call: Call, caller: Caller) -> Answer {
     let input = super::input::object(&call);
     let (Some((provider, pool)), Some(native)) = (input.as_ref().and_then(chosen), caller.native)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let outcome = match native.set_pool(provider, pool).await {
         Ok(pools) => Outcome::Value(pools),

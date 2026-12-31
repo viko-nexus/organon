@@ -1,8 +1,7 @@
 //! `panes` (phase 13, 6-4e-1): pane layout ops for the desktop app over its browser bridge,
 //! with each terminal pane's title and agent state from the terminal layer. Answered only with
-//! `ORGANON_NEXT_PANES=1` and the layer running. A chat's `newTab`, and a `close` whose terminal
-//! runs no Node chat, are answered here too (7-2, D-108). Input zod would refuse goes to the
-//! original, which refuses it the same way.
+//! the layer running. A chat's `newTab`, and a `close` whose terminal
+//! runs no Node chat, are answered here too (7-2, D-108). Input zod would refuse is refused.
 
 use std::sync::LazyLock;
 
@@ -34,9 +33,9 @@ impl DesktopBridge {
     }
 }
 
-/// Whether this host answers `path`: the switch is on and the terminal layer runs.
+/// Whether this host answers `path`: the terminal layer runs.
 pub(super) fn answers(path: &str, ctx: &Ctx) -> bool {
-    path.starts_with("panes.") && ctx.next_panes && ctx.db_path.is_some() && layer(ctx).is_some()
+    path.starts_with("panes.") && ctx.db_path.is_some() && layer(ctx).is_some()
 }
 
 fn error(code: &str, message: &str, path: &str) -> Answer {
@@ -106,10 +105,10 @@ fn some(value: impl Into<Value>) -> Option<Value> {
 
 pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(input) = input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(workspace) = required_string(&input, "workspaceId", 0) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let path = call.path.clone();
     let name = path.strip_prefix("panes.").unwrap_or_default();
@@ -246,10 +245,10 @@ pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         })
     })();
     let Ok(step) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     match step {
-        Step::Original => Answer::Original,
+        Step::Original => Answer::Refused,
         Step::Refuse(code, message) => error(code, &message, &path),
         Step::Apply(op) => answer(apply(&ctx, &workspace, op).await, &path),
         Step::Terminal(terminal, op) => {
@@ -356,7 +355,7 @@ async fn chat_tab(
         Err(refused) => return refused,
     };
     let (Some(agent), Some(layer)) = (crate::native_chat::preset(&chat.harness), layer(ctx)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let running = match &caller.native {
         Some(native) => native.live_terminals().await,
@@ -367,7 +366,7 @@ async fn chat_tab(
     let terminal = terminal.or_else(|| layer.store.terminal_of_chat(&session));
     // The front door refuses other calls that name a Rust chat's ID, as a terminal too.
     let Some(terminal) = terminal.or_else(crate::js::random_uuid) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let target = json!({ "sessionId": session, "terminalId": terminal, "agentId": agent });
     let op = op(
@@ -450,7 +449,7 @@ async fn close(
         // Ending the terminal closes its chats, which the chat runtime holds.
         Some(ended) => match ends_here(ctx, caller, workspace, ended) {
             Some(chats) => Some((ended.to_owned(), chats)),
-            None => return Answer::Original,
+            None => return Answer::Refused,
         },
         None => None,
     };
@@ -499,7 +498,7 @@ async fn end_terminal(
     match super::terminals::kill_session(ctx.clone(), kill).await {
         Answer::Value(_) => {}
         // Only without the terminal layer, which `answers` already requires for every `panes` call.
-        Answer::Original => {
+        Answer::Refused => {
             return Some(error(
                 "INTERNAL_SERVER_ERROR",
                 "The terminal layer is not running",

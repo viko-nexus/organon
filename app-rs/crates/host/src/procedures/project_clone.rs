@@ -292,7 +292,7 @@ pub(super) async fn create(
         non_empty(mode, "parentDir"),
         non_empty(mode, "url"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let made = match kind {
         "clone" => clone_into(&url, &parent, path, gone).await,
@@ -305,7 +305,7 @@ pub(super) async fn create(
                     .get(..7)
                     .is_some_and(|s| s.eq_ignore_ascii_case("http://"));
             let Some(folder) = dir_name(&name).filter(|_| http) else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             template_into(&url, &parent, &folder, path)
                 .await
@@ -318,11 +318,11 @@ pub(super) async fn create(
                     (resolved, target)
                 })
         }
-        _ => return Answer::Original,
+        _ => return Answer::Refused,
     };
     let (resolved, target) = match made {
         Ok(made) => made,
-        Err(Refused::Original) => return Answer::Original,
+        Err(Refused::Original) => return Answer::Refused,
         Err(Refused::Answer(answer)) => return answer,
     };
     match finish(ctx, bridge, name, &resolved, false).await {
@@ -330,7 +330,7 @@ pub(super) async fn create(
         None => {
             // `persistFromResolved` removes what it was given when the row is not written.
             roll_back(&target);
-            Answer::Original
+            Answer::Refused
         }
     }
 }
@@ -525,10 +525,10 @@ async fn import_rows(
 
 pub async fn setup(ctx: Ctx, call: Call) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = super::input::object(&call).as_ref().and_then(setup_input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let SetupInput {
         project_id,
@@ -537,12 +537,12 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
     } = input;
     // A deleted project is restored first (`restoreProject`), which is the third part's.
     let Some(existing) = project_row(&ctx, project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let existing = match existing {
-        Some((_, true)) => return Answer::Original,
+        Some((_, true)) => return Answer::Refused,
         Some((repo_path, false)) => Some(repo_path),
-        None if origin.is_none() => return Answer::Original,
+        None if origin.is_none() => return Answer::Refused,
         None => None,
     };
     let (url, name) = origin.unwrap_or_default();
@@ -551,22 +551,22 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
             if let Some(repo_path) = existing {
                 // The folder the clone would make; another parent would move the project.
                 if !crate::node_path::is_absolute(&parent) {
-                    return Answer::Original;
+                    return Answer::Refused;
                 }
                 let base = crate::js::basename(&repo_path);
                 return match crate::node_path::resolve(&[&parent, &base]) {
                     Some(at) if at == repo_path => repo_path_answer(&repo_path),
-                    _ => Answer::Original,
+                    _ => Answer::Refused,
                 };
             }
             let Some(url) = url.filter(|u| parse_github_remote(u).is_some()) else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             // `setup` passes no `signal` to its clone.
             let cloned = clone_into(&url, &parent, &call.path, &Gone::default()).await;
             let (resolved, target) = match cloned {
                 Ok(made) => made,
-                Err(Refused::Original) => return Answer::Original,
+                Err(Refused::Original) => return Answer::Refused,
                 Err(Refused::Answer(answer)) => return answer,
             };
             let now = super::agent_configs::now_ms();
@@ -577,7 +577,7 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
             .await;
             let Some(existed) = written else {
                 roll_back(&target);
-                return Answer::Original;
+                return Answer::Refused;
             };
             let message = project_message(&project_id, existed);
             announce(&bridge, &[message], &format!("project {project_id}")).await;
@@ -589,24 +589,24 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
         } => {
             // A relative path is read against host-service's working folder.
             if !crate::node_path::is_absolute(&path) {
-                return Answer::Original;
+                return Answer::Refused;
             }
             // An empty `repoCloneUrl` is falsy: the folder is adopted.
             let resolved = match url.filter(|u| !u.is_empty()) {
                 Some(url) => match parse_github_remote(&url) {
                     Some(p) => matching_slug(&path, &format!("{}/{}", p.owner, p.name)).await,
-                    None => return Answer::Original,
+                    None => return Answer::Refused,
                 },
                 None => adopt(&path).await,
             };
             let Ok(resolved) = resolved else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             let repo_path = resolved.repo_path.clone();
             let imported =
                 import_rows(&ctx, project_id.clone(), resolved, name, allow_relocate).await;
             match imported {
-                None | Some(Imported::Refused) => Answer::Original,
+                None | Some(Imported::Refused) => Answer::Refused,
                 Some(Imported::Unchanged(at)) => repo_path_answer(&at),
                 Some(Imported::Written { existed, moved }) => {
                     let mut messages = vec![project_message(&project_id, existed)];
@@ -629,10 +629,10 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
 /// to the original, which refuses it before it writes.
 pub async fn restore(ctx: Ctx, call: Call) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(project_id) = super::project::uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = project_id.clone();
     let found = read_db(&ctx, move |conn| {
@@ -657,7 +657,7 @@ pub async fn restore(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let (repo_path, rows) = match found {
-        None | Some(None) => return Answer::Original,
+        None | Some(None) => return Answer::Refused,
         Some(Some(None)) => {
             return Answer::Value(Output::json(json!({ "restoredWorkspaceCount": 0 })));
         }
@@ -668,7 +668,7 @@ pub async fn restore(ctx: Ctx, call: Call) -> Answer {
         let keep = kind == "local"
             || match crate::js::is_missing_path(std::path::Path::new(&worktree)) {
                 Some(missing) => !missing,
-                None => return Answer::Original,
+                None => return Answer::Refused,
             };
         if keep {
             restorable.push(workspace);
@@ -701,7 +701,7 @@ pub async fn restore(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     if restored != Some(true) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let mut messages = vec![project_message(&project_id, false)];
     messages.extend(restorable.iter().map(|workspace_id| Message::Workspace {
@@ -983,7 +983,7 @@ mod tests {
         // Without `allowRelocate` the move is the original's to refuse.
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", import(false))).await,
-            Answer::Original
+            Answer::Refused
         ));
         let answer = value(setup(ctx.clone(), call("project.setup", import(true))).await);
         assert_eq!(answer, Some(json!({ "repoPath": to })));
@@ -1028,19 +1028,19 @@ mod tests {
         assert_eq!(same, Some(json!({ "repoPath": to })));
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", clone("/elsewhere"))).await,
-            Answer::Original
+            Answer::Refused
         ));
         // Another project's folder, a project this host does not have, a deleted one.
         let other = "33333333-3333-4333-8333-333333333333";
         let taken = json!({ "projectId": other, "origin": { "name": "o" }, "mode": { "kind": "import", "repoPath": to } });
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", taken)).await,
-            Answer::Original
+            Answer::Refused
         ));
         let unknown = json!({ "projectId": other, "mode": { "kind": "import", "repoPath": from } });
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", unknown)).await,
-            Answer::Original
+            Answer::Refused
         ));
         let fresh = json!({ "projectId": other, "origin": { "name": "new one" }, "mode": { "kind": "import", "repoPath": from } });
         let made = value(setup(ctx.clone(), call("project.setup", fresh)).await);
@@ -1055,7 +1055,7 @@ mod tests {
         )?;
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", import(true))).await,
-            Answer::Original
+            Answer::Refused
         ));
         drop(db_dir);
         Ok(())
@@ -1089,7 +1089,7 @@ mod tests {
         )?;
         assert!(matches!(
             restore(ctx.clone(), call("project.restore", input.clone())).await,
-            Answer::Original
+            Answer::Refused
         ));
         conn.execute("delete from projects where id = 'other'", [])?;
         let answer = value(restore(ctx.clone(), call("project.restore", input.clone())).await);
@@ -1125,7 +1125,7 @@ mod tests {
         let unknown = json!({ "projectId": "55555555-5555-4555-8555-555555555555" });
         assert!(matches!(
             restore(ctx.clone(), call("project.restore", unknown)).await,
-            Answer::Original
+            Answer::Refused
         ));
         drop(db_dir);
         Ok(())

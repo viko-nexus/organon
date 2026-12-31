@@ -2,10 +2,9 @@
 //! set up for Claude Code or Codex that applies in a workspace's folder. It reads files only:
 //! nothing is started or contacted.
 //!
-//! The original keeps an answer for 30 seconds; this one reads the files each time, so `refresh`
-//! has nothing to do. Goes to the original: input its zod refuses, a login shell not read yet
-//! (unless `ORGANON_NEXT_HOST_REST=1`, 6-5b, which waits for it), and
-//! a JSON file this host cannot read as JavaScript might (it then answers for both cases).
+//! host-service kept an answer for 30 seconds; this one reads the files each time, so `refresh`
+//! has nothing to do. Refused: input its zod refuses, and a JSON file this host cannot read as
+//! JavaScript might. The login shell is waited for (6-5b).
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -20,8 +19,6 @@ use crate::node_path::{dirname, join};
 use crate::trpc::{Call, Output};
 
 const MAX_CONFIG_BYTES: u64 = 50 * 1024 * 1024;
-/// The original read its shell at start; past this wait it answers, inside the call's 5 seconds.
-const SHELL_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// JavaScript's `\s`, which takes U+FEFF and not U+0085.
 const S: &str = r"[\s\x{feff}--\x{85}]";
@@ -315,25 +312,15 @@ fn discover(worktree: &str, agent: &str, paths: &Paths) -> Option<Vec<Value>> {
 type Env = crate::git_env::Env;
 
 /// The default accounts' folders and the login shell's environment the agent would start with.
-/// With `ORGANON_NEXT_HOST_REST=1` (6-5b) it waits for the shell as the original does, inside the
-/// call's time limit, and after a read that failed takes the fallback at once, as the original
-/// answers from its own after its one read at start. An account read that failed goes to the
-/// original either way, which words that error its own way. Without the flag, a shell not read
-/// in `SHELL_WAIT` goes there too.
+/// It waits for the shell as host-service did, inside the call's time limit, and after a read
+/// that failed takes the fallback at once (6-5b). An account read that failed is refused.
 async fn agent_env(
-    rest: bool,
     accounts: anyhow::Result<Env>,
     shell: tokio::task::JoinHandle<Option<Env>>,
 ) -> Result<(Env, Env), Answer> {
     let Ok(accounts) = accounts else {
-        return Err(Answer::Original);
+        return Err(Answer::Refused);
     };
-    if !rest {
-        let Ok(Ok(Some(shell))) = tokio::time::timeout(SHELL_WAIT, shell).await else {
-            return Err(Answer::Original);
-        };
-        return Ok((accounts, shell));
-    }
     let shell = shell.await.ok().flatten();
     Ok((
         accounts,
@@ -343,16 +330,16 @@ async fn agent_env(
 
 pub async fn list(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let text = |key: &str| input.get(key).and_then(Value::as_str).map(str::to_owned);
     let (Some(workspace), Some(agent), None | Some(Value::Bool(_))) =
         (text("workspaceId"), text("agent"), input.get("refresh"))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(home), Some(app_home)) = (ctx.home.clone(), ctx.app_home()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let asked = workspace.clone();
     let read = read_db(&ctx, move |conn| {
@@ -381,7 +368,7 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some((worktree, preset, accounts)) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(worktree) = worktree else {
         let message = format!("Workspace {workspace} not found on this host");
@@ -392,12 +379,8 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
     }
     // The folders the agent would launch with, the default account's first.
     // Its own task, so that a shell still starting finishes for the next call.
-    let shell = if ctx.next_host_rest {
-        tokio::spawn(async { Some(crate::git_env::tool_environment_once().await) })
-    } else {
-        tokio::spawn(crate::git_env::shell_env())
-    };
-    let (accounts, shell) = match agent_env(ctx.next_host_rest, accounts, shell).await {
+    let shell = tokio::spawn(async { Some(crate::git_env::tool_environment_once().await) });
+    let (accounts, shell) = match agent_env(accounts, shell).await {
         Ok(both) => both,
         Err(answer) => return answer,
     };
@@ -422,7 +405,7 @@ pub async fn list(ctx: Ctx, call: Call) -> Answer {
         Ok(Some(servers)) => Answer::Value(Output::json(
             json!({ "servers": servers, "supported": true }),
         )),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -438,11 +421,9 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn a_slow_shell_goes_to_the_original_unless_the_host_answers_the_rest() {
-        let slow = SHELL_WAIT * 2;
-        let off = agent_env(false, Ok(Env::new()), shell_after(slow)).await;
-        assert!(matches!(off, Err(Answer::Original)));
-        let (_, shell) = agent_env(true, Ok(Env::new()), shell_after(slow))
+    async fn a_slow_shell_is_waited_for() {
+        let slow = std::time::Duration::from_secs(4);
+        let (_, shell) = agent_env(Ok(Env::new()), shell_after(slow))
             .await
             .unwrap_or_else(|_| panic!("waits for the shell"));
         assert_eq!(
@@ -450,20 +431,18 @@ mod tests {
             Some("/shell/codex")
         );
         let unread = tokio::spawn(async { None });
-        let (_, shell) = agent_env(true, Ok(Env::new()), unread)
+        let (_, shell) = agent_env(Ok(Env::new()), unread)
             .await
             .unwrap_or_else(|_| panic!("its own environment"));
         assert_eq!(shell, std::env::vars().collect::<Env>());
     }
 
     #[tokio::test(start_paused = true)]
-    async fn an_account_read_that_failed_goes_to_the_original() {
-        for rest in [false, true] {
-            let failed = Err(anyhow::anyhow!("no such table: host_settings")
-                .context("Default account could not be read"));
-            let answer = agent_env(rest, failed, shell_after(SHELL_WAIT / 2)).await;
-            assert!(matches!(answer, Err(Answer::Original)), "rest {rest}");
-        }
+    async fn an_account_read_that_failed_is_refused() {
+        let failed = Err(anyhow::anyhow!("no such table: host_settings")
+            .context("Default account could not be read"));
+        let answer = agent_env(failed, shell_after(std::time::Duration::from_secs(1))).await;
+        assert!(matches!(answer, Err(Answer::Refused)));
     }
 
     fn write(path: &Path, text: &str) -> std::io::Result<()> {

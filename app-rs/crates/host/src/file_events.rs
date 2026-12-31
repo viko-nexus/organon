@@ -1,6 +1,5 @@
 //! `fs:watch`, `fs:unwatch`, `fs:watch-file` and `fs:unwatch-file` on `/events`, answered here
-//! (`ORGANON_NEXT_FILE_EVENTS=1`, 6-4f-b): event-bus.ts's per-client watches, with its frames
-//! and error messages. The original gets every other message as before.
+//! (6-4f-b): event-bus.ts's per-client watches, with its frames and error messages.
 
 use std::collections::HashMap;
 use std::path::PathBuf;

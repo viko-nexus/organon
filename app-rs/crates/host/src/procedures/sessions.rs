@@ -67,7 +67,7 @@ fn refused(code: &str, message: &str, call: &Call) -> Answer {
 }
 
 async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Value, Answer> {
-    let input = object(call).ok_or(Answer::Original)?;
+    let input = object(call).ok_or(Answer::Refused)?;
     // Only the fields of the procedure's own schema, which the chat reads share.
     let pick = |keys: &[&str]| {
         let fields = keys.iter().filter_map(|key| input.get_key_value(*key));
@@ -78,7 +78,7 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         "sessions.get" => Query::parse("getSession", pick(&["sessionId"])),
         _ => Query::parse("getItems", pick(&["sessionId", "limit", "before"])),
     };
-    let query = query.ok_or(Answer::Original)?;
+    let query = query.ok_or(Answer::Refused)?;
     let list = call.path == "sessions.list";
     if list {
         require_workspace(ctx, call).await?;
@@ -94,7 +94,7 @@ async fn found(ctx: &Ctx, call: &Call, live: Option<LiveSessions>) -> Result<Val
         }
         Some(data)
     };
-    data.await.ok_or(Answer::Original)
+    data.await.ok_or(Answer::Refused)
 }
 
 /// Gives a resume or a create its command ID here: when Rust hands the call back, host-service
@@ -113,7 +113,7 @@ pub(crate) fn name_resume(call: &mut Call) {
 /// CLI. One this host cannot open is refused: Node runs no chats (D-128).
 async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
     let here = |answer: Answer| match answer {
-        Answer::Original => refused(
+        Answer::Refused => refused(
             "PRECONDITION_FAILED",
             "This chat cannot be opened again here.",
             call,
@@ -125,14 +125,14 @@ async fn resumed(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer
 
 async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
     let command = named(call, "commandId").filter(|id| is_uuid(id));
-    let command = command.ok_or(Answer::Original)?;
+    let command = command.ok_or(Answer::Refused)?;
     let mut chat = require_chat(ctx, call).await?;
     let (Some(live), Some(native), Some(preset)) = (
         caller.chats,
         caller.native,
         crate::native_chat::preset(&chat.harness),
     ) else {
-        return Err(Answer::Original);
+        return Err(Answer::Refused);
     };
     // Node copies the agent session ID from its journal into the row, as `getSession` does here.
     let from_journal = chat.harness_session_id.is_none();
@@ -164,7 +164,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
                 call,
             )
         } else {
-            Answer::Original
+            Answer::Refused
         }
     })?;
     // A chat Node made is taken over, and so closed, only when its row names its agent session.
@@ -184,7 +184,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
     })
     .await
     .flatten()
-    .ok_or(Answer::Original)?;
+    .ok_or(Answer::Refused)?;
     let mut resume = json!({ "harnessSessionId": agent_session });
     if !own {
         resume["replacesSessionId"] = json!(replaces);
@@ -198,7 +198,7 @@ async fn resume_here(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, An
         .create_for_host(&start, None)
         .await
         .map_err(|error| refused("CONFLICT", &format!("{error:#}"), call))?
-        .ok_or(Answer::Original)?;
+        .ok_or(Answer::Refused)?;
     let mut answer = json!({
         "kind":"chat","sessionId":opened["sessionId"].take(),
         "terminalId":opened["terminalId"].take(),"label":label,
@@ -300,7 +300,7 @@ fn create_input(input: &serde_json::Map<String, Value>) -> Option<CreateInput> {
 
 async fn created(ctx: &Ctx, call: &Call, caller: Caller) -> Result<Value, Answer> {
     let input = object(call).as_ref().and_then(create_input);
-    let input = input.ok_or(Answer::Original)?;
+    let input = input.ok_or(Answer::Refused)?;
     // As `native_trpc` refuses it: receipts take lower case, so Node would create with none.
     if input.command.bytes().any(|b| b.is_ascii_uppercase()) {
         let message = "A create command ID must be a lower-case UUID";
@@ -588,7 +588,7 @@ fn named(call: &Call, key: &str) -> Option<String> {
 /// `requireSessionWorkspace`: the workspace the call names.
 async fn require_workspace(ctx: &Ctx, call: &Call) -> Result<String, Answer> {
     let id = named(call, "workspaceId").filter(|id| is_uuid(id));
-    let id = id.ok_or(Answer::Original)?;
+    let id = id.ok_or(Answer::Refused)?;
     let workspace = id.clone();
     let known = read_db(ctx, move |conn| {
         conn.query_row(
@@ -599,7 +599,7 @@ async fn require_workspace(ctx: &Ctx, call: &Call) -> Result<String, Answer> {
         .optional()
     })
     .await
-    .ok_or(Answer::Original)?;
+    .ok_or(Answer::Refused)?;
     known.ok_or_else(|| {
         let message = format!("Workspace {id} not found on this host — it may have been deleted.");
         Answer::not_found(&message, &call.path)
@@ -610,14 +610,14 @@ async fn require_workspace(ctx: &Ctx, call: &Call) -> Result<String, Answer> {
 /// `requireChatSession`: the chat the call names, in its workspace.
 pub(super) async fn require_chat(ctx: &Ctx, call: &Call) -> Result<ChatSessionRow, Answer> {
     let id = named(call, "sessionId").filter(|id| !id.is_empty());
-    let id = id.ok_or(Answer::Original)?;
+    let id = id.ok_or(Answer::Refused)?;
     let workspace = require_workspace(ctx, call).await?;
     let wanted = id.clone();
     let chat = chat_db::read_chat_db(ctx.db_path.as_deref(), move |conn| {
         chat_db::read_session_row(conn, &wanted)
     })
     .await
-    .ok_or(Answer::Original)?
+    .ok_or(Answer::Refused)?
     .filter(|chat| chat.scope_id == workspace)
     .ok_or_else(|| {
         let message = format!("Chat session {id} not found in workspace {workspace}.");

@@ -30,8 +30,7 @@ async fn run(args: Vec<String>) -> Result<()> {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
         Some("record") => {
-            let upstream =
-                env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
+            let upstream = env("ORGANON_NEXT_TARGET").context("ORGANON_NEXT_TARGET is required")?;
             let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
             let calls = flag(&args, "--calls").context(USAGE)?;
             let out = flag(&args, "--out").context(USAGE)?;
@@ -88,11 +87,9 @@ fn allow_many_watches() {
     }
 }
 
-/// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
+/// The host: it answers every route and procedure host-service had (phase 13 R4).
 async fn serve() -> Result<()> {
     allow_many_watches();
-    let host_only = env("ORGANON_NEXT_HOST_ONLY").as_deref() == Some("1");
-    let upstream = front_door::upstream_for(host_only, env("ORGANON_NEXT_UPSTREAM"))?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
     let origins = env("DESKTOP_VITE_PORT")
@@ -117,16 +114,13 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     // In the background: the desktop waits only 10 s for the front door to answer.
     tokio::spawn(migrate_host_db(ctx.clone()));
-    // The original reads its login shell once at start; with 6-5b's calls this host does too.
-    if ctx.next_host_rest {
-        tokio::spawn(organon_next_host::git_env::tool_environment_once());
-    }
+    // The login shell is read once at start, as host-service read it.
+    tokio::spawn(organon_next_host::git_env::tool_environment_once());
     // Before the chats start: they settle and purge `chat.db`, which host-service makes only on
     // its first chat, so a fresh data folder would have none yet (7-8c-5 N3).
     migrate_chat_db().await;
     let new_chats = native_agents();
-    let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
-    door.track_original_version();
+    let door = front_door::FrontDoor::new(secret, ctx, origins);
     door.start_pull_requests();
     door.start_project_purge();
     door.start_attachment_sweep();
@@ -151,11 +145,6 @@ async fn serve() -> Result<()> {
         );
     }
     let app = front_door::router_with_native_agents(door.clone(), new_chats, None);
-    let app = if host_only {
-        front_door::host_only_cors(app, door.clone())
-    } else {
-        app
-    };
     let (stop, stopping) = tokio::sync::oneshot::channel();
     let chats = tokio::spawn(async move {
         stopped().await;
@@ -174,10 +163,8 @@ async fn serve() -> Result<()> {
     std::process::exit(0)
 }
 
-/// `chat.db` is created and migrated here (7-8c-4, in normal mode too since 7-8c-5). A failure is
-/// logged: the chats then fail as before, and the rest of the host serves. Host-service's own
-/// `createChatDb` runs the same migrations; this run takes the write lock before it reads what is
-/// applied, so the two never apply one twice.
+/// `chat.db` is created and migrated here (7-8c-4). A failure is logged: the chats then fail, and
+/// the rest of the host serves.
 async fn migrate_chat_db() {
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("ORGANON_CHAT_V3_MIGRATIONS")) else {
         eprintln!("[front-door] HOST_DB_PATH or ORGANON_CHAT_V3_MIGRATIONS is unset; no chat.db");
@@ -195,16 +182,13 @@ async fn migrate_chat_db() {
     }
 }
 
-/// The host database's migrations (phase 13). A failure stops the host when it runs alone
-/// (`migration_failed`); in front of host-service it is logged and the front door keeps serving,
-/// since host-service runs the same migrations and stops on its own failure.
+/// The host database's migrations (phase 13). A failure stops the host (R3).
 /// The role agents of earlier versions become agents after it.
 async fn migrate_host_db(ctx: procedures::Ctx) {
     let claude = ctx.claude_config_dir();
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
-        migration_failed(&ctx, EXIT_MIGRATION_RETRY);
-        return;
+        migration_failed(EXIT_MIGRATION_RETRY);
     };
     // Beside the database: each organization has its own.
     let backups = Path::new(&db).parent().map(|dir| dir.join("backups"));
@@ -230,12 +214,10 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
         Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
     }
     match run {
-        // With `ORGANON_NEXT_SELF_START`, the parts that read the database start now.
+        // The parts that read the database start now.
         Ok(Ok(_)) => ctx.set_migrated(),
-        Ok(Err(error)) if migrate::refused(&error) => {
-            migration_failed(&ctx, EXIT_MIGRATION_FAILED);
-        }
-        _ => migration_failed(&ctx, EXIT_MIGRATION_RETRY),
+        Ok(Err(error)) if migrate::refused(&error) => migration_failed(EXIT_MIGRATION_FAILED),
+        _ => migration_failed(EXIT_MIGRATION_RETRY),
     }
 }
 
@@ -248,14 +230,10 @@ const EXIT_MIGRATION_FAILED: i32 = 78;
 /// starts it again.
 const EXIT_MIGRATION_RETRY: i32 = 75;
 
-/// With `ORGANON_NEXT_SELF_START` no original migrates the database, so this host stops (R3).
-/// Without it, the parts that read the database wait for the original's migrations.
-fn migration_failed(ctx: &procedures::Ctx, code: i32) {
-    ctx.set_migration_failed();
-    if ctx.next_self_start {
-        eprintln!("[front-door] this host could not migrate its database: stopping");
-        std::process::exit(code);
-    }
+/// Nothing else migrates the database, so this host stops (R3).
+fn migration_failed(code: i32) -> ! {
+    eprintln!("[front-door] this host could not migrate its database: stopping");
+    std::process::exit(code);
 }
 
 /// Ctrl-C, or the SIGTERM the desktop sends when it stops its host.

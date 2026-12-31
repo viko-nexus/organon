@@ -14,14 +14,14 @@ fn refused(text: String) -> Outcome {
 
 pub async fn mode(ctx: Ctx, call: Call, write: bool) -> Answer {
     let Some(home) = ctx.app_home().filter(|_| !ctx.paths_not_unicode) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let chosen = if write {
         let input = super::input::object(&call);
         let mode = input.as_ref().and_then(|input| input.get("mode")?.as_str());
         match mode.and_then(learning::known_mode) {
             Some(mode) => Some(mode),
-            None => return Answer::Original,
+            None => return Answer::Refused,
         }
     } else {
         None
@@ -45,7 +45,7 @@ pub async fn save(call: Call, caller: Caller) -> Answer {
     let (Some(session), Some(item), Some(native)) =
         (text("sessionId"), text("itemId"), caller.native)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // A caller that leaves must not leave a saved skill without its notice.
     let saved = tokio::spawn(async move { native.save_skill(&session, &item).await }).await;

@@ -165,7 +165,7 @@ fn tombstones_skip_deleted_projects_and_branchless_rows() {
 #[tokio::test]
 async fn switched_off_or_without_a_bridge_it_does_nothing() {
     // No database, no bridge, no flag: it returns at once, never waiting for the original.
-    let ctx = super::super::super::tests::ctx(&[("ORGANON_NEXT_WORKSPACE_CLEANUP", "1")]);
+    let ctx = super::super::super::tests::ctx(&[]);
     tokio::time::timeout(std::time::Duration::from_secs(1), run(ctx))
         .await
         .expect("returned");

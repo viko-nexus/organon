@@ -89,7 +89,7 @@ fn read(path: &str) -> Read {
 
 pub async fn get_config_content(ctx: Ctx, call: Call) -> Answer {
     let Some(repo) = project_repo(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let answer = match read(&config_path(&repo, "config.json")) {
         Read::Text(content) => json!({ "content": content, "exists": true }),
@@ -100,7 +100,7 @@ pub async fn get_config_content(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn get_config_files(ctx: Ctx, call: Call) -> Answer {
     let Some(repo) = project_repo(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let toml_path = config_path(&repo, "config.toml");
     let json_path = config_path(&repo, "config.json");
@@ -112,17 +112,17 @@ pub async fn get_config_files(ctx: Ctx, call: Call) -> Answer {
         Read::Failed => Err(()),
     };
     let Ok(toml) = text(&toml_path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let json_content = match &toml {
         Some(_) => None,
         None => match text(&json_path) {
             Ok(content) => content,
-            Err(()) => return Answer::Original,
+            Err(()) => return Answer::Refused,
         },
     };
     let Ok(local) = text(&local_path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let shared = match (toml, json_content) {
         (Some(content), _) => json!({ "format": "toml", "path": toml_path, "content": content }),
@@ -494,7 +494,7 @@ fn answer(v: Value) -> Answer {
 
 pub async fn should_show_setup_card(ctx: Ctx, call: Call) -> Answer {
     let (Some(repo), Some(app_home)) = (project_repo(&ctx, &call).await, ctx.app_home()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = project_id(&call);
     let shown = tokio::task::spawn_blocking(move || -> Result<bool, ()> {
@@ -508,7 +508,7 @@ pub async fn should_show_setup_card(ctx: Ctx, call: Call) -> Answer {
     .await;
     match shown {
         Ok(Ok(shown)) => answer(json!(shown)),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -524,7 +524,7 @@ fn project_id(call: &Call) -> String {
 
 pub async fn get_workspace_run_definition(ctx: Ctx, call: Call) -> Answer {
     let (Some(repo), Some(app_home)) = (project_repo(&ctx, &call).await, ctx.app_home()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = project_id(&call);
     let env = Environment::Local;
@@ -546,7 +546,7 @@ pub async fn get_workspace_run_definition(ctx: Ctx, call: Call) -> Answer {
     .await;
     match found {
         Ok(Ok(v)) => answer(v),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -554,7 +554,7 @@ pub async fn get_workspace_run_definition(ctx: Ctx, call: Call) -> Answer {
 
 pub async fn update_config(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let mut scripts: Vec<(&str, Vec<String>)> = Vec::new();
     for key in ["setup", "teardown", "run"] {
@@ -562,12 +562,12 @@ pub async fn update_config(ctx: Ctx, call: Call) -> Answer {
             None => {}
             Some(v) => match string_list(v) {
                 Some(list) => scripts.push((key, list)),
-                None => return Answer::Original,
+                None => return Answer::Refused,
             },
         }
     }
     let Some(repo) = project_repo(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = tokio::task::spawn_blocking(move || -> Result<(), ()> {
         let path = config_path(&repo, "config.json");
@@ -591,7 +591,7 @@ pub async fn update_config(ctx: Ctx, call: Call) -> Answer {
     .await;
     match written {
         Ok(Ok(())) => answer(json!({ "success": true })),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 
@@ -627,7 +627,7 @@ fn exclude_local_config(repo: &str) {
 
 pub async fn write_config_file(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let file = input.get("file").and_then(Value::as_str);
     let format = input.get("format").and_then(Value::as_str);
@@ -635,13 +635,13 @@ pub async fn write_config_file(ctx: Ctx, call: Call) -> Answer {
     let (Some(file @ ("shared" | "local")), Some(format @ ("toml" | "json")), Some(content)) =
         (file, format, content)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if content.chars().count() > 200_000 {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(repo) = project_repo(&ctx, &call).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let bad_request = |message: &str| {
         let (shape, meta) = procedure_error("BAD_REQUEST", message, &call.path);
@@ -657,11 +657,11 @@ pub async fn write_config_file(ctx: Ctx, call: Call) -> Answer {
             .await
             .unwrap_or(false);
         if !valid {
-            return Answer::Original;
+            return Answer::Refused;
         }
     } else {
         match serde_json::from_str::<Value>(content) {
-            Err(_) => return Answer::Original,
+            Err(_) => return Answer::Refused,
             Ok(Value::Object(_)) => {}
             Ok(_) => return bad_request("Invalid config: config.json must be a JSON object"),
         }
@@ -683,7 +683,7 @@ pub async fn write_config_file(ctx: Ctx, call: Call) -> Answer {
     .await;
     match written {
         Ok(Ok(())) => answer(json!({ "path": path })),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 

@@ -1,11 +1,11 @@
-//! The host alone stops when it cannot migrate its own database (phase 13 R3), with the exit code
-//! the desktop shows as a migration error.
+//! The host stops when it cannot migrate its own database (phase 13 R3), with the exit code the
+//! desktop shows as a migration error.
 
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 #[test]
-fn a_failed_migration_stops_the_host_alone() -> anyhow::Result<()> {
+fn a_failed_migration_stops_the_host() -> anyhow::Result<()> {
     let dir = tempfile::tempdir()?;
     let migrations = dir.path().join("drizzle");
     std::fs::create_dir_all(migrations.join("meta"))?;
@@ -22,8 +22,6 @@ fn a_failed_migration_stops_the_host_alone() -> anyhow::Result<()> {
         .env("HOST_MIGRATIONS_FOLDER", &migrations)
         .env("HOST_SERVICE_SECRET", "secret")
         .env("ORGANON_NEXT_HOST_PORT", "0")
-        .env("ORGANON_NEXT_HOST_ONLY", "1")
-        .env("ORGANON_NEXT_SELF_START", "1")
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()?;

@@ -3,9 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use axum::extract::ws::{Message, WebSocketUpgrade};
-use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::Router;
 use futures_util::{SinkExt, StreamExt};
 use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
@@ -39,7 +37,7 @@ async fn spawn(app: Router) -> String {
     addr.to_string()
 }
 
-/// A front door on a new database with these worktrees, and what its bridge is told.
+/// A host on a new database with these worktrees, and what its bridge is told.
 async fn front_door(
     folder: &Path,
     worktrees: &[(&str, &Path)],
@@ -59,33 +57,46 @@ async fn front_door(
         .expect("workspace");
     }
     row.commit().expect("commit");
-
-    let (told, messages) = unbounded_channel();
-    let original = Router::new()
-        .route(
-            "/front-door/bridge",
-            post(move |Json(body): Json<Value>| {
-                for message in body["messages"].as_array().into_iter().flatten() {
-                    let _ = told.send(message.clone());
-                }
-                async { Json(json!({ "applied": 1, "missing": [] })) }
-            }),
-        )
-        .route(
-            "/events",
-            get(|ws: WebSocketUpgrade| async move {
-                ws.on_upgrade(|mut socket| async move {
-                    while let Some(Ok(Message::Text(text))) = socket.recv().await {
-                        let _ = socket.send(Message::Text(text)).await;
-                    }
-                })
-            }),
-        );
-    let upstream = spawn(original).await;
     let db = db.to_string_lossy().into_owned();
     let ctx = Ctx::from_env(|name| (name == "HOST_DB_PATH").then(|| db.clone()));
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-    (spawn(router(door)).await, messages)
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+    let addr = spawn(router(door)).await;
+    let messages = listen(&addr).await;
+    (addr, messages)
+}
+
+async fn connect(addr: &str) -> Socket {
+    let url = format!("ws://{addr}/events?token=s3cret");
+    tokio_tungstenite::connect_async(url)
+        .await
+        .expect("connected")
+        .0
+}
+
+type Socket =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// The `gitChanged` messages the bridge was told, from the `git:changed` broadcasts a client
+/// with no watch of its own hears.
+async fn listen(addr: &str) -> UnboundedReceiver<Value> {
+    let mut socket = connect(addr).await;
+    let (told, messages) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let event = message
+                .to_text()
+                .ok()
+                .and_then(|t| serde_json::from_str::<Value>(t).ok());
+            if let Some(event) = event.filter(|e| e["type"] == "git:changed") {
+                let message = json!({ "kind": "gitChanged", "workspaceId": event["workspaceId"],
+                                      "paths": event["paths"] });
+                let _ = told.send(message);
+            }
+        }
+    });
+    // The upgrade subscribes the client after it answers.
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    messages
 }
 
 async fn status(addr: &str, id: &str) -> Value {
@@ -151,18 +162,12 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
     // The same worktree twice: the second is never watched, so each read of it is a full walk.
     let worktrees = [("watched", linked.as_path()), ("full", linked.as_path())];
     let (addr, mut messages) = front_door(&here, &worktrees).await;
-    let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/events"))
-        .await
-        .expect("connected");
-    for message in [
-        json!({ "type": "git:watch", "workspaceId": "watched" }),
-        json!({ "type": "fs:watch", "workspaceId": "watched" }),
-    ] {
-        let message = tokio_tungstenite::tungstenite::Message::text(message.to_string());
-        socket.send(message).await.expect("sent");
-    }
-    let passed = socket.next().await.expect("open").expect("message");
-    assert!(passed.to_text().is_ok_and(|text| text.contains("fs:watch")));
+    let (mut watching, mut heard) = connect(&addr).await.split();
+    let watch = json!({ "type": "git:watch", "workspaceId": "watched" });
+    let watch = tokio_tungstenite::tungstenite::Message::text(watch.to_string());
+    watching.send(watch).await.expect("sent");
+    // Read what the watching client is sent, so it never falls behind.
+    let reading = tokio::spawn(async move { while heard.next().await.is_some() {} });
     assert_eq!(
         changed(&mut messages, "watched").await,
         None,
@@ -235,7 +240,8 @@ async fn a_watched_worktree_answers_as_one_read_in_full() {
     }
 
     // With its watch gone, a change is told to nobody and still read.
-    drop(socket);
+    reading.abort();
+    drop(watching);
     tokio::time::sleep(Duration::from_millis(200)).await;
     while messages.try_recv().is_ok() {}
     write(&linked, "b.txt", "changed\n");

@@ -59,7 +59,7 @@ pub(super) fn all_visible(
 pub async fn list(ctx: Ctx, caller: Caller) -> Answer {
     let viewer = caller.user_id.clone();
     let Some(chosen) = read_db(&ctx, move |conn| all_visible(conn, viewer.as_deref())).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let out: Vec<Value> = chosen
         .into_iter()
@@ -281,22 +281,22 @@ async fn write(
 
 async fn answer_write(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(scope), Some(tag)) = (
         input.get("scope").and_then(scope_input),
         input.get("tag").and_then(tag_input),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(change) = patch(&input, upsert) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(Some(settings)) = write(&ctx, &caller, scope.clone(), tag, change).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     publish(&bridge, &caller, &scope, None).await;
     Answer::Value(Output::json(json!({ "tagSettings": settings })))
@@ -350,10 +350,10 @@ fn legacy_tag(tag: &str) -> Result<Option<String>, ()> {
 /// `tagFolders.upsert` and `delete` on a project's scope, which also send `project:changed`.
 async fn answer_legacy(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(project), Some(raw_tag)) = (
         input
@@ -365,10 +365,10 @@ async fn answer_legacy(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> An
             .and_then(Value::as_str)
             .filter(|tag| !tag.is_empty()),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Ok(tag), Some(change)) = (legacy_tag(raw_tag), patch(&input, upsert)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let project = project.to_owned();
     let not_found = || Answer::not_found("Project is not set up on this host", &call.path);
@@ -380,7 +380,7 @@ async fn answer_legacy(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> An
         })
         .await
         {
-            None => Answer::Original,
+            None => Answer::Refused,
             Some(None) => not_found(),
             Some(Some(_)) => {
                 let (shape, meta) = procedure_error("BAD_REQUEST", "Invalid tag", &call.path);
@@ -389,7 +389,7 @@ async fn answer_legacy(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> An
         };
     };
     match write(&ctx, &caller, project.clone(), tag, change).await {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(None) => not_found(),
         Some(Some(settings)) => {
             publish(&bridge, &caller, &project, Some(&project)).await;
@@ -549,7 +549,7 @@ mod write_tests {
                 Caller::default()
             )
             .await,
-            Answer::Original
+            Answer::Refused
         ));
         assert_eq!(
             sent(&seen),
@@ -572,7 +572,7 @@ mod write_tests {
                     Caller::default()
                 )
                 .await,
-                Answer::Original
+                Answer::Refused
             ));
         }
         drop(db_dir);

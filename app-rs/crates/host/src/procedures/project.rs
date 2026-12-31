@@ -105,7 +105,7 @@ pub async fn list(ctx: Ctx, caller: Caller) -> Answer {
     })
     .await;
     let Some((settings, rows)) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let out: Vec<Value> = rows
         .iter()
@@ -144,7 +144,7 @@ pub async fn list(ctx: Ctx, caller: Caller) -> Answer {
 
 pub async fn get(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let read = read_db(&ctx, move |conn| {
         read_projects(
@@ -155,13 +155,13 @@ pub async fn get(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(rows) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(row) = rows.into_iter().next() else {
         return Answer::Value(Output::json(Value::Null));
     };
     let Some(sparse) = sparse_checkout_paths(row.get("sparseCheckoutPaths")) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let repo_path = text(&row, "repoPath").to_owned();
     let exists = tokio::task::spawn_blocking(move || {
@@ -169,7 +169,7 @@ pub async fn get(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Ok(exists) = exists else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(json!({
         "id": field(&row, "id"),
@@ -246,7 +246,7 @@ pub(super) fn classify_entry(input: &str) -> Result<Option<String>, ()> {
 
 pub async fn find_backfill_conflict(call: Call) -> Answer {
     let Ok(Some(input)) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id_ok = input
         .get("projectId")
@@ -257,7 +257,7 @@ pub async fn find_backfill_conflict(call: Call) -> Answer {
         .and_then(Value::as_str)
         .is_some_and(|p| p.chars().count() >= 1);
     if !(id_ok && path_ok) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     Answer::Value(Output::json(json!({ "conflict": null })))
 }
@@ -282,7 +282,7 @@ pub async fn list_deleted(ctx: Ctx) -> Answer {
     })
     .await;
     let Some(rows) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let out: Vec<Value> = rows
         .into_iter()
@@ -320,10 +320,10 @@ struct Impact {
 
 pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(out) = read_db(&ctx, move |conn| read_impact(conn, &id)).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     Answer::Value(Output::json(Value::Array(out)))
 }
@@ -486,16 +486,16 @@ fn find_child_repos(root: &str) -> Option<Vec<String>> {
 /// cloud's remotes is the original's.
 pub async fn find_by_path(ctx: Ctx, call: Call) -> Answer {
     let Ok(Some(input)) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = input.as_object() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if input
         .keys()
         .any(|k| !["repoPath", "walkAllRemotes", "expectedRemoteUrl"].contains(&k.as_str()))
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(repo_path) = input
         .get("repoPath")
@@ -503,35 +503,35 @@ pub async fn find_by_path(ctx: Ctx, call: Call) -> Answer {
         .filter(|p| !p.is_empty() && p.starts_with('/'))
         .map(str::to_owned)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let walk_all = match input.get("walkAllRemotes") {
         None | Some(Value::Bool(false)) => false,
         Some(Value::Bool(true)) => true,
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let expected = match input.get("expectedRemoteUrl") {
         None => None,
         Some(Value::String(url)) => Some(url.clone()),
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     // `validateDirectoryPath`: anything but a directory is the original's error to give.
     if !std::fs::metadata(&repo_path).is_ok_and(|m| m.is_dir())
         || std::fs::read_dir(&repo_path).is_err()
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Ok(root) = git_toplevel(&repo_path).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(git_root) = root else {
         if git_entry_above(&repo_path) {
-            return Answer::Original;
+            return Answer::Refused;
         }
         let path = repo_path.clone();
         let Ok(Some(children)) = tokio::task::spawn_blocking(move || find_child_repos(&path)).await
         else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         return Answer::Value(Output::json(json!({
             "candidates": [],
@@ -546,7 +546,7 @@ pub async fn find_by_path(ctx: Ctx, call: Call) -> Answer {
             .map(crate::github_remote::parse_github_remote)
         {
             Some(Some(parsed)) if parsed.url.is_ascii() => Some(parsed.url.to_lowercase()),
-            Some(Some(_)) => return Answer::Original,
+            Some(Some(_)) => return Answer::Refused,
             _ => None,
         }
     } else {
@@ -562,17 +562,17 @@ pub async fn find_by_path(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(rows) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(row) = rows.into_iter().next() else {
         if walk_all {
-            return Answer::Original;
+            return Answer::Refused;
         }
         return Answer::Value(Output::json(json!({ "candidates": [], "cloudErrors": [] })));
     };
     let repo_url = row.get("repoUrl").and_then(Value::as_str);
     if repo_url.is_some_and(|u| !u.is_ascii()) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let matches = match (&expected_url, repo_url) {
         (Some(expected), Some(url)) => url.to_lowercase() == *expected,

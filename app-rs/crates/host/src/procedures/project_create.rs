@@ -454,10 +454,10 @@ fn create_input(input: &Map<String, Value>) -> Option<(String, Mode)> {
 
 pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = super::input::object(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if let Some(remote) = input.get("mode").and_then(Value::as_object).filter(|m| {
         matches!(
@@ -466,21 +466,21 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         )
     }) {
         let Some(name) = non_empty(&input, "name") else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         return super::project_clone::create(&ctx, &bridge, name, remote, &call.path, &caller.gone)
             .await;
     }
     let Some((name, mode)) = create_input(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let answered = match mode {
         Mode::Empty { parent, init_git } => {
             let Some(folder) = dir_name(&name) else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             let Some(resolved) = create_empty(&parent, &folder, init_git).await else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             let answered = finish(&ctx, &bridge, name, &resolved, false).await;
             if answered.is_none() {
@@ -490,10 +490,10 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         }
         Mode::Folder { path } => {
             if !project_folder_path(&path) || !readable_directory(&path) {
-                return Answer::Original;
+                return Answer::Refused;
             }
             let resolved = match toplevel(&path).await {
-                Err(()) => return Answer::Original,
+                Err(()) => return Answer::Refused,
                 Ok(Some(root)) => adopt(&root).await,
                 Ok(None) => std::fs::canonicalize(&path)
                     .ok()
@@ -506,7 +506,7 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
                     .ok_or(()),
             };
             let Ok(resolved) = resolved else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             finish(&ctx, &bridge, name, &resolved, true).await
         }
@@ -516,7 +516,7 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         } => {
             // A relative path is read against host-service's working folder.
             if !crate::node_path::is_absolute(&path) {
-                return Answer::Original;
+                return Answer::Refused;
             }
             let resolved = if !init_if_needed {
                 adopt(&path).await
@@ -528,12 +528,12 @@ pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
                 }
             };
             let Ok(resolved) = resolved else {
-                return Answer::Original;
+                return Answer::Refused;
             };
             finish(&ctx, &bridge, name, &resolved, true).await
         }
     };
-    answered.unwrap_or(Answer::Original)
+    answered.unwrap_or(Answer::Refused)
 }
 
 /// `getCurrentBranchName` with git's resolved environment: `symbolic-ref`, else `rev-parse`
@@ -611,30 +611,30 @@ fn branch_messages(ids: &[String]) -> Vec<Message> {
 
 pub async fn initialize_git(ctx: Ctx, call: Call) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(project_id) = super::project::uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(repo_path) = live_project_folder(&ctx, project_id.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let real = std::fs::canonicalize(&repo_path)
         .ok()
         .and_then(|p| p.to_str().map(str::to_owned));
     match toplevel(&repo_path).await {
-        Err(()) => return Answer::Original,
-        Ok(Some(root)) if Some(&root) != real.as_ref() => return Answer::Original,
+        Err(()) => return Answer::Refused,
+        Ok(Some(root)) if Some(&root) != real.as_ref() => return Answer::Refused,
         Ok(_) => {}
     }
     if init_in_place(&repo_path).await.is_err() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(branch) = current_branch(&repo_path).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(given) = give_branch(&ctx, project_id.clone(), branch.clone()).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !given.is_empty() {
         announce(
@@ -807,10 +807,10 @@ pub(super) mod tests {
                 archive_reason text);",
         )?;
         drop(conn);
-        let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
+        let (bridge, seen) = crate::bridge::testing::recording();
         let path = path.to_string_lossy().into_owned();
         let mut ctx = super::super::tests::ctx(&[("HOST_DB_PATH", &path)]);
-        ctx.bridge = Some(Bridge::new(&base, "s".into(), reqwest::Client::new()));
+        ctx.bridge = Some(bridge);
         Ok((dir, ctx, seen))
     }
 
@@ -891,13 +891,13 @@ pub(super) mod tests {
                 Caller::default()
             )
             .await,
-            Answer::Original
+            Answer::Refused
         ));
         // A name with nothing left for a folder, and a folder that is there already.
         let bang = json!({ "name": "!!!", "mode": { "kind": "empty", "parentDir": parent } });
         assert!(matches!(
             create(ctx.clone(), call("project.create", bang), Caller::default()).await,
-            Answer::Original
+            Answer::Refused
         ));
         let taken = json!({ "name": "My App", "mode": { "kind": "empty", "parentDir": parent } });
         assert!(matches!(
@@ -907,7 +907,7 @@ pub(super) mod tests {
                 Caller::default()
             )
             .await,
-            Answer::Original
+            Answer::Refused
         ));
         Ok(())
     }
@@ -962,7 +962,7 @@ pub(super) mod tests {
         let input = json!({ "projectId": project });
         assert!(matches!(
             initialize_git(ctx.clone(), call("project.initializeGit", input)).await,
-            Answer::Original
+            Answer::Refused
         ));
         drop(db_dir);
         Ok(())
@@ -979,7 +979,7 @@ pub(super) mod tests {
         let ctx = super::super::tests::ctx(&[]);
         assert!(matches!(
             create(ctx, call, Caller::default()).await,
-            Answer::Original
+            Answer::Refused
         ));
     }
 

@@ -495,12 +495,8 @@ async fn on_branch(
         ))
         .unwrap();
     let mut naming = Arc::into_inner(naming).unwrap();
-    let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;
-    naming.ctx.bridge = Some(crate::bridge::Bridge::new(
-        &base,
-        "s".into(),
-        reqwest::Client::new(),
-    ));
+    let (bridge, seen) = crate::bridge::testing::recording();
+    naming.ctx.bridge = Some(bridge);
     let naming = Arc::new(naming);
     naming.jobs().states.insert(
         WORKSPACE.into(),

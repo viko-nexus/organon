@@ -1,8 +1,10 @@
 # Organon Next host: port map
 
-What is answered in Rust and what still goes to the original host-service. Plan and rules:
-[docs/app-rs/host-port-plan.md](../docs/app-rs/host-port-plan.md). Update this file in the same
-commit as each port.
+What is answered in Rust. Since phase 13 R4 no host-service runs behind the Rust host: a
+procedure or input it does not answer is refused with one tRPC error (`BAD_REQUEST`, "This host
+does not answer <path> with this input"), and every `ORGANON_NEXT_*` switch below is always on.
+Plan and rules: [docs/app-rs/host-port-plan.md](../docs/app-rs/host-port-plan.md). Update this
+file in the same commit as each port.
 
 States: `open`, `claimed <session> <date>`, `done <date>` (with its replay result).
 
@@ -33,7 +35,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2b | `config.updateConfig`, `config.writeConfigFile` | `updateConfig`, `writeConfigFile` | done 2026-11-23, replay 56/56 |
 | 2c | `filesystem` (writes) | `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath` (`copyPath` had no caller; removed from host-service 2026-12-25, D-118) | done 2026-11-23, replay 81/81 |
 | 2d | `attachments.upload`, `read`, `delete` | `upload`, `read`, `delete` | done 2026-11-24, replay 43/43 |
-| 3-0 | the bridge to the original's event bus and git status cache (`POST /front-door/bridge`) | `bridge::Bridge::publish` | done 2026-11-26 ([#151](https://github.com/viko-nexus/organon/pull/151)), every wave replayed 622/622 on both hosts |
+| 3-0 | the bridge to the original's event bus and git status cache (`POST /front-door/bridge`) | `bridge::Bridge::publish` | done 2026-11-26 ([#151](https://github.com/viko-nexus/organon/pull/151)), every wave replayed 622/622 on both hosts; since R4 it tells this host's own `/events` clients and posts nothing |
 | 3a | `project` reads: `list`, `get`, `findBackfillConflict`, `listDeleted`, `deletionImpact` | `project::list`, `get`, `find_backfill_conflict`, `list_deleted`, `deletion_impact` | done 2026-11-26 ([#152](https://github.com/viko-nexus/organon/pull/152)), replay 23/23 |
 | 3a | `workspaceCreation.listProjectWorktrees`, `searchBranches` | `workspace_creation::list_project_worktrees`, `search_branches` | done 2026-11-26 ([#153](https://github.com/viko-nexus/organon/pull/153)), replay 22/22; with `ORGANON_NEXT_HOST_REST_2=1` (6-5h, [#515](https://github.com/viko-nexus/organon/pull/515)) a first page with `refresh: true` fetches here, switched on in [#519](https://github.com/viko-nexus/organon/pull/519) |
 | 3a | `project.findByPath` (local cases), `project.detectExternalWorktrees` | `project::find_by_path`, `external_worktrees::detect` | done 2026-11-26 ([#154](https://github.com/viko-nexus/organon/pull/154)), replay 18/18 |
@@ -72,9 +74,9 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 
 | Wave | Route | State |
 |---|---|---|
-| 0 | every other HTTP route and WebSocket | proxied to the original |
-| 4 | `/events`, `/terminal/*`, `/browser/*` | open (`/fwd` removed on 2026-12-24, D-114) |
+| 0 | every other HTTP route and WebSocket | not found (404) since R4; `/next/terminals`, `/next/pull-requests`, `/next/workspace-lock`, `/next/events` and `/next/chats/*`, which only host-service called, were removed |
+| 4 | `/events`, `/terminal/*`, `/browser/*` | Rust: `/events` checks `wsAuth`'s secret itself; `/terminal/*` answers 503 until the terminal layer runs (`/fwd` removed on 2026-12-24, D-114) |
 | 20.2 | `/chat-v3/trpc` | Rust reads lists, session metadata, pages, outlines, and item bodies, and runs every chat (Node's chat runtime retired in phase 20 step 7-r7; `rust-chat-on` is no longer read since 7-r8) |
-| 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions; Node handles resets and continues the stream of its own chats; Rust streams the chats it runs |
-| 20.3+ | Other `/chat-v3/*` calls | answered by Rust for its own chats ([phase 20](../docs/plan/phase-20-rust-agent-runtime.md)), else proxied to the original |
+| 20.2 | `/chat-v3/sessions/:sessionId/stream` | Rust replays stored events for closed sessions and streams the chats it runs |
+| 20.3+ | Other `/chat-v3/*` calls | answered by Rust ([phase 20](../docs/plan/phase-20-rust-agent-runtime.md)); anything else is not found |
 | ? | `/desktop/*` (cloud sandboxes only) | check reachability first |

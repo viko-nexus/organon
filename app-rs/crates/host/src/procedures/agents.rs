@@ -1,9 +1,8 @@
 //! `agents.run` (phase 13, 6-4e-2b and R2), host-service's `runAgentInWorkspace`
-//! (trpc/router/agents/agents.ts), answered only with `ORGANON_NEXT_AGENTS_RUN=1` and the
-//! terminal layer running. The prompt goes into the agent or the chat a caller's
+//! (trpc/router/agents/agents.ts), answered while the terminal layer runs. The prompt goes into the agent or the chat a caller's
 //! `continueTerminalId` still runs; else a session workspace's folder is trusted first, and a
 //! chat starts here (`surface: "chat"`) or a new terminal starts the agent with
-//! [`crate::terminal_agents::launch`]. Input zod would refuse goes to the original.
+//! [`crate::terminal_agents::launch`]. Input zod would refuse is refused.
 //!
 //! [`resume`] holds the `terminalAgents` writes that launch through it (6-4e-2c).
 
@@ -24,14 +23,14 @@ use crate::terminal_layer::TerminalLayer;
 use crate::trpc::Call;
 
 pub(super) fn answers(path: &str, ctx: &Ctx) -> bool {
-    let on = match path {
-        "agents.run" => ctx.next_agents_run,
-        "terminalAgents.resume"
-        | "terminalAgents.getOrCreate"
-        | "terminalAgents.accountRestartCandidates"
-        | "terminalAgents.restartAccountSessions" => ctx.next_agent_resume,
-        _ => false,
-    };
+    let on = matches!(
+        path,
+        "agents.run"
+            | "terminalAgents.resume"
+            | "terminalAgents.getOrCreate"
+            | "terminalAgents.accountRestartCandidates"
+            | "terminalAgents.restartAccountSessions"
+    );
     on && ctx.db_path.is_some() && layer(ctx).is_some()
 }
 
@@ -143,13 +142,13 @@ pub(super) async fn run(
     native: Option<Arc<crate::native_chat::NativeChat>>,
 ) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if let Some(action) = call.path.strip_prefix("terminalAgents.") {
         return resume::run(ctx, layer, action, input, &call.path).await;
     }
     let Ok(run) = read(&input) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     run_agent(&ctx, &layer, native, run, &call, true)
         .await
@@ -462,7 +461,7 @@ async fn launch_terminal_agent(
     let (launched, preset) =
         built.ok_or_else(|| internal("the host database is not readable", path))?;
     let launched = launched.map_err(|refused| match refused {
-        Refused::Original => Answer::Original,
+        Refused::Original => Answer::Refused,
         Refused::NotFound(message) => error("NOT_FOUND", &message, path),
         Refused::BadRequest(message) => error("BAD_REQUEST", &message, path),
         Refused::Internal(message) => internal(message, path),

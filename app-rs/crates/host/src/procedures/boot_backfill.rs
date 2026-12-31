@@ -1,5 +1,5 @@
 //! The two backfills host-service runs at start (app.ts, `runProjectBackfill` and
-//! `shareClaudeContextForWorktrees`), here with `next_boot_backfill` (7-8b): a project row
+//! `shareClaudeContextForWorktrees`), here since 7-8b: a project row
 //! that predates host ownership gets its folder's name, and every worktree on disk gets the
 //! Claude context its main checkout has but git does not carry.
 
@@ -11,7 +11,7 @@ use crate::bridge::{Change, Message};
 
 /// Once, after the database is migrated, in host-service's order.
 pub(crate) async fn run(ctx: Ctx) {
-    if !ctx.next_boot_backfill || ctx.db_path.is_none() {
+    if ctx.db_path.is_none() {
         return;
     }
     ctx.database_ready().await;
@@ -181,16 +181,5 @@ mod tests {
         assert!(std::fs::symlink_metadata(&link).unwrap().is_symlink());
         assert!(!std::path::Path::new(&format!("{local}/.claude")).exists());
         assert_eq!(claude_context(&ctx).await, 0, "a second start adds nothing");
-    }
-
-    #[tokio::test]
-    async fn the_flag_off_runs_nothing() {
-        let dir = tempfile::tempdir().unwrap();
-        let ctx = scratch_db(
-            dir.path(),
-            "insert into projects (id, repo_path, name, created_at) values ('a', '/r/alpha', '', 1);",
-        );
-        run(ctx.clone()).await;
-        assert_eq!(names(&ctx), [("a".into(), String::new())]);
     }
 }

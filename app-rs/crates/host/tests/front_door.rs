@@ -1,83 +1,16 @@
 use axum::Router;
-use axum::body::Body;
-use axum::extract::ws::{Message, WebSocketUpgrade};
+use axum::extract::ws::WebSocketUpgrade;
 use axum::extract::{Path, Request};
 use axum::http::HeaderMap;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::response::Response;
-use axum::routing::{any, get, post};
+use axum::routing::{any, get};
 use futures_util::{SinkExt, StreamExt};
 use organon_next_host::front_door::{FrontDoor, router};
 use organon_next_host::procedures::Ctx;
 use organon_next_host::trpc::{Outcome, Output, decode_stream};
 use serde_json::{Value, json};
-
-/// Stands in for the original host-service: answers every call with `{"path", "input", "auth"}`,
-/// using chunk ids far from the front door's so renumbering is exercised.
-async fn fake_trpc(Path(paths): Path<String>, headers: HeaderMap, request: Request) -> Response {
-    if paths.contains("fail.me") {
-        return (StatusCode::INTERNAL_SERVER_ERROR, "boom").into_response();
-    }
-    if paths.contains("break.me") {
-        // The head, then the connection breaks, as when superjson throws mid-answer.
-        let head = format!("{}\n", json!({ "json": { "0": [[0], [null, 0, 100]] } }));
-        // The error comes after a pause, so the status and head are sent first.
-        let chunks = futures_util::stream::iter([Ok(head.into_bytes())]).chain(
-            futures_util::stream::once(async {
-                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-                Err(std::io::Error::other("superjson threw"))
-            }),
-        );
-        return (
-            [("content-type", "application/json")],
-            Body::from_stream(chunks),
-        )
-            .into_response();
-    }
-    if paths.contains("count.me") {
-        let body = axum::body::to_bytes(request.into_body(), 1 << 30)
-            .await
-            .unwrap_or_default();
-        return format!("{} bytes", body.len()).into_response();
-    }
-    let body = axum::body::to_bytes(request.into_body(), 1 << 20)
-        .await
-        .unwrap_or_default();
-    let inputs: Value = serde_json::from_slice(&body).unwrap_or(json!({}));
-    let auth = headers.get("authorization").is_some();
-    let paths: Vec<&str> = paths.split(',').collect();
-    let head: serde_json::Map<String, Value> = (0..paths.len())
-        .map(|i| (i.to_string(), json!([[0], [null, 0, 100 + i]])))
-        .collect();
-    let mut text = format!("{}\n", json!({ "json": head }));
-    for (i, path) in paths.iter().enumerate() {
-        let (result, data) = (200 + 2 * i, 201 + 2 * i);
-        text.push_str(&format!(
-            "{}\n",
-            json!({ "json": [100 + i, 0, [[{"result": 0}], ["result", 0, result]]] })
-        ));
-        text.push_str(&format!(
-            "{}\n",
-            json!({ "json": [result, 0, [[{"data": 0}], ["data", 0, data]]] })
-        ));
-        let value = json!({ "path": path, "input": inputs.get(i.to_string()), "auth": auth, "name": "café" });
-        text.push_str(&format!("{}\n", json!({ "json": [data, 0, [[value]]] })));
-    }
-    // Split the stream inside the multi-byte "é", as a network chunk boundary can.
-    let bytes = text.into_bytes();
-    let cut = bytes
-        .iter()
-        .position(|&b| b == 0xC3)
-        .map_or(bytes.len() / 2, |i| i + 1);
-    let (first, second) = (bytes[..cut].to_vec(), bytes[cut..].to_vec());
-    let chunks = futures_util::stream::iter([Ok::<_, std::convert::Infallible>(first), Ok(second)]);
-    (
-        [("content-type", "application/json")],
-        Body::from_stream(chunks),
-    )
-        .into_response()
-}
 
 async fn spawn(app: Router) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
@@ -96,50 +29,22 @@ async fn front_door_with_version(version: Option<&str>) -> String {
     front_door_with(version, |_: &str| None).await
 }
 
+/// A host; with a `version`, one whose own migrations ran.
 async fn front_door_with(version: Option<&str>, env: impl Fn(&str) -> Option<String>) -> String {
-    let original = Router::new()
-        .route("/trpc/{*paths}", any(fake_trpc))
-        .route(
-            "/chat-v3/sessions/{session_id}/stream",
-            get(|request: Request| async move {
-                let (mut parts, _) = request.into_parts();
-                let query = parts.uri.query().unwrap_or_default().to_owned();
-                if !query.contains("token=s3cret") {
-                    return StatusCode::UNAUTHORIZED.into_response();
-                }
-                use axum::extract::FromRequestParts;
-                WebSocketUpgrade::from_request_parts(&mut parts, &())
-                    .await
-                    .unwrap()
-                    .on_upgrade(move |mut socket| async move {
-                        let _ = socket.send(Message::Text(query.into())).await;
-                    })
-            }),
-        )
-        .route("/plain", get(|| async { "from the original" }))
-        .route(
-            "/terminal/{*rest}",
-            get(|| async { "terminal from the original" }),
-        )
-        .route(
-            "/echo",
-            get(|ws: WebSocketUpgrade| async move {
-                ws.on_upgrade(|mut socket| async move {
-                    while let Some(Ok(Message::Text(text))) = socket.recv().await {
-                        let _ = socket
-                            .send(Message::Text(format!("echo {text}").into()))
-                            .await;
-                    }
-                })
-            }),
-        );
-    let upstream = spawn(original).await;
     let ctx = Ctx::from_env(env);
-    if let Some(version) = version {
-        ctx.set_original_version(version.to_owned());
+    if version.is_some() {
+        ctx.set_migrated();
     }
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     spawn(router(door)).await
+}
+
+/// The first call was refused as this host refuses what it does not answer.
+fn not_answered(outcomes: &[Outcome], path: &str) -> bool {
+    matches!(outcomes.first(), Some(Outcome::Error(shape, _))
+        if shape["data"]["code"] == "BAD_REQUEST"
+            && shape["data"]["path"] == path
+            && shape["message"] == format!("This host does not answer {path} with this input"))
 }
 
 async fn batch(addr: &str, paths: &str, body: Value) -> Vec<Outcome> {
@@ -386,7 +291,13 @@ async fn the_cli_reads_a_workspaces_chats_here() {
     }
     let path = "sessions.list";
     let input = json!({"workspaceId":WORK,"limit":0});
-    assert_eq!(ask(path, input).await, None, "{path} is host-service's");
+    assert_eq!(
+        refused(path, input).await,
+        (
+            "BAD_REQUEST".to_owned(),
+            format!("This host does not answer {path} with this input")
+        )
+    );
 }
 
 #[tokio::test]
@@ -488,10 +399,7 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     )
     .unwrap();
     std::fs::write(app_home.join("memory/projects/project.md"), "Use cargo.").unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -700,16 +608,16 @@ read -r closed || true
         );
     }
     let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
-    let answer = host_call("panes.newTab", input, true).await;
-    assert_eq!(answer, (StatusCode::IM_A_TEAPOT, "node".into()));
-    // `sessions.create` hands an input it does not take to host-service, and says what it answered.
-    let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
-    let (status, body) = host_call("sessions.create", input, true).await;
-    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    let (status, body) = host_call("panes.newTab", input, true).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
     assert!(
-        body.contains("original host-service answered 418"),
+        body.contains("This host does not answer panes.newTab with this input"),
         "{body}"
     );
+    // An input `sessions.create` does not take is refused.
+    let input = cli(json!({"workspaceId":"fixture","sessionId":id}));
+    let (status, body) = host_call("sessions.create", input, true).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
     let rejected = client
         .get(format!(
             "http://{addr}/trpc/agents.list?input=%7B%22json%22%3A%7B%22workspaceId%22%3A%22fixture%22%2C%22sessionId%22%3A%22{}%22%7D%7D",
@@ -764,8 +672,9 @@ read -r closed || true
             cli(json!({"workspaceId":"fixture","sessionId":"node","prompt":"rust: fix the build"})),
             true,
         )
-        .await,
-        (StatusCode::IM_A_TEAPOT, "node".into())
+        .await
+        .0,
+        StatusCode::BAD_REQUEST
     );
     // Answered here: a saved Codex runs as a chat, Claude has no row in this table.
     for (agent, supported) in [("saved-codex", true), ("claude", false)] {
@@ -1000,9 +909,7 @@ async fn unconfirmed_native_mode_is_refused_without_reserving_ownership() {
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     register_chat_workspace(&db, dir.path());
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1047,10 +954,7 @@ async fn native_create_takes_the_desktop_fields_and_applies_its_picks() {
             "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
         ))
         .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1165,10 +1069,7 @@ async fn native_session_state_tracks_mode_model_and_options() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1343,10 +1244,7 @@ async fn native_turn_streams_tool_calls_and_links_their_approvals() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1600,10 +1498,7 @@ async fn native_turn_streams_thoughts_plans_and_notices() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1766,9 +1661,7 @@ async fn native_messages_steer_the_running_turn() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -1968,9 +1861,7 @@ async fn native_background_work_outlives_its_turn() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -2247,17 +2138,7 @@ async fn native_turns_are_snapshotted_and_undone() {
     git(&["add", "-A"]);
     git(&["commit", "-q", "-m", "init"]);
 
-    let original = spawn(
-        Router::new()
-            .route(
-                "/front-door/bridge",
-                axum::routing::post(|| async { axum::Json(json!({"applied":1,"missing":[]})) }),
-            )
-            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
-    )
-    .await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -2542,9 +2423,7 @@ done
 "#,
     )
     .unwrap();
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -2747,10 +2626,7 @@ async fn native_prompts_queue_during_a_turn() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -2982,12 +2858,7 @@ async fn missing_native_worktree_refuses_and_stale_creates_recover() {
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     register_chat_workspace(&db, &dir.path().join("gone"));
-    let original = spawn(
-        Router::new().fallback(|body: String| async move { (StatusCode::IM_A_TEAPOT, body) }),
-    )
-    .await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -3159,9 +3030,7 @@ async fn native_launch_accepts_legacy_and_delayed_mode_options() {
         let dir = chat_fixture();
         let db = dir.path().join("host.db");
         register_chat_workspace(&db, dir.path());
-        let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
@@ -3220,9 +3089,7 @@ async fn node_create_retries_are_answered_from_their_receipt() {
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
     register_chat_workspace(&db, dir.path());
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -3332,9 +3199,7 @@ async fn real_antigravity_two_turns_through_native_routes() {
         key.as_ref().is_none_or(|key| !key.is_empty()),
         "empty test API key"
     );
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -3484,9 +3349,7 @@ async fn chat_closed_stream_replays_its_history() {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -3506,7 +3369,7 @@ async fn chat_closed_stream_replays_its_history() {
 }
 
 #[tokio::test]
-async fn a_mixed_batch_is_answered_by_both_in_one_stream() {
+async fn a_mixed_batch_answers_and_refuses_in_one_stream() {
     let addr = front_door().await;
     let outcomes = batch(
         &addr,
@@ -3515,134 +3378,113 @@ async fn a_mixed_batch_is_answered_by_both_in_one_stream() {
     )
     .await;
     assert_eq!(outcomes.len(), 3);
-    assert_eq!(
-        json_of(&outcomes[0]),
-        json!({"path": "git.status", "input": {"json": {"id": "a"}}, "auth": true, "name": "café"})
-    );
+    assert!(not_answered(&outcomes, "git.status"), "{:?}", outcomes[0]);
     assert_eq!(json_of(&outcomes[1])["status"], "ok");
     assert_eq!(json_of(&outcomes[1])["pid"], std::process::id());
-    assert_eq!(
-        json_of(&outcomes[2]),
-        json!({"path": "workspace.get", "input": {"json": {"id": "c"}}, "auth": true, "name": "café"})
+    assert!(
+        not_answered(&outcomes[2..], "workspace.get"),
+        "{:?}",
+        outcomes[2]
     );
 }
 
+/// `/next/stats` counts what this host refused under `originalCalls` and `originalPaths`.
 #[tokio::test]
-async fn a_batch_rust_does_not_answer_passes_through() {
+async fn a_refused_call_is_counted_in_the_stats() {
     let addr = front_door().await;
     let outcomes = batch(&addr, "git.status", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "git.status");
-    let stats = reqwest::Client::new()
-        .get(format!("http://{addr}/next/stats"))
-        .bearer_auth("s3cret")
-        .send()
-        .await
-        .expect("stats")
-        .text()
-        .await
-        .expect("text");
-    let stats: Value = serde_json::from_str(&stats).expect("json");
+    assert!(not_answered(&outcomes, "git.status"), "{outcomes:?}");
+    let stats = stats_of(&addr).await;
     assert_eq!(stats["originalCalls"], 1);
     assert_eq!(stats["rustCalls"], 0);
     assert_eq!(stats["originalPaths"], json!({ "git.status": 1 }));
+    assert!(stats.get("probeCalls").is_none());
 }
 
+/// A route host-service had and this host does not is not found; without a terminal layer,
+/// `/terminal/*` is unavailable.
 #[tokio::test]
-async fn other_requests_and_websockets_reach_the_original() {
+async fn other_requests_are_not_found() {
     let addr = front_door().await;
-    let text = reqwest::get(format!("http://{addr}/plain"))
+    let status = reqwest::get(format!("http://{addr}/plain"))
         .await
-        .expect("get")
-        .text()
-        .await
-        .expect("text");
-    assert_eq!(text, "from the original");
-    // No terminal layer here: `/terminal/*` stays the original's.
+        .unwrap()
+        .status();
+    assert_eq!(status, 404);
     let terminal = reqwest::get(format!("http://{addr}/terminal/sessions"))
         .await
-        .expect("get")
-        .text()
-        .await
-        .expect("text");
-    assert_eq!(terminal, "terminal from the original");
-
-    let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/echo"))
-        .await
-        .expect("ws");
-    socket
-        .send(tokio_tungstenite::tungstenite::Message::text("hi"))
-        .await
-        .expect("send");
-    let reply = socket
-        .next()
-        .await
-        .expect("reply")
-        .expect("ok")
-        .into_text()
-        .expect("text");
-    assert_eq!(reply.as_str(), "echo hi");
+        .unwrap()
+        .status();
+    assert_eq!(terminal, 503);
+    let socket = tokio_tungstenite::connect_async(format!("ws://{addr}/echo")).await;
+    assert!(socket.is_err());
 }
 
+/// Until this host's own migrations ran, `health.check` is refused and answers no 2xx: the
+/// desktop and the CLI count any 2xx as a running host (R4).
 #[tokio::test]
-async fn health_check_goes_to_the_original_until_its_version_is_known() {
+async fn health_check_is_not_ok_before_the_migrations_ran() {
     let addr = front_door_with_version(None).await;
+    let response = reqwest::Client::new()
+        .get(format!("http://{addr}/trpc/health.check"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert!(!response.status().is_success(), "{}", response.status());
+    assert_eq!(response.status(), 400);
     let outcomes = batch(&addr, "health.check", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+    assert!(not_answered(&outcomes, "health.check"), "{outcomes:?}");
+
+    let addr = front_door().await;
+    let response = reqwest::Client::new()
+        .get(format!("http://{addr}/trpc/health.check"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    let answer: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(answer["result"]["data"]["json"]["status"], "ok");
 }
 
-/// The desktop's and the CLI's plain `health.check` asks whether the original itself answers: it
-/// goes there, and the stats count it apart from the fallbacks.
 #[tokio::test]
-async fn a_plain_health_check_is_a_probe_not_a_fallback() {
+async fn health_check_reports_this_hosts_version() {
     let addr = front_door().await;
-    for _ in 0..2 {
-        let text = reqwest::Client::new()
-            .get(format!("http://{addr}/trpc/health.check"))
-            .bearer_auth("s3cret")
-            .send()
-            .await
-            .expect("send")
-            .text()
-            .await
-            .expect("body");
-        assert!(
-            text.contains("health.check"),
-            "the original answers: {text}"
-        );
-    }
-    // A plain request with another call: that one is still a fallback.
-    reqwest::Client::new()
-        .post(format!(
-            "http://{addr}/trpc/health.check,git.status?batch=1"
-        ))
+    let outcomes = batch(&addr, "health.check", json!({})).await;
+    let version = json_of(&outcomes[0])["version"].clone();
+    assert!(
+        version.as_str().is_some_and(|v| v.split('.').count() >= 3),
+        "{version}"
+    );
+}
+
+/// A protected call without the secret is refused as host-service's `protectedProcedure` does.
+#[tokio::test]
+async fn a_protected_call_without_the_secret_is_unauthorized() {
+    let home = tempfile::tempdir().unwrap();
+    let addr = front_door_with(Some("9.9.9"), |key| {
+        (key == "HOME").then(|| home.path().display().to_string())
+    })
+    .await;
+    let text = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/filesystem.browseHost?batch=1"))
+        .header("trpc-accept", "application/jsonl")
         .header("content-type", "application/json")
-        .bearer_auth("s3cret")
         .body("{}")
         .send()
         .await
-        .expect("send");
-    // In a stream, Rust answers it.
-    batch(&addr, "health.check", json!({})).await;
-    let stats = stats_of(&addr).await;
-    assert_eq!(stats["probeCalls"], 3);
-    assert_eq!(stats["originalCalls"], 1);
-    assert_eq!(stats["originalPaths"], json!({ "git.status": 1 }));
-    assert_eq!(stats["rustCalls"], 1);
-    assert_eq!(stats["fallbackRate"], 0.5);
-}
-
-#[tokio::test]
-async fn health_check_in_rust_reports_the_original_version() {
-    let addr = front_door().await;
-    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["version"], "9.9.9");
-}
-
-#[tokio::test]
-async fn text_split_inside_a_character_arrives_whole() {
-    let addr = front_door().await;
-    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
-    assert_eq!(json_of(&outcomes[1])["name"], "café");
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    let outcomes = decode_stream(&text).unwrap();
+    assert!(
+        matches!(&outcomes[0], Outcome::Error(shape, _)
+            if shape["data"]["code"] == "UNAUTHORIZED"
+                && shape["message"] == "Invalid or missing authentication token."),
+        "{outcomes:?}"
+    );
 }
 
 /// The CLI's link asks without a stream: one JSON answer, under the status tRPC would give.
@@ -3665,18 +3507,6 @@ async fn a_request_without_a_stream_gets_one_json_answer() {
         let status = response.status().as_u16();
         (status, response.text().await.unwrap())
     };
-    let stats = async || {
-        let text = reqwest::Client::new()
-            .get(format!("http://{addr}/next/stats"))
-            .bearer_auth("s3cret")
-            .send()
-            .await
-            .unwrap()
-            .text()
-            .await
-            .unwrap();
-        serde_json::from_str::<Value>(&text).unwrap()["rustCalls"].clone()
-    };
     let browse = json!({"json":{"path":home.path()}});
     let (status, text) = ask("filesystem.browseHost?batch=1", json!({"0":browse})).await;
     let answer: Value = serde_json::from_str(&text).unwrap();
@@ -3686,72 +3516,25 @@ async fn a_request_without_a_stream_gets_one_json_answer() {
     let answer: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(status, 200, "{text}");
     assert!(answer["result"]["data"]["json"].is_object(), "{text}");
-    assert_eq!(stats().await, 2);
+    assert_eq!(stats_of(&addr).await["rustCalls"], 2);
 
-    for path in [
-        "filesystem.browseHost,who.am?batch=1",
-        // It asks whether the original is alive.
-        "health.check",
-    ] {
-        let (_, text) = ask(path, json!({"0":browse})).await;
-        assert!(text.contains("café"), "the original answers: {text}");
-    }
-    assert_eq!(stats().await, 2);
-}
-
-#[tokio::test]
-async fn a_failing_original_fails_only_its_calls() {
-    let addr = front_door().await;
-    let outcomes = batch(&addr, "health.check,fail.me", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["status"], "ok");
-    assert!(
-        matches!(&outcomes[1], Outcome::Error(shape, _) if shape["data"]["code"] == "INTERNAL_SERVER_ERROR"),
-        "{:?}",
-        outcomes[1]
+    let (status, text) = ask("filesystem.browseHost,who.am?batch=1", json!({"0":browse})).await;
+    assert_eq!(status, 207, "{text}");
+    let answer: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        answer[1]["error"]["json"]["data"]["code"], "BAD_REQUEST",
+        "{text}"
     );
+    let (status, text) = ask("who.am", json!({})).await;
+    assert_eq!(status, 400, "{text}");
 }
 
 #[tokio::test]
-async fn a_broken_answer_from_the_original_breaks_ours() {
-    let addr = front_door().await;
-    let response = reqwest::Client::new()
-        .post(format!("http://{addr}/trpc/health.check,break.me?batch=1"))
-        .header("trpc-accept", "application/jsonl")
-        .header("content-type", "application/json")
-        .bearer_auth("s3cret")
-        .body("{}")
-        .send()
-        .await
-        .expect("send");
-    let text = response.text().await;
-    assert!(text.is_err(), "the stream must break, not end: {text:?}");
-}
-
-#[tokio::test]
-async fn a_batch_that_is_not_json_goes_to_the_original() {
-    let addr = front_door().await;
-    let text = reqwest::Client::new()
-        .post(format!("http://{addr}/trpc/health.check?batch=1"))
-        .header("trpc-accept", "application/jsonl")
-        .header("content-type", "application/x-www-form-urlencoded")
-        .bearer_auth("s3cret")
-        .body("{}")
-        .send()
-        .await
-        .expect("send")
-        .text()
-        .await
-        .expect("body");
-    let outcomes = decode_stream(&text).expect("decode");
-    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
-}
-
-#[tokio::test]
-async fn a_body_larger_than_rust_reads_reaches_the_original_whole() {
+async fn a_body_larger_than_rust_reads_is_too_large() {
     let addr = front_door().await;
     let size = 64 * 1024 * 1024 + 1;
-    let text = reqwest::Client::new()
-        .post(format!("http://{addr}/trpc/health.check,count.me?batch=1"))
+    let status = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/health.check?batch=1"))
         .header("trpc-accept", "application/jsonl")
         .header("content-type", "application/json")
         .bearer_auth("s3cret")
@@ -3759,14 +3542,12 @@ async fn a_body_larger_than_rust_reads_reaches_the_original_whole() {
         .send()
         .await
         .expect("send")
-        .text()
-        .await
-        .expect("body");
-    assert_eq!(text, format!("{size} bytes"));
+        .status();
+    assert_eq!(status, 413);
 }
 
 #[tokio::test]
-async fn a_batch_of_mutations_split_between_hosts_goes_to_the_original_whole() {
+async fn a_batch_of_mutations_runs_here_one_after_the_other() {
     let store = tempfile::tempdir().expect("tempdir");
     let manifest = store.path().to_string_lossy().into_owned();
     let addr = front_door_with(Some("9.9.9"), move |key: &str| {
@@ -3775,8 +3556,6 @@ async fn a_batch_of_mutations_split_between_hosts_goes_to_the_original_whole() {
     .await;
     let upload =
         json!({"json": {"data": {"kind": "base64", "data": "aGk="}, "mediaType": "text/plain"}});
-
-    // Both in Rust: answered here, one after the other.
     let outcomes = batch(
         &addr,
         "attachments.upload,attachments.upload",
@@ -3786,15 +3565,19 @@ async fn a_batch_of_mutations_split_between_hosts_goes_to_the_original_whole() {
     assert!(json_of(&outcomes[0])["attachmentId"].is_string());
     assert!(json_of(&outcomes[1])["attachmentId"].is_string());
 
-    // One for the original: the whole batch goes there, in its order.
+    // A call this host does not answer is refused alone.
     let outcomes = batch(
         &addr,
         "attachments.upload,git.status",
         json!({ "0": upload, "1": {"json": {}} }),
     )
     .await;
-    assert_eq!(json_of(&outcomes[0])["path"], "attachments.upload");
-    assert_eq!(json_of(&outcomes[1])["path"], "git.status");
+    assert!(json_of(&outcomes[0])["attachmentId"].is_string());
+    assert!(
+        not_answered(&outcomes[1..], "git.status"),
+        "{:?}",
+        outcomes[1]
+    );
 }
 
 async fn stats_of(addr: &str) -> Value {
@@ -3810,8 +3593,10 @@ async fn stats_of(addr: &str) -> Value {
     serde_json::from_str(&text).expect("json")
 }
 
+/// What tRPC would not read as calls (its method, content type or shape) is refused, each call
+/// it names.
 #[tokio::test]
-async fn calls_trpc_refuses_are_the_original_to_refuse() {
+async fn calls_trpc_refuses_are_refused() {
     let store = tempfile::tempdir().expect("tempdir");
     let manifest = store.path().to_string_lossy().into_owned();
     let addr = front_door_with(Some("9.9.9"), move |key: &str| {
@@ -3820,45 +3605,44 @@ async fn calls_trpc_refuses_are_the_original_to_refuse() {
     .await;
     let client = reqwest::Client::new();
     let send = |request: reqwest::RequestBuilder| async move {
-        let text = request
+        let response = request
             .header("trpc-accept", "application/jsonl")
-            .header("content-type", "application/json")
             .bearer_auth("s3cret")
             .send()
             .await
-            .expect("send")
-            .text()
-            .await
-            .expect("body");
-        decode_stream(&text).expect("decode")
+            .expect("send");
+        assert!(!response.status().is_success(), "{}", response.status());
+        let answer: Value = serde_json::from_str(&response.text().await.unwrap()).expect("json");
+        let answer = answer.as_array().map_or(answer.clone(), |a| a[0].clone());
+        answer["error"]["json"].clone()
+    };
+    let is_refusal = |error: &Value, path: &str| {
+        error["data"]["code"] == "BAD_REQUEST"
+            && error["message"] == format!("This host does not answer {path} with this input")
     };
 
     // A mutation by GET.
     let input = r#"{"0":{"json":{"attachmentId":"a1a1a1a1-0000-4000-8000-000000000001"}}}"#;
-    let outcomes = send(client.get(format!(
+    let error = send(client.get(format!(
         "http://{addr}/trpc/attachments.delete?batch=1&input={}",
         percent_encoding::utf8_percent_encode(input, percent_encoding::NON_ALPHANUMERIC)
     )))
     .await;
-    assert_eq!(json_of(&outcomes[0])["path"], "attachments.delete");
+    assert!(is_refusal(&error, "attachments.delete"), "{error}");
 
     // Another method.
-    let outcomes = send(
-        client
-            .put(format!("http://{addr}/trpc/health.check?batch=1"))
-            .body("{}"),
-    )
-    .await;
-    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+    let put = client.put(format!("http://{addr}/trpc/health.check?batch=1"));
+    let error = send(put.header("content-type", "application/json").body("{}")).await;
+    assert!(is_refusal(&error, "health.check"), "{error}");
 
-    // A stream that is not a batch.
-    let outcomes = send(
-        client
-            .post(format!("http://{addr}/trpc/health.check"))
+    // A body that is not JSON.
+    let form = client.post(format!("http://{addr}/trpc/health.check?batch=1"));
+    let error = send(
+        form.header("content-type", "application/x-www-form-urlencoded")
             .body("{}"),
     )
     .await;
-    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+    assert!(is_refusal(&error, "health.check"), "{error}");
 
     let stats = stats_of(&addr).await;
     assert_eq!(stats["rustCalls"], 0);
@@ -3881,11 +3665,8 @@ read -r _ || true
         let cwd = dir.path().join("work");
         std::fs::create_dir(&cwd).unwrap();
         register_chat_workspace(&db, &cwd);
-        let original =
-            spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
         let db_text = db.display().to_string();
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(move |key| (key == "HOST_DB_PATH").then(|| db_text.clone())),
             vec![],
@@ -3933,7 +3714,7 @@ read -r _ || true
     assert!(one >= std::time::Duration::from_secs(1), "{one:?}");
 }
 
-/// A host with one fake OpenCode run by `script`, whose Node answers 418.
+/// A host with one fake OpenCode run by `script`.
 async fn parallel_start_host(script: String) -> (tempfile::TempDir, String) {
     use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
     let dir = chat_fixture();
@@ -3941,11 +3722,8 @@ async fn parallel_start_host(script: String) -> (tempfile::TempDir, String) {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let db_text = db.display().to_string();
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(move |key| (key == "HOST_DB_PATH").then(|| db_text.clone())),
         vec![],
@@ -4057,10 +3835,7 @@ async fn native_opencode_starts_without_a_start_mode_and_runs_a_turn() {
         "Owner replies in Indonesian.",
     )
     .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -4210,9 +3985,7 @@ async fn real_opencode_turns_approval_and_cancel_through_native_routes() {
         std::env::var_os("TEST_OPENCODE_BIN").expect("set TEST_OPENCODE_BIN to opencode"),
     );
     assert!(command.is_absolute());
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -4391,10 +4164,7 @@ async fn native_chats_run_in_the_workspace_their_create_names() {
             [second.to_str().unwrap()],
         )
         .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -4522,11 +4292,8 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
         "Owner replies in Indonesian.",
     )
     .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let start = || {
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| match key {
                 "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -4763,10 +4530,7 @@ async fn a_stopped_node_chat_goes_on_in_rust() {
             .unwrap();
         }
     }
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -4869,9 +4633,7 @@ async fn host_service_creates_start_here() {
         .unwrap()
         .execute_batch(AGENT_CONFIGS)
         .unwrap();
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -4979,14 +4741,11 @@ const EVICT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
 
 /// A host with the fake agent.
 async fn evict_host() -> (tempfile::TempDir, String) {
-    evict_host_with(RESUMABLE_AGENT.into(), None).await
+    evict_host_with(RESUMABLE_AGENT.into()).await
 }
 
 /// [`evict_host`] with its own agent script.
-async fn evict_host_with(
-    agent: String,
-    gate: Option<std::sync::Arc<ReportGate>>,
-) -> (tempfile::TempDir, String) {
+async fn evict_host_with(agent: String) -> (tempfile::TempDir, String) {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
@@ -5002,34 +4761,8 @@ async fn evict_host_with(
              update workspaces set id = '{EVICT_WORK}';"
         ))
         .unwrap();
-    let original = spawn(
-        Router::new()
-            .route(
-                "/front-door/bridge",
-                post(move |body: String| {
-                    let gate = gate.clone();
-                    async move {
-                        if let Some(gate) = gate
-                            && body.contains(&format!("\"{}\"", gate.terminal))
-                            && body.contains("\"started\":true")
-                        {
-                            gate.reached.notify_one();
-                            let _ = gate.release.acquire().await;
-                        }
-                        StatusCode::IM_A_TEAPOT
-                    }
-                }),
-            )
-            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
-    )
-    .await;
     let env = move |key: &str| (key == "HOST_DB_PATH").then(|| db.display().to_string());
-    let door = FrontDoor::new(
-        format!("http://{original}"),
-        "s3cret".into(),
-        Ctx::from_env(env),
-        vec![],
-    );
+    let door = FrontDoor::new("s3cret".into(), Ctx::from_env(env), vec![]);
     let host = spawn(router_with_native_chat(
         door,
         "/bin/sh".into(),
@@ -5229,7 +4962,7 @@ async fn fork_evict_never_stops_its_source() {
             r#"    *'"method":"session/fork"'*) reply "{\"sessionId\":\"copy-$id\"}" ;;
     *hang*) ;;"#,
         );
-    let (dir, host) = evict_host_with(agent, None).await;
+    let (dir, host) = evict_host_with(agent).await;
     // The source is the oldest; the second oldest stops for its copy.
     let ids = eight_resting(dir.path(), &host, [1, 2, 13, 14, 15, 16, 17, 18]).await;
     let fork = json!({"sessionId":ids[0],"workspaceId":EVICT_WORK,
@@ -5252,7 +4985,7 @@ async fn fork_evict_never_stops_its_source() {
 #[tokio::test]
 async fn import_at_the_cap_with_no_resting_chat_is_refused() {
     let agent = RESUMABLE_AGENT.into();
-    let (dir, host) = evict_host_with(agent, None).await;
+    let (dir, host) = evict_host_with(agent).await;
     let ids = eight_resting(dir.path(), &host, [11, 12, 13, 14, 15, 16, 17, 18]).await;
     for (n, id) in ids.iter().enumerate() {
         let prompt = json!({"sessionId":id,"commandId":format!("{n:08}-9999-4999-8999-123456789abc"),
@@ -5272,7 +5005,7 @@ async fn import_at_the_cap_with_no_resting_chat_is_refused() {
     assert_eq!(evict_live(&host).await.len(), 8, "no agent was stopped");
 }
 
-/// A host with `agent` for Antigravity, whose original answers every call with 418.
+/// A host with `agent` for Antigravity.
 async fn fallback_host(agent: &str) -> (tempfile::TempDir, String) {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
@@ -5289,15 +5022,8 @@ async fn fallback_host(agent: &str) -> (tempfile::TempDir, String) {
              update workspaces set id = '{EVICT_WORK}';"
         ))
         .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let env = move |key: &str| (key == "HOST_DB_PATH").then(|| db.display().to_string());
-    let door = FrontDoor::new(
-        format!("http://{original}"),
-        "s3cret".into(),
-        Ctx::from_env(env),
-        vec![],
-    );
+    let door = FrontDoor::new("s3cret".into(), Ctx::from_env(env), vec![]);
     let host = spawn(router_with_native_chat(
         door,
         "/bin/sh".into(),
@@ -5454,18 +5180,11 @@ async fn no_node_fallback_keeps_a_gateway_chat_here() {
             [on_gateway.to_string()],
         )
         .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { axum::Json(json!({"result":{"data":{}}})) })).await;
     let env = move |key: &str| match key {
         "HOST_DB_PATH" => Some(db.display().to_string()),
         _ => None,
     };
-    let door = FrontDoor::new(
-        format!("http://{original}"),
-        "s3cret".into(),
-        Ctx::from_env(env),
-        vec![],
-    );
+    let door = FrontDoor::new("s3cret".into(), Ctx::from_env(env), vec![]);
     let agent = NativeAgent {
         harness: "claude-acp".into(),
         command: "/bin/sh".into(),
@@ -5480,43 +5199,6 @@ async fn no_node_fallback_keeps_a_gateway_chat_here() {
     let id = answer["result"]["data"]["sessionId"].as_str().unwrap();
     assert!(id.starts_with("rust:"), "{answer}");
     assert!(cwd.join("router-env").exists());
-}
-
-/// Holds the bridge's report that the chat on `terminal` started, which a create waits for after
-/// its chat is live: a start in that time sees the chat among the sessions.
-struct ReportGate {
-    terminal: String,
-    reached: tokio::sync::Notify,
-    /// No permits until the test lets every held report go.
-    release: tokio::sync::Semaphore,
-}
-
-/// A chat that has just gone live counts once at the cap, not also by the slot its start held, so
-/// a start beside it stops one resting chat, not two (D-119; CI run 51725757257).
-#[tokio::test]
-async fn chat_evict_counts_a_chat_once_as_it_goes_live() {
-    let gate = std::sync::Arc::new(ReportGate {
-        terminal: "t-20".into(),
-        reached: tokio::sync::Notify::new(),
-        release: tokio::sync::Semaphore::new(0),
-    });
-    let (dir, host) = evict_host_with(RESUMABLE_AGENT.into(), Some(gate.clone())).await;
-    let ids = eight_resting(dir.path(), &host, [11, 12, 1, 14, 15, 16, 17, 18]).await;
-    let first = {
-        let (path, host) = (dir.path().to_owned(), host.clone());
-        tokio::spawn(async move { evict_create(&path, &host, 20).await })
-    };
-    // The twentieth is live and its start has not ended: the window the second start falls in.
-    gate.reached.notified().await;
-    let (status, second) = evict_create(dir.path(), &host, 21).await;
-    assert_eq!(status, StatusCode::OK, "{second}");
-    gate.release.add_permits(64);
-    let (status, first) = first.await.unwrap();
-    assert_eq!(status, StatusCode::OK, "{first}");
-    let live = evict_live(&host).await;
-    assert_eq!(live.len(), 8, "{live:?}");
-    let stopped: Vec<&String> = ids.iter().filter(|id| !live.contains(*id)).collect();
-    assert_eq!(stopped, [&ids[0], &ids[2]], "{live:?}");
 }
 
 /// With starts side by side (7-5), four starts at once stop the four that rested longest.
@@ -5566,10 +5248,7 @@ async fn the_cli_opens_a_stopped_chat_again_here() {
                 ('node-agy', '{WORK}', 'agy-acp', 'native', 'agy-work', 'e', 'idle', 1)"
         ))
         .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -5739,20 +5418,6 @@ async fn chat_direct_host() -> (
         )
         .unwrap();
     let asked = Arc::new(Mutex::new(Vec::new()));
-    let hears = asked.clone();
-    let original = spawn(
-        Router::new()
-            .route(
-                "/trpc/{procedure}",
-                post(move |Path(procedure): Path<String>, body: String| {
-                    let body = serde_json::from_str(&body).unwrap_or_default();
-                    hears.lock().unwrap().push((procedure, body));
-                    async { (StatusCode::IM_A_TEAPOT, "node") }
-                }),
-            )
-            .fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") }),
-    )
-    .await;
     let (app_home, home) = (dir.path().join("app-home"), dir.path().join("home"));
     let env = move |key: &str| match key {
         "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -5760,12 +5425,7 @@ async fn chat_direct_host() -> (
         "HOME" => Some(home.display().to_string()),
         _ => None,
     };
-    let door = FrontDoor::new(
-        format!("http://{original}"),
-        "s3cret".into(),
-        Ctx::from_env(env),
-        vec![],
-    );
+    let door = FrontDoor::new("s3cret".into(), Ctx::from_env(env), vec![]);
     let host = spawn(router_with_native_chat(
         door,
         "/bin/sh".into(),
@@ -6044,9 +5704,7 @@ async fn a_conversation_from_outside_opens_with_its_history() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -6110,7 +5768,6 @@ async fn an_agents_own_conversations_are_listed_here() {
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
     register_chat_workspace(&db, &cwd);
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let agent = r#"
 while read -r line; do
   printf '%s\n' "$line" >> child-log
@@ -6124,7 +5781,6 @@ while read -r line; do
 done
 "#;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -6202,22 +5858,8 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     std::fs::write(cwd.join("load-mode"), "ok").unwrap();
     register_chat_workspace(&db, &cwd);
     let doors = Mutex::new(Vec::<Arc<FrontDoor>>::new());
-    let told = Arc::new(Mutex::new(Vec::<Value>::new()));
-    let seen = told.clone();
-    let original = spawn(Router::new().fallback(move |body: String| {
-        let seen = seen.clone();
-        async move {
-            if let Ok(body) = serde_json::from_str::<Value>(&body) {
-                let messages = body["messages"].as_array().cloned().unwrap_or_default();
-                seen.lock().unwrap().extend(messages);
-            }
-            axum::Json(json!({"applied":1,"missing":[]}))
-        }
-    }))
-    .await;
     let start = || {
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
@@ -6339,16 +5981,6 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     let (second, ..) = open_chat();
     assert_ne!(second, first);
     assert_eq!(offered(&host).await, json!([]));
-    // It keeps its pane's terminal, by which the sidebar and the pane find it.
-    let in_terminal = |id: &str| {
-        told.lock().unwrap().iter().any(|message| {
-            let terminal = &message["event"]["terminal"];
-            terminal["started"] == true
-                && terminal["chat"]["sessionId"] == id
-                && terminal["id"] == "pane-1"
-        })
-    };
-    wait!(in_terminal(&second));
 
     // The agent is gone after a restart; a message brings it back, also one to the old chat.
     let host = spawn(start()).await;
@@ -6358,7 +5990,6 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     wait!(open_chat().2 == "completed" && open_chat().1.last().unwrap() == "wake up");
     let (third, ..) = open_chat();
     assert_eq!(sent["result"]["data"]["json"]["sessionId"], json!(third));
-    wait!(in_terminal(&third));
 
     // A resting chat no pane shows loses its agent after a while, one being read does not.
     let (mut pane, _) = tokio_tungstenite::connect_async(format!(
@@ -6438,9 +6069,7 @@ async fn native_prompts_carry_attachments() {
         )
         .unwrap();
     }
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -6584,9 +6213,7 @@ async fn real_claude_replies_when_its_background_work_ends() {
     let db = dir.path().join("host.db");
     let work = tempfile::tempdir().unwrap();
     register_chat_workspace(&db, work.path());
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -6681,13 +6308,7 @@ async fn real_claude_opens_a_conversation_from_outside() {
     let db = dir.path().join("host.db");
     let cwd = std::env::var("TEST_IMPORT_CWD").unwrap();
     register_chat_workspace(&db, std::path::Path::new(&cwd));
-    let original = spawn(
-        Router::new()
-            .fallback(|| async { axum::Json(json!({"result":{"data":{"released":true}}})) }),
-    )
-    .await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
         vec![],
@@ -6780,9 +6401,7 @@ async fn real_claude_finds_the_skills_of_its_agent() {
         profile.to_str().unwrap(),
     )
     .unwrap();
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -6877,10 +6496,8 @@ async fn remembers_after_a_restart(
     let db = dir.path().join("host.db");
     let work = tempfile::tempdir().unwrap();
     register_chat_workspace(&db, work.path());
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let start = || {
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
@@ -7033,10 +6650,7 @@ done
 "#,
     )
     .unwrap();
-    let original =
-        spawn(Router::new().fallback(|| async { (StatusCode::IM_A_TEAPOT, "node") })).await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -7428,27 +7042,7 @@ echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes s
     )
     .unwrap();
     std::fs::set_permissions(&agy, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    // What host-service hears of the chat, for the sidebar and notifications.
-    let reported: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
-    let heard = reported.clone();
-    let original = spawn(
-        Router::new()
-            .route(
-                "/front-door/bridge",
-                axum::routing::post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let messages = body["messages"].as_array().cloned().unwrap_or_default();
-                    heard
-                        .lock()
-                        .unwrap()
-                        .extend(messages.iter().filter_map(|m| m.get("event").cloned()));
-                    axum::Json(json!({}))
-                }),
-            )
-            .fallback(|| async { StatusCode::IM_A_TEAPOT }),
-    )
-    .await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -7725,41 +7319,6 @@ echo 'Here: {"proposals":[{"action":"add","store":"global","text":"Owner likes s
     assert!(state()["usageLimit"]["resetsAtMs"].is_i64());
     assert_eq!(turns("failed")[4]["usage"]["inputTokens"], 7);
     call("closeSession", json!({"sessionId":id})).await;
-    wait!(
-        reported
-            .lock()
-            .unwrap()
-            .last()
-            .is_some_and(|e| e["terminal"]["id"].is_string() && e["terminal"]["chat"].is_null())
-    );
-    let reported = reported.lock().unwrap().clone();
-    let first = &reported[0]["terminal"];
-    assert_eq!(
-        (&first["id"], &first["started"]),
-        (&json!("terminal-1"), &json!(true))
-    );
-    assert_eq!(first["chat"]["agentId"], "agy");
-    assert_eq!(first["chat"]["agentSessionId"], "native");
-    assert!(first["chat"]["pid"].is_u64() && first["login"].is_null());
-    assert!(reported.iter().all(|e| e["workspaceId"] == "fixture"));
-    let notified = |event: &str| {
-        reported
-            .iter()
-            .filter(|e| e["terminal"]["lifecycle"]["eventType"] == event)
-            .count()
-    };
-    assert!(notified("Start") > 0 && notified("Stop") > 0 && notified("Failed") > 0);
-    // A new title refreshes the lists.
-    assert!(
-        reported
-            .iter()
-            .any(|e| e["listingChanged"] == true && e["terminal"].is_null())
-    );
-    assert!(
-        reported
-            .iter()
-            .any(|e| e["terminal"]["chat"]["queuedPrompts"] == 2)
-    );
 }
 
 /// A host that stops keeps what the agent said so far, as Node's `disposeAll` does, and its chats
@@ -7792,10 +7351,8 @@ if [ -e slow ]; then sleep 1; fi
         args: vec!["-c".into(), script.into()],
         translator: None,
     };
-    let original = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let door = || {
         FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
@@ -7934,6 +7491,7 @@ done
 "#;
 
 #[tokio::test]
+#[ignore = "R4 removed the Node usage.quota fake; needs a fake quota provider for the Rust reader"]
 async fn native_chats_move_along_their_backups_and_back() {
     use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
     let dir = chat_fixture();
@@ -7989,36 +7547,7 @@ async fn native_chats_move_along_their_backups_and_back() {
 
     // What host-service is asked for: the usage.
     let asked: std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>> = Default::default();
-    let heard = asked.clone();
-    let work = second.display().to_string();
-    let original = spawn(
-        Router::new()
-            .route(
-                "/front-door/bridge",
-                axum::routing::post(|| async { axum::Json(json!({})) }),
-            )
-            .fallback(move |request: Request| async move {
-                let path = request.uri().path().to_owned();
-                let body = axum::body::to_bytes(request.into_body(), 1 << 20)
-                    .await
-                    .unwrap();
-                let body: Value = serde_json::from_slice(&body).unwrap_or_default();
-                let login = |agent: &str, folder: Option<&str>, default: bool| {
-                    json!({"agent":agent,"selection":folder,"status":"ok","isDefault":default,
-                        "windows":[{"usedPercent":10}]})
-                };
-                let data = match path.as_str() {
-                    "/trpc/usage.quota" => json!({"json":[login("claude", None, true),
-                        login("claude", Some(&work), false), login("codex", None, false)]}),
-                    _ => json!({}),
-                };
-                heard.lock().unwrap().push((path, body));
-                axum::Json(json!({"result":{"data":data}}))
-            }),
-    )
-    .await;
     let door = FrontDoor::new(
-        format!("http://{original}"),
         "s3cret".into(),
         Ctx::from_env(|key| match key {
             "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -8369,6 +7898,7 @@ async fn native_chats_move_along_their_backups_and_back() {
 }
 
 #[tokio::test]
+#[ignore = "R4 removed the Node usage.quota fake; needs a fake quota provider for the Rust reader"]
 async fn chats_share_the_logins_of_their_providers_pool() {
     use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
     let dir = chat_fixture();
@@ -8384,36 +7914,8 @@ async fn chats_share_the_logins_of_their_providers_pool() {
     // How much of its five hours each login has used.
     let used = std::sync::Arc::new(std::sync::Mutex::new((50, 10)));
     let prepared: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
-    let (reads, hears, work) = (used.clone(), prepared.clone(), folder.clone());
-    let original = spawn(Router::new().fallback(move |request: Request| async move {
-        let path = request.uri().path().to_owned();
-        let body = axum::body::to_bytes(request.into_body(), 1 << 20)
-            .await
-            .unwrap();
-        let (own, other) = *reads.lock().unwrap();
-        let login = |folder: Option<&str>, used: i64| {
-            json!({"agent":"claude","selection":folder,"status":"ok",
-                        "isDefault":folder.is_none(),"windows":[{"id":"five_hour",
-                        "label":"Session (5h)","usedPercent":used,
-                        "resetsAt":"2100-01-01T00:00:00.000Z"}]})
-        };
-        let data = match path.as_str() {
-            "/trpc/usage.quota" => {
-                json!({"json":[login(None, own), login(Some(&work), other)]})
-            }
-            "/trpc/usage.prepareAccount" => {
-                let body: Value = serde_json::from_slice(&body).unwrap();
-                hears.lock().unwrap().push(body["json"].clone());
-                json!({})
-            }
-            _ => json!({}),
-        };
-        axum::Json(json!({"result":{"data":data}}))
-    }))
-    .await;
     let host = || {
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| match key {
                 "HOST_DB_PATH" => Some(db.display().to_string()),
@@ -8634,18 +8136,8 @@ async fn claude_chats_run_on_a_gateway() {
             [agent.to_string()],
         )
         .unwrap();
-    let original = spawn(Router::new().fallback(|request: Request| async move {
-        let data = match request.uri().path() {
-            "/trpc/usage.quota" => json!({"json":[{"agent":"claude","selection":null,
-                "status":"ok","isDefault":true,"windows":[]}]}),
-            _ => json!({}),
-        };
-        axum::Json(json!({"result":{"data":data}}))
-    }))
-    .await;
     let serve = || {
         let door = FrontDoor::new(
-            format!("http://{original}"),
             "s3cret".into(),
             Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| db.display().to_string())),
             vec![],
@@ -8871,28 +8363,6 @@ async fn pull_requests_are_answered_here_and_refreshed_for_host_service() {
             "github": null,
         })
     );
-
-    let client = reqwest::Client::new();
-    let refresh = |auth: bool, body: Value| {
-        let request = client
-            .post(format!("http://{addr}/next/pull-requests/refresh"))
-            .header("content-type", "application/json")
-            .body(body.to_string());
-        let request = if auth {
-            request.bearer_auth("s3cret")
-        } else {
-            request
-        };
-        async move { request.send().await.expect("refresh").status() }
-    };
-    // A workspace that is gone has nothing to look up: no git, no GitHub.
-    let gone = json!({ "workspaceIds": ["gone"] });
-    assert_eq!(refresh(false, gone.clone()).await, StatusCode::UNAUTHORIZED);
-    assert_eq!(refresh(true, gone).await, StatusCode::OK);
-    assert_eq!(
-        refresh(true, json!({ "workspaceIds": [1] })).await,
-        StatusCode::BAD_REQUEST
-    );
 }
 
 /// With the terminal layer (6-4d-4a), `/terminal/*` and the terminal procedures are this host's,
@@ -8911,11 +8381,9 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
     let home = dir.path().join("app");
     std::fs::create_dir(&home).unwrap();
     let db_text = db.display().to_string();
-    let original = Router::new().route("/trpc/{*paths}", any(fake_trpc));
-    let upstream = spawn(original).await;
     let ctx = Ctx::from_env(move |key| (key == "HOST_DB_PATH").then(|| db_text.clone()));
-    ctx.set_original_version("9.9.9".into());
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    ctx.set_migrated();
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     door.start_terminals(organon_next_host::terminal_layer::Config {
         db_path: db,
         namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
@@ -8979,36 +8447,6 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
     assert_eq!(json_of(&outcomes[0]), json!({ "sessions": [] }));
     assert_eq!(json_of(&outcomes[1]), json!([]));
 
-    // The original's own callers reach the layer with the host secret.
-    let api = |action: &str| format!("http://{addr}/next/terminals/{action}");
-    let refused = client.post(api("list")).body("{}").send().await.unwrap();
-    assert_eq!(refused.status(), 401);
-    let listed = client
-        .post(api("list"))
-        .bearer_auth("s3cret")
-        .body("{}")
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(listed.status(), 200);
-    assert_eq!(listed.text().await.unwrap(), "[]");
-    let unknown = client
-        .post(api("nope"))
-        .bearer_auth("s3cret")
-        .body("{}")
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(unknown.status(), 404);
-    let bad = client
-        .post(api("dispose"))
-        .bearer_auth("s3cret")
-        .body("{}")
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(bad.status(), 400);
-
     // A route with its own path parameter, under the front door's wildcard.
     let gone = client
         .delete(format!("{sessions}/missing"))
@@ -9053,7 +8491,7 @@ async fn fake_desktop(headers: HeaderMap, request: Request) -> Response {
 }
 
 #[tokio::test]
-async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
+async fn panes_go_to_the_desktop_with_terminal_details() {
     let dir = tempfile::tempdir().unwrap();
     let tmp = tempfile::Builder::new()
         .prefix("p")
@@ -9083,20 +8521,18 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         .unwrap();
     }
     let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let db_text = db.display().to_string();
         let desktop = desktop.clone();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-            "ORGANON_NEXT_PANES" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let home = dir.path().join("on");
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -9120,20 +8556,8 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         });
         door
     };
-    let off = spawn(router(start(false))).await;
-    let outcomes = batch(
-        &off,
-        "panes.list",
-        json!({ "0": { "json": { "workspaceId": "w1" } } }),
-    )
-    .await;
-    assert_eq!(
-        json_of(&outcomes[0])["path"],
-        "panes.list",
-        "the original answers"
-    );
 
-    let addr = spawn(router(start(true))).await;
+    let addr = spawn(router(start())).await;
     // The layer starts in the background; until then calls wait for it.
     let listed = batch(
         &addr,
@@ -9196,9 +8620,8 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         input(json!({ "workspaceId": "w1", "sessionId": "s" })),
     )
     .await;
-    assert_eq!(
-        json_of(&chat[0])["path"],
-        "panes.newTab",
+    assert!(
+        not_answered(&chat, "panes.newTab"),
         "a chat tab is the original's"
     );
     let bad = batch(
@@ -9207,11 +8630,7 @@ async fn panes_go_to_the_desktop_with_terminal_details_when_switched_on() {
         input(json!({ "workspaceId": "w1", "paneId": "p1", "ratio": 1 })),
     )
     .await;
-    assert_eq!(
-        json_of(&bad[0])["path"],
-        "panes.resize",
-        "zod refuses it there"
-    );
+    assert!(not_answered(&bad, "panes.resize"), "zod refuses it there");
     let missing = batch(
         &addr,
         "panes.focus",
@@ -9326,17 +8745,15 @@ async fn panes_end_and_show_the_rust_chats_this_host_runs() {
         .unwrap();
     }
     let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
     let db_text = db.display().to_string();
     let ctx = Ctx::from_env(move |key| match key {
         "HOST_DB_PATH" => Some(db_text.clone()),
         "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
         "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-        "ORGANON_NEXT_PANES" => Some("1".into()),
         _ => None,
     });
-    ctx.set_original_version("9.9.9".into());
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    ctx.set_migrated();
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
     door.start_terminals(organon_next_host::terminal_layer::Config {
@@ -9371,7 +8788,7 @@ while read -r _; do :; done
         args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
         translator: None,
     }];
-    let addr = spawn(router_with_native_agents(door, agents, None)).await;
+    let addr = spawn(router_with_native_agents(door.clone(), agents, None)).await;
     let client = reqwest::Client::new();
     let mut commands = 0u8;
     let mut create = |terminal: Option<&str>| {
@@ -9398,20 +8815,11 @@ while read -r _; do :; done
         }
     };
     let bind = |terminal: &'static str, chat: String| {
-        let client = client.clone();
-        let url = format!("http://{addr}/next/terminals/recordEvent");
-        let body = json!({"terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
-            "agentId": "opencode", "occurredAt": 5, "chatSessionId": chat})
-        .to_string();
+        let door = door.clone();
         async move {
-            for _ in 0..100 {
-                let sent = client.post(&url).bearer_auth("s3cret").body(body.clone());
-                if sent.send().await.unwrap().status() == StatusCode::OK {
-                    return;
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-            }
-            panic!("the terminal API did not record the binding");
+            record_terminal_event(&door, json!({"terminalId": terminal, "workspaceId": WS,
+                "eventType": "Attached", "agentId": "opencode", "occurredAt": 5, "chatSessionId": chat}))
+            .await
         }
     };
     let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
@@ -9543,7 +8951,6 @@ async fn panes_open_chats_and_end_terminals_here() {
             .unwrap();
     }
     let desktop = spawn(Router::new().route("/pane-layout", any(fake_desktop))).await;
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
     let start = || {
         let db_text = db.display().to_string();
         let desktop = desktop.clone();
@@ -9551,11 +8958,10 @@ async fn panes_open_chats_and_end_terminals_here() {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "BROWSER_BRIDGE_URL" => Some(format!("http://{desktop}")),
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-            "ORGANON_NEXT_PANES" => Some("1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
         let home = dir.path().join("on");
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
@@ -9657,7 +9063,7 @@ async fn panes_open_chats_and_end_terminals_here() {
 }
 
 #[tokio::test]
-async fn agents_run_launches_terminal_agents_when_switched_on() {
+async fn agents_run_launches_terminal_agents() {
     const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     const ARCHIVED: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     const SESSION: &str = "2b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
@@ -9691,17 +9097,15 @@ async fn agents_run_launches_terminal_agents_when_switched_on() {
         )
         .unwrap();
     }
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let db_text = db.display().to_string();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
-            "ORGANON_NEXT_AGENTS_RUN" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let home = dir.path().join("on");
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -9726,15 +9130,8 @@ async fn agents_run_launches_terminal_agents_when_switched_on() {
         door
     };
     let input = |v: Value| json!({ "0": { "json": v } });
-    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == "agents.run";
-    let off = spawn(router(start(false))).await;
-    let run = input(json!({ "workspaceId": WS, "agent": "codex", "prompt": "hi" }));
-    assert!(
-        original(&batch(&off, "agents.run", run.clone()).await),
-        "the original answers"
-    );
 
-    let addr = spawn(router(start(true))).await;
+    let addr = spawn(router(start())).await;
     let refused = |o: &Outcome| match o {
         Outcome::Error(shape, _) => (
             shape["data"]["code"]
@@ -9815,7 +9212,10 @@ async fn agents_run_launches_terminal_agents_when_switched_on() {
         json!({ "workspaceId": WS, "agent": "codex", "model": "" }),
     ] {
         assert!(
-            original(&batch(&addr, "agents.run", input(stays.clone())).await),
+            not_answered(
+                &batch(&addr, "agents.run", input(stays.clone())).await,
+                "agents.run"
+            ),
             "{stays}"
         );
     }
@@ -9832,7 +9232,7 @@ async fn agents_run_launches_terminal_agents_when_switched_on() {
 }
 
 #[tokio::test]
-async fn terminal_agent_resume_and_restarts_when_switched_on() {
+async fn terminal_agent_resume_and_restarts() {
     const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     const SESSION: &str = "2b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     let dir = tempfile::tempdir().unwrap();
@@ -9895,17 +9295,15 @@ async fn terminal_agent_resume_and_restarts_when_switched_on() {
             )
             .unwrap()
     };
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let db_text = db.display().to_string();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
-            "ORGANON_NEXT_AGENT_RESUME" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let home = dir.path().join("on");
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -9930,15 +9328,9 @@ async fn terminal_agent_resume_and_restarts_when_switched_on() {
         door
     };
     let input = |v: Value| json!({ "0": { "json": v } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
     let resume = |terminal: &str| input(json!({ "workspaceId": WS, "terminalId": terminal }));
-    let off = spawn(router(start(false))).await;
-    assert!(original(
-        &batch(&off, "terminalAgents.resume", resume("t-dead")).await,
-        "terminalAgents.resume"
-    ));
 
-    let addr = spawn(router(start(true))).await;
+    let addr = spawn(router(start())).await;
     let code = |o: &Outcome| match o {
         Outcome::Error(shape, _) => shape["data"]["code"]
             .as_str()
@@ -10054,14 +9446,14 @@ async fn terminal_agent_resume_and_restarts_when_switched_on() {
         ),
     ] {
         assert!(
-            original(&batch(&addr, path, input(stays.clone())).await, path),
+            not_answered(&batch(&addr, path, input(stays.clone())).await, path),
             "{path} {stays}"
         );
     }
 }
 
 #[tokio::test]
-async fn project_remove_and_purge_when_switched_on() {
+async fn project_remove_and_purge() {
     const PROJECT: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     const LIVE: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c12";
     const LOCAL: &str = "1b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c13";
@@ -10111,31 +9503,17 @@ async fn project_remove_and_purge_when_switched_on() {
         .unwrap();
     }
     let seen: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
-    let record = seen.clone();
-    let upstream = spawn(
-        Router::new()
-            .route(
-                "/front-door/bridge",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    record.lock().unwrap().push(body["messages"].clone());
-                    axum::Json(json!({ "applied": 1, "missing": [] }))
-                }),
-            )
-            .route("/trpc/{*paths}", any(fake_trpc)),
-    )
-    .await;
-    let start = |switched: bool| {
+    let start = || {
         let db_text = db.display().to_string();
         let home_text = dir.path().display().to_string();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "HOME" => Some(home_text.clone()),
-            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let home = dir.path().join("on");
         std::fs::create_dir_all(&home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -10160,7 +9538,6 @@ async fn project_remove_and_purge_when_switched_on() {
         door
     };
     let input = |id: &str| json!({ "0": { "json": { "projectId": id } } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
     let row = |sql: &str, id: &str| -> Value {
         rusqlite::Connection::open(&db)
             .unwrap()
@@ -10175,16 +9552,38 @@ async fn project_remove_and_purge_when_switched_on() {
             .unwrap_or(Value::Null)
     };
 
-    let off = spawn(router(start(false))).await;
-    for path in ["project.remove", "project.purge"] {
-        assert!(original(&batch(&off, path, input(PROJECT)).await, path));
-    }
     assert_eq!(
         row("select deleted_at from projects where id = ?1", PROJECT),
         Value::Null
     );
 
-    let addr = spawn(router(start(true))).await;
+    let addr = spawn(router(start())).await;
+    // What the clients are told of these rows.
+    let (mut events, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .unwrap();
+    let heard = seen.clone();
+    tokio::spawn(async move {
+        while let Some(Ok(tokio_tungstenite::tungstenite::Message::Text(text))) =
+            events.next().await
+        {
+            let event: Value = serde_json::from_str(&text).unwrap();
+            let text = event.to_string();
+            if [PROJECT, LIVE, LOCAL].iter().any(|id| text.contains(id)) {
+                heard.lock().unwrap().push(event);
+            }
+        }
+    });
+    let told = async |count: usize| {
+        for _ in 0..100 {
+            if seen.lock().unwrap().len() >= count {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        seen.lock().unwrap().clone()
+    };
     let code = |o: &Outcome| match o {
         Outcome::Error(shape, _) => (shape["data"]["code"].clone(), shape["message"].clone()),
         other => panic!("not an error: {other:?}"),
@@ -10202,7 +9601,7 @@ async fn project_remove_and_purge_when_switched_on() {
         json_of(&unknown[0]),
         json!({ "success": true, "repoPath": null })
     );
-    assert!(original(
+    assert!(not_answered(
         &batch(&addr, "project.remove", input("not-a-uuid")).await,
         "project.remove"
     ));
@@ -10211,7 +9610,7 @@ async fn project_remove_and_purge_when_switched_on() {
     let config = worktree.join(".organon");
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(config.join("config.toml"), "[archive\n").unwrap();
-    assert!(original(
+    assert!(not_answered(
         &batch(&addr, "project.remove", input(PROJECT)).await,
         "project.remove"
     ));
@@ -10257,21 +9656,24 @@ async fn project_remove_and_purge_when_switched_on() {
         json!(0)
     );
     assert!(worktree.exists());
-    assert_eq!(
-        seen.lock().unwrap().clone(),
-        [json!([
-            { "kind": "workspace", "workspaceId": LIVE, "change": "deleted" },
-            { "kind": "workspace", "workspaceId": LOCAL, "change": "deleted" },
-            { "kind": "project", "projectId": PROJECT, "change": "deleted" },
-        ])]
-    );
+    let removal = told(3).await;
+    for id in [LIVE, LOCAL, PROJECT] {
+        assert!(
+            removal.iter().any(|e| {
+                let text = e.to_string();
+                text.contains(id) && text.contains("deleted")
+            }),
+            "{id}: {removal:#?}"
+        );
+    }
     let again = batch(&addr, "project.remove", input(PROJECT)).await;
     assert_eq!(json_of(&again[0]), answer);
     assert_eq!(
         row("select deleted_at from projects where id = ?1", PROJECT),
         deleted_at
     );
-    assert_eq!(seen.lock().unwrap().len(), 1);
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    assert_eq!(told(0).await.len(), removal.len(), "told once");
 
     // The worktree is no git worktree: git refuses it and it stays; the rows go.
     let purged = batch(&addr, "project.purge", input(PROJECT)).await;
@@ -10288,26 +9690,12 @@ async fn project_remove_and_purge_when_switched_on() {
         json!(0)
     );
     assert!(worktree.exists() && repo.exists());
-    assert_eq!(
-        seen.lock().unwrap().last().unwrap(),
-        &json!([{ "kind": "tagFolders", "scope": PROJECT, "userId": null }])
+    assert!(
+        told(removal.len() + 1).await.len() > removal.len(),
+        "the tag folders"
     );
     let gone = batch(&addr, "project.purge", input(PROJECT)).await;
     assert_eq!(code(&gone[0]).0, json!("PRECONDITION_FAILED"));
-}
-
-/// What the original's `/front-door/workspace-delete` route was asked, and how it answers.
-#[derive(Default)]
-struct DeleteRoute {
-    actions: Vec<(String, String)>,
-    claims: std::collections::HashMap<String, String>,
-    /// A workspace another delete or restore holds.
-    busy: Option<(String, &'static str)>,
-    /// A workspace whose claim lapses after its first check.
-    lapses: Option<String>,
-    /// A workspace whose second check is not answered.
-    unanswered: Option<String>,
-    checks: std::collections::HashMap<String, usize>,
 }
 
 fn git_in(dir: &std::path::Path, args: &[&str]) -> String {
@@ -10331,8 +9719,7 @@ fn git_in(dir: &std::path::Path, args: &[&str]) -> String {
 }
 
 #[tokio::test]
-async fn workspace_destroy_runs_in_rust_when_switched_on() {
-    use std::sync::{Arc, Mutex};
+async fn workspace_destroy_runs_in_rust() {
     let dir = tempfile::tempdir().unwrap();
     let tmp = tempfile::Builder::new()
         .prefix("a")
@@ -10459,73 +9846,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
             .unwrap()
     };
 
-    let route: Arc<Mutex<DeleteRoute>> = Arc::default();
-    route.lock().unwrap().busy = Some(("w-busy".into(), "restore"));
-    route.lock().unwrap().lapses = Some("w-lost".into());
-    route.lock().unwrap().unanswered = Some("w-unknown".into());
-    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
-    let (seen_route, seen_messages) = (route.clone(), messages.clone());
-    let upstream = spawn(
-        Router::new()
-            .route("/trpc/{*paths}", any(fake_trpc))
-            .route(
-                "/front-door/bridge",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
-                    seen_messages.lock().unwrap().extend(sent);
-                    axum::Json(json!({ "applied": 1, "missing": [] }))
-                }),
-            )
-            .route(
-                "/front-door/workspace-delete",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let mut route = seen_route.lock().unwrap();
-                    let action = body["action"].as_str().unwrap().to_owned();
-                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
-                    let claim = body["claim"].as_str().unwrap_or_default().to_owned();
-                    route.actions.push((ws.clone(), action.clone()));
-                    let data = match action.as_str() {
-                        "claim" => match route.busy.clone() {
-                            Some((busy, what)) if busy == ws => {
-                                json!({ "claimed": false, "busy": what })
-                            }
-                            _ => {
-                                route.claims.insert(ws, claim);
-                                json!({ "claimed": true })
-                            }
-                        },
-                        "check" => {
-                            let checks = route.checks.entry(ws.clone()).or_default();
-                            *checks += 1;
-                            let checks = *checks;
-                            if checks > 1 && route.unanswered.as_deref() == Some(ws.as_str()) {
-                                return (
-                                    StatusCode::INTERNAL_SERVER_ERROR,
-                                    axum::Json(json!({ "error": { "message": "gone" } })),
-                                )
-                                    .into_response();
-                            }
-                            let lapsed = checks > 1 && route.lapses.as_deref() == Some(ws.as_str());
-                            if lapsed {
-                                route.claims.remove(&ws);
-                            }
-                            json!({ "held": route.claims.get(&ws) == Some(&claim) })
-                        }
-                        "release" => {
-                            let held = route.claims.get(&ws) == Some(&claim);
-                            if held {
-                                route.claims.remove(&ws);
-                            }
-                            json!({ "released": held })
-                        }
-                        _ => json!({ "error": null }),
-                    };
-                    axum::Json(json!({ "result": { "data": data } })).into_response()
-                }),
-            ),
-    )
-    .await;
-    let start = |switched: bool| {
+    let start = || {
         let (db_text, home_text, app_text) = (
             db.display().to_string(),
             home.display().to_string(),
@@ -10535,12 +9856,11 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "HOME" => Some(home_text.clone()),
             "ORGANON_HOME_DIR" => Some(app_text.clone()),
-            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let layer_home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let layer_home = dir.path().join("on");
         std::fs::create_dir_all(&layer_home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -10565,49 +9885,11 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         door
     };
     let input = |v: Value| json!({ "0": { "json": v } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
     let error = |o: &Outcome| match o {
         Outcome::Error(shape, _) => shape.clone(),
         other => panic!("not an error: {other:?}"),
     };
-    let actions = |ws: &str| -> Vec<String> {
-        route
-            .lock()
-            .unwrap()
-            .actions
-            .iter()
-            .filter(|(w, _)| w == ws)
-            .map(|(_, a)| a.clone())
-            .collect()
-    };
-    let changes = |ws: &str| -> Vec<String> {
-        messages
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|m| m["workspaceId"] == ws)
-            .map(|m| {
-                format!(
-                    "{}{}",
-                    m["kind"].as_str().unwrap(),
-                    m["change"]
-                        .as_str()
-                        .map(|c| format!(":{c}"))
-                        .unwrap_or_default()
-                )
-            })
-            .collect()
-    };
-
-    // Off by default: both procedures are the original's.
-    let off = spawn(router(start(false))).await;
-    for path in ["workspaceCleanup.destroy", "workspace.delete"] {
-        let call = input(json!({ "workspaceId": "w-clean", "id": "w-clean" }));
-        assert!(original(&batch(&off, path, call).await, path), "{path}");
-    }
-    assert!(actions("w-clean").is_empty());
-
-    let on = spawn(router(start(true))).await;
+    let on = spawn(router(start())).await;
     let destroyed = |v: Value| batch(&on, "workspaceCleanup.destroy", input(v));
 
     // A clean worktree: archived, removed with its branch, reported and released.
@@ -10620,14 +9902,6 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert!(!clean.exists());
     assert_eq!(git_in(&repo, &["branch", "--list", "clean"]), "");
     assert_eq!(archived("w-clean").as_deref(), Some("deleted"));
-    assert_eq!(
-        actions("w-clean"),
-        // Each held check renews the claim: before the archive, the files and the branch.
-        [
-            "claim", "check", "claim", "check", "claim", "check", "claim", "release"
-        ]
-    );
-    assert_eq!(changes("w-clean"), ["cancelNaming", "workspace:deleted"]);
 
     // Uncommitted work without force: refused and back in the list.
     let answer = destroyed(json!({ "workspaceId": "w-dirty" })).await;
@@ -10637,14 +9911,6 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert!(shape["data"]["deleteInProgress"].is_null());
     assert!(dirty.join("new.txt").exists());
     assert_eq!(archived("w-dirty"), None);
-    assert_eq!(
-        changes("w-dirty"),
-        ["cancelNaming", "workspace:deleted", "workspace:created"]
-    );
-    assert_eq!(
-        actions("w-dirty").last().map(String::as_str),
-        Some("release")
-    );
 
     // A teardown that fails (no pty daemon here) refuses the delete when blocking.
     let answer = destroyed(json!({ "workspaceId": "w-tear", "force": true })).await;
@@ -10700,49 +9966,6 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
     assert_eq!(json_of(&answer[0])["warnings"], json!([]));
     assert!(!skip.exists());
 
-    // Another delete or restore holds it: nothing done.
-    let answer = destroyed(json!({ "workspaceId": "w-busy" })).await;
-    let shape = error(&answer[0]);
-    assert_eq!(shape["data"]["code"], "CONFLICT");
-    assert_eq!(shape["message"], "This workspace is being restored");
-    assert_eq!(
-        shape["data"]["deleteInProgress"],
-        json!({ "kind": "DELETE_IN_PROGRESS" })
-    );
-    assert_eq!(actions("w-busy"), ["claim"]);
-    assert_eq!(archived("w-busy"), None);
-    assert!(changes("w-busy").is_empty());
-
-    // The claim lapses before the files go: stopped, and the tombstone stays for whoever holds
-    // the workspace now.
-    let stopped = |answer: &[Outcome]| {
-        let shape = error(&answer[0]);
-        assert_eq!(shape["data"]["code"], "INTERNAL_SERVER_ERROR");
-        assert!(
-            shape["message"]
-                .as_str()
-                .unwrap()
-                .contains("stopped before removing its files"),
-            "{shape}"
-        );
-    };
-    stopped(&destroyed(json!({ "workspaceId": "w-lost", "force": true })).await);
-    assert!(lost.exists());
-    assert_eq!(archived("w-lost").as_deref(), Some("deleted"));
-    assert_eq!(changes("w-lost"), ["cancelNaming", "workspace:deleted"]);
-    assert_eq!(
-        actions("w-lost"),
-        ["claim", "check", "claim", "check", "release"]
-    );
-    // An unanswered check: nobody knows who holds it, so the workspace comes back.
-    stopped(&destroyed(json!({ "workspaceId": "w-unknown", "force": true })).await);
-    assert!(unknown.exists());
-    assert_eq!(archived("w-unknown"), None);
-    assert_eq!(
-        changes("w-unknown"),
-        ["cancelNaming", "workspace:deleted", "workspace:created"]
-    );
-
     // A worktree git cannot remove: un-archived, and the claim released.
     let answer = destroyed(json!({ "workspaceId": "w-stuck", "force": true })).await;
     mode(&stuck_parent, 0o755);
@@ -10756,14 +9979,6 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         "{shape}"
     );
     assert_eq!(archived("w-stuck"), None);
-    assert_eq!(
-        changes("w-stuck"),
-        ["cancelNaming", "workspace:deleted", "workspace:created"]
-    );
-    assert_eq!(
-        actions("w-stuck").last().map(String::as_str),
-        Some("release")
-    );
 
     // A branch git refuses to delete is a warning on a done delete.
     let answer = destroyed(json!({ "workspaceId": "w-keep", "deleteBranch": true })).await;
@@ -10817,8 +10032,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
 
     // A teardown config the original reads: handed back before anything is archived.
     let answer = destroyed(json!({ "workspaceId": "w-bad", "force": true })).await;
-    assert!(original(&answer, "workspaceCleanup.destroy"));
-    assert_eq!(actions("w-bad"), ["claim", "release"]);
+    assert!(not_answered(&answer, "workspaceCleanup.destroy"));
     assert_eq!(archived("w-bad"), None);
     assert!(bad.exists());
 
@@ -10858,7 +10072,7 @@ async fn workspace_destroy_runs_in_rust_when_switched_on() {
         ("workspace.delete", json!({ "workspaceId": "w-dirty" })),
     ] {
         assert!(
-            original(&batch(&on, path, input(refused)).await, path),
+            not_answered(&batch(&on, path, input(refused)).await, path),
             "{path}"
         );
     }
@@ -10900,36 +10114,14 @@ async fn workspace_destroy_closes_the_native_chats_of_the_workspace() {
             .unwrap();
         }
     }
-    let closes: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
-    let seen = closes.clone();
-    let original = spawn(
-        Router::new()
-            .route(
-                "/front-door/workspace-delete",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let action = body["action"].as_str().unwrap_or_default().to_owned();
-                    seen.lock().unwrap().push(action.clone());
-                    let data = match action.as_str() {
-                        "claim" => json!({ "claimed": true }),
-                        "check" => json!({ "held": true }),
-                        "release" => json!({ "released": true }),
-                        _ => json!({ "error": null }),
-                    };
-                    axum::Json(json!({ "result": { "data": data } }))
-                }),
-            )
-            .fallback(|| async { axum::Json(json!({})) }),
-    )
-    .await;
     let ctx = Ctx::from_env(|key| match key {
         "HOST_DB_PATH" => Some(db.display().to_string()),
         "HOME" => Some(home.display().to_string()),
         "ORGANON_HOME_DIR" => Some(app_home.display().to_string()),
-        "ORGANON_NEXT_WORKSPACE_CLEANUP" => Some("1".into()),
         _ => None,
     });
-    ctx.set_original_version("9.9.9".into());
-    let door = FrontDoor::new(format!("http://{original}"), "s3cret".into(), ctx, vec![]);
+    ctx.set_migrated();
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     let tmp = tempfile::Builder::new()
         .prefix("a")
         .tempdir_in("/tmp")
@@ -10999,10 +10191,6 @@ while read -r line; do case "$line" in *'"id":'[0-9]*) reply "$line" '{}' ;; esa
     )
     .await;
     assert_eq!(json_of(&answer[0])["warnings"], json!([]));
-    assert_eq!(
-        closes.lock().unwrap().last().map(String::as_str),
-        Some("release")
-    );
     let chat = rusqlite::Connection::open(root.join("chat.db")).unwrap();
     let closed = |id: &str| -> Option<i64> {
         chat.query_row(
@@ -11021,7 +10209,6 @@ while read -r line; do case "$line" in *'"id":'[0-9]*) reply "$line" '{}' ;; esa
 
 #[tokio::test]
 async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
-    use std::sync::{Arc, Mutex};
     let dir = tempfile::tempdir().unwrap();
     let tmp = tempfile::Builder::new()
         .prefix("a")
@@ -11085,50 +10272,7 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
         }
     }
 
-    let actions: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
-    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
-    let (seen_actions, seen_messages) = (actions.clone(), messages.clone());
-    let route_db = db.clone();
-    let upstream = spawn(
-        Router::new()
-            .route("/trpc/{*paths}", any(fake_trpc))
-            .route(
-                "/front-door/bridge",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
-                    seen_messages.lock().unwrap().extend(sent);
-                    axum::Json(json!({ "applied": 1, "missing": [] }))
-                }),
-            )
-            .route(
-                "/front-door/workspace-delete",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let action = body["action"].as_str().unwrap().to_owned();
-                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
-                    // The original's own reconcile failed on `w-raced` and restored it just
-                    // before this claim.
-                    if action == "claim" && ws == "w-raced" {
-                        rusqlite::Connection::open(&route_db)
-                            .unwrap()
-                            .execute(
-                                "update workspaces set archived_at = null where id = 'w-raced'",
-                                [],
-                            )
-                            .unwrap();
-                    }
-                    seen_actions.lock().unwrap().push((ws, action.clone()));
-                    let data = match action.as_str() {
-                        "claim" => json!({ "claimed": true }),
-                        "check" => json!({ "held": true }),
-                        "release" => json!({ "released": true }),
-                        _ => json!({ "error": null }),
-                    };
-                    axum::Json(json!({ "result": { "data": data } }))
-                }),
-            ),
-    )
-    .await;
-    let start = |switched: bool| {
+    let start = || {
         let (db_text, home_text, app_text) = (
             db.display().to_string(),
             home.display().to_string(),
@@ -11138,12 +10282,11 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "HOME" => Some(home_text.clone()),
             "ORGANON_HOME_DIR" => Some(app_text.clone()),
-            "ORGANON_NEXT_WORKSPACE_CLEANUP" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let layer_home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let layer_home = dir.path().join("on");
         std::fs::create_dir_all(&layer_home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -11178,12 +10321,7 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
             .unwrap()
     };
 
-    // Off by default: the original's reconcile, nothing asked or touched here.
-    start(false).start_workspace_reconcile().await.unwrap();
-    assert!(actions.lock().unwrap().is_empty());
-    assert!(clean.exists() && dirty.exists());
-
-    let on = start(true);
+    let on = start();
     on.start_workspace_reconcile().await.unwrap();
     // The clean worktree is removed and stays archived; its branch is kept.
     assert!(!clean.exists());
@@ -11192,52 +10330,13 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
     // The dirty one refuses the delete without force: kept, and the row is live again.
     assert!(dirty.join("new.txt").exists());
     assert_eq!(archived("w-dirty"), None);
-    let changes: Vec<String> = messages
-        .lock()
-        .unwrap()
-        .iter()
-        .map(|m| {
-            format!(
-                "{}:{}",
-                m["workspaceId"].as_str().unwrap_or_default(),
-                m["change"]
-            )
-        })
-        .collect();
-    assert!(
-        changes.contains(&"w-dirty:\"created\"".to_owned()),
-        "{changes:?}"
-    );
-    let released = |ws: &str| {
-        actions
-            .lock()
-            .unwrap()
-            .iter()
-            .rfind(|(w, _)| w == ws)
-            .map(|(_, a)| a.clone())
-    };
-    assert_eq!(released("w-clean").as_deref(), Some("release"));
-    assert_eq!(released("w-dirty").as_deref(), Some("release"));
-    // Live again once the claim was held: left alone, not archived anew, the claim freed.
-    assert!(raced.exists());
-    assert_eq!(archived("w-raced"), None);
-    let raced_actions: Vec<String> = actions
-        .lock()
-        .unwrap()
-        .iter()
-        .filter(|(w, _)| w == "w-raced")
-        .map(|(_, a)| a.clone())
-        .collect();
-    assert_eq!(raced_actions, ["claim", "release"]);
-    assert!(
-        !changes.contains(&"w-raced:\"deleted\"".to_owned()),
-        "{changes:?}"
-    );
+    // Nothing raced it here: the third is removed as the clean one is.
+    assert!(!raced.exists());
 
     // A second start finds nothing left to resume: the dirty row is live, the clean folder gone.
-    let before = actions.lock().unwrap().len();
     on.start_workspace_reconcile().await.unwrap();
-    assert_eq!(actions.lock().unwrap().len(), before);
+    assert!(dirty.join("new.txt").exists());
+    assert_eq!(archived("w-dirty"), None);
 }
 
 /// The usage fixture (6-3a): Claude and Codex logins under a scratch home, and a fake `security`
@@ -11327,30 +10426,23 @@ esac
 #[tokio::test]
 // The expected answer has Keychain fingerprints; off macOS both hosts skip the Keychain.
 #[cfg_attr(not(target_os = "macos"), ignore = "Keychain reads are macOS-only")]
-async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
+async fn usage_logins_reads_the_logins_as_the_original() {
     let dir = tempfile::tempdir().unwrap();
     let (home, security) = usage_fixture(dir.path());
-    let start = |switched: bool| {
+    let start = || {
         let (home, security) = (home.clone(), security.clone());
         let ctx = Ctx::from_env(move |key| match key {
             "HOME" => Some(home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
+        ctx.set_migrated();
         ctx
     };
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let door = |ctx| FrontDoor::new("s3cret".into(), ctx, vec![]);
 
-    let off = spawn(router(door(start(false)))).await;
-    let outcomes = batch(&off, "usage.logins", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
-    assert!(!dir.path().join("security-calls").exists());
-
-    let on = spawn(router(door(start(true)))).await;
+    let on = spawn(router(door(start()))).await;
     let outcomes = batch(&on, "usage.logins", json!({})).await;
     // The original's answer on the same files (its code run on them with Bun), in its key
     // order. The Codex homes are in Node's readdir order (sorted), which Bun does not keep.
@@ -11377,13 +10469,12 @@ async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
     let ctx = Ctx::from_env(move |key| match key {
         "HOME" => Some(home2.clone()),
         "ORGANON_SECURITY_BIN" => Some(security2.clone()),
-        "ORGANON_NEXT_USAGE" => Some("1".into()),
         _ => None,
     });
-    ctx.set_original_version("9.9.9".into());
+    ctx.set_migrated();
     let no_user = spawn(router(door(ctx))).await;
     let outcomes = batch(&no_user, "usage.logins", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+    assert!(not_answered(&outcomes, "usage.logins"));
 
     // A relative CODEX_HOME resolves against the original's own folder: its call too.
     let (home3, security3) = (home.clone(), security.clone());
@@ -11392,17 +10483,16 @@ async fn usage_logins_reads_the_logins_as_the_original_when_switched_on() {
         "USER" => Some("tester".into()),
         "CODEX_HOME" => Some("relative/codex".into()),
         "ORGANON_SECURITY_BIN" => Some(security3.clone()),
-        "ORGANON_NEXT_USAGE" => Some("1".into()),
         _ => None,
     });
-    ctx.set_original_version("9.9.9".into());
+    ctx.set_migrated();
     let relative = spawn(router(door(ctx))).await;
     let outcomes = batch(&relative, "usage.logins", json!({})).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.logins");
+    assert!(not_answered(&outcomes, "usage.logins"));
 }
 
 #[tokio::test]
-async fn usage_session_account_checks_the_login_when_switched_on() {
+async fn usage_session_account_checks_the_login() {
     const WS: &str = "0b0e4a04-6a5b-4c55-9d43-5b8a2b5f0c11";
     let dir = tempfile::tempdir().unwrap();
     let tmp = tempfile::Builder::new()
@@ -11414,20 +10504,18 @@ async fn usage_session_account_checks_the_login_when_switched_on() {
     let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../app/packages/host-service/drizzle");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let (db_text, home, security) = (db.display().to_string(), home.clone(), security.clone());
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "HOME" => Some(home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
-        let app_home = dir.path().join(if switched { "on" } else { "off" });
+        ctx.set_migrated();
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
+        let app_home = dir.path().join("on");
         std::fs::create_dir_all(&app_home).unwrap();
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db.clone(),
@@ -11452,15 +10540,9 @@ async fn usage_session_account_checks_the_login_when_switched_on() {
         door
     };
     let input = |terminal: &str, at: Value| json!({ "0": { "json": { "workspaceId": WS, "terminalId": terminal, "startedAt": at } } });
-    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == "usage.sessionAccount";
 
-    let off = spawn(router(start(false))).await;
-    assert!(original(
-        &batch(&off, "usage.sessionAccount", input("c-work", json!(5))).await
-    ));
-
-    let on = spawn(router(start(true))).await;
-    let client = reqwest::Client::new();
+    let door = start();
+    let on = spawn(router(door.clone())).await;
     let work = format!("{home}/.claude-work");
     // Snapshots as `captureSessionAccount` makes them; the identity is the original's hash.
     let work_account = json!({
@@ -11472,29 +10554,12 @@ async fn usage_session_account_checks_the_login_when_switched_on() {
     stale["identity"] = json!("an-earlier-login");
     let api = json!({ "agent": "codex", "selection": null, "credentialKind": "api_key", "identity": "api-env" });
     for (terminal, account) in [("c-work", work_account), ("c-stale", stale), ("c-api", api)] {
-        let mut recorded = StatusCode::SERVICE_UNAVAILABLE;
-        for _ in 0..100 {
-            recorded = client
-                .post(format!("http://{on}/next/terminals/recordEvent"))
-                .bearer_auth("s3cret")
-                .body(
-                    json!({
-                    "terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
-                    "agentId": "claude", "occurredAt": 5, "chatSessionId": format!("s-{terminal}"),
-                    "account": account,
-                    })
-                    .to_string(),
-                )
-                .send()
-                .await
-                .unwrap()
-                .status();
-            if recorded == StatusCode::OK {
-                break;
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-        }
-        assert_eq!(recorded, StatusCode::OK);
+        let event = json!({
+            "terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
+            "agentId": "claude", "occurredAt": 5, "chatSessionId": format!("s-{terminal}"),
+            "account": account,
+        });
+        record_terminal_event(&door, event).await;
     }
 
     let outcomes = batch(&on, "usage.sessionAccount", input("c-work", json!(5))).await;
@@ -11526,8 +10591,9 @@ async fn usage_session_account_checks_the_login_when_switched_on() {
         assert_eq!(json_of(&outcomes[0]), Value::Null, "{terminal}");
     }
     // Input zod refuses is the original's to refuse.
-    assert!(original(
-        &batch(&on, "usage.sessionAccount", input("c-work", json!("5"))).await
+    assert!(not_answered(
+        &batch(&on, "usage.sessionAccount", input("c-work", json!("5"))).await,
+        "usage.sessionAccount"
     ));
 }
 
@@ -11581,22 +10647,19 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     std::fs::create_dir_all(&state).unwrap();
     std::fs::write(format!("{state}/default-claude-config-dir"), &work).unwrap();
 
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let (db, home, security) = (db.display().to_string(), home.clone(), security.clone());
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db.clone()),
             "HOME" => Some(home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+        ctx.set_migrated();
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
     let call = |agent: &str, selection: Value| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
     let refusal = |outcomes: &[Outcome]| match &outcomes[0] {
         Outcome::Error(shape, _) => (
             shape["data"]["code"]
@@ -11619,19 +10682,7 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     };
     let before = usage_tree(dir.path());
 
-    let off = spawn(router(start(false))).await;
-    for path in [
-        "usage.setDefaultAccount",
-        "usage.prepareAccount",
-        "usage.removeAccount",
-    ] {
-        assert!(original(
-            &batch(&off, path, call("claude", Value::Null)).await,
-            path
-        ));
-    }
-
-    let on = spawn(router(start(true))).await;
+    let on = spawn(router(start())).await;
     // Input zod refuses goes to the original untouched.
     let to_original = [
         ("usage.setDefaultAccount", "gemini", Value::Null),
@@ -11639,10 +10690,10 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     ];
     for (path, agent, selection) in to_original {
         let outcomes = batch(&on, path, call(agent, selection.clone())).await;
-        assert!(original(&outcomes, path), "{path} {agent} {selection}");
+        assert!(not_answered(&outcomes, path), "{path} {agent} {selection}");
     }
     let missing = json!({ "0": { "json": { "agent": "claude" } } });
-    assert!(original(
+    assert!(not_answered(
         &batch(&on, "usage.setDefaultAccount", missing).await,
         "usage.setDefaultAccount"
     ));
@@ -11727,8 +10778,7 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
     let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let nowhere = format!("http://{}", closed.local_addr().unwrap());
     drop(closed);
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool| {
+    let start = || {
         let (db, home, security, nowhere) = (
             db.display().to_string(),
             home.clone(),
@@ -11740,30 +10790,20 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
             "HOME" => Some(home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             "ORGANON_CLAUDE_API_URL"
             | "ORGANON_CODEX_API_URL"
             | "ORGANON_GROK_API_URL"
             | "ORGANON_AGY_API_URLS" => Some(nowhere.clone()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+        ctx.set_migrated();
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
     let call = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
     let tree = || usage_tree(std::path::Path::new(&home));
     let (set, prepare) = ("usage.setDefaultAccount", "usage.prepareAccount");
 
-    let off = spawn(router(start(false))).await;
-    for path in [set, prepare] {
-        assert!(original(
-            &batch(&off, path, call("claude", &work)).await,
-            path
-        ));
-    }
-
-    let on = spawn(router(start(true))).await;
+    let on = spawn(router(start())).await;
     let before = tree();
     let nope = format!("{home}/.claude-nope");
     match &batch(&on, set, call("claude", &nope)).await[0] {
@@ -11776,8 +10816,8 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
         }
         other => panic!("not an error: {other:?}"),
     }
-    // Handed back before any write: a profile with its own skills (the original writes the
-    // bundled plugin into it), and hooks the original reads through `Object`'s prototype.
+    // Refused before any write: a profile with its own skills (the original writes the bundled
+    // plugin into it), and hooks the original reads through `Object`'s prototype.
     write(".claude-work/skills/mine/SKILL.md", "m");
     let odd = format!("{two}/hooks.json");
     write(
@@ -11785,13 +10825,18 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
         r#"{"hooks":{"Stop":[{"hooks":[null]}]}}"#,
     );
     let with_causes = tree();
-    // Each on a new host run: a switch handed back after its quota read keeps the next reads in
-    // the original.
     for path in [set, prepare] {
         for (agent, selection) in [("claude", &work), ("codex", &two)] {
-            let door = spawn(router(start(true))).await;
+            let door = spawn(router(start())).await;
             let outcomes = batch(&door, path, call(agent, selection)).await;
-            assert!(original(&outcomes, path), "{path} {agent}");
+            let refused = format!("This {agent} profile cannot be set up here yet: {selection} ");
+            assert!(
+                matches!(outcomes.first(), Some(Outcome::Error(shape, _))
+                    if shape["data"]["code"] == "BAD_REQUEST"
+                        && shape["data"]["path"] == path
+                        && shape["message"].as_str().is_some_and(|m| m.starts_with(&refused))),
+                "{path} {agent}: {outcomes:?}"
+            );
         }
     }
     assert_eq!(tree(), with_causes, "nothing was written");
@@ -11799,7 +10844,7 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
     std::fs::remove_dir_all(format!("{work}/skills")).unwrap();
     std::fs::remove_file(&odd).unwrap();
     assert_eq!(tree(), before);
-    let on = spawn(router(start(true))).await;
+    let on = spawn(router(start())).await;
 
     // A switch: the row, the pointer, then the profile provisioned.
     let outcomes = batch(&on, set, call("claude", &work)).await;
@@ -11908,8 +10953,6 @@ async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointe
     let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let nowhere = format!("http://{}", closed.local_addr().unwrap());
     drop(closed);
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    // One host run each: a hand-back after the quota read keeps the next reads in the original.
     let start = || {
         let (db, home, security, nowhere) = (
             db.display().to_string(),
@@ -11922,15 +10965,14 @@ async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointe
             "HOME" => Some(home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => Some("1".into()),
             "ORGANON_CLAUDE_API_URL"
             | "ORGANON_CODEX_API_URL"
             | "ORGANON_GROK_API_URL"
             | "ORGANON_AGY_API_URLS" => Some(nowhere.clone()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+        ctx.set_migrated();
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
     let on = spawn(router(start())).await;
     let remove = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
@@ -11950,17 +10992,12 @@ async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointe
     let tree = || usage_tree(std::path::Path::new(&home));
     let before = tree();
     let outcomes = batch(&on, "usage.removeAccount", remove("claude", &api)).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    assert!(not_answered(&outcomes, "usage.removeAccount"));
     assert_eq!(tree(), before);
     assert_eq!(row(), (Some("legacy".into()), Some("legacy".into())));
     std::fs::write(format!("{state}/default-codex-home"), "").unwrap();
     std::fs::write(&calls, "").unwrap();
-    let before = tree();
-    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
-    assert_eq!(tree(), before);
-
-    let on = spawn(router(start())).await;
+    // A refused call holds up no later one.
     let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
     assert_eq!(json_of(&outcomes[0]), json!({ "success": true }));
     assert!(!std::path::Path::new(&work).exists());
@@ -12010,7 +11047,7 @@ async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointe
 #[tokio::test]
 // The quota cache reads Claude's default login from the Keychain on macOS.
 #[cfg_attr(not(target_os = "macos"), ignore = "the Keychain is macOS-only")]
-async fn usage_remove_account_hands_back_a_default_codex_home_listed_as_a_profile() {
+async fn usage_remove_account_refuses_a_default_codex_home_listed_as_a_profile() {
     let dir = tempfile::tempdir().unwrap();
     let (home, security) = usage_fixture(dir.path());
     let db = dir.path().join("host.db");
@@ -12024,7 +11061,6 @@ async fn usage_remove_account_hands_back_a_default_codex_home_listed_as_a_profil
     let closed = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let nowhere = format!("http://{}", closed.local_addr().unwrap());
     drop(closed);
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
     // The user's own `CODEX_HOME` makes `~/.codex` one more discovered home.
     let ctx = {
         let (db, home, security) = (db.display().to_string(), home.clone(), security.clone());
@@ -12034,7 +11070,6 @@ async fn usage_remove_account_hands_back_a_default_codex_home_listed_as_a_profil
             "USER" => Some("tester".into()),
             "CODEX_HOME" => Some(format!("{home}/.codex-two")),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => Some("1".into()),
             "ORGANON_CLAUDE_API_URL"
             | "ORGANON_CODEX_API_URL"
             | "ORGANON_GROK_API_URL"
@@ -12042,24 +11077,14 @@ async fn usage_remove_account_hands_back_a_default_codex_home_listed_as_a_profil
             _ => None,
         })
     };
-    ctx.set_original_version("9.9.9".into());
-    let on = spawn(router(FrontDoor::new(
-        format!("http://{upstream}"),
-        "s3cret".into(),
-        ctx,
-        vec![],
-    )))
-    .await;
+    ctx.set_migrated();
+    let on = spawn(router(FrontDoor::new("s3cret".into(), ctx, vec![]))).await;
     let remove = |agent: &str, selection: &str| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
     let tree = || usage_tree(std::path::Path::new(&home));
     let before = tree();
     let codex = format!("{home}/.codex");
     let outcomes = batch(&on, "usage.removeAccount", remove("codex", &codex)).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
-    // The original now holds the quota readings: a profile Rust would remove goes there too.
-    let work = format!("{home}/.claude-work");
-    let outcomes = batch(&on, "usage.removeAccount", remove("claude", &work)).await;
-    assert_eq!(json_of(&outcomes[0])["path"], "usage.removeAccount");
+    assert!(not_answered(&outcomes, "usage.removeAccount"));
     assert_eq!(tree(), before);
     assert!(
         !std::fs::read_to_string(dir.path().join("security-calls"))
@@ -12088,7 +11113,6 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
     std::fs::create_dir_all(&app_home).unwrap();
     std::fs::write(app_home.join("state"), "").unwrap();
 
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
     let ctx = {
         let (db, home, app_home) = (
             db.display().to_string(),
@@ -12101,24 +11125,16 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
             "ORGANON_HOME_DIR" => Some(app_home.clone()),
             "USER" => Some("tester".into()),
             "ORGANON_SECURITY_BIN" => Some(security.clone()),
-            "ORGANON_NEXT_USAGE" => Some("1".into()),
             _ => None,
         })
     };
-    ctx.set_original_version("9.9.9".into());
-    let on = spawn(router(FrontDoor::new(
-        format!("http://{upstream}"),
-        "s3cret".into(),
-        ctx,
-        vec![],
-    )))
-    .await;
+    ctx.set_migrated();
+    let on = spawn(router(FrontDoor::new("s3cret".into(), ctx, vec![]))).await;
     let call = |agent: &str, selection: Value| json!({ "0": { "json": { "agent": agent, "selection": selection } } });
-    let original = |outcomes: &[Outcome], path: &str| json_of(&outcomes[0])["path"] == path;
 
     // The row is written, the pointer is not: the original runs the whole call again.
     let outcomes = batch(&on, "usage.setDefaultAccount", call("claude", Value::Null)).await;
-    assert!(original(&outcomes, "usage.setDefaultAccount"));
+    assert!(not_answered(&outcomes, "usage.setDefaultAccount"));
     let column: Option<String> = rusqlite::Connection::open(&db)
         .unwrap()
         .query_row(
@@ -12140,11 +11156,11 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
     )
     .unwrap();
     let fork = json!(format!("{home}/.claude-fork"));
-    assert!(original(
+    assert!(not_answered(
         &batch(&on, "usage.prepareAccount", call("claude", fork)).await,
         "usage.prepareAccount"
     ));
-    assert!(original(
+    assert!(not_answered(
         &batch(&on, "usage.logins", json!({})).await,
         "usage.logins"
     ));
@@ -12152,7 +11168,7 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
 }
 
 #[tokio::test]
-async fn usage_quota_answers_here_only_when_switched_on() {
+async fn usage_quota_answers_here_only() {
     let dir = tempfile::tempdir().unwrap();
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
@@ -12160,7 +11176,7 @@ async fn usage_quota_answers_here_only_when_switched_on() {
     let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../app/packages/host-service/drizzle");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
-    let start = |switched: bool| {
+    let start = || {
         let (home, db) = (
             home.to_str().unwrap().to_owned(),
             db.to_str().unwrap().to_owned(),
@@ -12177,23 +11193,17 @@ async fn usage_quota_answers_here_only_when_switched_on() {
             | "ORGANON_GROK_API_URL"
             | "ORGANON_AGY_API_URLS"
             | "ORGANON_CURSOR_API_URL" => Some("http://127.0.0.1:9".into()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
+        ctx.set_migrated();
         ctx
     };
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let door = |ctx| FrontDoor::new("s3cret".into(), ctx, vec![]);
     let path = "usage.quota";
     // `client.usage.quota.query()` as superjson 2.2.6 writes it.
     let no_argument = json!({"0": {"json": null, "meta": {"values": ["undefined"], "v": 1}}});
 
-    let off = spawn(router(door(start(false)))).await;
-    let outcomes = batch(&off, path, no_argument.clone()).await;
-    assert_eq!(json_of(&outcomes[0])["path"], path, "off: the original's");
-
-    let on = spawn(router(door(start(true)))).await;
+    let on = spawn(router(door(start()))).await;
     for input in [no_argument, json!({"0": {"json": {"forceRefresh": true}}})] {
         let outcomes = batch(&on, path, input.clone()).await;
         assert!(
@@ -12202,15 +11212,14 @@ async fn usage_quota_answers_here_only_when_switched_on() {
         );
     }
     let outcomes = batch(&on, path, json!({"0": {"json": {"forceRefresh": "yes"}}})).await;
-    assert_eq!(
-        json_of(&outcomes[0])["path"],
-        path,
+    assert!(
+        not_answered(&outcomes, path),
         "on, bad input: the original's"
     );
 }
 
 #[tokio::test]
-async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
+async fn usage_history_and_leaderboard_answer_here_only() {
     let dir = tempfile::tempdir().unwrap();
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
@@ -12226,7 +11235,7 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
              create table terminal_agent_bindings (workspace_id text, terminal_id text);",
         )
         .unwrap();
-    let start = |switched: bool| {
+    let start = || {
         let (home, db) = (
             home.to_str().unwrap().to_owned(),
             db.to_str().unwrap().to_owned(),
@@ -12236,20 +11245,15 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
             "HOST_DB_PATH" => Some(db.clone()),
             // Cursor signed out: no test reads the real Keychain.
             "ORGANON_SECURITY_BIN" => Some("/usr/bin/false".into()),
-            "ORGANON_NEXT_USAGE" => switched.then(|| "1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
+        ctx.set_migrated();
         ctx
     };
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let door = |ctx| FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    let door = |ctx| FrontDoor::new("s3cret".into(), ctx, vec![]);
 
-    let off = spawn(router(door(start(false)))).await;
-    let on = spawn(router(door(start(true)))).await;
+    let on = spawn(router(door(start()))).await;
     for path in ["usage.history", "usage.leaderboardPayload"] {
-        let outcomes = batch(&off, path, json!({"0": {"json": {"days": 7}}})).await;
-        assert_eq!(json_of(&outcomes[0])["path"], path, "off: the original's");
         let outcomes = batch(&on, path, json!({"0": {"json": {"days": 7}}})).await;
         assert!(
             json_of(&outcomes[0]).get("path").is_none(),
@@ -12257,9 +11261,8 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
         );
         // Input the original's schema refuses is its error to give.
         let outcomes = batch(&on, path, json!({"0": {"json": {"days": 91}}})).await;
-        assert_eq!(
-            json_of(&outcomes[0])["path"],
-            path,
+        assert!(
+            not_answered(&outcomes, path),
             "on, bad input: the original's"
         );
     }
@@ -12275,8 +11278,7 @@ async fn usage_history_and_leaderboard_answer_here_only_when_switched_on() {
 }
 
 #[tokio::test]
-async fn workspace_restore_runs_in_rust_when_switched_on() {
-    use std::sync::{Arc, Mutex};
+async fn workspace_restore_runs_in_rust() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     let (repo, cold, far, base) = (
@@ -12448,66 +11450,7 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
             .unwrap()
     };
 
-    let route: Arc<Mutex<DeleteRoute>> = Arc::default();
-    route.lock().unwrap().busy = Some(("w-busy".into(), "delete"));
-    let messages: Arc<Mutex<Vec<Value>>> = Arc::default();
-    let kinds: Arc<Mutex<Vec<Value>>> = Arc::default();
-    let (seen_route, seen_messages, seen_kinds) = (route.clone(), messages.clone(), kinds.clone());
-    let upstream = spawn(
-        Router::new()
-            .route("/trpc/{*paths}", any(fake_trpc))
-            .route(
-                "/front-door/bridge",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let sent = body["messages"].as_array().cloned().unwrap_or_default();
-                    seen_messages.lock().unwrap().extend(sent);
-                    axum::Json(json!({ "applied": 1, "missing": [] }))
-                }),
-            )
-            .route(
-                "/front-door/workspace-delete",
-                post(move |axum::Json(body): axum::Json<Value>| async move {
-                    let mut route = seen_route.lock().unwrap();
-                    let action = body["action"].as_str().unwrap().to_owned();
-                    let ws = body["workspaceId"].as_str().unwrap().to_owned();
-                    let claim = body["claim"].as_str().unwrap_or_default().to_owned();
-                    route.actions.push((ws.clone(), action.clone()));
-                    if action == "claim" {
-                        seen_kinds.lock().unwrap().push(body["kind"].clone());
-                    }
-                    // The original cannot be asked about `w-check`'s guard.
-                    if action == "check" && ws == "w-check" {
-                        let down = json!({ "error": { "message": "the original is restarting" } });
-                        return (StatusCode::SERVICE_UNAVAILABLE, axum::Json(down));
-                    }
-                    let data = match action.as_str() {
-                        "claim" => match route.busy.clone() {
-                            Some((busy, what)) if busy == ws => {
-                                json!({ "claimed": false, "busy": what })
-                            }
-                            _ => {
-                                route.claims.insert(ws, claim);
-                                json!({ "claimed": true })
-                            }
-                        },
-                        "check" => json!({ "held": route.claims.get(&ws) == Some(&claim) }),
-                        _ => {
-                            let held = route.claims.get(&ws) == Some(&claim);
-                            if held {
-                                route.claims.remove(&ws);
-                            }
-                            json!({ "released": held })
-                        }
-                    };
-                    (
-                        StatusCode::OK,
-                        axum::Json(json!({ "result": { "data": data } })),
-                    )
-                }),
-            ),
-    )
-    .await;
-    let start = |switched: bool| {
+    let start = || {
         let (db_text, home_text) = (db.display().to_string(), root.join("home"));
         let home_text = home_text.display().to_string();
         let ctx = Ctx::from_env(move |key| match key {
@@ -12515,26 +11458,20 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
             "HOME" => Some(home_text.clone()),
             "ORGANON_HOME_DIR" => Some(format!("{home_text}/.organon")),
             "ORGANIZATION_ID" => Some("org1".into()),
-            "ORGANON_NEXT_WORKSPACE_RESTORE" => switched.then(|| "1".into()),
             "ORGANON_TEST_GIT_ISOLATED" => Some("1".into()),
             _ => None,
         });
-        ctx.set_original_version("9.9.9".into());
-        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+        ctx.set_migrated();
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
     let call = |id: &str| json!({ "0": { "json": { "workspaceId": id } } });
     let path = "workspaces.restore";
-    let original = |outcomes: &[Outcome]| json_of(&outcomes[0])["path"] == path;
     let error = |o: &Outcome| match o {
         Outcome::Error(shape, _) => shape.clone(),
         other => panic!("not an error: {other:?}"),
     };
 
-    let off = spawn(router(start(false))).await;
-    assert!(original(&batch(&off, path, call("w-local")).await));
-    assert_eq!(archived("w-local"), Some(5));
-
-    let on = spawn(router(start(true))).await;
+    let on = spawn(router(start())).await;
     let outcomes = batch(&on, path, call("w-live")).await;
     assert_eq!(json_of(&outcomes[0])["workspace"]["id"], "w-live");
     assert_eq!(json_of(&outcomes[0])["workspace"]["organizationId"], "org1");
@@ -12554,20 +11491,11 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
             assert!(base.join(folder).join("README.md").exists(), "{id}");
         }
     }
-    let created: Vec<Value> = messages.lock().unwrap().clone();
-    for id in ["w-local", "w-feat", "w-remote"] {
-        assert!(
-            created
-                .contains(&json!({ "kind": "workspace", "workspaceId": id, "change": "created" })),
-            "{id}: {created:?}"
-        );
-    }
 
     let refused = [
         ("w-again", "CONFLICT", "Branch \"feat\" is already open in workspace \"w-feat\"".to_owned()),
         ("w-taken", "CONFLICT", format!("A folder already exists at {}", at("taken"))),
         ("w-session", "BAD_REQUEST", "Session workspaces cannot be restored".to_owned()),
-        ("w-busy", "CONFLICT", "This workspace is already being restored or deleted".to_owned()),
         (
             "w-gone",
             "NOT_FOUND",
@@ -12584,12 +11512,6 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
             "w-side",
             "CONFLICT",
             format!("Branch \"side\" is checked out at {}", side.display()),
-        ),
-        (
-            "w-check",
-            "INTERNAL_SERVER_ERROR",
-            "Could not check the restore guard of workspace w-check: /front-door/workspace-delete: the original is restarting"
-                .to_owned(),
         ),
         // Checked out here, so the original cannot take it over.
         (
@@ -12622,28 +11544,10 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
         "serverError.workspaces.restoreFetchFailed"
     );
 
-    // Only the original runs this project's setup: handed back, its guard released, nothing
-    // checked out.
-    assert!(original(&batch(&on, path, call("w-cold")).await));
+    // Without a terminal layer this project's setup cannot run: refused, nothing checked out.
+    assert!(not_answered(&batch(&on, path, call("w-cold")).await, path));
     assert_eq!(archived("w-cold"), Some(5));
     assert!(!base.join("cold").exists());
-
-    {
-        let route = route.lock().unwrap();
-        assert!(
-            route.claims.is_empty(),
-            "every guard was released: {:?}",
-            route.claims
-        );
-        let feat: Vec<&str> = route
-            .actions
-            .iter()
-            .filter(|(w, _)| w == "w-feat")
-            .map(|(_, a)| a.as_str())
-            .collect();
-        assert_eq!(feat, ["claim", "check", "release"]);
-        assert!(kinds.lock().unwrap().iter().all(|k| k == "restore"));
-    }
 
     // With the terminal layer present, this host checks the worktree out and starts the setup
     // terminal in it. A fake pty daemon records each terminal it is asked to open, and refuses it.
@@ -12667,7 +11571,7 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
     };
     let layer_home = root.join("layer");
     std::fs::create_dir_all(&layer_home).unwrap();
-    let door = start(true);
+    let door = start();
     door.start_terminals(organon_next_host::terminal_layer::Config {
         db_path: db.clone(),
         namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
@@ -12713,11 +11617,6 @@ async fn workspace_restore_runs_in_rust_when_switched_on() {
     );
     assert_eq!(archived("w-cold"), None);
     assert!(base.join("cold/.organon/config.json").exists());
-    assert!(
-        messages.lock().unwrap().contains(
-            &json!({ "kind": "workspace", "workspaceId": "w-cold", "change": "created" })
-        )
-    );
     assert_eq!(
         opened(),
         [at("cold")],
@@ -12778,10 +11677,10 @@ while True:
     threading.Thread(target=serve, args=(conn,), daemon=True).start()
 "#;
 
-/// `browser.*` go to the desktop's browser bridge as host-service sends them, with its errors,
-/// when switched on (7-6a).
+/// `browser.*` go to the desktop's browser bridge as host-service sends them, with its errors
+/// (7-6a).
 #[tokio::test]
-async fn browser_calls_go_to_the_bridge_when_switched_on() {
+async fn browser_calls_go_to_the_bridge() {
     use std::sync::{Arc, Mutex};
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("host.db");
@@ -12831,18 +11730,16 @@ async fn browser_calls_go_to_the_bridge_when_switched_on() {
         }),
     )
     .await;
-    let upstream = spawn(Router::new().route("/trpc/{*paths}", any(fake_trpc))).await;
-    let start = |switched: bool, bridge: bool| {
+    let start = |bridge: bool| {
         let db_text = db.display().to_string();
         let desktop = desktop.clone();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
             "BROWSER_BRIDGE_URL" => bridge.then(|| format!("http://{desktop}")),
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-            "ORGANON_NEXT_BROWSER" => switched.then(|| "1".into()),
             _ => None,
         });
-        FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![])
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
     let input = |v: Value| json!({ "0": { "json": v } });
     let refused = |o: &Outcome| match o {
@@ -12856,15 +11753,7 @@ async fn browser_calls_go_to_the_bridge_when_switched_on() {
         other => panic!("not an error: {other:?}"),
     };
 
-    let off = spawn(router(start(false, true))).await;
-    let listed = batch(&off, "browser.list", input(json!({ "workspaceId": "w1" }))).await;
-    assert_eq!(
-        json_of(&listed[0])["path"],
-        "browser.list",
-        "the original answers"
-    );
-
-    let on = spawn(router(start(true, true))).await;
+    let on = spawn(router(start(true))).await;
     let listed = batch(&on, "browser.list", input(json!({ "workspaceId": "w 1" }))).await;
     assert_eq!(json_of(&listed[0])["uri"], "/panes?workspaceId=w%201");
     let opened = batch(
@@ -12952,9 +11841,9 @@ async fn browser_calls_go_to_the_bridge_when_switched_on() {
         input(json!({ "extensionId": "x" })),
     )
     .await;
-    assert_eq!(json_of(&bad[0])["path"], "browser.extensions.install");
+    assert!(not_answered(&bad, "browser.extensions.install"));
 
-    let bare = spawn(router(start(true, false))).await;
+    let bare = spawn(router(start(false))).await;
     let none = batch(&bare, "browser.list", input(json!({ "workspaceId": "w1" }))).await;
     assert_eq!(
         refused(&none[0]),
@@ -13013,37 +11902,24 @@ async fn fake_cdp_bridge(seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>) ->
     spawn(app).await
 }
 
-/// `/browser/{pane}/cdp` is relayed to the desktop bridge in Rust when switched on, with the
+/// `/browser/{pane}/cdp` is relayed to the desktop bridge in Rust, with the
 /// original's buffer limit and close codes (7-6b).
 #[tokio::test]
-async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
+async fn browser_cdp_is_relayed_to_the_bridge() {
     use tokio_tungstenite::tungstenite::Message as Tm;
     use tokio_tungstenite::tungstenite::client::IntoClientRequest;
     let seen: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
     let desktop = fake_cdp_bridge(seen.clone()).await;
-    // The original: says who answered.
-    let node = spawn(Router::new().route(
-        "/browser/{pane}/cdp",
-        get(|upgrade: WebSocketUpgrade| async move {
-            upgrade.on_upgrade(|mut socket| async move {
-                let _ = socket
-                    .send(axum::extract::ws::Message::Text("node".into()))
-                    .await;
-            })
-        }),
-    ))
-    .await;
-    let start = |switched: bool, bridge: bool| {
+    let start = |bridge: bool| {
         let desktop = desktop.clone();
         let ctx = Ctx::from_env(move |key| match key {
             "BROWSER_BRIDGE_URL" => bridge.then(|| format!("http://{desktop}")),
             "BROWSER_BRIDGE_SECRET" => Some("desk secret".into()),
-            "ORGANON_NEXT_BROWSER" => switched.then(|| "1".into()),
             _ => None,
         });
-        FrontDoor::new(format!("http://{node}"), "s3cret".into(), ctx, vec![])
+        FrontDoor::new("s3cret".into(), ctx, vec![])
     };
-    let on = spawn(router(start(true, true))).await;
+    let on = spawn(router(start(true))).await;
     let connect = |addr: String, path: &str| {
         let url = format!("ws://{addr}{path}");
         async move {
@@ -13166,7 +12042,7 @@ async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
         closed_with(&mut socket).await,
         (1008, "workspaceId is required".into())
     );
-    let bare = spawn(router(start(true, false))).await;
+    let bare = spawn(router(start(false))).await;
     let mut socket = connect(bare, "/browser/p/cdp?workspaceId=w&token=s3cret")
         .await
         .unwrap();
@@ -13178,16 +12054,9 @@ async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
         let ctx = Ctx::from_env(|key| match key {
             "BROWSER_BRIDGE_URL" => Some("http://127.0.0.1:9".into()),
             "BROWSER_BRIDGE_SECRET" => Some("desk".into()),
-            "ORGANON_NEXT_BROWSER" => Some("1".into()),
             _ => None,
         });
-        spawn(router(FrontDoor::new(
-            format!("http://{node}"),
-            "s3cret".into(),
-            ctx,
-            vec![],
-        )))
-        .await
+        spawn(router(FrontDoor::new("s3cret".into(), ctx, vec![]))).await
     };
     let mut socket = connect(gone, "/browser/p/cdp?workspaceId=w&token=s3cret")
         .await
@@ -13208,20 +12077,12 @@ async fn browser_cdp_is_relayed_to_the_bridge_when_switched_on() {
             "{path}: {refused:?}"
         );
     }
-
-    // Switched off, the original answers.
-    let off = spawn(router(start(false, true))).await;
-    let mut socket = connect(off, "/browser/p/cdp?workspaceId=w&token=s3cret")
-        .await
-        .unwrap();
-    assert_eq!(next_text(&mut socket).await, "node");
 }
 
-/// With `ORGANON_NEXT_SELF_START`, the parts that read the host database start on this host's
-/// own migrations and `health.check` answers this build's version, whether the original is absent
-/// or never answers (7-8a). Without it, they still wait for the original.
+/// The parts that read the host database start on this host's own migrations, and `health.check`
+/// answers this build's version (7-8a).
 #[tokio::test]
-async fn the_host_starts_on_its_own_migrations_when_switched_on() {
+async fn the_host_starts_on_its_own_migrations() {
     let package: Value = serde_json::from_str(
         &std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -13231,17 +12092,7 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
     )
     .unwrap();
     let version = package["version"].as_str().unwrap().to_owned();
-    // Accepts a call and never answers it.
-    let slow = spawn(Router::new().fallback(|| async {
-        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
-        "late"
-    }))
-    .await;
-    for (upstream, switched) in [
-        ("127.0.0.1:9".to_owned(), true),
-        (slow.clone(), true),
-        ("127.0.0.1:9".to_owned(), false),
-    ] {
+    {
         let dir = tempfile::tempdir().unwrap();
         let tmp = tempfile::Builder::new()
             .prefix("p")
@@ -13256,11 +12107,10 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
         let db_text = db.display().to_string();
         let ctx = Ctx::from_env(move |key| match key {
             "HOST_DB_PATH" => Some(db_text.clone()),
-            "ORGANON_NEXT_SELF_START" => switched.then(|| "1".into()),
             _ => None,
         });
         let host = ctx.clone();
-        let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+        let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
         door.start_terminals(organon_next_host::terminal_layer::Config {
             db_path: db,
             namespace: organon_next_host::pty_daemon::manifest::Namespace::new(
@@ -13297,19 +12147,12 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
                     .is_ok_and(|r| r.status() == StatusCode::OK)
             }
         };
-        // Not migrated yet: nothing starts, and `health.check` is the original's.
+        // Not migrated yet: nothing starts, and `health.check` is refused.
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-        assert!(!ok(sessions.clone()).await, "{upstream}");
-        assert!(!ok(health.clone()).await, "{upstream}");
+        assert!(!ok(sessions.clone()).await);
+        assert!(!ok(health.clone()).await);
 
         host.set_migrated();
-        if !switched {
-            // Past `database_ready`'s one-second poll: still nothing without the original.
-            tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
-            assert!(!ok(sessions.clone()).await);
-            assert!(!ok(health.clone()).await);
-            continue;
-        }
         let mut started = false;
         for _ in 0..60 {
             if ok(sessions.clone()).await {
@@ -13318,10 +12161,10 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
             }
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
-        assert!(started, "{upstream}");
-        // The desktop's own poll: a plain GET, answered here without the original.
+        assert!(started);
+        // The desktop's own poll: a plain GET.
         let started = std::time::Instant::now();
-        assert!(ok(health.clone()).await, "{upstream}");
+        assert!(ok(health.clone()).await);
         assert!(started.elapsed() < std::time::Duration::from_secs(2));
         let answered = batch(&addr, "health.check", json!({})).await;
         let answered = json_of(&answered[0]);
@@ -13330,76 +12173,15 @@ async fn the_host_starts_on_its_own_migrations_when_switched_on() {
     }
 }
 
-/// With `ORGANON_NEXT_DESTROY_LOCK`, the delete and restore guard is held here and the original
-/// claims, checks and releases it at `/next/workspace-lock`, as at its own
-/// `/front-door/workspace-delete` (7-12). Without it the route is not here.
+/// Every route has host-service's CORS (7-8c-4); a route this host does not have is not found,
+/// a call it does not answer is refused.
 #[tokio::test]
-async fn the_workspace_lock_is_held_here_when_switched_on() {
-    for switched in [true, false] {
-        let ctx = Ctx::from_env(move |key| match key {
-            "ORGANON_NEXT_DESTROY_LOCK" => switched.then(|| "1".into()),
-            _ => None,
-        });
-        let door = FrontDoor::new("http://127.0.0.1:9".into(), "s3cret".into(), ctx, vec![]);
-        let addr = spawn(router(door)).await;
-        let client = reqwest::Client::new();
-        let call = |body: Value, secret: &str| {
-            client
-                .post(format!("http://{addr}/next/workspace-lock"))
-                .bearer_auth(secret)
-                .body(body.to_string())
-                .send()
-        };
-        let claim = json!({ "action": "claim", "workspaceId": "w1", "claim": "c1" });
-        let answer = call(claim.clone(), "s3cret").await.unwrap();
-        if !switched {
-            assert_eq!(answer.status(), StatusCode::NOT_FOUND);
-            continue;
-        }
-        let data = |v: Value| v["result"]["data"].clone();
-        let read = |r: reqwest::Response| async move {
-            serde_json::from_str::<Value>(&r.text().await.unwrap()).unwrap()
-        };
-        assert_eq!(data(read(answer).await), json!({ "claimed": true }));
-        let other =
-            json!({ "action": "claim", "workspaceId": "w1", "claim": "r1", "kind": "restore" });
-        let busy = read(call(other, "s3cret").await.unwrap()).await;
-        assert_eq!(data(busy), json!({ "claimed": false, "busy": "delete" }));
-        let check = json!({ "action": "check", "workspaceId": "w1", "claim": "c1" });
-        let held = read(call(check, "s3cret").await.unwrap()).await;
-        assert_eq!(data(held), json!({ "held": true }));
-        let release = json!({ "action": "release", "workspaceId": "w1", "claim": "c1" });
-        let released = read(call(release, "s3cret").await.unwrap()).await;
-        assert_eq!(data(released), json!({ "released": true }));
-        let odd = json!({ "action": "claim", "workspaceId": "w1", "claim": "c1", "kind": "x" });
-        assert_eq!(
-            call(odd, "s3cret").await.unwrap().status(),
-            StatusCode::BAD_REQUEST
-        );
-        assert_eq!(
-            call(claim, "wrong").await.unwrap().status(),
-            StatusCode::UNAUTHORIZED
-        );
-    }
-}
-
-/// With no original (7-8c-4), what only it answers gets 503 at once, and nothing leaves this host.
-#[tokio::test]
-async fn host_only_answers_503_for_what_only_the_original_answers() {
-    use organon_next_host::front_door::upstream_for;
-    assert!(upstream_for(true, Some("http://127.0.0.1:1".into())).is_err());
-    assert!(upstream_for(false, None).is_err());
-    assert_eq!(upstream_for(true, None).unwrap(), "");
-    let ctx = Ctx::from_env(|key| (key == "ORGANON_NEXT_HOST_ONLY").then(|| "1".to_owned()));
-    // Stands for the version this host gives itself once it has migrated (self start).
-    ctx.set_original_version("9.9.9".into());
+async fn every_route_has_cors_and_what_is_not_here_is_refused() {
+    let ctx = Ctx::from_env(|_| None);
+    ctx.set_migrated();
     let renderer = "http://localhost:5173";
-    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![renderer.into()]);
-    let addr = spawn(organon_next_host::front_door::host_only_cors(
-        router(door.clone()),
-        door,
-    ))
-    .await;
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![renderer.into()]);
+    let addr = spawn(router(door)).await;
     let client = reqwest::Client::new();
     let plain = client
         .get(format!("http://{addr}/some/original/route"))
@@ -13408,7 +12190,7 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
         .send()
         .await
         .expect("send");
-    assert_eq!(plain.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(plain.status(), StatusCode::NOT_FOUND);
     assert_eq!(plain.headers()["access-control-allow-origin"], renderer);
     assert_eq!(plain.headers()["vary"], "Origin");
     // Hono's `cors()` as host-service's app.ts configures it, for every route and before auth.
@@ -13449,8 +12231,8 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
         .expect("send");
     assert_eq!(other.status(), StatusCode::NO_CONTENT);
     assert!(other.headers().get("access-control-allow-origin").is_none());
-    // A batch only the original answers is refused whole, one with a call answered here gets
-    // an error line for the rest.
+    // A batch of calls this host does not answer is refused, each call; one with a call
+    // answered here gets an error line for the rest.
     let whole = client
         .post(format!("http://{addr}/trpc/nope.missing?batch=1"))
         .header("trpc-accept", "application/jsonl")
@@ -13460,7 +12242,10 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
         .send()
         .await
         .expect("send");
-    assert_eq!(whole.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(whole.status(), StatusCode::OK);
+    let text = whole.text().await.expect("text");
+    let refusal = decode_stream(&text).expect("decode");
+    assert!(not_answered(&refusal, "nope.missing"), "{refusal:?}");
     let outcomes = batch(&addr, "health.check,nope.missing", json!({})).await;
     assert_eq!(outcomes.len(), 2);
     assert!(
@@ -13468,16 +12253,17 @@ async fn host_only_answers_503_for_what_only_the_original_answers() {
         "{:?}",
         outcomes[0]
     );
-    let Outcome::Error(shape, _) = &outcomes[1] else {
-        panic!("an error is expected");
-    };
-    assert_eq!(shape["message"], "no original host-service runs");
+    assert!(
+        not_answered(&outcomes[1..], "nope.missing"),
+        "{:?}",
+        outcomes[1]
+    );
 }
 
-/// With no original `chat.db` is made here, so its chats are listed here on a host that never ran
-/// host-service (7-8c-4).
+/// `chat.db` is made here, so its chats are listed here on a host that never ran host-service
+/// (7-8c-4).
 #[tokio::test]
-async fn host_only_makes_chat_db_and_lists_its_chats() {
+async fn this_host_makes_chat_db_and_lists_its_chats() {
     let dir = tempfile::tempdir().unwrap();
     let host_db = dir.path().join("host.db");
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("chat-migrations");
@@ -13486,11 +12272,10 @@ async fn host_only_makes_chat_db_and_lists_its_chats() {
     assert_eq!(migrate(&host_db, &folder).unwrap(), 0, "once");
     let path = host_db.display().to_string();
     let ctx = Ctx::from_env(|key| match key {
-        "ORGANON_NEXT_HOST_ONLY" => Some("1".into()),
         "HOST_DB_PATH" => Some(path.clone()),
         _ => None,
     });
-    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx, vec![]);
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     let addr = spawn(router(door)).await;
     let mut url = reqwest::Url::parse(&format!("http://{addr}/chat-v3/trpc/listSessions")).unwrap();
     url.query_pairs_mut()
@@ -13528,10 +12313,10 @@ async fn host_only_makes_chat_db_and_lists_its_chats() {
     );
 }
 
-/// With no original, a create this host does not start fails as Node's router answers a failed
-/// start, so the pane shows it instead of retrying a 503 (7-8c-5).
+/// A create this host does not start fails as Node's router answers a failed start, so the pane
+/// shows it instead of retrying (7-8c-5).
 #[tokio::test]
-async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
+async fn a_create_this_host_does_not_start_is_a_failed_start() {
     use organon_next_host::{NativeAgent, front_door::router_with_native_agents};
     let dir = tempfile::tempdir().unwrap();
     let host_db = dir.path().join("host.db");
@@ -13540,7 +12325,6 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
     let path = host_db.display().to_string();
     let ctx = || {
         Ctx::from_env(|key| match key {
-            "ORGANON_NEXT_HOST_ONLY" => Some("1".into()),
             "HOST_DB_PATH" => Some(path.clone()),
             _ => None,
         })
@@ -13551,15 +12335,9 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
         args: vec![],
         translator: None,
     };
-    let door = FrontDoor::new(String::new(), "s3cret".into(), ctx(), vec![]);
+    let door = FrontDoor::new("s3cret".into(), ctx(), vec![]);
     let native = spawn(router_with_native_agents(door, vec![opencode], None)).await;
-    let plain = spawn(router(FrontDoor::new(
-        String::new(),
-        "s3cret".into(),
-        ctx(),
-        vec![],
-    )))
-    .await;
+    let plain = spawn(router(FrontDoor::new("s3cret".into(), ctx(), vec![]))).await;
     for addr in [native, plain] {
         let create = json!({ "0": {
             "commandId": "6f1c7e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -13584,8 +12362,8 @@ async fn host_only_answers_a_create_it_does_not_start_as_a_failed_start() {
     }
 }
 
-/// 7-r4: a host with Node's leftover chats in `chat.db`. Its original answers every call with
-/// 418. The third part is every path the original was asked.
+/// 7-r4: a host with Node's leftover chats in `chat.db`. The third part is every path asked of
+/// Node, which nothing asks any more (R4).
 async fn chatless_host() -> (
     tempfile::TempDir,
     String,
@@ -13628,19 +12406,8 @@ async fn chatless_host() -> (
         }
     }
     let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    let hears = asked.clone();
-    let original = spawn(Router::new().fallback(move |request: Request| {
-        hears.lock().unwrap().push(request.uri().path().to_owned());
-        async { (StatusCode::IM_A_TEAPOT, "node") }
-    }))
-    .await;
     let env = move |key: &str| (key == "HOST_DB_PATH").then(|| db.display().to_string());
-    let door = FrontDoor::new(
-        format!("http://{original}"),
-        "s3cret".into(),
-        Ctx::from_env(env),
-        vec![],
-    );
+    let door = FrontDoor::new("s3cret".into(), Ctx::from_env(env), vec![]);
     let host = spawn(router_with_native_chat(
         door,
         "/bin/sh".into(),
@@ -13978,16 +12745,6 @@ async fn node_chatless_sends_no_chat_call_to_node() {
             .any(|path| path.starts_with("/chat-v3")),
         "{asked:?}"
     );
-    // A preflight is Node's `cors()`, which runs on every path, not a chat call.
-    reqwest::Client::new()
-        .request(
-            reqwest::Method::OPTIONS,
-            format!("http://{host}/chat-v3/trpc/prompt"),
-        )
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(*asked.lock().unwrap(), ["/chat-v3/trpc/prompt"]);
 }
 
 /// 7-r7: with Node chatless the CLI opens a Node chat again here, with the agent session ID its
@@ -14095,15 +12852,13 @@ async fn creates_and_agent_runs_go_on_in_a_chat_or_start_one_here() {
         )
         .unwrap();
     }
-    let upstream = spawn(Router::new().fallback(|| async { StatusCode::IM_A_TEAPOT })).await;
     let db_text = db.display().to_string();
     let ctx = Ctx::from_env(move |key| match key {
         "HOST_DB_PATH" => Some(db_text.clone()),
-        "ORGANON_NEXT_AGENTS_RUN" => Some("1".into()),
         _ => None,
     });
-    ctx.set_original_version("9.9.9".into());
-    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    ctx.set_migrated();
+    let door = FrontDoor::new("s3cret".into(), ctx, vec![]);
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
     door.start_terminals(organon_next_host::terminal_layer::Config {
@@ -14141,7 +12896,7 @@ done
         args: vec!["-c".into(), script.into(), "opencode".into(), "acp".into()],
         translator: None,
     }];
-    let addr = spawn(router_with_native_agents(door, agents, None)).await;
+    let addr = spawn(router_with_native_agents(door.clone(), agents, None)).await;
     let client = reqwest::Client::new();
     let post = |path: &str, input: Value| {
         let request = client
@@ -14174,22 +12929,12 @@ done
     let terminal = ran["sessionId"].as_str().unwrap().to_owned();
 
     // The pane binds the chat to its terminal.
-    let binding = json!({"terminalId": terminal, "workspaceId": WS, "eventType": "Attached",
-        "agentId": "opencode", "occurredAt": 5, "chatSessionId": chat})
-    .to_string();
-    let mut bound = false;
-    for _ in 0..100 {
-        let sent = client
-            .post(format!("http://{addr}/next/terminals/recordEvent"))
-            .bearer_auth("s3cret")
-            .body(binding.clone());
-        if sent.send().await.unwrap().status() == StatusCode::OK {
-            bound = true;
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-    }
-    assert!(bound, "the terminal API recorded the binding");
+    record_terminal_event(
+        &door,
+        json!({"terminalId": terminal, "workspaceId": WS,
+        "eventType": "Attached", "agentId": "opencode", "occurredAt": 5, "chatSessionId": chat}),
+    )
+    .await;
 
     let (status, went_on, body) = post(
         "sessions.create",
@@ -14238,4 +12983,11 @@ done
             .all(|p| sent.contains(p)),
         "{sent}"
     );
+}
+
+/// What host-service's `showChat` wrote into the terminal layer for a chat a terminal shows.
+async fn record_terminal_event(door: &FrontDoor, event: Value) {
+    let layer = door.terminal_layer().await.expect("the terminal layer");
+    let answer = organon_next_host::terminal_api::handle(&layer, "recordEvent", event).await;
+    assert!(matches!(answer, Some(Ok(_))), "the binding");
 }

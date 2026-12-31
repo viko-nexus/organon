@@ -26,8 +26,8 @@ The host's commands:
 
 | Command | What |
 |---|---|
-| `serve` | The front door. Needs `ORGANON_NEXT_UPSTREAM` (the original) and `HOST_SERVICE_SECRET`. |
-| `record --calls F --out F [--effects F]` | Records the original's answers to the calls in `F`; with `--effects`, also what each call changed. |
+| `serve` | The host. Needs `HOST_SERVICE_SECRET`; `ORGANON_NEXT_HOST_PORT` picks its port. |
+| `record --calls F --out F [--effects F]` | Records the answers of the host at `ORGANON_NEXT_TARGET` to the calls in `F`; with `--effects`, also what each call changed. |
 | `replay --cases F [--normalize F] [--effects F]` | Replays recorded cases against `ORGANON_NEXT_TARGET`. |
 | `check-refs` | Compares refs read in Rust with what Organon stored. |
 

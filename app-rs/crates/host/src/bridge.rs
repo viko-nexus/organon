@@ -1,12 +1,10 @@
-//! The Rust host's way into what the original still owns (phase 13, wave 3-0): its event bus,
-//! its git status cache and, since wave 3d, its workspace naming jobs. A Rust write that the
-//! original would follow with `project:changed`, `workspace:changed` or a git status mark
-//! sends the same message to `POST /front-door/bridge` on the original
-//! (`front-door-bridge.ts`), after the write has committed. A branch checkout or rename asks it
-//! to cancel the naming job first. It goes when host-service retires.
+//! What runs after a write (phase 13, wave 3-0, all of it in this host since R4): a Rust write
+//! that host-service followed with `project:changed`, `workspace:changed` or a git status mark
+//! publishes the same message here after it has committed, and the `/events` clients, the git
+//! status cache, the pull request runtime, the naming job, the activity stamp and the terminal
+//! layer each take their part. A branch checkout or rename cancels the naming job first.
 
 use anyhow::{Result, anyhow};
-use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 
 use std::sync::{Arc, OnceLock, Weak};
@@ -53,9 +51,8 @@ impl WorkspaceBusy {
 /// `RUST_DESTROY_CLAIM_MS` (workspace-cleanup.ts): a claim never released lapses then.
 const DESTROY_CLAIM_HOLD: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
-/// The original's delete and restore guard (`claimWorkspaceDestroy`, `holdsWorkspaceDestroy`,
-/// `releaseWorkspaceDestroy`), held in this host's memory with `ORGANON_NEXT_DESTROY_LOCK=1`
-/// (phase 13 step 7-12). One claim per workspace; the same claim id and kind claimed again
+/// host-service's delete and restore guard (`claimWorkspaceDestroy`, `holdsWorkspaceDestroy`,
+/// `releaseWorkspaceDestroy`), held in this host's memory (phase 13 step 7-12). One claim per workspace; the same claim id and kind claimed again
 /// starts its lapse over.
 #[derive(Debug)]
 pub(crate) struct WorkspaceLock {
@@ -123,9 +120,6 @@ impl WorkspaceLock {
     }
 }
 
-/// `/front-door/workspace-delete` on the original (front-door-bridge.ts).
-const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
 pub enum Message {
@@ -157,7 +151,7 @@ pub enum Message {
     },
     /// `cancelAndWaitWorkspaceTitleCommit`: the naming job is cancelled, and a branch rename it
     /// is committing has finished, when the bridge answers. Sent before a branch checkout or
-    /// rename (wave 3d), once, with `CANCEL_NAMING_TIMEOUT`.
+    /// rename (wave 3d).
     #[serde(rename = "cancelNaming")]
     CancelNaming {
         #[serde(rename = "workspaceId")]
@@ -238,12 +232,6 @@ pub enum Message {
     Chat { event: serde_json::Value },
 }
 
-/// The original answers a bridge call from memory; a stuck one must not hold the procedure.
-const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
-
-/// The most messages the bridge takes in one request (`bodySchema`, front-door-bridge.ts).
-const MAX_MESSAGES: usize = 100;
-
 /// How long a terminal call waits for the layer to start.
 const LAYER_WAIT: std::time::Duration = if cfg!(test) {
     std::time::Duration::from_millis(300)
@@ -251,79 +239,51 @@ const LAYER_WAIT: std::time::Duration = if cfg!(test) {
     std::time::Duration::from_secs(20)
 };
 
-/// A naming job's commit renames the branch in the worker pool with a 10 second limit
-/// (`GIT_TASK_TIMEOUT_MS`, workspace-naming-job.ts); the wait for it gets that and more.
-pub const CANCEL_NAMING_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
-
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Bridge {
-    url: String,
-    secret: String,
-    client: reqwest::Client,
-    /// Hears what the original's pull request runtime heard from its watcher and event bus.
+    /// Hears what the git watcher and the event bus heard, for the pull request runtime.
     pull_requests: Arc<OnceLock<Weak<Runtime>>>,
-    /// The terminal layer, when this host runs it (`ORGANON_NEXT_TERMINALS`).
+    /// The terminal layer, once it runs.
     terminals: Arc<OnceLock<Weak<crate::terminal_layer::TerminalLayer>>>,
-    /// The layer is starting: its calls wait for it instead of going to the original, which
-    /// has handed its terminals to this host (6-4d-4b-2b).
+    /// The layer is starting: its calls wait for it.
     terminals_expected: Arc<std::sync::atomic::AtomicBool>,
     /// The chats this host runs, when it runs any: a destroy closes the workspace's.
     native_chat: Arc<OnceLock<Weak<crate::native_chat::NativeChat>>>,
-    /// With `ORGANON_NEXT_EVENTS=1`, the `/events` clients' queue: what the original would
-    /// broadcast for a message goes there from here, and the original only runs its listeners.
-    events: Option<tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>>,
-    /// The database the snapshots for those clients are read from (6-4e-5c).
+    /// The `/events` clients' queue.
+    events: tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>,
+    /// The database the snapshots for those clients are read from (6-4e-5c), where a lifecycle
+    /// event stamps its workspace's activity (7-11a).
     db_path: Option<std::path::PathBuf>,
-    /// With `ORGANON_NEXT_DESTROY_LOCK=1`, the delete and restore guard is held here, not in the
-    /// original (7-12).
-    lock: Option<Arc<WorkspaceLock>>,
-    /// With `ORGANON_NEXT_ACTIVITY=1`, the database where a lifecycle event sent from here
-    /// stamps its workspace's activity, before the original hears of it (7-11a).
-    activity: Option<std::path::PathBuf>,
-    /// With `ORGANON_NEXT_CHAT_BINDINGS=1`, a chat this host runs is written into its own
-    /// terminal layer as it is sent, not copied back by the original (7-11b).
-    chat_bindings: bool,
-    /// With `ORGANON_NEXT_SESSION_ACCOUNT=1` too, `os.homedir()` and the usage reads' environment,
-    /// with which a shown chat's account is captured here (7-11c-3).
+    /// The delete and restore guard (7-12).
+    lock: Arc<WorkspaceLock>,
+    /// `os.homedir()` and the usage reads' environment, with which a shown chat's account is
+    /// captured here (7-11c-3).
     accounts: Option<(String, crate::procedures::UsageEnv)>,
-    /// The naming job, when this host runs it (`ORGANON_NEXT_NAMING`, 7-10a).
+    /// The naming job (7-10a).
     naming: Arc<OnceLock<Weak<crate::procedures::workspace_naming::Naming>>>,
-    /// With `ORGANON_NEXT_HOST_ONLY=1` no original runs: nothing is posted to it (7-8c-2).
-    host_only: bool,
-}
-
-/// The secret stays out of logs and panics.
-impl std::fmt::Debug for Bridge {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Bridge").field("url", &self.url).finish()
-    }
+    /// Tests: every batch published, as `{"messages": [...]}`.
+    #[cfg(test)]
+    recorded: Option<(testing::Seen, bool)>,
 }
 
 impl Bridge {
-    pub fn new(upstream: &str, secret: String, client: reqwest::Client) -> Self {
+    pub fn new(
+        events: tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>,
+        db_path: Option<std::path::PathBuf>,
+    ) -> Self {
         Self {
-            url: format!("{}/front-door/bridge", upstream.trim_end_matches('/')),
-            secret,
-            client,
             pull_requests: Arc::default(),
             terminals: Arc::default(),
             terminals_expected: Arc::default(),
             native_chat: Arc::default(),
-            events: None,
-            db_path: None,
-            lock: None,
-            activity: None,
-            chat_bindings: false,
+            events,
+            db_path,
+            lock: Arc::new(WorkspaceLock::new(DESTROY_CLAIM_HOLD)),
             accounts: None,
             naming: Arc::default(),
-            host_only: false,
+            #[cfg(test)]
+            recorded: None,
         }
-    }
-
-    /// No original runs (7-8c-2): the clients are told here, and nothing is posted to it.
-    pub fn host_only(mut self) -> Self {
-        self.host_only = true;
-        self
     }
 
     /// From now on the naming messages are run by `naming`.
@@ -331,26 +291,7 @@ impl Bridge {
         let _ = self.naming.set(Arc::downgrade(naming));
     }
 
-    /// From now on the delete and restore guard is held here (7-12).
-    pub fn with_workspace_lock(mut self) -> Self {
-        self.lock = Some(Arc::new(WorkspaceLock::new(DESTROY_CLAIM_HOLD)));
-        self
-    }
-
-    /// The guard, when this host holds it.
-    pub(crate) fn workspace_lock(&self) -> Option<&Arc<WorkspaceLock>> {
-        self.lock.as_ref()
-    }
-
-    /// From now on what the original's `showChat` writes for a chat this host runs goes into
-    /// this host's terminal layer here, and the original keeps only its own copy (7-11b).
-    pub fn with_chat_bindings(mut self) -> Self {
-        self.chat_bindings = true;
-        self
-    }
-
-    /// From now on a chat shown here gets the account of its login here, which the original then
-    /// takes from the message instead of capturing it (7-11c-3). Only with [`Self::with_chat_bindings`].
+    /// From now on a chat shown here gets the account of its login here (7-11c-3).
     pub(crate) fn with_session_accounts(
         mut self,
         home: String,
@@ -358,29 +299,6 @@ impl Bridge {
     ) -> Self {
         self.accounts = Some((home, env));
         self
-    }
-
-    /// From now on a lifecycle event sent from here stamps its workspace's `lastActivityAt`
-    /// first, as `touchLocalWorkspaceActivity` does, and the original's fan-out skips it (7-11a).
-    pub fn with_activity(mut self, db_path: Option<std::path::PathBuf>) -> Self {
-        self.activity = db_path;
-        self
-    }
-
-    /// From now on this host tells the `/events` clients itself of what it sends (6-4e-5b).
-    pub fn with_events(
-        mut self,
-        events: tokio::sync::broadcast::Sender<axum::extract::ws::Utf8Bytes>,
-        db_path: Option<std::path::PathBuf>,
-    ) -> Self {
-        self.events = Some(events);
-        self.db_path = db_path;
-        self
-    }
-
-    /// Whether this host tells the clients itself, so a port's label is wanted here.
-    pub(crate) fn tells_clients(&self) -> bool {
-        self.events.is_some()
     }
 
     pub(crate) fn hand_native_chat_to(&self, native: &Arc<crate::native_chat::NativeChat>) {
@@ -452,151 +370,9 @@ impl Bridge {
         }
     }
 
-    /// Sends the messages after the write has committed. A failed connection or a 5xx is tried
-    /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
-    /// not, as it would be refused again.
+    /// Runs what follows the messages, after the write has committed. A message nothing here
+    /// runs, or one the clients could not be told of, fails it.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
-        self.send(messages, TIMEOUT, 2).await
-    }
-
-    /// One try, with `timeout`: for a message the original may take long to answer, where a
-    /// second try would only wait on the same work again.
-    pub async fn publish_once(
-        &self,
-        messages: &[Message],
-        timeout: std::time::Duration,
-    ) -> Result<()> {
-        self.send(messages, timeout, 1).await
-    }
-
-    /// One of the original's own tRPC calls, sent once. Returns the call's data.
-    pub(crate) async fn call(
-        &self,
-        path: &str,
-        input: &serde_json::Value,
-        timeout: std::time::Duration,
-    ) -> Result<serde_json::Value> {
-        self.call_as(path, input, timeout, &[]).await
-    }
-
-    /// [`Self::call`] with the client's own headers, such as `x-organon-user-id`.
-    pub(crate) async fn call_as(
-        &self,
-        path: &str,
-        input: &serde_json::Value,
-        timeout: std::time::Duration,
-        headers: &[(&str, &str)],
-    ) -> Result<serde_json::Value> {
-        if self.host_only {
-            return Err(anyhow!(crate::front_door::NO_ORIGINAL));
-        }
-        let upstream = self.url.trim_end_matches("/front-door/bridge");
-        let mut request = self
-            .client
-            .post(format!("{upstream}{path}"))
-            .bearer_auth(&self.secret)
-            .header(CONTENT_TYPE, "application/json");
-        for (name, value) in headers {
-            request = request.header(*name, *value);
-        }
-        let response = request
-            .timeout(timeout)
-            .body(input.to_string())
-            .send()
-            .await?;
-        let status = response.status();
-        let mut answer: serde_json::Value = serde_json::from_slice(&response.bytes().await?)
-            .map_err(|_| anyhow!("{path} answered {status}"))?;
-        if !status.is_success() {
-            let error = &answer["error"];
-            let message = [&error["message"], &error["json"]["message"]];
-            let message = message.iter().find_map(|text| text.as_str());
-            return Err(anyhow!("{path}: {}", message.unwrap_or(status.as_str())));
-        }
-        Ok(answer["result"]["data"].take())
-    }
-
-    /// Claims the workspace for a destroy with the original's own delete and restore guard.
-    /// The caller makes `claim`, a new id per destroy, and may send the same claim again when an
-    /// answer was lost: the original claims it again and starts its lapse over. A claim lapses
-    /// after ten minutes (`RUST_DESTROY_CLAIM_MS`), so a destroy must finish within that.
-    ///
-    /// The guard lives in the original's memory. When host-service restarts, the claim is gone
-    /// and its startup reconciler may finish or undo the delete; `check_destroy` then answers
-    /// false. A false from `check_destroy` or `release_destroy` means the other side may have
-    /// acted on the workspace.
-    pub(crate) async fn claim_destroy(
-        &self,
-        workspace_id: &str,
-        claim: &str,
-    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
-        if let Some(lock) = &self.lock {
-            return Ok(lock.claim(workspace_id, claim, WorkspaceBusy::Delete));
-        }
-        let input = serde_json::json!({
-            "action": "claim", "workspaceId": workspace_id, "claim": claim,
-        });
-        self.claim_workspace(input).await
-    }
-
-    /// [`Bridge::claim_destroy`] for a restore (6-4e-6a): the original holds it as its own
-    /// restore, so its deletes and restores refuse while it holds. `check_destroy` and
-    /// `release_destroy` work on it the same way.
-    pub(crate) async fn claim_restore(
-        &self,
-        workspace_id: &str,
-        claim: &str,
-    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
-        if let Some(lock) = &self.lock {
-            return Ok(lock.claim(workspace_id, claim, WorkspaceBusy::Restore));
-        }
-        let input = serde_json::json!({
-            "action": "claim", "workspaceId": workspace_id, "claim": claim, "kind": "restore",
-        });
-        self.claim_workspace(input).await
-    }
-
-    async fn claim_workspace(
-        &self,
-        input: serde_json::Value,
-    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
-        let mut answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
-        if answer["claimed"] == true {
-            return Ok(Ok(()));
-        }
-        Ok(Err(serde_json::from_value(answer["busy"].take())?))
-    }
-
-    /// Whether `claim` still holds the workspace: checked before each step that cannot be undone.
-    pub(crate) async fn check_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
-        if let Some(lock) = &self.lock {
-            return Ok(lock.holds(workspace_id, claim));
-        }
-        let input = serde_json::json!({
-            "action": "check", "workspaceId": workspace_id, "claim": claim,
-        });
-        let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
-        Ok(answer["held"] == true)
-    }
-
-    /// Releases a claim from `claim_destroy`. False when it had lapsed or the original restarted.
-    pub(crate) async fn release_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
-        if let Some(lock) = &self.lock {
-            return Ok(lock.release(workspace_id, claim));
-        }
-        let input = serde_json::json!({
-            "action": "release", "workspaceId": workspace_id, "claim": claim,
-        });
-        let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
-        Ok(answer["released"] == true)
-    }
-
-    async fn send(
-        &self,
-        messages: &[Message],
-        timeout: std::time::Duration,
-        tries: usize,
-    ) -> Result<()> {
         let named;
         let messages = match self.naming.get().and_then(Weak::upgrade) {
             Some(naming) => {
@@ -609,7 +385,7 @@ impl Bridge {
             return Ok(());
         }
         let touched;
-        let messages = match &self.activity {
+        let messages = match &self.db_path {
             Some(db) => {
                 touched = touch_activity(db.clone(), messages).await;
                 touched.as_slice()
@@ -617,7 +393,7 @@ impl Bridge {
             None => messages,
         };
         let shown;
-        let messages = match self.terminals().filter(|_| self.chat_bindings) {
+        let messages = match self.terminals() {
             Some(layer) => {
                 shown =
                     show_chats(&layer.store, &layer.ports, self.accounts.clone(), messages).await;
@@ -625,20 +401,23 @@ impl Bridge {
             }
             None => messages,
         };
-        // Chunked after the stamps, whose `updated` changes would push a full batch past the
-        // bridge's limit, which refuses it whole.
-        for batch in messages.chunks(MAX_MESSAGES) {
-            self.post(batch, timeout, tries).await?;
+        #[cfg(test)]
+        if let Some((recorded, accepts)) = &self.recorded {
+            let batch = serde_json::json!({ "messages": messages });
+            recorded
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push((None, batch));
+            return if *accepts {
+                Ok(())
+            } else {
+                Err(anyhow!("refused by the test"))
+            };
         }
-        Ok(())
+        self.tell(messages).await
     }
 
-    async fn post(
-        &self,
-        messages: &[Message],
-        timeout: std::time::Duration,
-        tries: usize,
-    ) -> Result<()> {
+    async fn tell(&self, messages: &[Message]) -> Result<()> {
         self.tell_pull_requests(messages);
         // Before anyone is told: who asks next must not get the old status from this host. The git
         // watcher records what it sees itself.
@@ -647,78 +426,69 @@ impl Bridge {
                 git_status::record(workspace_id, None);
             }
         }
-        let mut body = serde_json::json!({ "messages": messages });
-        // In the order sent, before the original hears: it may be slow, and is told not to.
-        // A batch this host cannot tell in full is left to the original, whole.
-        if let Some(events) = &self.events
-            && let Some(told) = client_events(messages, self.db_path.clone()).await
+        let here = RunHere {
+            naming: self.naming.get().and_then(Weak::upgrade).is_some(),
+            activity: self.db_path.is_some(),
+            chats: self.terminals().is_some(),
+        };
+        if let Some(kind) = messages
+            .iter()
+            .find_map(|message| not_run_here(message, here))
         {
-            for event in told {
-                // No client connected is not a failure: the original drops the event too.
-                let _ = events.send(event.to_string().into());
-            }
-            body["published"] = serde_json::Value::Bool(true);
+            return Err(anyhow!("nothing here runs the {kind} message"));
         }
-        if self.host_only {
-            let here = RunHere {
-                naming: self.naming.get().and_then(Weak::upgrade).is_some(),
-                activity: self.activity.is_some(),
-                chats: self.chat_bindings && self.terminals().is_some(),
-            };
-            if let Some(kind) = messages
+        // In the order sent.
+        let Some(told) = client_events(messages, self.db_path.clone()).await else {
+            return Err(anyhow!("the clients were not told"));
+        };
+        for event in told.iter().chain(
+            &messages
                 .iter()
-                .find_map(|message| original_only(message, here))
-            {
-                return Err(anyhow!("no original to run the {kind} message"));
-            }
-            if body["published"] == serde_json::Value::Bool(true)
-                && let Some(events) = &self.events
-            {
-                for event in messages.iter().flat_map(shown_chat_events) {
-                    let _ = events.send(event.to_string().into());
-                }
-            }
-            return match body["published"] {
-                serde_json::Value::Bool(true) => Ok(()),
-                _ => Err(anyhow!(
-                    "no original to tell, and the clients were not told here"
-                )),
-            };
+                .flat_map(shown_chat_events)
+                .collect::<Vec<_>>(),
+        ) {
+            // No client connected is not a failure: host-service dropped the event too.
+            let _ = self.events.send(event.to_string().into());
         }
-        let body = serde_json::to_vec(&body)?;
-        let mut last = anyhow!("the bridge was not reached");
-        for _ in 0..tries {
-            let sent = self
-                .client
-                .post(&self.url)
-                .bearer_auth(&self.secret)
-                .header(CONTENT_TYPE, "application/json")
-                .timeout(timeout)
-                .body(body.clone())
-                .send()
-                .await;
-            match sent {
-                Ok(response) if response.status().is_success() => {
-                    return Ok(());
-                }
-                Ok(response) if response.status().is_client_error() => {
-                    return Err(anyhow!(
-                        "the bridge refused the messages: {}",
-                        response.status()
-                    ));
-                }
-                Ok(response) => last = anyhow!("the bridge answered {}", response.status()),
-                Err(e) => last = e.into(),
-            }
-        }
-        Err(last)
+        Ok(())
+    }
+
+    /// Claims the workspace for a destroy. The caller makes `claim`, a new id per destroy, and
+    /// may claim it again: that starts its lapse over. A claim lapses after ten minutes
+    /// (`RUST_DESTROY_CLAIM_MS`), so a destroy must finish within that. A false from
+    /// `check_destroy` or `release_destroy` means the claim lapsed.
+    pub(crate) async fn claim_destroy(
+        &self,
+        workspace_id: &str,
+        claim: &str,
+    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        Ok(self.lock.claim(workspace_id, claim, WorkspaceBusy::Delete))
+    }
+
+    /// [`Bridge::claim_destroy`] for a restore (6-4e-6a): deletes and restores refuse while it
+    /// holds. `check_destroy` and `release_destroy` work on it the same way.
+    pub(crate) async fn claim_restore(
+        &self,
+        workspace_id: &str,
+        claim: &str,
+    ) -> Result<std::result::Result<(), WorkspaceBusy>> {
+        Ok(self.lock.claim(workspace_id, claim, WorkspaceBusy::Restore))
+    }
+
+    /// Whether `claim` still holds the workspace: checked before each step that cannot be undone.
+    pub(crate) async fn check_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        Ok(self.lock.holds(workspace_id, claim))
+    }
+
+    /// Releases a claim from `claim_destroy`. False when it had lapsed.
+    pub(crate) async fn release_destroy(&self, workspace_id: &str, claim: &str) -> Result<bool> {
+        Ok(self.lock.release(workspace_id, claim))
     }
 }
 
 /// [`show_chat`] for each chat in `messages`. With `accounts`, a chat that takes its terminal
 /// with a login gets its account here, and the message carries it as `terminal.account` (null for
-/// no login) so the original's `showChat` does not capture it again. A login the port does not
-/// model is left to the original, which captures it as before.
+/// no login). A login the port does not model gets none.
 async fn show_chats(
     store: &crate::terminal_agents::Store,
     ports: &crate::ports::Ports,
@@ -1005,21 +775,20 @@ fn client_event(
     }
 }
 
-/// What this host runs itself of what the original runs for a bridge message.
+/// What runs here of what a message sets off.
 #[derive(Clone, Copy)]
 struct RunHere {
-    /// The naming job (`ORGANON_NEXT_NAMING`).
+    /// The naming job.
     naming: bool,
-    /// The workspace activity stamp (`ORGANON_NEXT_ACTIVITY`).
+    /// The workspace activity stamp.
     activity: bool,
-    /// The chat a terminal shows, in its own layer (`ORGANON_NEXT_CHAT_BINDINGS`).
+    /// The chat a terminal shows, in the terminal layer.
     chats: bool,
 }
 
-/// The kind of a message that only the original acts on, which is lost with no original
-/// (7-8c-2, 7-8c-0). Not one: `agentBindings`, the copy of this host's bindings for the original's
-/// own readers, which with no original has no one to serve.
-fn original_only(message: &Message, here: RunHere) -> Option<&'static str> {
+/// The kind of a message nothing here runs, which would be lost (7-8c-2, 7-8c-0). Not one:
+/// `agentBindings`, the copy of this host's bindings that host-service's own readers took.
+fn not_run_here(message: &Message, here: RunHere) -> Option<&'static str> {
     Some(match message {
         // `fanOutAgentLifecycle`: the client event is told here, the activity stamped and the
         // naming job continued from it.
@@ -1033,10 +802,9 @@ fn original_only(message: &Message, here: RunHere) -> Option<&'static str> {
     })
 }
 
-/// What the original's `showChat` tells the clients for a chat a terminal shows: the chat's
+/// What host-service's `showChat` told the clients for a chat a terminal shows: the chat's
 /// lifecycle as `agent:lifecycle` (`fanOutAgentLifecycle`) or else `agent:bindings-changed`, and
-/// `agent:bindings-changed` again for an account this host captured. Told here only with no
-/// original, which tells them itself otherwise.
+/// `agent:bindings-changed` again for an account this host captured.
 fn shown_chat_events(message: &Message) -> Vec<serde_json::Value> {
     use serde_json::json;
     let Message::Chat { event } = message else {
@@ -1181,102 +949,62 @@ fn plain_event(message: &Message) -> Option<serde_json::Value> {
     })
 }
 
-/// A stand-in for the original's bridge route, which records what it was sent.
 #[cfg(test)]
 pub(crate) mod testing {
-    use axum::{Router, extract::State, http::HeaderMap, http::StatusCode, routing::post};
     use std::sync::{Arc, Mutex};
 
     pub(crate) type Seen = Arc<Mutex<Vec<(Option<String>, serde_json::Value)>>>;
 
-    pub(crate) async fn server(status: StatusCode) -> (String, Seen) {
+    /// A bridge that records every batch it publishes as `{"messages": [...]}` and runs none of
+    /// it: each publish then succeeds when `accepts`, else fails.
+    pub(crate) fn recording_that(accepts: bool) -> (super::Bridge, Seen) {
         let seen: Seen = Arc::default();
-        let app = Router::new()
-            .route(
-                "/front-door/bridge",
-                post(
-                    |State((seen, status)): State<(Seen, StatusCode)>,
-                     headers: HeaderMap,
-                     body: String| async move {
-                        let auth = headers
-                            .get("authorization")
-                            .and_then(|v| v.to_str().ok())
-                            .map(str::to_owned);
-                        let value = serde_json::from_str(&body).unwrap_or_default();
-                        if let Ok(mut seen) = seen.lock() {
-                            seen.push((auth, value));
-                        }
-                        (status, r#"{"applied":1,"missing":[]}"#)
-                    },
-                ),
-            )
-            .with_state((seen.clone(), status));
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .expect("bind");
-        let base = format!("http://{}", listener.local_addr().expect("addr"));
-        tokio::spawn(async move { axum::serve(listener, app).await });
-        (base, seen)
+        let mut bridge = super::Bridge::new(tokio::sync::broadcast::channel(256).0, None);
+        bridge.recorded = Some((seen.clone(), accepts));
+        (bridge, seen)
+    }
+
+    pub(crate) fn recording() -> (super::Bridge, Seen) {
+        recording_that(true)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::testing::server;
     use super::*;
-    use axum::http::StatusCode;
 
-    /// With no original, the clients hear the message here and nothing is posted (7-8c-2).
+    /// The clients hear a message here (7-8c-2); one they cannot be told of fails it.
     #[tokio::test]
-    async fn host_only_tells_the_clients_and_posts_nothing() {
-        let (base, seen) = server(StatusCode::OK).await;
+    async fn tells_the_clients() {
         let events = tokio::sync::broadcast::channel(8).0;
         let mut told = events.subscribe();
         let message = Message::AgentBindingsChanged {
             workspace_id: "w".into(),
             occurred_at: 1,
         };
-        let only = Bridge::new(&base, "s".into(), reqwest::Client::new())
-            .with_events(events.clone(), None)
-            .host_only();
-        only.publish(std::slice::from_ref(&message))
+        let bridge = Bridge::new(events.clone(), None);
+        bridge
+            .publish(std::slice::from_ref(&message))
             .await
             .expect("told");
         assert!(
             told.try_recv()
                 .is_ok_and(|event| event.contains("agent:bindings-changed"))
         );
-        assert!(seen.lock().unwrap().is_empty(), "nothing posted");
-        // Without events to tell them, it fails at once instead of waiting on no original.
-        let silent = Bridge::new(&base, "s".into(), reqwest::Client::new()).host_only();
-        assert!(
-            silent
-                .publish(std::slice::from_ref(&message))
-                .await
-                .is_err()
-        );
-        assert!(seen.lock().unwrap().is_empty());
-        // Nor is one of its calls posted (7-8c-5): it fails at once.
-        let input = serde_json::json!({});
-        let call = silent.call("/trpc/x", &input, std::time::Duration::from_secs(5));
-        let error = call.await.expect_err("no original");
-        assert_eq!(error.to_string(), crate::front_door::NO_ORIGINAL);
-        assert!(seen.lock().unwrap().is_empty());
-        // Without the flag the original still hears it.
-        let both = Bridge::new(&base, "s".into(), reqwest::Client::new()).with_events(events, None);
-        both.publish(&[message]).await.expect("posted");
-        assert_eq!(seen.lock().unwrap().len(), 1);
+        // A row read from no database cannot be told.
+        let project = Message::Project {
+            project_id: "p".into(),
+            change: Change::Updated,
+        };
+        assert!(bridge.publish(&[project]).await.is_err());
     }
 
-    /// With no original, what only it acts on fails by its kind instead of vanishing, and a
-    /// settled create is told here (7-8c-2).
+    /// What nothing here runs fails by its kind instead of vanishing, and a settled create is
+    /// told here (7-8c-2).
     #[tokio::test]
-    async fn host_only_fails_what_only_the_original_runs() {
-        let (base, seen) = server(StatusCode::OK).await;
+    async fn fails_what_nothing_here_runs() {
         let events = tokio::sync::broadcast::channel(8).0;
-        let only = Bridge::new(&base, "s".into(), reqwest::Client::new())
-            .with_events(events.clone(), None)
-            .host_only();
+        let only = Bridge::new(events.clone(), None);
         let id = || "w".to_string();
         let cases = [
             (
@@ -1311,7 +1039,7 @@ mod tests {
                 .expect_err(kind);
             assert_eq!(
                 error.to_string(),
-                format!("no original to run the {kind} message")
+                format!("nothing here runs the {kind} message")
             );
         }
         // What this host runs itself is not lost: all of it with naming, activity and chats here.
@@ -1321,7 +1049,7 @@ mod tests {
             chats: true,
         };
         for (message, kind) in &cases {
-            assert_eq!(original_only(message, all), None, "{kind}");
+            assert_eq!(not_run_here(message, all), None, "{kind}");
         }
         // An agent's lifecycle needs both the naming job and the activity stamp here.
         let lifecycle = &cases[0].0;
@@ -1335,16 +1063,16 @@ mod tests {
                 ..all
             },
         ] {
-            assert_eq!(original_only(lifecycle, here), Some("agentLifecycle"));
+            assert_eq!(not_run_here(lifecycle, here), Some("agentLifecycle"));
         }
-        // A chat with a terminal needs the chat bindings here; the naming messages only naming.
+        // A chat with a terminal needs the terminal layer here; the naming messages only naming.
         let none = RunHere {
             naming: false,
             activity: false,
             chats: false,
         };
         assert_eq!(
-            original_only(
+            not_run_here(
                 &cases[1].0,
                 RunHere {
                     chats: true,
@@ -1355,7 +1083,7 @@ mod tests {
         );
         for (message, kind) in &cases[2..] {
             assert_eq!(
-                original_only(
+                not_run_here(
                     message,
                     RunHere {
                         naming: true,
@@ -1366,7 +1094,7 @@ mod tests {
                 "{kind}"
             );
         }
-        // The copy of the bindings is for the original's own readers, and none runs.
+        // The copy of the bindings was for host-service's own readers.
         let bindings = Message::AgentBindings {
             workspace_id: id(),
             bindings: vec![],
@@ -1385,10 +1113,9 @@ mod tests {
                 "type": "workspace:create-settled", "workspaceId": "w", "ok": true, "occurredAt": 7,
             })
         );
-        assert!(seen.lock().unwrap().is_empty(), "nothing posted");
     }
 
-    /// `showChat`'s client events, told here with no original (7-8c-0).
+    /// `showChat`'s client events (7-8c-0).
     #[test]
     fn a_shown_chat_tells_its_lifecycle_or_its_binding() {
         use serde_json::json;
@@ -1444,138 +1171,6 @@ mod tests {
             })
             .is_empty()
         );
-    }
-
-    #[tokio::test]
-    async fn sends_the_messages_with_the_host_secret() {
-        let (base, seen) = server(StatusCode::OK).await;
-        let bridge = Bridge::new(&format!("{base}/"), "s3cret".into(), reqwest::Client::new());
-        bridge
-            .publish(&[
-                Message::Project {
-                    project_id: "p1".into(),
-                    change: Change::Updated,
-                },
-                Message::Workspace {
-                    workspace_id: "w1".into(),
-                    change: WorkspaceChange::Created,
-                },
-                Message::GitStatus {
-                    workspace_id: "w1".into(),
-                },
-                Message::CancelNaming {
-                    workspace_id: "w1".into(),
-                },
-                Message::BranchChosen {
-                    workspace_id: "w1".into(),
-                },
-            ])
-            .await
-            .expect("published");
-        let seen = seen.lock().expect("seen").clone();
-        assert_eq!(seen.len(), 1);
-        assert_eq!(seen[0].0.as_deref(), Some("Bearer s3cret"));
-        assert_eq!(
-            seen[0].1,
-            serde_json::json!({ "messages": [
-                { "kind": "project", "projectId": "p1", "change": "updated" },
-                { "kind": "workspace", "workspaceId": "w1", "change": "created" },
-                { "kind": "gitStatus", "workspaceId": "w1" },
-                { "kind": "cancelNaming", "workspaceId": "w1" },
-                { "kind": "branchChosen", "workspaceId": "w1" },
-            ]})
-        );
-    }
-
-    #[tokio::test]
-    async fn many_messages_go_in_requests_the_bridge_takes() {
-        let (base, seen) = server(StatusCode::OK).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
-        let messages: Vec<Message> = (0..250)
-            .map(|i| Message::GitStatus {
-                workspace_id: format!("w{i}"),
-            })
-            .collect();
-        bridge.publish(&messages).await.expect("published");
-        let sizes: Vec<usize> = seen
-            .lock()
-            .expect("seen")
-            .iter()
-            .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
-            .collect();
-        assert_eq!(sizes, [100, 100, 50]);
-    }
-
-    /// The `updated` changes the stamps add are counted in the bridge's limit (7-11a).
-    #[tokio::test]
-    async fn stamps_do_not_push_a_full_batch_past_the_limit() {
-        let dir = tempfile::tempdir().expect("dir");
-        let path = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
-        crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
-        rusqlite::Connection::open(&path)
-            .expect("open")
-            .execute_batch(
-                "insert into projects (id, repo_path, created_at) values ('p', '/r', 1);
-                 insert into workspaces (id, project_id, worktree_path, branch, created_at)
-                 values ('live', 'p', '/a', 'a', 1);",
-            )
-            .expect("seed");
-        let (base, seen) = server(StatusCode::OK).await;
-        let bridge =
-            Bridge::new(&base, "s".into(), reqwest::Client::new()).with_activity(Some(path));
-        let mut messages: Vec<Message> = (0..99)
-            .map(|i| Message::GitStatus {
-                workspace_id: format!("w{i}"),
-            })
-            .collect();
-        messages.push(Message::AgentLifecycle {
-            event: serde_json::json!({ "workspaceId": "live", "eventType": "Stop", "occurredAt": 60_000 }),
-        });
-        bridge.publish(&messages).await.expect("published");
-        let sizes: Vec<usize> = seen
-            .lock()
-            .expect("seen")
-            .iter()
-            .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
-            .collect();
-        assert_eq!(sizes, [100, 1]);
-    }
-
-    #[tokio::test]
-    async fn a_single_try_is_not_repeated() {
-        let (base, seen) = server(StatusCode::INTERNAL_SERVER_ERROR).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
-        let message = Message::CancelNaming {
-            workspace_id: "w".into(),
-        };
-        let failed = bridge.publish_once(&[message], TIMEOUT).await;
-        assert!(failed.is_err());
-        assert_eq!(seen.lock().expect("seen").len(), 1);
-    }
-
-    #[tokio::test]
-    async fn tries_twice_then_reports_the_failure() {
-        let (base, seen) = server(StatusCode::INTERNAL_SERVER_ERROR).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
-        let message = Message::GitStatus {
-            workspace_id: "w".into(),
-        };
-        let failed = bridge.publish(&[message]).await;
-        assert!(failed.is_err());
-        assert_eq!(seen.lock().expect("seen").len(), 2);
-    }
-
-    #[tokio::test]
-    async fn does_not_retry_a_refusal() {
-        let (base, seen) = server(StatusCode::BAD_REQUEST).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
-        let message = Message::GitStatus {
-            workspace_id: "w".into(),
-        };
-        assert!(bridge.publish(&[message]).await.is_err());
-        assert_eq!(seen.lock().expect("seen").len(), 1);
     }
 
     /// `touchLocalWorkspaceActivity`'s rules for the lifecycle events this host sends (7-11a):
@@ -1688,9 +1283,8 @@ mod tests {
         assert!(store.get_chat("t1").is_none());
     }
 
-    /// A chat that takes its terminal with a login gets its account here, and the message tells
-    /// the original so (7-11c-3); the same chat again, or a login the port leaves to the original,
-    /// adds nothing.
+    /// A chat that takes its terminal with a login gets its account here, and the message carries
+    /// it (7-11c-3); the same chat again, or a login the port does not model, adds nothing.
     #[tokio::test]
     async fn a_shown_chat_gets_its_account_here() {
         let dir = tempfile::tempdir().expect("dir");
@@ -1736,124 +1330,16 @@ mod tests {
         assert!(store.get_chat("t1").and_then(|b| b.account).is_some());
         let unmodeled =
             show_chats(&store, &ports, accounts, &[message("rust:c2", "relative")]).await;
-        assert_eq!(account(unmodeled), None, "the original captures it");
+        assert_eq!(account(unmodeled), None, "not modelled");
         let off = show_chats(&store, &ports, None, &[message("rust:c3", "")]).await;
         assert_eq!(account(off), None);
     }
 
     #[tokio::test]
     async fn sends_nothing_for_no_messages() {
-        let (base, seen) = server(StatusCode::OK).await;
-        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let (bridge, seen) = testing::recording();
         bridge.publish(&[]).await.expect("nothing to send");
         assert!(seen.lock().expect("seen").is_empty());
-    }
-
-    #[test]
-    fn a_deleted_workspace_is_sent_as_deleted() {
-        let message = Message::Workspace {
-            workspace_id: "w1".into(),
-            change: WorkspaceChange::Deleted,
-        };
-        assert_eq!(
-            serde_json::to_value(message).expect("json"),
-            serde_json::json!({ "kind": "workspace", "workspaceId": "w1", "change": "deleted" })
-        );
-    }
-
-    async fn workspace_delete(data: serde_json::Value) -> (Bridge, super::testing::Seen) {
-        answering(WORKSPACE_DELETE, data).await
-    }
-
-    /// A stand-in for one of the original's routes, which answers `data` to every call.
-    async fn answering(path: &str, data: serde_json::Value) -> (Bridge, super::testing::Seen) {
-        use axum::{Router, routing::post};
-        let seen: super::testing::Seen = Arc::default();
-        let app = Router::new()
-            .route(
-                path,
-                post(
-                    |axum::extract::State((seen, data)): axum::extract::State<(
-                        super::testing::Seen,
-                        serde_json::Value,
-                    )>,
-                     body: String| async move {
-                        let value = serde_json::from_str(&body).unwrap_or_default();
-                        if let Ok(mut seen) = seen.lock() {
-                            seen.push((None, value));
-                        }
-                        axum::Json(serde_json::json!({ "result": { "data": data } }))
-                    },
-                ),
-            )
-            .with_state((seen.clone(), data));
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .expect("bind");
-        let base = format!("http://{}", listener.local_addr().expect("addr"));
-        tokio::spawn(async move { axum::serve(listener, app).await });
-        (Bridge::new(&base, "s".into(), reqwest::Client::new()), seen)
-    }
-
-    #[tokio::test]
-    async fn claims_checks_and_releases_a_workspace_for_a_destroy() {
-        let (bridge, seen) = workspace_delete(serde_json::json!({ "claimed": true })).await;
-        assert_eq!(
-            bridge.claim_destroy("w1", "c1").await.expect("answered"),
-            Ok(())
-        );
-        let (bridge, _) = workspace_delete(serde_json::json!({ "held": true })).await;
-        assert!(bridge.check_destroy("w1", "c1").await.expect("answered"));
-        let (bridge, released) = workspace_delete(serde_json::json!({ "released": true })).await;
-        assert!(bridge.release_destroy("w1", "c1").await.expect("answered"));
-        assert_eq!(
-            seen.lock().expect("seen")[0].1,
-            serde_json::json!({ "action": "claim", "workspaceId": "w1", "claim": "c1" })
-        );
-        assert_eq!(
-            released.lock().expect("seen")[0].1,
-            serde_json::json!({ "action": "release", "workspaceId": "w1", "claim": "c1" })
-        );
-    }
-
-    #[tokio::test]
-    async fn claims_a_restore_with_its_kind() {
-        let (bridge, seen) = workspace_delete(serde_json::json!({ "claimed": true })).await;
-        assert_eq!(
-            bridge.claim_restore("w1", "r1").await.expect("answered"),
-            Ok(())
-        );
-        assert_eq!(
-            seen.lock().expect("seen")[0].1,
-            serde_json::json!({
-                "action": "claim", "workspaceId": "w1", "claim": "r1", "kind": "restore",
-            })
-        );
-        let busy = serde_json::json!({ "claimed": false, "busy": "delete" });
-        let (bridge, _) = workspace_delete(busy).await;
-        assert_eq!(
-            bridge.claim_restore("w1", "r1").await.expect("answered"),
-            Err(WorkspaceBusy::Delete)
-        );
-    }
-
-    #[tokio::test]
-    async fn says_what_holds_a_workspace_it_could_not_claim() {
-        for (busy, held) in [
-            ("delete", WorkspaceBusy::Delete),
-            ("restore", WorkspaceBusy::Restore),
-        ] {
-            let answer = serde_json::json!({ "claimed": false, "busy": busy });
-            let (bridge, _) = workspace_delete(answer).await;
-            assert_eq!(
-                bridge.claim_destroy("w1", "c1").await.expect("answered"),
-                Err(held)
-            );
-        }
-        assert_eq!(
-            WorkspaceBusy::Restore.message(),
-            "This workspace is being restored"
-        );
     }
 
     #[test]
@@ -1880,10 +1366,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_guard_is_held_here_without_asking_the_original() {
-        // An original that is not there: every call would fail.
-        let bridge = Bridge::new("http://127.0.0.1:9", "s".into(), reqwest::Client::new())
-            .with_workspace_lock();
+    async fn the_guard_is_held_here() {
+        let bridge = Bridge::new(tokio::sync::broadcast::channel(1).0, None);
         assert_eq!(
             bridge.claim_destroy("w1", "c1").await.expect("here"),
             Ok(())
@@ -1895,36 +1379,9 @@ mod tests {
         assert!(bridge.check_destroy("w1", "c1").await.expect("here"));
         assert!(bridge.release_destroy("w1", "c1").await.expect("here"));
         assert!(!bridge.check_destroy("w1", "c1").await.expect("here"));
-    }
-
-    #[test]
-    fn sends_what_a_create_asks_of_the_original() {
-        let naming = Message::StartNaming {
-            workspace_id: "w1".into(),
-            prompt: "fix the login".into(),
-            branch: Some("calm-otter".into()),
-            agent: None,
-        };
         assert_eq!(
-            serde_json::to_value(naming).expect("json"),
-            serde_json::json!({
-                "kind": "startNaming", "workspaceId": "w1", "prompt": "fix the login",
-                "branch": "calm-otter", "agent": null,
-            })
+            WorkspaceBusy::Restore.message(),
+            "This workspace is being restored"
         );
-        let event = serde_json::json!({ "workspaceId": "w1", "ok": true });
-        let settled = Message::CreateSettled {
-            event: event.clone(),
-        };
-        assert_eq!(
-            serde_json::to_value(settled).expect("json"),
-            serde_json::json!({ "kind": "createSettled", "event": event })
-        );
-    }
-
-    #[test]
-    fn keeps_the_secret_out_of_debug_output() {
-        let bridge = Bridge::new("http://h", "s3cret".into(), reqwest::Client::new());
-        assert!(!format!("{bridge:?}").contains("s3cret"));
     }
 }

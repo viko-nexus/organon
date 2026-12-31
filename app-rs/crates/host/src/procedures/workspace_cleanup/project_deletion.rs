@@ -1,6 +1,6 @@
 //! `project.remove` and `project.purge`, and the purge sweep (projects/project-deletion.ts,
 //! 6-4e-3c): a soft delete that archives the project's live workspaces and stops them, and the
-//! permanent delete of a soft-deleted project. Behind `ORGANON_NEXT_WORKSPACE_CLEANUP=1`.
+//! permanent delete of a soft-deleted project.
 
 use std::time::Duration;
 
@@ -38,18 +38,18 @@ struct Live {
 /// workspaces changed after their configs were checked; nothing is written then.
 pub(crate) async fn remove(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(project_id) = super::super::project::uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Some(layer), Some(app_home)) = (bridge.terminals_ready().await, ctx.app_home()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = project_id.clone();
     let read = read_db(&ctx, move |conn| live(conn, &id, &app_home)).await;
     let live = match read {
-        None => return Answer::Original,
+        None => return Answer::Refused,
         Some(None) => return removed(None),
         Some(Some(live)) => live,
     };
@@ -77,7 +77,7 @@ pub(crate) async fn remove(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     })
     .await;
     if !readable.is_ok_and(|ok| ok) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let now = super::super::agent_configs::now_ms();
     let id = project_id.clone();
@@ -118,7 +118,7 @@ pub(crate) async fn remove(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     .await;
     match wrote {
         // A workspace came or went since the read: nothing was written.
-        None | Some(None) => return Answer::Original,
+        None | Some(None) => return Answer::Refused,
         // Deleted, or gone, since the read.
         Some(Some(false)) => return removed(Some(&live.repo_path)),
         Some(Some(true)) => {}
@@ -216,10 +216,10 @@ async fn stop_workspace(layer: &TerminalLayer, workspace_id: String, teardown: O
 /// Anything else is refused with the original's PRECONDITION_FAILED. `{ success: true }`.
 pub(crate) async fn purge(ctx: Ctx, call: Call) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(project_id) = super::super::project::uuid_input(&call, "projectId") else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let id = project_id.clone();
     let project = read_db(&ctx, move |conn| {
@@ -232,7 +232,7 @@ pub(crate) async fn purge(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let (repo_path, deleted_at) = match project {
-        None => return Answer::Original,
+        None => return Answer::Refused,
         Some(Some((repo_path, Some(deleted_at)))) => (repo_path, deleted_at),
         Some(_) => {
             let (shape, meta) = procedure_error(
@@ -245,7 +245,7 @@ pub(crate) async fn purge(ctx: Ctx, call: Call) -> Answer {
     };
     match purge_project(&ctx, &bridge, &project_id, &repo_path, deleted_at).await {
         Ok(()) => Answer::Value(Output::json(json!({ "success": true }))),
-        Err(Failed::Unread) => Answer::Original,
+        Err(Failed::Unread) => Answer::Refused,
         // Git may have removed worktrees already: the original must not run it again.
         Err(Failed::Unwritten) => {
             let (shape, meta) = procedure_error(
@@ -381,7 +381,7 @@ pub(crate) async fn sweep(ctx: Ctx) {
     let Some(bridge) = ctx.bridge.clone() else {
         return;
     };
-    if !ctx.next_workspace_cleanup || ctx.db_path.is_none() {
+    if ctx.db_path.is_none() {
         return;
     }
     ctx.database_ready().await;

@@ -291,8 +291,10 @@ async fn a_case_the_port_does_not_model_calls_no_provider() {
     assert!(cache.state.lock().unwrap().cached.is_none(), "not kept");
 }
 
+/// A read this host cannot make keeps no later read from being made here (R4: no original
+/// holds the readings).
 #[tokio::test]
-async fn a_read_handed_back_keeps_the_reads_with_the_original_until_its_readings_lapse() {
+async fn a_read_that_failed_holds_up_no_later_read() {
     let mut scene = Scene::new(&[("CLAUDE_CONFIG_DIR", "relative/claude")]).await;
     let cache = Cache::new().unwrap();
     assert_eq!(
@@ -300,41 +302,8 @@ async fn a_read_handed_back_keeps_the_reads_with_the_original_until_its_readings
         Some(Unsupported)
     );
     scene.sources.claude_config_dir = String::new();
-    let handed_back_at = || cache.state.lock().unwrap().handed_back_at.unwrap();
-    let first = handed_back_at();
-    assert_eq!(
-        cache.quota(&scene.sources, false).await.err(),
-        Some(Unsupported)
-    );
-    assert_eq!(
-        handed_back_at(),
-        first,
-        "the original answers from its cache"
-    );
-    std::thread::sleep(Duration::from_millis(2));
-    assert_eq!(
-        cache.quota(&scene.sources, true).await.err(),
-        Some(Unsupported)
-    );
-    assert!(
-        handed_back_at() > first,
-        "the original loads again on a refresh"
-    );
-    assert!(scene.fake.hits.lock().unwrap().is_empty());
-
-    cache.state.lock().unwrap().handed_back_at = Some(now_ms() - QUOTA_CACHE_TTL_MS);
     cache.quota(&scene.sources, false).await.unwrap();
-    assert!(cache.state.lock().unwrap().handed_back_at.is_none());
-    assert!(
-        !scene.fake.hits.lock().unwrap().is_empty(),
-        "read here again"
-    );
-
-    cache.hand_back();
-    assert_eq!(
-        cache.quota(&scene.sources, false).await.err(),
-        Some(Unsupported)
-    );
+    assert!(!scene.fake.hits.lock().unwrap().is_empty(), "read here");
 }
 
 #[tokio::test]
@@ -713,7 +682,6 @@ async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
         ("HOME", scene.home.clone()),
         ("ORGANON_HOME_DIR", app.to_str().unwrap().to_owned()),
         ("HOST_DB_PATH", db.to_str().unwrap().to_owned()),
-        ("ORGANON_NEXT_USAGE", "1".to_owned()),
     ]
     .into();
     let mut ctx = Ctx::from_env(|key| vars.get(key).cloned());
@@ -778,11 +746,8 @@ async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
     // Input zod refuses goes to the original, as does the switch left off.
     for input in [json!({ "forceRefresh": "yes" }), Value::Null, json!([])] {
         assert!(
-            matches!(ask(Some(input.clone())).await, Answer::Original),
+            matches!(ask(Some(input.clone())).await, Answer::Refused),
             "{input}"
         );
     }
-    let mut off = ctx.clone();
-    off.next_usage = false;
-    assert!(lookup("usage.quota", &off).is_none());
 }

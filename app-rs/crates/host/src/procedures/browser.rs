@@ -1,7 +1,6 @@
 //! `browser.*` (phase 13, 7-6a): the CLI's browser commands, sent to the desktop's browser
-//! bridge as host-service's `BrowserBridgeClient` sends them. Answered only with
-//! `ORGANON_NEXT_BROWSER=1`. Input zod would refuse goes to the original, which refuses it the
-//! same way.
+//! bridge as host-service's `BrowserBridgeClient` sends them. Input zod would refuse
+//! is refused.
 
 use std::sync::LazyLock;
 
@@ -51,7 +50,8 @@ const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b')');
 
 pub(super) fn answers(path: &str, ctx: &Ctx) -> bool {
-    ctx.next_browser && PATHS.contains(&path)
+    let _ = ctx;
+    PATHS.contains(&path)
 }
 
 pub(super) fn is_mutation(path: &str) -> bool {
@@ -207,7 +207,7 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
         "extensions.list" | "importSources" => Map::new(),
         _ => match input::object(&call) {
             Some(input) => input,
-            None => return Answer::Original,
+            None => return Answer::Refused,
         },
     };
     let request = match name {
@@ -215,7 +215,7 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
         _ => request(name, &input),
     };
     let Ok(request) = request else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let answer = async {
         let bridge = ctx.desktop_bridge.clone().ok_or_else(|| {
@@ -376,7 +376,7 @@ fn notification(input: &Map<String, Value>) -> Option<Value> {
 /// `organon notifications show`, shown by the desktop's `/notify`.
 pub(super) async fn notify(ctx: Ctx, call: Call) -> Answer {
     let Some(body) = input::object(&call).as_ref().and_then(notification) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let shown = async {
         let bridge = ctx.desktop_bridge.as_ref().ok_or_else(|| {
@@ -537,7 +537,7 @@ mod tests {
             (Some("BAD_REQUEST"), Some("nope"))
         );
         for input in [json!({"title": "  "}), json!({"title": "x", "sound": 1})] {
-            assert!(matches!(show(ctx.clone(), input).await, Answer::Original));
+            assert!(matches!(show(ctx.clone(), input).await, Answer::Refused));
         }
         Ok(())
     }

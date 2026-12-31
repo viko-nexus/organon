@@ -53,13 +53,13 @@ pub async fn list_directory(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "workspaceId"),
         input_string(&call, "absolutePath"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if workspace_root(&ctx, id).await.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(target) = normalize_absolute(&path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let listed = blocking(move || {
         let mut entries = Vec::new();
@@ -88,7 +88,7 @@ pub async fn list_directory(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(entries) = listed else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let entries: Vec<Value> = entries
         .into_iter()
@@ -110,29 +110,29 @@ pub async fn read_file(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "workspaceId"),
         input_string(&call, "absolutePath"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (Ok(offset), Ok(max_bytes)) = (
         optional_count(&call, "offset"),
         optional_count(&call, "maxBytes"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(input) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let as_text = match input.as_ref().and_then(|i| i.get("encoding")) {
         None => false,
         Some(Value::String(e)) if matches!(e.to_ascii_lowercase().as_str(), "utf8" | "utf-8") => {
             true
         }
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     if workspace_root(&ctx, id).await.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(target) = normalize_absolute(&path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let read = blocking(move || {
         let file = std::fs::File::open(&target).ok()?;
@@ -150,7 +150,7 @@ pub async fn read_file(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some((bytes, byte_length, exceeded, revision)) = read else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let (kind, content) = if as_text {
         ("text", String::from_utf8_lossy(&bytes).into_owned())
@@ -174,13 +174,13 @@ pub async fn get_metadata(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "workspaceId"),
         input_string(&call, "absolutePath"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if workspace_root(&ctx, id).await.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(target) = normalize_absolute(&path) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let read = blocking(move || {
         let meta = match std::fs::symlink_metadata(&target) {
@@ -210,7 +210,7 @@ pub async fn get_metadata(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     match read {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(None) => Answer::Value(Output::json(Value::Null)),
         Some(Some(json)) => {
             let undefined_link = json["symlinkTarget"].is_null();
@@ -231,10 +231,10 @@ pub async fn stat_path(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "workspaceId"),
         input_string(&call, "path"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = workspace_root(&ctx, id).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let target = if let Some(rest) = path.strip_prefix('~') {
         match ctx.home.as_deref() {
@@ -246,7 +246,7 @@ pub async fn stat_path(ctx: Ctx, call: Call) -> Answer {
     } else {
         match node_path::resolve(&[&root, &path]) {
             Some(resolved) => resolved,
-            None => return Answer::Original,
+            None => return Answer::Refused,
         }
     };
     let stat = blocking({
@@ -260,29 +260,29 @@ pub async fn stat_path(ctx: Ctx, call: Call) -> Answer {
             "isDirectory": is_directory,
         }))),
         Some(None) => Answer::Value(Output::json(Value::Null)),
-        None => Answer::Original,
+        None => Answer::Refused,
     }
 }
 
 /// `browseHost`: a directory anywhere on the host, hidden entries last, directories first.
 pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     let Some(home) = ctx.home.clone() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(input) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     // `z.object(...)`, not optional: no input is zod's refusal.
     let Some(input) = input else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(input) = input.as_object() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let include_hidden = match input.get("includeHidden") {
         None => false,
         Some(Value::Bool(b)) => *b,
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let target = match input.get("path") {
         None => home.clone(),
@@ -296,10 +296,10 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
                     node_path::normalize(&node_path::join(&[&home, rest]))
                 }
                 _ if node_path::is_absolute(trimmed) => node_path::normalize(trimmed),
-                _ => return Answer::Original,
+                _ => return Answer::Refused,
             }
         }
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let listed = blocking({
         let target = target.clone();
@@ -319,7 +319,7 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     })
     .await;
     let Some(mut entries) = listed else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     entries.retain(|(name, _, _)| include_hidden || !name.starts_with('.'));
     entries.sort_by(|a, b| {
@@ -514,10 +514,10 @@ pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
         input_string(&call, "workspaceId"),
         input_string(&call, "reference"),
     ) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Ok(input) = super::input::plain(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let preferred: Vec<String> = match input.as_ref().and_then(|i| i.get("preferredRelativePaths"))
     {
@@ -528,15 +528,15 @@ pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
             .collect()
         {
             Some(list) => list,
-            None => return Answer::Original,
+            None => return Answer::Refused,
         },
-        Some(_) => return Answer::Original,
+        Some(_) => return Answer::Refused,
     };
     let Some(root) = workspace_root(&ctx, id).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(root) = normalize_absolute(&root) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let picked = blocking({
         let root = root.clone();
@@ -550,7 +550,7 @@ pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
     .await
     .flatten();
     match picked {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(None) => Answer::Value(Output::json(Value::Null)),
         Some(Some(relative)) => Answer::Value(Output::json(json!({
             "resolvedPath": node_path::normalize(&node_path::join(&[&root, &relative])),

@@ -1,5 +1,5 @@
-//! `workspaces.createSession` (workspace-creation/procedures/create-session.ts), behind
-//! `ORGANON_NEXT_WORKSPACE_SESSION=1`: a project-less session workspace, a new git repository on
+//! `workspaces.createSession` (workspace-creation/procedures/create-session.ts):
+//! a project-less session workspace, a new git repository on
 //! `main` in its own folder under `<app home>/sessions`, with the row, the naming job, the first
 //! agents and a command terminal in the original's order. The `workspace:changed` event and the
 //! naming job go over the bridge, as for `create`; the first agents start here, the folder
@@ -122,13 +122,13 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
         .as_ref()
         .map(read_input)
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let app_home = ctx.app_home().filter(|h| node_path::is_absolute(h));
     let (Some(bridge), Some(app_home), Some(_)) =
         (ctx.bridge.clone(), app_home, ctx.organization_id.as_ref())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     let here = chat_launches_here(&ctx, caller.native.as_ref());
@@ -138,7 +138,7 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
     // A retry with the same id answers the row it made.
     if let Some(id) = input.id.clone() {
         let Some(existing) = read_db(&ctx, move |c| find_workspace(c, &id)).await else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         if let Some(row) = existing {
             return answer(shape_of(&ctx, &row), Vec::new(), Vec::new());
@@ -168,11 +168,11 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
             .as_ref()
             .is_some_and(|a| a.chars().count() > BRIDGE_ID_MAX)
     {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let layer = layer(&ctx);
     if input.command.is_some() && layer.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
 
     let typed = input.name.as_deref().map(js::trim).unwrap_or_default();
@@ -184,7 +184,7 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
             Some(format!("{}-{short}", generate_friendly_branch_name()))
         });
     let Some(candidate) = candidate else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     // Deduped against folders and rows; the folder's own claim settles a race, then again.
@@ -192,11 +192,11 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
     let mut repo = None;
     for attempt in 0..3 {
         let Some(claimed) = claimed_session_names(&ctx, &root).await else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         let folder = deduplicate_branch_name(&candidate, &claimed);
         let Some(session_path) = safe_session_path(&root, &folder) else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         let made = super::super::super::project_create::create_empty(&root, &folder, true).await;
         match made {
@@ -205,16 +205,16 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
                 break;
             }
             None if attempt < 2 && std::fs::symlink_metadata(&session_path).is_ok() => {}
-            None => return Answer::Original,
+            None => return Answer::Refused,
         }
     }
     let Some(repo) = repo else {
-        return Answer::Original;
+        return Answer::Refused;
     };
 
     let Some(new_id) = input.id.clone().or_else(js::random_uuid) else {
         let _ = remove_inside_sessions_root(&repo, &app_home).await;
-        return Answer::Original;
+        return Answer::Refused;
     };
     let row = NewRow {
         id: new_id.clone(),

@@ -18,15 +18,12 @@ use serde_json::{Value, json};
 
 use super::moves::{login_of, provider_of, same};
 use super::now;
-use crate::bridge::Bridge;
 use crate::memory::store::write_private;
 use crate::procedures::Ctx;
 
 const MINUTE: i64 = 60 * 1000;
 /// host-service asks the providers again when its last reading is this old.
 const READ_EVERY: i64 = 5 * MINUTE;
-/// host-service asks each provider for its usage when its last reading is 5 minutes old.
-const QUOTA: Duration = Duration::from_secs(30);
 /// A failed reading is tried again sooner.
 const READ_AGAIN: i64 = MINUTE;
 /// What a new chat waits for a reading; without one it starts on what is known.
@@ -288,8 +285,7 @@ struct Readings {
 
 /// The logins chats run on: their usage, which of them failed, and who is on them.
 pub(crate) struct Accounts {
-    bridge: Option<Bridge>,
-    /// This host's own quota reads, tried before the original's.
+    /// This host's quota reads, and its `usage.prepareAccount`.
     quota: Option<Ctx>,
     home: Option<PathBuf>,
     readings: Mutex<Readings>,
@@ -307,9 +303,8 @@ fn locked<T>(value: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Accounts {
-    pub(super) fn new(bridge: Option<Bridge>, quota: Option<Ctx>, home: Option<&str>) -> Arc<Self> {
+    pub(super) fn new(quota: Option<Ctx>, home: Option<&str>) -> Arc<Self> {
         Arc::new(Self {
-            bridge,
             quota,
             home: home.map(PathBuf::from),
             readings: Mutex::default(),
@@ -348,10 +343,10 @@ impl Accounts {
 
     /// The logins `usage.quota` lists, with their usage. None when it cannot say.
     pub(super) async fn read(&self) -> Vec<Login> {
-        if self.bridge.is_none() && self.quota.is_none() {
+        if self.quota.is_none() {
             return Vec::new();
         }
-        match logins(self.bridge.as_ref(), self.quota.as_ref()).await {
+        match logins(self.quota.as_ref()).await {
             Ok(logins) => {
                 self.keep(logins.clone());
                 logins
@@ -562,38 +557,29 @@ impl Accounts {
         Ok(write_private(&file(home), &serde_json::to_vec(&all)?)?)
     }
 
-    /// Has host-service share the owner's settings and conversations with a login's folder, as it
-    /// does for one that is made the default. Fails for a folder that is gone.
+    /// Shares the owner's settings and conversations with a login's folder (`usage.prepareAccount`),
+    /// as for one that is made the default. Fails for a folder that is gone.
     pub(super) async fn prepare(&self, key: &str) -> Result<()> {
         let folder = login_of(key).unwrap_or_default();
-        let Some(bridge) = self.bridge.as_ref().filter(|_| !folder.is_empty()) else {
+        let Some(ctx) = self.quota.as_ref().filter(|_| !folder.is_empty()) else {
             return Ok(());
         };
         if locked(&self.prepared).contains(key) {
             return Ok(());
         }
-        let input = json!({"json":{"agent":provider_of(key),"selection":folder}});
-        bridge
-            .call("/trpc/usage.prepareAccount", &input, QUOTA)
-            .await?;
+        crate::procedures::prepare_account_here(ctx, provider_of(key), &folder).await?;
         locked(&self.prepared).insert(key.to_owned());
         Ok(())
     }
 }
 
-/// `usage.quota` from this host's cache, else from the original.
-pub(super) async fn logins(bridge: Option<&Bridge>, quota: Option<&Ctx>) -> Result<Vec<Login>> {
-    if let Some(ctx) = quota
-        && let Ok(accounts) = crate::procedures::quota_accounts(ctx).await
-    {
-        return Ok(accounts.iter().filter_map(Login::parse).collect());
-    }
-    let answer = bridge
-        .context("Organon is not ready yet")?
-        .call("/trpc/usage.quota", &json!({"json":{}}), QUOTA)
-        .await?;
-    let accounts = answer["json"].as_array().into_iter().flatten();
-    Ok(accounts.filter_map(Login::parse).collect())
+/// `usage.quota` from this host's cache.
+pub(super) async fn logins(quota: Option<&Ctx>) -> Result<Vec<Login>> {
+    let ctx = quota.context("Organon is not ready yet")?;
+    let accounts = crate::procedures::quota_accounts(ctx)
+        .await
+        .map_err(|_| anyhow::anyhow!("this host does not read this usage"))?;
+    Ok(accounts.iter().filter_map(Login::parse).collect())
 }
 
 #[cfg(test)]
@@ -622,7 +608,7 @@ mod tests {
 
     fn pool(spread: bool, accounts: &[Value]) -> (tempfile::TempDir, Arc<Accounts>) {
         let home = tempfile::tempdir().unwrap();
-        let pools = Accounts::new(None, None, home.path().to_str());
+        let pools = Accounts::new(None, home.path().to_str());
         let on = Pool {
             enabled: true,
             spread,

@@ -1,7 +1,6 @@
 //! `workspaces.restore` (trpc/router/workspaces/workspaces.ts), phase 13 step 6-4e-6: an
 //! archived workspace's worktree made again on its branch. 6-4e-6b ports the worker task
-//! `gitRestoreWorktreeTask` (workers/tasks/git.ts); 6-4e-6c the procedure, behind
-//! `ORGANON_NEXT_WORKSPACE_RESTORE`.
+//! `gitRestoreWorktreeTask` (workers/tasks/git.ts); 6-4e-6c the procedure.
 //!
 //! The restore holds the original's own restore guard through the bridge (6-4e-6a), so neither
 //! side deletes or restores the workspace meanwhile. What the port cannot do as the original
@@ -153,28 +152,28 @@ async fn fetch_remote_branch(env: &Env, task: &Task<'_>) -> Result<bool, String>
 /// `workspaces.restore`: `{ workspace }`, the row as `toCloudShape` gives it.
 pub(in crate::procedures) async fn restore(ctx: Ctx, call: Call) -> Answer {
     let (Some(bridge), Some(_)) = (ctx.bridge.clone(), ctx.organization_id.as_ref()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(id) = super::input::object(&call)
         .and_then(|input| input.get("workspaceId")?.as_str().map(str::to_owned))
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let wanted = id.clone();
     let Some(row) = read_db(&ctx, move |c| find_workspace(c, &wanted)).await else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let Some(row) = row else {
         return Answer::not_found(&format!("Workspace not found: {id}"), &call.path);
     };
     if row.get("archivedAt").is_some_and(|v| !v.is_null()) {
         let Some(claim) = crate::js::random_uuid() else {
-            return Answer::Original;
+            return Answer::Refused;
         };
         match bridge.claim_restore(&id, &claim).await {
             Ok(Ok(())) => {}
             Ok(Err(_)) => return error("CONFLICT", BUSY, &call.path),
-            Err(_) => return Answer::Original,
+            Err(_) => return Answer::Refused,
         }
         let answer = restore_claimed(&ctx, &bridge, &call.path, &id, &claim, &row).await;
         if !matches!(bridge.release_destroy(&id, &claim).await, Ok(true)) {
@@ -256,7 +255,7 @@ async fn restore_claimed(
     // The original's own errors: a project not set up here, or without a folder.
     let Some(Some(project)) = project.filter(|p| p.as_ref().is_some_and(|p| !p.repo.is_empty()))
     else {
-        return Some(Answer::Original);
+        return Some(Answer::Refused);
     };
     let worktree = text(row, "worktreePath").unwrap_or_default().to_owned();
     let branch = text(row, "branch").map(str::to_owned);
@@ -279,7 +278,7 @@ async fn restore_claimed(
         })
         .await;
         match live {
-            None => return Some(Answer::Original),
+            None => return Some(Answer::Refused),
             Some(Some(live)) => {
                 let name = text(&live, "name").unwrap_or_default();
                 let message =
@@ -291,17 +290,17 @@ async fn restore_claimed(
         let Some(sparse) = super::project::sparse_checkout_paths(
             project.sparse.clone().map(Value::String).as_ref(),
         ) else {
-            return Some(Answer::Original);
+            return Some(Answer::Refused);
         };
         // The setup terminal runs in this host's terminal layer; a config the original reads
         // another way is its own.
         let Some(app_home) = ctx.app_home() else {
-            return Some(Answer::Original);
+            return Some(Answer::Refused);
         };
         match initial_command(&project.repo, None, project_id, &app_home) {
-            Ok(Some(_)) if layer(ctx).is_none() => return Some(Answer::Original),
+            Ok(Some(_)) if layer(ctx).is_none() => return Some(Answer::Refused),
             Ok(_) => {}
-            Err(()) => return Some(Answer::Original),
+            Err(()) => return Some(Answer::Refused),
         }
         let remote = project
             .remote
@@ -326,7 +325,7 @@ async fn restore_claimed(
         match outcome {
             Outcome::Restored => recreated = true,
             Outcome::AlreadyRegistered => {}
-            Outcome::HandBack => return Some(Answer::Original),
+            Outcome::HandBack => return Some(Answer::Refused),
             Outcome::Threw(message) => return Some(error("CONFLICT", &message, path)),
             Outcome::RegisteredElsewhere(at) => {
                 let message = format!("Branch \"{branch}\" is checked out at {at}");
@@ -380,7 +379,7 @@ async fn restore_claimed(
             let message = format!("Failed to restore workspace {id}: the database write failed");
             return Some(error("INTERNAL_SERVER_ERROR", &message, path));
         }
-        return Some(Answer::Original);
+        return Some(Answer::Refused);
     }
     if recreated {
         setup_terminal(ctx, id, &project.repo, project_id, &worktree).await;

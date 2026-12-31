@@ -1,6 +1,6 @@
 //! `host.info` and `host.apiToken` (trpc/router/host/host.ts) and `system.updateStatus` and
-//! `system.update` (trpc/router/system/system.ts) for a host the desktop started, behind
-//! `ORGANON_NEXT_HOST_REST=1` (6-5d).
+//! `system.update` (trpc/router/system/system.ts) for a host the desktop started
+//! (6-5d).
 //!
 //! The "cloud API" here is the desktop's own local API at `ORGANON_API_URL`: the JWT is minted
 //! from `AUTH_TOKEN` (JwtAuthProvider.ts) and the organization read as host-service reads it, with
@@ -82,7 +82,7 @@ fn answer_fail(fail: Fail, path: &str) -> Answer {
         Fail::Error(code, message) => error(code, &message, path),
         // A second refusal reaches the caller as the API's own error.
         Fail::Unauthorized(message) => error("INTERNAL_SERVER_ERROR", &message, path),
-        Fail::Original => Answer::Original,
+        Fail::Original => Answer::Refused,
     }
 }
 
@@ -214,14 +214,11 @@ async fn session_token(ctx: &Ctx) -> Result<String, Fail> {
             .host_rest
             .machine_id
             .unwrap_or(session_token::machine_id);
-        let load = match (ctx.next_auth_quarantine, ctx.next_auth_undecided) {
-            (true, true) => session_token::load_undecided_as_none,
-            (true, false) => session_token::load,
-            (false, _) => session_token::read,
-        };
-        let stored = tokio::task::spawn_blocking(move || load(&file, machine_id))
-            .await
-            .map_err(|_| Fail::Original)?;
+        let stored = tokio::task::spawn_blocking(move || {
+            session_token::load_undecided_as_none(&file, machine_id)
+        })
+        .await
+        .map_err(|_| Fail::Original)?;
         match stored {
             session_token::Stored::Token(token) => return Ok(token.0),
             session_token::Stored::Missing => {}
@@ -424,7 +421,7 @@ fn platform_and_arch() -> (&'static str, &'static str) {
 pub async fn info(ctx: Ctx, call: Call) -> Answer {
     let (Some(version), Some(organization_id)) = (ctx.host_version(), ctx.organization_id.clone())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let organization = match organization(&ctx, &organization_id).await {
         Ok(organization) => organization,
@@ -510,7 +507,7 @@ fn embedded_install_source(ctx: &Ctx) -> Option<&str> {
 pub async fn update_status(ctx: Ctx) -> Answer {
     let (Some(install_source), Some(db)) = (embedded_install_source(&ctx), ctx.db_path.as_ref())
     else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let marker = db.parent().map(|dir| dir.join("host-update.json"));
     let last_result = marker
@@ -550,10 +547,10 @@ fn valid_update_input(input: Option<&Value>) -> bool {
 /// refusal. Input the schema refuses is the original's to word.
 pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(install_source) = embedded_install_source(&ctx) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     if !valid_update_input(call.input_json()) {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let Some(user_id) = caller.user_id.as_deref() else {
         return error(
@@ -563,7 +560,7 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         );
     };
     let Some(organization_id) = ctx.organization_id.as_deref() else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let input = json!({
         "organizationId": organization_id,
@@ -581,7 +578,7 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         Ok(data) => data,
         // system.ts's `update` passes these on unworded: no `rethrowCloudUnreachable` or
         // `rethrowSessionRejected` there, so the original words them.
-        Err(Fail::Error("SERVICE_UNAVAILABLE" | "UNAUTHORIZED", _)) => return Answer::Original,
+        Err(Fail::Error("SERVICE_UNAVAILABLE" | "UNAUTHORIZED", _)) => return Answer::Refused,
         Err(fail) => return answer_fail(fail, &call.path),
     };
     match data.get("json").and_then(|j| j.get("allowed")) {
@@ -595,7 +592,7 @@ pub async fn update(ctx: Ctx, call: Call, caller: Caller) -> Answer {
             "Only a host owner can update this host",
             &call.path,
         ),
-        _ => Answer::Original,
+        _ => Answer::Refused,
     }
 }
 

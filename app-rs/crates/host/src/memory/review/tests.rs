@@ -293,14 +293,10 @@ pub(in crate::memory) struct Host {
     dir: tempfile::TempDir,
     pub(in crate::memory) chat: rusqlite::Connection,
     pub(in crate::memory) reviewer: Reviewer,
-    /// What host-service says `agy` has used.
-    used: Arc<std::sync::atomic::AtomicI64>,
 }
 
 impl Host {
     pub(in crate::memory) async fn new() -> Self {
-        use axum::{Json, Router, extract::State, routing::post};
-        use std::sync::atomic::{AtomicI64, Ordering};
         let dir = tempfile::tempdir().unwrap();
         let chat = rusqlite::Connection::open(dir.path().join("chat.db")).unwrap();
         chat.execute_batch(&format!(
@@ -335,26 +331,11 @@ echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short a
         .unwrap();
         std::fs::set_permissions(&agy, std::os::unix::fs::PermissionsExt::from_mode(0o755))
             .unwrap();
-        let used = Arc::new(AtomicI64::new(10));
-        let quota = |State(used): State<Arc<AtomicI64>>| async move {
-            let windows = json!([{"usedPercent":used.load(Ordering::Relaxed)}]);
-            Json(json!({"result":{"data":{"json":[{"agent":"agy","windows":windows}]}}}))
-        };
-        let app = Router::new()
-            .route("/trpc/usage.quota", post(quota))
-            .with_state(used.clone());
-        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
-            .await
-            .unwrap();
-        let url = format!("http://{}", listener.local_addr().unwrap());
-        tokio::spawn(async move { axum::serve(listener, app).await });
-        let bridge = Bridge::new(&url, "s3cret".into(), reqwest::Client::new());
         let home = Some(home.to_str().unwrap().to_owned());
         Self {
-            reviewer: Reviewer::new(db, home, bridge, Arc::default()),
+            reviewer: Reviewer::new(db, home, Arc::default()),
             dir,
             chat,
-            used,
         }
     }
 
@@ -406,12 +387,7 @@ async fn a_chat_is_reviewed_only_while_the_owner_lets_it_one_at_a_time() {
     assert_eq!(host.reviewer.review(CHAT).await.unwrap(), 0);
     assert_eq!(host.asked(), 0, "off until the owner turns it on");
     host.turn(true);
-    host.used.store(100, std::sync::atomic::Ordering::Relaxed);
-    assert_eq!(host.reviewer.review(CHAT).await.unwrap(), 0);
-    assert_eq!(host.asked(), 0, "the provider is at its limit");
-    let log = || std::fs::read_to_string(host.home().join("events.jsonl")).unwrap();
-    assert!(log().contains("memory_review_skipped"));
-    host.used.store(99, std::sync::atomic::Ordering::Relaxed);
+    let log = || std::fs::read_to_string(host.home().join("events.jsonl")).unwrap_or_default();
 
     assert_eq!(host.review_while(|| host.turn(false)).await, 0);
     host.turn(true);

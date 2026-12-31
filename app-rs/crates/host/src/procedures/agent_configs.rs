@@ -449,12 +449,11 @@ fn backfill_plan(rows: &[Row]) -> Result<Vec<(String, String)>, Unheld> {
 }
 
 /// `prepareAgentRows`: seeds the defaults into an empty table, gives untouched presets their
-/// fork args. Without `seed` an empty table is left to the original (`refuse_empty`). With it
-/// (`ORGANON_NEXT_HOST_REST_2=1`) the check and the seeds hold the write lock together, as the
-/// original's every seed does.
-fn prepare(conn: &Connection, seed: bool) -> rusqlite::Result<Vec<Row>> {
+/// fork args. The check and the seeds hold the write lock together, as the original's every
+/// seed does.
+fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
-    if seed && rows.is_empty() {
+    if rows.is_empty() {
         rows = seed_if_empty(conn)?;
     }
     refuse_empty(&rows)?;
@@ -506,15 +505,14 @@ fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
 
 pub async fn list(ctx: Ctx) -> Answer {
     if PRESETS.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     // Most lists write nothing: read first, in one snapshot, and take the write lock only when
     // there is work.
-    let seed = ctx.next_host_rest_2;
     let read = read_db(&ctx, move |conn| {
         let snapshot = conn.unchecked_transaction()?;
         let rows = list_ordered(&snapshot)?;
-        if seed && rows.is_empty() {
+        if rows.is_empty() {
             return Ok(None);
         }
         refuse_empty(&rows)?;
@@ -526,14 +524,12 @@ pub async fn list(ctx: Ctx) -> Answer {
     })
     .await;
     match read {
-        None => Answer::Original,
+        None => Answer::Refused,
         Some(Some(out)) => value(out),
         Some(None) => {
-            let written = write_db(&ctx, move |tx| {
-                outputs(&prepare(tx, seed)?).map_err(|_| unheld())
-            })
-            .await;
-            written.map_or(Answer::Original, value)
+            let written =
+                write_db(&ctx, move |tx| outputs(&prepare(tx)?).map_err(|_| unheld())).await;
+            written.map_or(Answer::Refused, value)
         }
     }
 }
@@ -641,7 +637,7 @@ impl Done {
 
 pub async fn add(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = add_input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         let existing = list_ordered(tx)?;
@@ -675,7 +671,7 @@ pub async fn add(ctx: Ctx, call: Call) -> Answer {
         output(&created).map(Done::Value).map_err(|_| unheld())
     })
     .await;
-    written.map_or(Answer::Original, |done| done.answer(&call.path))
+    written.map_or(Answer::Refused, |done| done.answer(&call.path))
 }
 
 // ── update ───────────────────────────────────────────────────────────
@@ -731,7 +727,7 @@ fn not_found(id: &str) -> Done {
 
 pub async fn update(ctx: Ctx, call: Call) -> Answer {
     let Some((id, patch)) = update_input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         if get_row(tx, &id)?.is_none() {
@@ -787,7 +783,7 @@ pub async fn update(ctx: Ctx, call: Call) -> Answer {
         output(&updated).map(Done::Value).map_err(|_| unheld())
     })
     .await;
-    written.map_or(Answer::Original, |done| done.answer(&call.path))
+    written.map_or(Answer::Refused, |done| done.answer(&call.path))
 }
 
 // ── restoreDefault, remove ───────────────────────────────────────────
@@ -799,7 +795,7 @@ fn id_input(call: &Call) -> Option<String> {
 pub async fn restore_default(ctx: Ctx, call: Call) -> Answer {
     // Without the presets every id would read as having no bundled default.
     let (Some(id), Some(_)) = (id_input(&call), PRESETS.as_ref()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         let Some(existing) = get_row(tx, &id)? else {
@@ -830,12 +826,12 @@ pub async fn restore_default(ctx: Ctx, call: Call) -> Answer {
         output(&restored).map(Done::Value).map_err(|_| unheld())
     })
     .await;
-    written.map_or(Answer::Original, |done| done.answer(&call.path))
+    written.map_or(Answer::Refused, |done| done.answer(&call.path))
 }
 
 pub async fn remove(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = id_input(&call) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         if get_row(tx, &id)?.is_none() {
@@ -848,7 +844,7 @@ pub async fn remove(ctx: Ctx, call: Call) -> Answer {
         Ok(Done::Value(json!({ "success": true })))
     })
     .await;
-    written.map_or(Answer::Original, |done| done.answer(&call.path))
+    written.map_or(Answer::Refused, |done| done.answer(&call.path))
 }
 
 // ── reorder, resetToDefaults ─────────────────────────────────────────
@@ -863,7 +859,7 @@ pub async fn reorder(ctx: Ctx, call: Call) -> Answer {
             .collect::<Option<Vec<String>>>()
     });
     let Some(ids) = ids.filter(|ids| !ids.is_empty()) else {
-        return Answer::Original;
+        return Answer::Refused;
     };
     let written = write_db(&ctx, move |tx| {
         let existing: BTreeSet<String> = list_ordered(tx)?.into_iter().map(|r| r.id).collect();
@@ -889,12 +885,12 @@ pub async fn reorder(ctx: Ctx, call: Call) -> Answer {
             .map_err(|_| unheld())
     })
     .await;
-    written.map_or(Answer::Original, |done| done.answer(&call.path))
+    written.map_or(Answer::Refused, |done| done.answer(&call.path))
 }
 
 pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
     if PRESETS.is_none() {
-        return Answer::Original;
+        return Answer::Refused;
     }
     let written = write_db(&ctx, |tx| {
         refuse_empty(&list_ordered(tx)?)?;
@@ -907,7 +903,7 @@ pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
         outputs(&list_ordered(tx)?).map_err(|_| unheld())
     })
     .await;
-    written.map_or(Answer::Original, value)
+    written.map_or(Answer::Refused, value)
 }
 
 #[cfg(test)]
@@ -978,16 +974,13 @@ mod tests {
         for (index, preset) in seeds.iter().enumerate() {
             insert_preset(&conn, preset, index as i64, 1).unwrap_or_else(|e| panic!("{e}"));
         }
-        let rows = prepare(&conn, true).unwrap_or_else(|e| panic!("{e}"));
+        let rows = prepare(&conn).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(rows.len(), seeds.len());
     }
 
     #[tokio::test]
-    async fn an_empty_table_is_seeded_here_only_with_the_flag() {
-        let (_dir, off) = agents_db(&[]);
-        assert!(matches!(list(off).await, Answer::Original));
-
-        let (_dir, on) = agents_db(&[("ORGANON_NEXT_HOST_REST_2", "1")]);
+    async fn an_empty_table_is_seeded_here() {
+        let (_dir, on) = agents_db(&[]);
         let Answer::Value(Output::Value { json: first, .. }) = list(on.clone()).await else {
             panic!("not answered");
         };
