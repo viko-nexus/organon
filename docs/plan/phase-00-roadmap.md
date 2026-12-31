@@ -23,7 +23,8 @@ as indicated. It does not certify implementation or live acceptance for a moved 
       R6 (migrations move, CLI dist ships the Rust host, host-service leaves every build) is merged ([#688](https://github.com/viko-nexus/organon/pull/688)).
       E2E run 1 (2026-12-31): 10 of 12 checks pass; check 9 (the migration alert closes by itself)
       and check 12 (`organon start` hangs on health.check; the dist's `bin/organon` is a self-symlink)
-      fail, fix in progress. Then checks 9 and 12 again, and the install.
+      fail. Fixed in [#690](https://github.com/viko-nexus/organon/pull/690); run 2 passes both (2026-12-31).
+      Next: the one install (install-688), rollback install-680.
       (waves 3, 5 and 6 shipped: the PR runtime, terminals, panes, agent runs and resume,
       workspace create, restore and delete, the event bus, file watching and `usage` run in Rust,
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
