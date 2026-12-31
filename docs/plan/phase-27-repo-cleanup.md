@@ -71,5 +71,9 @@ Read-only; `git grep`, `git log` and an import-reachability script. No build, `t
 - Unverified in the survey: whether the v1 `terminal-host` daemon and settings/hosts are
   reachable, whether `agent-session-handoff` still ships, and a sweep of Rust `pub` items with no
   caller.
+- `PLUGIN_CATALOG` and `ORGANON_HOSTED_PLUGINS` in `packages/shared/src/plugins/index.ts` still list
+  third-party MCP servers (linear, github, figma, playwright and others). Kept in 27-4 because
+  removing an entry makes the MCP reconciler reap a server a user installed; remove them with the
+  cloud packages, after checking installed plugins.
 - `organon automations create` fails with "No procedure found on path host.list" (phase 13
   follow-up).
