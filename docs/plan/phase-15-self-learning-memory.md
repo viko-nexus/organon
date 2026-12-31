@@ -4,7 +4,9 @@
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) updates its own memory when something
 should be improved, so Organon's agents get smarter over time, and to record it as a plan first.
 Stage 1 is merged in [#242](https://github.com/viko-nexus/organon/pull/242) and installed on
-2026-12-09 (see [Stage 1 tasks](#stage-1-tasks)); the owner's check in the app is still open.
+2026-12-09 (see [Stage 1 tasks](#stage-1-tasks)). Its Memory page was replaced by the
+[in-chat revision](#approved-revision-memory-updates-in-chat) on 2026-12-13. Still open: fresh-chat
+recall with real providers.
 
 Source read: hermes-agent at
 [`82d59654`](https://github.com/nousresearch/hermes-agent/tree/82d59654ddc805afa47f9a05fdb413fd0e07e186)
@@ -52,7 +54,8 @@ only when something is committed; no approval cards or notification containing m
   A signed-in disposable setup is needed for the remaining live check. Do not copy production
   credentials, prompts, or memory into it.
 
-Runtime injection migration remains in [phase 20](phase-20-rust-agent-runtime.md#how). Review
+Runtime injection moved to the Rust host in [phase 20](phase-20-rust-agent-runtime.md#how)
+([native_chat.rs L2031](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat.rs#L2031)). Review
 worker migration and skill learning were done in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
 
 ## What Hermes does
@@ -78,7 +81,7 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
 |---|---|---|
 | 1 | An automatic review, as in Hermes (D-89): after every 10 user turns the host builds a shortened transcript (digest + last 24 messages), sends one review request with the adapted Hermes prompt on a cheaper model with quota, and gets proposals as JSON. Every proposal goes through the safety gate (duplicates, size cap, injection, secrets and invisible-Unicode scan). Additions are saved at once and shown to the owner, who can remove them; changes and removals wait for approval. Memory goes to the agent when a chat starts. Logged in `~/.organon/events.jsonl`. | host-service `chat-v3` turn-completed events ([journal.ts L102](https://github.com/viko-nexus/organon/blob/87bc62c25e6979081fc0508c6c4f10b4ea20a95d/app/packages/chat-runtime/src/journal/journal/journal.ts#L102)), a port of `MemoryStore` and `threat_patterns` to TypeScript, a notice in the app |
 | 2 | Tuning from real use: interval, token budget, notice wording. | same |
-| 3 | Skill review: corrections and fixed workflows become patches to skills in `~/.claude/skills`, with a change log, rollback and approval. | host-service, skills folder |
+| 3 | Skill review: corrections and fixed workflows become patches to skills in `~/.claude/skills`, with a change log, rollback and approval. | Rust host ([learning.rs](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/memory/learning.rs)), skills folder; built in [phase 19 step 11](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order) |
 
 ## Risks
 
@@ -230,10 +233,12 @@ and a review ran with no new message; fixed in stage 1 tasks below.
 - **Memory in the adapter's argv and environment:** the Codex memory travels in the adapter's
   environment and Claude's in the ACP message, not on disk. On this single-user Mac only the
   owner's own processes can read another process's environment, so this was not changed.
-- **Turn counts** in Node live in memory and start from 0 each time host-service restarts. The Rust
-  host counts its chats' prompts from the journal.
-- **One review at a time** in each host, so Node's and Rust's can overlap. A 10th turn that comes while another review runs is
-  skipped; that chat is reviewed again at its next 10th turn.
+- **Turn counts:** the Rust host counts its chats' prompts from the journal
+  ([review.rs L86-L90](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/memory/review.rs#L86-L90)). Node's in-memory
+  count went with Node's chat runtime (D-128).
+- **One memory review at a time** in the Rust host
+  ([review.rs L39-L45](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/memory/review.rs#L39-L45)). A 10th turn
+  that comes while another review runs is skipped; that chat is reviewed again at its next 10th turn.
 
 **Migration boundary:** verify installed opt-in, chat notices, and recall here. Runtime injection
 moved in [phase 20 step 6](phase-20-rust-agent-runtime.md#how). The Rust host reviews its own chats

@@ -1,5 +1,9 @@
 # Role prompts, version 2
 
+**Status:** archived 2026-12-12 ([D-100](../product/decisions.md#d-100--2026-12-12--one-active-home-for-each-roadmap-item)).
+Since 2026-12-16 the roles are agents ([phase 20 step 6a](phase-20-rust-agent-runtime.md#how),
+[#351](https://github.com/viko-nexus/organon/pull/351)). The `role-defaults.ts` link below is history.
+
 Drafted 2026-11-24 for the owner's review; approved 2026-11-27 (D-79). Item 9 of [phase-10-openbot-ideas.md](phase-10-openbot-ideas.md) chose to
 write our own role prompts on one structure (D-61), instead of copying OpenBot's.
 
@@ -55,7 +59,7 @@ Every role prompt has these parts, in this order:
 - [x] **Archived, not verified** (2026-12-12): the November version-comparison trial is no longer
       an active gate. The prompts below remain reference material.
 
-The version 2 prompts are input to [phase 20 step 6a](phase-20-rust-agent-runtime.md#how).
+The version 2 prompts were input to [phase 20 step 6a](phase-20-rust-agent-runtime.md#how), which is done.
 The installed role reset and November trial are historical checks, not proof of migration.
 Keep owner-edited files intact; review the effective prompt when migrating each role.
 

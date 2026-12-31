@@ -93,12 +93,15 @@ Each item must be done, or decided, before Organon is sold.
 - [ ] 3. **Apple Developer ID and notarisation.** Today the app is signed with a local certificate. An app
       that people download needs a Developer ID signature and notarisation
       ([Developer ID](https://developer.apple.com/developer-id/)).
-- [ ] 4. **Updates.** Organon publishes no update feed today. The repo stays private (hard rule 4), so
-      releases need their own download host.
+- [ ] 4. **Updates.** Organon publishes no update feed today. The repo is public since 2026-12-24
+      ([D-113](../product/decisions.md#d-113--2026-12-24--the-repository-becomes-public)), but no
+      builds are published, so releases need their own download host.
 - [ ] 5. **Licence check in the app**, working offline for a while (see Privacy promise).
 - [ ] 6. **WhatsApp bot (D-62).** Its library depends on GPL-3.0 `libsignal`. Selling the app is
       distribution, so the GPL's conditions apply. Options: write our own replacement, as OpenBot did,
       or leave the WhatsApp bot out of the sold app. The ban risk would also fall on buyers' numbers.
+      As of 2026-12-31 the bot is not built (archived in [phase 10](phase-10-openbot-ideas.md)), so
+      this applies only if it is built.
 - [ ] 7. **The name.** The product gets a new brand that is not yet in use, chosen after the features are
       done (see "Where the product will live"). "Organon" is also the name of a large pharmaceutical
       company, Organon & Co. ([organon.com](https://www.organon.com)). Check trademarks in the software

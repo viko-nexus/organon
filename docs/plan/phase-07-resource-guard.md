@@ -39,6 +39,13 @@ leave the job in the background. A root counts only while it runs Organon's own 
 stale manifest pid reused by another app is ignored. For a heavy process outside Organon (for
 example `tsc` from VS Code) the guard only names it.
 
+Not verified since 2026-12-31 ([phase 13](phase-13-rust-host-cleanup.md), D-130): the host is now
+the Rust host, a binary named `organon-next-host`
+([Cargo.toml L2](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/Cargo.toml#L2)). The guard counts a root only
+when its process name equals the desktop's
+([guard-processes.ts L29-L32](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/main/lib/resource-guard/guard-processes.ts#L29-L32)),
+so it may no longer pause a chat agent's tools. Not checked live.
+
 ## The owner stays in control
 
 - A notice lists paused processes with **Resume** and **Stop** (SIGTERM).

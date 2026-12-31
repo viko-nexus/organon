@@ -28,6 +28,10 @@ license notice.
   ([phase 19 steps 7 and 8](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order)).
 - **Added by 2026-12-17:** the Rust host runs Claude, 9Router and OpenCode chats, on screen or not, and
   holds each agent's Instructions and Rules ([phase 20](phase-20-rust-agent-runtime.md#how)).
+- **Since 2026-12-31:** every chat runs in the Rust host and Node's chat runtime is deleted
+  ([D-128](../product/decisions.md#d-128--2026-12-30--chat-v3-retires-chats-never-go-to-node)); host-service
+  is retired ([phase 13](phase-13-rust-host-cleanup.md), D-130). The `chat-runtime` and `chat-v3` named
+  above are gone.
 - **Lacks:** a chat with several agents; a host that runs several agents at once and moves tasks
   and results between them while no window shows the chat; delegation tools, channel member
   selection, and coordinator instructions.
@@ -38,6 +42,7 @@ Hand-offs must go on while the chat is not on screen and after a restart, so the
 in the host. The agent runtime moves to the Rust host in phase 20 (D-95). Building the coordinator
 in TypeScript first would mean writing it twice. The Agents page is shipped. Implementation
 starts after [phase 20](phase-20-rust-agent-runtime.md) under [D-97](../product/decisions.md#d-97--2026-12-12--team-chat-is-its-own-phase-after-the-rust-runtime).
+Phase 20 is done (D-128), so step 1 can start once the owner answers the questions below.
 
 ## Design reference: the agent map (owner, 2026-12-24)
 

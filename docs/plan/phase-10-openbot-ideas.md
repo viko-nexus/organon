@@ -146,6 +146,8 @@ host already runs.
 - The "hosts" feature inherited from upstream depends on upstream's cloud and is off.
 - The Rust host already runs as the front door, at about 12–14 MB against 107–188 MB for
   host-service (docs/app-rs/milestone-a.md). Waves 3–6 are still to port.
+  (Closed 2026-12-31: every wave is ported and host-service is retired; the Rust host runs alone,
+  [phase 13](phase-13-rust-host-cleanup.md), D-130.)
 
 **Agreed (2026-11-24):**
 1. Finish the Rust host first (waves 3–6). It is the server program: small and needs no screen.

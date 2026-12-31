@@ -86,6 +86,7 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
         Agent app and a VNC viewer) and connect to `vnc://10.250.0.1` from it.
       - Optional, not done: delete the unconnected `setup-only` node; add a Gateway network policy
         that allows only the owner on TCP 5900 to `10.250.0.0/24`.
+      - Left open 2026-12-31: no record of a second enrolled device or a `nc` check from it.
 - [x] 2. Main process: read the network address and state for both providers, Screen Sharing state,
       and the keep-awake blocker; settings columns and migration. Unit tests. Done 2026-11-18 in
       [89b0c4a](https://github.com/viko-nexus/organon/commit/89b0c4a0a):
@@ -112,6 +113,8 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
         1 s. Plugged in again: the assertion is back and the page follows within 4 s (it polls every
         5 s). The switch was turned off again after the test.
       - Still to do: a Screen Sharing session from a second device, over Mesh and over Tailscale.
+      - Left open 2026-12-31: no record of that session. The code is still on main
+        ([remote-access/](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/main/lib/remote-access/index.ts)).
 - [x] 5. Docs, build, install, pull request. Done 2026-11-18 in
       [#8](https://github.com/viko-nexus/organon/pull/8): rebased on main (migration renumbered to
       `0064`), `tsc` clean, 5 unit tests pass, Biome clean, `check:i18n` 0 missing; `build:organon`
