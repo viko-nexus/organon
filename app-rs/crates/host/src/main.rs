@@ -203,7 +203,7 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
     let claude = ctx.claude_config_dir();
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
-        migration_failed(&ctx);
+        migration_failed(&ctx, EXIT_MIGRATION_RETRY);
         return;
     };
     // Beside the database: each organization has its own.
@@ -229,25 +229,32 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
         Ok(Err(error)) => eprintln!("[front-door] host database migration failed: {error:#}"),
         Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
     }
-    if matches!(run, Ok(Ok(_))) {
+    match run {
         // With `ORGANON_NEXT_SELF_START`, the parts that read the database start now.
-        ctx.set_migrated();
-    } else {
-        migration_failed(&ctx);
+        Ok(Ok(_)) => ctx.set_migrated(),
+        Ok(Err(error)) if migrate::refused(&error) => {
+            migration_failed(&ctx, EXIT_MIGRATION_FAILED);
+        }
+        _ => migration_failed(&ctx, EXIT_MIGRATION_RETRY),
     }
 }
 
-/// The exit code of a host that stopped because it could not migrate its database (R3). The
-/// desktop's `HOST_MIGRATION_FAILED_EXIT_CODE` shows it to the user.
+/// The exit code of a host whose database refused a migration (R3). The desktop's
+/// `HOST_MIGRATION_FAILED_EXIT_CODE` shows it to the user and does not start it again.
 const EXIT_MIGRATION_FAILED: i32 = 78;
+
+/// The exit code (EX_TEMPFAIL) of a host that could not migrate for a reason that may pass: a
+/// busy database, a full disk, a failed backup. The desktop's `HOST_MIGRATION_RETRY_EXIT_CODE`
+/// starts it again.
+const EXIT_MIGRATION_RETRY: i32 = 75;
 
 /// With `ORGANON_NEXT_SELF_START` no original migrates the database, so this host stops (R3).
 /// Without it, the parts that read the database wait for the original's migrations.
-fn migration_failed(ctx: &procedures::Ctx) {
+fn migration_failed(ctx: &procedures::Ctx, code: i32) {
     ctx.set_migration_failed();
     if ctx.next_self_start {
         eprintln!("[front-door] this host could not migrate its database: stopping");
-        std::process::exit(EXIT_MIGRATION_FAILED);
+        std::process::exit(code);
     }
 }
 

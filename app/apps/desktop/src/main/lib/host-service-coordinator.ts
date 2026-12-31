@@ -44,6 +44,7 @@ import {
 	FRONT_DOOR_HEALTH_TIMEOUT_MS,
 	frontDoorEnv,
 	HOST_MIGRATION_FAILED_EXIT_CODE,
+	HOST_MIGRATION_RETRY_EXIT_CODE,
 	hostOnlyEnv,
 	nextTerminalsEnv,
 	resolveFrontDoor,
@@ -1266,7 +1267,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * to answer. Its pid is the instance's, so a crash respawns it and stop and
 	 * reset signal it. False when it does not answer: it is killed and its
 	 * manifest removed, and the caller starts host-service with the front door.
-	 * Throws `HostMigrationFailedError` when it stopped on its migration.
+	 * Throws when it stopped on its migration: `HostMigrationFailedError` when
+	 * the database refused it, a plain error for the respawn when it may pass.
 	 */
 	private async startHostOnly(
 		organizationId: string,
@@ -1355,14 +1357,22 @@ export class HostServiceCoordinator extends EventEmitter {
 			} catch {}
 		}
 		this.removeManifestIfHeldBy(organizationId, hostPid);
-		if (exitCode === HOST_MIGRATION_FAILED_EXIT_CODE && isStartAllowed()) {
+		const refused = exitCode === HOST_MIGRATION_FAILED_EXIT_CODE;
+		if (
+			(refused || exitCode === HOST_MIGRATION_RETRY_EXIT_CODE) &&
+			isStartAllowed()
+		) {
 			if (this.instances.get(organizationId) === instance) {
 				this.instances.delete(organizationId);
 			}
 			log.error(
 				`[host-service:${organizationId}] the Rust host could not migrate its database; see ${logPath}`,
 			);
-			throw new HostMigrationFailedError(logPath);
+			throw refused
+				? new HostMigrationFailedError(logPath)
+				: new Error(
+						`The Rust host could not migrate its database for now; see ${logPath}`,
+					);
 		}
 		if (isStartAllowed()) {
 			log.error(

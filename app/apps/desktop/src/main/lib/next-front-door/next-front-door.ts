@@ -9,8 +9,11 @@ export const FRONT_DOOR_OFF_FILE = "next-front-door-off";
 /** Creating this file in the app home keeps terminals on host-service at the next start. */
 export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
 
-/** The Rust host alone exits with this code when it cannot migrate its database (R3). */
+/** The Rust host alone exits with this code when its database refuses a migration (R3). */
 export const HOST_MIGRATION_FAILED_EXIT_CODE = 78;
+
+/** Its exit code when it could not migrate for a reason that may pass (busy, disk full). */
+export const HOST_MIGRATION_RETRY_EXIT_CODE = 75;
 
 /**
  * What host-service and the front door get so the Rust host runs the

@@ -41,6 +41,9 @@ fn a_failed_migration_stops_the_host_alone() -> anyhow::Result<()> {
     let mut stderr = String::new();
     std::io::Read::read_to_string(&mut host.stderr.take().unwrap(), &mut stderr)?;
     assert_eq!(status.code(), Some(78), "{stderr}");
-    assert!(stderr.contains("host database migration failed"), "{stderr}");
+    assert!(
+        stderr.contains("host database migration failed"),
+        "{stderr}"
+    );
     Ok(())
 }

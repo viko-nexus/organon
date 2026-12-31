@@ -8,12 +8,45 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OpenFlags};
 use sha2::{Digest, Sha256};
 
 /// How many copies of the database `backups` keeps.
 const BACKUPS_KEPT: usize = 3;
+
+/// The database refused a migration: a statement failed or it added a foreign key violation.
+/// Starting again changes nothing, unlike a busy database, a full disk or a failed backup.
+#[derive(Debug)]
+pub struct Refused;
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the database refused a migration")
+    }
+}
+
+/// Whether `error` is the database refusing a migration (`Refused`).
+pub fn refused(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<Refused>().is_some()
+}
+
+/// A failed migration statement, marked `Refused` unless SQLite failed for a passing reason.
+fn statement_error(error: rusqlite::Error) -> anyhow::Error {
+    use rusqlite::ErrorCode::{
+        CannotOpen, DatabaseBusy, DatabaseLocked, DiskFull, OutOfMemory, SystemIoFailure,
+    };
+    let passing = matches!(
+        error.sqlite_error_code(),
+        Some(DatabaseBusy | DatabaseLocked | DiskFull | SystemIoFailure | OutOfMemory | CannotOpen)
+    );
+    let error = anyhow::Error::from(error);
+    if passing {
+        error
+    } else {
+        error.context(Refused)
+    }
+}
 
 struct Migration {
     when: i64,
@@ -158,7 +191,7 @@ pub fn migrate(
         let mut count = 0;
         for migration in migrations.iter().filter(|m| !done.contains(&m.when)) {
             for statement in &migration.statements {
-                conn.execute_batch(statement)?;
+                conn.execute_batch(statement).map_err(statement_error)?;
             }
             conn.execute(
                 "INSERT INTO \"__drizzle_migrations\" (\"hash\", \"created_at\") VALUES (?1, ?2)",
@@ -172,7 +205,10 @@ pub fn migrate(
             .filter(|(key, count)| **count > before.get(*key).copied().unwrap_or(0))
             .collect();
         if !introduced.is_empty() {
-            bail!("a migration introduced foreign key violations: {introduced:?}");
+            return Err(anyhow::anyhow!(
+                "a migration introduced foreign key violations: {introduced:?}"
+            )
+            .context(Refused));
         }
         Ok(count)
     })();
@@ -262,7 +298,9 @@ mod tests {
             TABLE,
             ("0001_bad", 3_000, "ALTER TABLE `missing` ADD `x` text;"),
         ])?;
-        assert!(migrate(&path, broken.path(), None, 1).is_err());
+        assert!(refused(
+            &migrate(&path, broken.path(), None, 1).unwrap_err()
+        ));
         let conn = Connection::open(&path)?;
         let tables: i64 = conn.query_row(
             "SELECT count(*) FROM sqlite_master WHERE name = 't'",
@@ -283,8 +321,22 @@ mod tests {
             "CREATE TABLE p (id text PRIMARY KEY);--> statement-breakpoint\nCREATE TABLE ch (id text PRIMARY KEY, p text REFERENCES p(id));",
         );
         let orphan = ("0001_o", 2_000, "INSERT INTO ch VALUES ('a', 'nope');");
-        assert!(migrate(&path, folder(&[parent, orphan])?.path(), None, 1).is_err());
+        assert!(refused(
+            &migrate(&path, folder(&[parent, orphan])?.path(), None, 1).unwrap_err()
+        ));
         assert_eq!(migrate(&path, folder(&[parent])?.path(), None, 2)?, 1);
+        Ok(())
+    }
+
+    /// A backup that cannot be written is not the database refusing the migration (R3).
+    #[test]
+    fn a_failed_backup_is_not_refused() -> Result<()> {
+        let db = tempfile::tempdir()?;
+        let path = db.path().join("host.db");
+        let not_a_folder = db.path().join("backups");
+        std::fs::write(&not_a_folder, "")?;
+        let error = migrate(&path, folder(&[TABLE])?.path(), Some(&not_a_folder), 1).unwrap_err();
+        assert!(!refused(&error), "{error:#}");
         Ok(())
     }
 

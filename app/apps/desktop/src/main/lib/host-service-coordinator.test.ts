@@ -294,6 +294,14 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
 		expect(instance).toEqual({});
 	});
 
+	it("leaves a migration that may pass to the respawn, without host-service", async () => {
+		const { started, internals, error } = await run([false], 700, 75);
+		expect(error).toBeInstanceOf(Error);
+		expect(error).not.toBeInstanceOf(HostMigrationFailedError);
+		expect(started.map((s) => s.command)).toEqual([RUST]);
+		expect(internals.hostOnlyFailed.has("org-1")).toBe(false);
+	});
+
 	it("shows a failed migration at once and does not respawn", () => {
 		resetMocks();
 		const coordinator = createCoordinator();
