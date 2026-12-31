@@ -10,7 +10,6 @@ import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
 } from "@organon/shared/rotating-log";
-import type { ApiClient } from "../api-client";
 import { env, isDesktopBundled } from "../env";
 import {
 	ensureManifestDir,
@@ -19,7 +18,6 @@ import {
 	hostServiceLogPath,
 	writeManifest,
 } from "./manifest";
-import { getRelayUrl } from "./relay-url";
 
 const HEALTH_POLL_INTERVAL_MS = 200;
 // The Rust host answers only after its database backup and migrations, as the desktop allows.
@@ -29,7 +27,6 @@ export interface SpawnHostOptions {
 	organizationId: string;
 	sessionToken: string;
 	authConfigPath?: string;
-	api: ApiClient;
 	port?: number;
 	daemon: boolean;
 	autoUpdate?: boolean;
@@ -164,7 +161,6 @@ export async function spawnHostService(
 
 	const port = options.port ?? (await findFreePort());
 	const secret = randomBytes(32).toString("hex");
-	const relayUrl = await getRelayUrl(options.api);
 
 	// Daemon output goes to the same per-org host-service.log the desktop
 	// writes — with stdio ignored, a failed cloud registration was logged
@@ -191,7 +187,6 @@ export async function spawnHostService(
 				? { ORGANON_AUTH_CONFIG_PATH: options.authConfigPath }
 				: {}),
 			ORGANON_API_URL: env.ORGANON_API_URL,
-			RELAY_URL: relayUrl,
 			PORT: String(port),
 			HOST_SERVICE_PORT: String(port),
 			HOST_SERVICE_SECRET: secret,

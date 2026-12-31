@@ -2,7 +2,6 @@ import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { ApiClient } from "../api-client";
 import { getOrganonConfigPath } from "../config";
 import { hostServiceLogPath } from "./manifest";
 import {
@@ -54,16 +53,6 @@ function spawnHost(options: SpawnHostOptions) {
 	return spawnHostService(options, spawnMock as never);
 }
 
-function createApi(): ApiClient {
-	return {
-		analytics: {
-			featureFlagPayload: {
-				query: async () => null,
-			},
-		},
-	} as unknown as ApiClient;
-}
-
 afterEach(() => {
 	spawnCalls.length = 0;
 	exitListeners.length = 0;
@@ -93,7 +82,6 @@ describe("spawnHostService", () => {
 				spawnHost({
 					organizationId: "00000000-0000-0000-0000-000000000001",
 					sessionToken: "session-token",
-					api: createApi(),
 					port: 54879,
 					daemon: true,
 				}),
@@ -111,7 +99,6 @@ describe("spawnHostService", () => {
 				spawnHost({
 					organizationId: "00000000-0000-0000-0000-000000000001",
 					sessionToken: "session-token",
-					api: createApi(),
 					port: 54879,
 					daemon: true,
 				}),
@@ -135,7 +122,6 @@ describe("spawnHostService", () => {
 			spawnHost({
 				organizationId,
 				sessionToken: "session-token",
-				api: createApi(),
 				port: 54879,
 				daemon: false,
 			}),
@@ -156,7 +142,6 @@ describe("spawnHostService", () => {
 			organizationId: "00000000-0000-0000-0000-000000000001",
 			sessionToken: "session-token",
 			authConfigPath: getOrganonConfigPath(),
-			api: createApi(),
 			port: 54879,
 			daemon: true,
 		});
@@ -177,7 +162,6 @@ describe("spawnHostService", () => {
 		const { exited } = await spawnHost({
 			organizationId: "00000000-0000-0000-0000-000000000001",
 			sessionToken: "session-token",
-			api: createApi(),
 			port: 54879,
 			daemon: false,
 		});
@@ -204,7 +188,6 @@ test("runs the Rust host with the environment the desktop gives it (R6)", async 
 	await spawnHost({
 		organizationId: "00000000-0000-0000-0000-000000000001",
 		sessionToken: "session-token",
-		api: createApi(),
 		port: 54879,
 		daemon: true,
 	});
@@ -237,7 +220,6 @@ test("passes the auto-update opt-in to the host", async () => {
 	await spawnHost({
 		organizationId: "00000000-0000-0000-0000-000000000001",
 		sessionToken: "session-token",
-		api: createApi(),
 		port: 54879,
 		daemon: true,
 		autoUpdate: true,

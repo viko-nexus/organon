@@ -95,8 +95,6 @@ pub struct Ctx {
     /// This host's own migrations of the host database succeeded.
     migrated: Arc<std::sync::atomic::AtomicBool>,
     pub install_source: String,
-    /// A relay host registers with the cloud; the original keeps that state.
-    pub registers_with_cloud: bool,
     pub organization_id: Option<String>,
     /// The host database, read-only here: the original still writes it.
     pub db_path: Option<PathBuf>,
@@ -163,7 +161,6 @@ impl Ctx {
         Self {
             migrated: Arc::default(),
             install_source,
-            registers_with_cloud: get("RELAY_URL").is_some(),
             organization_id: get("ORGANIZATION_ID"),
             db_path: get("HOST_DB_PATH").map(PathBuf::from),
             host_client_id: get("HOST_CLIENT_ID"),
@@ -561,13 +558,12 @@ pub(crate) fn pull_request_runtime(
 pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
     let with_db = ctx.db_path.is_some();
     match path {
-        "health.check" if !ctx.registers_with_cloud && ctx.host_version().is_some() => {
-            Some(Procedure {
-                protected: false,
-                timeout_ms: None,
-                run: |ctx, _, _| Box::pin(async move { Answer::Value(health_check(&ctx)) }),
-            })
-        }
+        // No cloud registration (hard rule 1): `RELAY_URL` changes nothing here.
+        "health.check" if ctx.host_version().is_some() => Some(Procedure {
+            protected: false,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(async move { Answer::Value(health_check(&ctx)) }),
+        }),
         "workspace.get" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
@@ -1711,11 +1707,14 @@ mod tests {
         }
     }
 
+    /// The CLI's `organon start` sets `RELAY_URL`; the host still answers its health check.
     #[test]
-    fn health_check_is_refused_when_it_registers_with_the_cloud() {
+    fn health_check_is_answered_with_a_relay_url() {
         let ctx = ctx(&[("RELAY_URL", "https://relay")]);
-        ctx.set_migrated();
         assert!(lookup("health.check", &ctx).is_none());
+        ctx.set_migrated();
+        assert!(lookup("health.check", &ctx).is_some());
+        assert_eq!(health_check(&ctx).json_value()["cloudRegistered"], false);
     }
 
     #[test]
