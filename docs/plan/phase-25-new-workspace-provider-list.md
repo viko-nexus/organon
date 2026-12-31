@@ -78,10 +78,12 @@ each one hands it:
   G2). Dev-app E2E rounds 3 and 4 passed on the final head. Installed and verified 2026-12-27 as
   install-634 (merge 873a5185bd; signature, bundle hash, local API, chat sessions and profile
   migration pass; `/next/stats` 163 Rust, 1 original). The installed UI was not exercised.
-- Open follow-up, older than this phase: a chat a workspace create starts does not get its launch
+- Closed 2026-12-27, fixed in [phase 26](phase-26-follow-up-bugs.md) step 26-1
+  ([#640](https://github.com/viko-nexus/organon/pull/640)). Follow-up, older than this phase: a chat a workspace create starts does not get its launch
   prompt again when it dies and starts fresh, because its pane keeps no prompt
   ([appendLaunchesToPaneLayout.ts L80-L88](https://github.com/viko-nexus/organon/blob/096f17d170/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L80-L88)).
-- Open follow-up for E2E: starting a custom-provider chat runs the real `/usr/bin/security`
+- Closed 2026-12-27, fixed in [phase 26](phase-26-follow-up-bugs.md) step 26-5a
+  ([#638](https://github.com/viko-nexus/organon/pull/638)). Follow-up for E2E: starting a custom-provider chat runs the real `/usr/bin/security`
   against the login Keychain (a hard-coded path, so a test's fake on `PATH` is bypassed). E2E runs
   do not start custom-provider chats until that path can be replaced in tests.
 

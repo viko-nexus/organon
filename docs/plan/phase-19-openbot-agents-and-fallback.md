@@ -1,6 +1,6 @@
 # Phase 19 · Agents and provider fallback the OpenBot way
 
-**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Parts A and B are done: agents, their settings, and the fallback, which runs in the Rust host since [phase 20](phase-20-rust-agent-runtime.md#how). Part C, skills, and account pools (step 12) are done in the chats that Rust runs. Open: Antigravity and Codex chats get skills and pools when phase 20 puts them on the switch.**
+**Status: approved 2026-12-12 ([D-91](../product/decisions.md#d-91--2026-12-12--agents-and-fallback-follow-openbot-in-the-rust-host)). Parts A and B are done: agents, their settings, and the fallback, which runs in the Rust host since [phase 20](phase-20-rust-agent-runtime.md#how). Part C, skills, and account pools (step 12) are done in the chats that Rust runs. Since phase 20 every chat runs in the Rust host, so Codex and Antigravity chats get the skill list ([native_chat.rs L2048-L2051](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat.rs#L2048-L2051)) and Codex chats can use an account pool ([pools.rs L40](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat/pools.rs#L40)). Open: the live checks in the installed app below, not verified.**
 The owner asked on 2026-12-12 to study how [OpenBot](https://github.com/nightly-labs/openbot) sets
 up and uses providers and agents (title, description, instructions, skills, memory, provider,
 fallback), and to adopt it in Organon. Where the two conflict, OpenBot is the reference.
@@ -238,8 +238,9 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
 3. The five roles stay as they are (not changed by the owner's answer).
 
 ### C. Skills
-9. [ ] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
-   changes) and making each CLI see it.
+9. [x] Per-agent skill store in Rust (`skills/`, lock with hashes, disabled, limit 32, keep user
+   changes) and making each CLI see it. Built 2026-12-17 ([#376](https://github.com/viko-nexus/organon/pull/376)); since phase 20 every chat
+   runs in Rust and gets the skills ([native_chat.rs L2048-L2051](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat.rs#L2048-L2051)). The live use checks below stay open.
    - [x] Claude plugin transport proof, 2026-12-13: installed [#306](https://github.com/viko-nexus/organon/pull/306)
      runs Claude ACP 0.107.0. A disposable `_meta.claudeCode.options.plugins` entry reached the
      synthetic CLI as `--plugin-dir`. This proves argument forwarding, not live skill discovery.
@@ -264,14 +265,17 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
      no instructions, so it gets no skills either.
      - Only for chats that Rust runs. Antigravity and Codex still run in Node, where an agent has no
        skills; they get them once their names are on the switch.
+       Closed 2026-12-31: Codex and Antigravity run in Rust since phase 20 ([D-117](../product/decisions.md#d-117--2026-12-24--codex-goes-on-the-rust-switch), [D-116](../product/decisions.md#d-116--2026-12-30--antigravity-goes-on-the-rust-switch)), and get the list ([native_chat.rs L2048-L2051](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat.rs#L2048-L2051)).
    - [x] Real Claude finds an agent's skill and not one that is off, 2026-12-17: CLI 2.1.326, through the
      Rust host, on an empty profile and without a prompt (`real_claude_finds_the_skills_of_its_agent`).
      That Claude also uses the skill when a task matches was not checked.
    - [x] #376 installed 2026-12-17 10:20 WITA (commit `91aed43e4f`): signature, bundle hashes, local API,
      chat sessions and profile migration passed, and the installed host answers `listSkills`; the
      installed UI was not checked. Its rollback bundle is deleted since #378.
-   - [ ] Claude uses a skill of its agent in the installed app when a task matches.
-   - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list.
+   - [ ] Claude uses a skill of its agent in the installed app when a task matches. Not verified
+     as of 2026-12-31.
+   - [ ] Codex (after 2026-12-22) and Antigravity (after 2026-12-19) use a skill from the list. Not
+     verified as of 2026-12-31.
 10. [x] Skills dialog, local library and `skill-creator`, in two pull requests.
    - [x] The dialog, 2026-12-17 ([#378](https://github.com/viko-nexus/organon/pull/378)). The agent panel, in Settings and in a chat, has a Skills section
      that shows how many are on and opens the dialog: All / Enabled, a switch and Remove on each row,
@@ -354,8 +358,8 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
     - Usage reads: after a refusal (429 or 5xx) the next read of that account waits 5 minutes, then
       twice as long each time, up to an hour. Refresh does not skip the wait.
     - A pool that is turned off keeps its choices for the next time.
-    - Limits: only chats that the Rust host runs, so today Claude; Codex follows when it is on the
-      switch. Antigravity has no pool, as in OpenBot. Terminals, memory reviews and skill learning keep
+    - Limits: only chats that the Rust host runs, so then Claude; Codex followed when it went on the
+      switch (now every chat runs in Rust; Claude and Codex pool, [pools.rs L40](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat/pools.rs#L40)). Antigravity has no pool, as in OpenBot. Terminals, memory reviews and skill learning keep
       the default account. Each move loses the provider's prompt cache. A limit of one model holds the
       whole account until its reset. Which accounts are held is forgotten on a restart.
     - Different from OpenBot: an account that is all spent is never picked; two folders of one account
@@ -366,9 +370,10 @@ Answered by the owner on 2026-12-12 ([D-98](../product/decisions.md#d-98--2026-1
     - One independent review found nine problems, the worst a chat that could change accounts in a
       circle when the pool's choice was gone. All nine are fixed.
     - [x] #383 installed 2026-12-17 23:37 WITA (commit `6e28f317cd`): signature, bundle hashes, local API,
-      chat sessions and profile migration passed. Rollback bundle:
-      `~/.organon/install-383/Organon-prev.app` (#381).
-    - [ ] Looked at in the installed app, and a move between two real accounts seen.
+      chat sessions and profile migration passed. Its rollback bundle (#381) was removed in a later
+      cleanup (checked 2026-12-31).
+    - [ ] Looked at in the installed app, and a move between two real accounts seen. Not verified as
+      of 2026-12-31.
 13. [x] **Moved, not started** (2026-12-12): Delegation is tracked in [phase 21](phase-21-team-chat.md), team chat (D-97).
 
 Not planned: a per-agent memory layer (D-91 item 4); OpenBot's marketplace service.

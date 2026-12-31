@@ -1,6 +1,6 @@
 # Phase 22 · Sidebar pages open as a resizable layer over the workspace
 
-**Status: approved 2026-12-24 by the owner (answers below). Not started.**
+**Status: done 2026-12-25. Approved 2026-12-24 by the owner ([D-115](../product/decisions.md#d-115--2026-12-24--sidebar-pages-open-as-a-layer-by-default), answers below). Steps 0 to 9 in [#486](https://github.com/viko-nexus/organon/pull/486) to [#503](https://github.com/viko-nexus/organon/pull/503), installed as install-503; the owner accepted the phase on 2026-12-25 ([Install](#install-2026-12-24)).**
 
 ## Request
 
@@ -142,8 +142,8 @@ and holds step 9 ([#503](https://github.com/viko-nexus/organon/pull/503)) and Co
 switch ([#502](https://github.com/viko-nexus/organon/pull/502), D-117). It was installed and
 verified 2026-12-25 00:59 through the normal gates: signature, bundle hashes, local API, Rust chat
 read and profile migration pass; the switch lists `claude 9router opencode codex`. The owner used
-the installed app on 2026-12-25: a Codex chat and the page layers work, and phase 22 is accepted. Rollback: `~/.organon/install-503/Organon-prev.app` (the PR 499
-build).
+the installed app on 2026-12-25: a Codex chat and the page layers work, and phase 22 is accepted. Its
+rollback bundle (the PR 499 build) was removed in a later cleanup (checked 2026-12-31).
 
 ### install-499
 
@@ -176,7 +176,7 @@ and holds #486 to #495.
   - the native chat switch still lists `claude 9router opencode`.
 
   The installed UI has not been exercised by hand.
-- Rollback: `~/.organon/install-495/Organon-prev.app` (the PR 483 build).
+- Its rollback bundle (the PR 483 build) was removed in a later cleanup (checked 2026-12-31).
 
 ## Owner answers (2026-12-24)
 

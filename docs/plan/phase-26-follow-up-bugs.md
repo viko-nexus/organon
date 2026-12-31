@@ -67,7 +67,7 @@ verifikasi dl bugnya dan kerjakan + centang kl sdh selesai".
   wrapper first ([browser-manager.ts L1034](https://github.com/viko-nexus/organon/blob/e2d6418540/app/apps/desktop/src/main/lib/browser/browser-manager.ts#L1034)),
   and the fake answered only the bare expression, so the eval never settled.
 
-## New findings (not fixed in this phase)
+## New findings (fixed after this phase)
 
 Worked on 2026-12-30 with phase 20 step 7; each fix had a failing test first, one review round, and
 a dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commit/a6709ddfe2).
@@ -90,6 +90,7 @@ a dev-app E2E on main [`a6709ddfe2`](https://github.com/viko-nexus/organon/commi
   `thought_level`: for an agent with no `default` model the efforts of its reported model now
   show, and a picked effort goes with that model when it is a catalog one ([#659](https://github.com/viko-nexus/organon/pull/659)); a live-only
   model is never sent, since a Rust create that fails goes to Node, which refuses it ([#661](https://github.com/viko-nexus/organon/pull/661)).
+  Since phase 20 step 7-r8a ([#678](https://github.com/viko-nexus/organon/pull/678)) a create never goes to Node.
 
 ## Install
 

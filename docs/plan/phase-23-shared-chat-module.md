@@ -1,6 +1,6 @@
 # Phase 23 · One shared chat module
 
-**Status: approved 2026-12-25 by the owner (D-120, scope below). Done 2026-12-26: every step is on in install-603 (merge `bd7a9200e1`). Open follow-ups: the desktop `Composer` move into `chat-ui`, Storybook, Ultracode, and the "Unsupported model" message listing live models.**
+**Status: approved 2026-12-25 by the owner (D-120, scope below). Done 2026-12-26: every step is on in install-603 (merge `bd7a9200e1`). Open follow-ups, still open on 2026-12-31: the desktop `Composer` move into `chat-ui`, Storybook, Ultracode, the "Unsupported model" message listing live models, and the failing `brandRenameNotice` test. None is scheduled.**
 
 ## Request
 
@@ -172,8 +172,10 @@ rule: build it off, E2E in the dev app, then switch it on.
             the owner sees it with a real drag. Evidence is local only
             (`~/.organon/e2e-ui-followup-evidence/phase-23-switch-b-2026-12-26/`).
             - Open: a refused live pick's "Unsupported model" message lists only the catalog ids,
-              not the models the agent reported live. The message is shared with the Node
-              launch vectors, so it is not a one-line change.
+              not the models the agent reported live. Still open on 2026-12-31: the Rust message
+              lists the catalog only
+              ([launch.rs L247](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/terminal_agents/launch.rs#L247)).
+              Node's launch vectors are gone, so only the Rust side needs the change.
             `liveModelOptions` must never go on before `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS`: with
             the setting on and the flag off, a Fast pick is dropped without a word, as Rust lets
             `fast` through unread.
@@ -185,7 +187,14 @@ rule: build it off, E2E in the dev app, then switch it on.
             - Known limit, accepted 2026-12-26: in the off-file rollback mode the Rust flag goes
               off but the renderer setting stays on. Creates then go to Node: a live-only model
               fails Node's catalog check visibly, and a Fast pick is dropped without a word.
+            - Closed 2026-12-31: `ORGANON_NEXT_LIVE_LAUNCH_OPTIONS` is no longer a flag since
+              phase 20 step 7-r8b ([#679](https://github.com/viko-nexus/organon/pull/679)), and
+              `nextTerminalsEnv` and the off files are gone since phase 13 R5
+              ([#686](https://github.com/viko-nexus/organon/pull/686)). The limit above no longer
+              applies.
     - [ ] **Later · Ultracode.** The host's start does not read it yet, so no launch can pass it.
+          Open follow-up, not scheduled: on 2026-12-31 no code in `app-rs` or `app` names
+          Ultracode (search of main `744c045feb`).
 - [x] **2 · One provider list.** Done 2026-12-25 (2a to 2c). Per-login entries everywhere; `useV2AgentChoices` becomes a view
       of the same data.
   - Survey (2026-12-25, main `9ba70cf290`): `useProviderEntries` lists one line per login (chat
@@ -287,7 +296,8 @@ rule: build it off, E2E in the dev app, then switch it on.
             `apps/desktop/src/renderer`, so the stories that moved into chat-ui (`PromptInput`,
             `TurnFailureCard`) are not shown. Adding chat-ui's folder needs more than the glob:
             those components read `ChatHost`, so `preview.tsx` also needs a host decorator.
-            Open, not scheduled, and not part of 3c-4.
+            Open, not scheduled, and not part of 3c-4. Still open on 2026-12-31: Storybook scans
+            only `src/renderer` ([main.ts L17](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/.storybook/main.ts#L17)).
 - [x] **3d · Session.** Done 2026-12-25, in install-583; dev-app E2E 6/6 PASS on main `9ca6a003eb` (chat pane, find, draft restore, queue, console; evidence on the laptop in `~/.organon/e2e-ui-followup-evidence/phase-23-3d-2026-12-25/`, not in the repo). `<Transcript>`, the session view and `useChatSession(id)` move; the
         session data stays in the app behind `ChatHost`. `useChatSession` is already in
         `@organon/chat/react`, and `SessionView` already takes the session client as a prop, so
@@ -335,7 +345,9 @@ rule: build it off, E2E in the dev app, then switch it on.
           `SessionAccount` type of 3d-3. `drafts.prependToDraft` takes the `persisted` flag the
           view passes. The desktop `Composer` index keeps only `Composer`.
     - [ ] **Follow-up: the desktop `Composer` moves into `chat-ui`.** After 3d; until then it
-          reaches `SessionView` through `ChatHost.SessionComposer`. Not scheduled.
+          reaches `SessionView` through `ChatHost.SessionComposer`. Not scheduled. Still open on
+          2026-12-31: the desktop host still passes it
+          ([DesktopChatHostProvider.tsx L107](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/renderer/routes/_authenticated/providers/DesktopChatHostProvider/DesktopChatHostProvider.tsx#L107)).
 - [x] **4 · The VS Code look.** Done 2026-12-26: on for every chat since [#594](https://github.com/viko-nexus/organon/pull/594) (D-122), installed in install-603. The shared composer takes the look of the VS Code extension's
       chat (screenshot 4), behind a new off flag, so every screen that uses it changes at once:
   - context chips above the input (attached files, the current file or selection);
@@ -473,6 +485,9 @@ rule: build it off, E2E in the dev app, then switch it on.
       the shared picker.
   - Flags for steps 5 to 8: one store, `chat-module`, with one persisted key and four flags, all
     off: `pickers` (7), `comments` (6), `transcripts` (8), `terminal` (5).
+    Since install-603 `pickers`, `comments` and `transcripts` are on by default, and `terminal` is
+    gone with its old path
+    ([store.ts L26-L39](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/renderer/stores/chat-module/store.ts#L26-L39)).
   - Survey (2026-12-25, main `56c736e649`): the shared picker is `ModelPicker`, with a provider
     list, then models, effort and Fast; an agent with no models shows one "Default" row
     ([ModelPanel L104-L106](https://github.com/viko-nexus/organon/blob/56c736e649/app/packages/chat-ui/src/components/ModelPicker/components/ModelPanel/ModelPanel.tsx#L104-L106)).
@@ -505,7 +520,7 @@ rule: build it off, E2E in the dev app, then switch it on.
         An adapter from the `terminalAgents.subagentTranscript` entries to `Transcript` rows. A tool
         call and its result pair only when both carry the same `callId`; anything else shows
         unpaired. The pane is a full pane, not a compact box.
-- [ ] **9 · Not in scope: a chat panel on every page.** The owner chose one module with the VS
+- **9 · Not in scope, not a task: a chat panel on every page.** The owner chose one module with the VS
       Code look on the existing screens (D-120). A panel that opens from any page stays out until
       the owner asks for it.
 
@@ -517,6 +532,10 @@ rule: build it off, E2E in the dev app, then switch it on.
       they differ
       ([brandRenameNotice.test.ts L21-L36](https://github.com/viko-nexus/organon/blob/2ce10dea6c/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.test.ts#L21-L36),
       [brandRenameNotice.ts L20](https://github.com/viko-nexus/organon/blob/2ce10dea6c/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.ts#L20)).
+      Still open on 2026-12-31, by reading the code (the test was not run): neither file changed
+      since [ef5fca5b79](https://github.com/viko-nexus/organon/commit/ef5fca5b79)
+      ([test L21-L24](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.test.ts#L21-L24),
+      [code L20](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/renderer/hooks/useDesktopNotices/utils/brandRenameNotice/brandRenameNotice.ts#L20)).
 
 ## Risks
 
