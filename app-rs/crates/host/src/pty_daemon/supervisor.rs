@@ -891,16 +891,27 @@ impl Supervisor {
             probe::hello_with_retry(&instance.socket_path, HANDOFF_PROBE_TOTAL, None, false).await;
         let started_at = now();
         let version = found.as_ref().map(|p| p.version.clone());
+        let update_pending = is_update_pending(version.as_deref());
+        let running_version = version.clone().unwrap_or_else(|| "unknown".into());
+        // A successor that is still older (a daemon that handed off to itself) is not retried.
+        let auto_update_failure = update_pending.then(|| AutoUpdateFailure {
+            id: format!(
+                "{successor}:{running_version}:{}:{started_at}",
+                expected_version()
+            ),
+            reason: format!("the successor still reports v{running_version}"),
+            failed_at: started_at,
+        });
         {
             let mut state = self.lock();
             state.instance = Some(Instance {
                 pid: successor,
                 socket_path: instance.socket_path.clone(),
                 started_at,
-                running_version: version.clone().unwrap_or_else(|| "unknown".into()),
+                running_version,
                 expected_version: expected_version().to_owned(),
-                update_pending: is_update_pending(version.as_deref()),
-                auto_update_failure: None,
+                update_pending,
+                auto_update_failure,
                 unreachable_since: found.is_none().then(now),
                 trustd_healthy: None,
             });

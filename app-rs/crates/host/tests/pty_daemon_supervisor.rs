@@ -31,7 +31,7 @@ async fn the_supervisor_starts_the_rust_daemon_and_keeps_it_through_a_refused_up
         host_trustd: Some(false),
     });
     let spawned = sup.ensure().await.unwrap();
-    let hello = |socket| async move {
+    let hello = |socket: std::path::PathBuf| async move {
         probe::hello(&socket, Duration::from_secs(2), &mut probe::Attempt::default())
             .await
             .unwrap()

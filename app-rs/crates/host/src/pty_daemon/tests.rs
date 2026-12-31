@@ -26,6 +26,8 @@ struct Fake {
     trustd: bool,
     /// Refuses a handoff with this reason, after a pause.
     refuse_upgrade: Option<&'static str>,
+    /// Acknowledges a handoff to this pid and ends its own `pid`, yet keeps answering.
+    upgrade_to: Option<i32>,
     seen: Arc<Mutex<Vec<Value>>>,
 }
 
@@ -39,6 +41,7 @@ impl Default for Fake {
             modes: true,
             trustd: true,
             refuse_upgrade: None,
+            upgrade_to: None,
             seen: Arc::default(),
         }
     }
@@ -105,6 +108,14 @@ impl Fake {
                             out.extend(reply(json!({"type":"replay-complete","id":id,"modes":{"bracketedPaste":true}}), &[]));
                         }
                         out
+                    }
+                    "prepare-upgrade" if self.upgrade_to.is_some() => {
+                        let own = rustix::process::Pid::from_raw(self.pid.unwrap()).unwrap();
+                        let _ = rustix::process::kill_process(own, rustix::process::Signal::KILL);
+                        reply(
+                            json!({"type":"upgrade-prepared","result":{"ok":true,"successorPid":self.upgrade_to}}),
+                            &[],
+                        )
                     }
                     "prepare-upgrade" => {
                         tokio::time::sleep(Duration::from_millis(200)).await;
@@ -484,6 +495,42 @@ async fn a_refused_update_is_shared_and_puts_everything_back() {
 }
 
 #[tokio::test]
+async fn a_successor_still_reporting_an_old_version_is_a_failed_update() {
+    let home = tempfile::tempdir().unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let mut old = stand_in();
+    let old_pid = i32::try_from(old.id()).unwrap();
+    let mut new = stand_in();
+    let new_pid = i32::try_from(new.id()).unwrap();
+    // Reaped as soon as the fake ends it, so the supervisor sees the predecessor exit.
+    let reaper = std::thread::spawn(move || old.wait());
+    let sup = Supervisor::new(options(home.path(), tmp.path(), tmp.path().join("none")));
+    let ns = Namespace::new(
+        "org-test",
+        home.path().to_str(),
+        "/nonexistent",
+        None,
+        tmp.path(),
+    );
+    Fake {
+        pid: Some(old_pid),
+        version: "0.3.6",
+        upgrade_to: Some(new_pid),
+        ..Fake::default()
+    }
+    .listen(&ns.socket_path());
+    assert!(sup.ensure().await.unwrap().update_pending);
+    assert_eq!(sup.update().await, Ok(new_pid));
+    let now = sup.instance().unwrap();
+    assert_eq!((now.pid, now.update_pending), (new_pid, true));
+    let failure = now.auto_update_failure.unwrap();
+    assert!(failure.reason.contains("0.3.6"), "{}", failure.reason);
+    reaper.join().unwrap().unwrap();
+    new.kill().unwrap();
+    new.wait().unwrap();
+}
+
+#[tokio::test]
 async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
     let home = tempfile::tempdir().unwrap();
     let tmp = tempfile::tempdir().unwrap();
@@ -513,9 +560,16 @@ async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
 }
 
 /// The host binary `cargo test` builds next to this test binary (`target/<profile>/deps/`).
+/// Run these with the integration tests built (`cargo test -p organon-next-host`, not `--lib`).
 pub(crate) fn host_binary() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
-    exe.parent().unwrap().parent().unwrap().join("organon-next-host")
+    let binary = exe.parent().unwrap().parent().unwrap().join("organon-next-host");
+    assert!(
+        binary.is_file(),
+        "no host binary at {}: run `cargo test -p organon-next-host`, not `--lib`",
+        binary.display()
+    );
+    binary
 }
 
 /// The real daemon: spawn, open a shell, adopt it from a second supervisor, keep it through a
