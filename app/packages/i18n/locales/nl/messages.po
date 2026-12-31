@@ -8950,6 +8950,9 @@ msgstr "Organon kon sommige van je v1-projecten of -workspaces niet overzetten. 
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon kon het inloggen niet voltooien. Probeer het opnieuw."
 
+msgid "Organon could not start its host"
+msgstr "Organon kon zijn host niet starten"
+
 msgid "Organon CPU"
 msgstr "CPU van Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "De huidige prompt wordt vervangen door de geselecteerde versie. Er wordt
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "De daemon kon je actieve sessies niet overdragen aan de nieuwe binary. Reden:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "De database is ongewijzigd gebleven. De fout staat in {logPath}. Installeer de vorige versie van Organon om verder te werken."
+
 msgid "The Dev can't post there."
 msgstr "De Dev kan daar niet posten."
 
@@ -12558,11 +12564,17 @@ msgstr "De netwerkverbinding is gewijzigd"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Het getal in de zijbalk en het Dock. Als alleen groepen nieuwe berichten hebben, verschijnt er een stip. WhatsApp telt gedempte chats als groepen, zonder stip."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "De Organon-host voor {organization} is gestopt omdat hij zijn database niet kon bijwerken."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Organon-hostservice voor {organization} is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Organon-hostservice is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "De Organon-host is gestopt omdat hij zijn database niet kon bijwerken."
 
 msgid "The owner's account no longer exists."
 msgstr "Het account van de eigenaar bestaat niet meer."

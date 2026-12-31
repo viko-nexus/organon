@@ -3,7 +3,6 @@ import {
 	authRespawnOn,
 	frontDoorEnv,
 	hostOnlyEnv,
-	hostOnlyOn,
 	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";
@@ -136,19 +135,7 @@ describe("authRespawnOn", () => {
 	});
 });
 
-describe("hostOnlyOn and hostOnlyEnv (7-8c-4)", () => {
-	it("runs the Rust host alone only with the file in the app home", () => {
-		const exists = (files: string[]) => (file: string) => files.includes(file);
-		const homeDir = "/home/.organon";
-		expect(hostOnlyOn({ homeDir, exists: exists([]) })).toBe(false);
-		expect(
-			hostOnlyOn({
-				homeDir,
-				exists: exists(["/home/.organon/next-host-only"]),
-			}),
-		).toBe(true);
-	});
-
+describe("hostOnlyEnv (7-8c-4)", () => {
 	it("gives no upstream and the three host-only flags", () => {
 		const env = hostOnlyEnv(
 			{ ELECTRON_RUN_AS_NODE: "1", HOME: "/Users/me" },

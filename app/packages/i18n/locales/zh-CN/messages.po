@@ -8950,6 +8950,9 @@ msgstr "Organon 无法迁移你的部分 v1 项目或工作区。打开导入器
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon无法完成登录。请重试。"
 
+msgid "Organon could not start its host"
+msgstr "Organon 无法启动其主机"
+
 msgid "Organon CPU"
 msgstr "Organon CPU"
 
@@ -12461,6 +12464,9 @@ msgstr "当前提示词会被所选版本替换。历史中会新增一条“已
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "守护进程无法将你的活动会话移交给新的二进制文件。原因："
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "数据库保持原样。错误记录在 {logPath} 中。请安装上一个版本的 Organon 以继续工作。"
+
 msgid "The Dev can't post there."
 msgstr "该 Dev 无法在那里发帖。"
 
@@ -12558,11 +12564,17 @@ msgstr "网络连接已变更"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "侧边栏和程序坞中的数字。只有群组有新消息时，改为显示一个圆点。WhatsApp 将已静音的聊天计为群组，不显示圆点。"
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "{organization} 的 Organon 主机已停止，因为它无法更新其数据库。"
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Organon主机服务意外停止（{cause}），且无法自动重启。"
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Organon主机服务意外停止（{cause}），且无法自动重启。"
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Organon 主机已停止，因为它无法更新其数据库。"
 
 msgid "The owner's account no longer exists."
 msgstr "所有者的账户已不存在。"

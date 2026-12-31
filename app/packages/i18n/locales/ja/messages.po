@@ -8950,6 +8950,9 @@ msgstr "Organon は一部の v1 プロジェクトまたはワークスペース
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organonはサインインを完了できませんでした。もう一度お試しください。"
 
+msgid "Organon could not start its host"
+msgstr "Organon はホストを起動できませんでした"
+
 msgid "Organon CPU"
 msgstr "Organon CPU"
 
@@ -12461,6 +12464,9 @@ msgstr "現在のプロンプトが選択したバージョンで置き換えら
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "デーモンは実行中のセッションを新しいバイナリに引き継げませんでした。理由:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "データベースは変更されていません。エラーは {logPath} にあります。作業を続けるには、以前のバージョンの Organon をインストールしてください。"
+
 msgid "The Dev can't post there."
 msgstr "Dev はそこに投稿できません。"
 
@@ -12558,11 +12564,17 @@ msgstr "ネットワーク接続が変更されました"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "サイドバーと Dock に表示する数です。新着がグループだけのときは、代わりに点を表示します。WhatsApp ではミュートしたチャットをグループとして数え、点は表示しません。"
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "{organization} の Organon ホストは、データベースを更新できなかったため停止しました。"
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のOrganonホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Organonのホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Organon ホストは、データベースを更新できなかったため停止しました。"
 
 msgid "The owner's account no longer exists."
 msgstr "オーナーのアカウントは存在しません。"

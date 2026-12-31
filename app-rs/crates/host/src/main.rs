@@ -195,9 +195,9 @@ async fn migrate_chat_db() {
     }
 }
 
-/// The host database's migrations (phase 13). A failure is logged and the front door keeps
-/// serving: host-service runs the same migrations at the same start and stops on its own
-/// failure, so this adds no new way for the host not to start.
+/// The host database's migrations (phase 13). A failure stops the host when it runs alone
+/// (`migration_failed`); in front of host-service it is logged and the front door keeps serving,
+/// since host-service runs the same migrations and stops on its own failure.
 /// The role agents of earlier versions become agents after it.
 async fn migrate_host_db(ctx: procedures::Ctx) {
     let claude = ctx.claude_config_dir();
@@ -223,27 +223,31 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
         anyhow::Ok(count)
     })
     .await;
+    match &run {
+        Ok(Ok(0)) => {}
+        Ok(Ok(count)) => println!("[front-door] applied {count} host database migration(s)"),
+        Ok(Err(error)) => eprintln!("[front-door] host database migration failed: {error:#}"),
+        Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
+    }
     if matches!(run, Ok(Ok(_))) {
         // With `ORGANON_NEXT_SELF_START`, the parts that read the database start now.
         ctx.set_migrated();
     } else {
         migration_failed(&ctx);
     }
-    match run {
-        Ok(Ok(0)) => {}
-        Ok(Ok(count)) => println!("[front-door] applied {count} host database migration(s)"),
-        Ok(Err(error)) => eprintln!("[front-door] host database migration failed: {error:#}"),
-        Err(error) => eprintln!("[front-door] host database migration stopped: {error}"),
-    }
 }
 
-/// The parts that read the database wait for the original again, as with the flag off.
+/// The exit code of a host that stopped because it could not migrate its database (R3). The
+/// desktop's `HOST_MIGRATION_FAILED_EXIT_CODE` shows it to the user.
+const EXIT_MIGRATION_FAILED: i32 = 78;
+
+/// With `ORGANON_NEXT_SELF_START` no original migrates the database, so this host stops (R3).
+/// Without it, the parts that read the database wait for the original's migrations.
 fn migration_failed(ctx: &procedures::Ctx) {
     ctx.set_migration_failed();
     if ctx.next_self_start {
-        eprintln!(
-            "[front-door] ORGANON_NEXT_SELF_START is on but this host did not migrate the database: waiting for the original's migrations instead"
-        );
+        eprintln!("[front-door] this host could not migrate its database: stopping");
+        std::process::exit(EXIT_MIGRATION_FAILED);
     }
 }
 

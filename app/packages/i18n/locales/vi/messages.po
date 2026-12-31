@@ -8950,6 +8950,9 @@ msgstr "Organon không thể chuyển một số dự án hoặc workspace v1 c�
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon không hoàn tất được việc đăng nhập. Vui lòng thử lại."
 
+msgid "Organon could not start its host"
+msgstr "Organon không thể khởi động máy chủ của nó"
+
 msgid "Organon CPU"
 msgstr "CPU của Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Prompt hiện tại sẽ được thay bằng phiên bản đã chọn. 
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon không chuyển được các phiên đang chạy sang bản binary mới. Lý do:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Cơ sở dữ liệu được giữ nguyên. Lỗi nằm trong {logPath}. Hãy cài đặt phiên bản Organon trước đó để tiếp tục làm việc."
+
 msgid "The Dev can't post there."
 msgstr "Dev không thể đăng ở đó."
 
@@ -12558,11 +12564,17 @@ msgstr "Kết nối mạng đã thay đổi"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Con số trên thanh bên và Dock. Khi chỉ nhóm có tin nhắn mới, một dấu chấm sẽ hiện thay thế. WhatsApp tính các cuộc trò chuyện đã tắt tiếng là nhóm, không hiện dấu chấm."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Máy chủ Organon cho {organization} đã dừng vì không thể cập nhật cơ sở dữ liệu của nó."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Organon cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Organon đã dừng bất ngờ ({cause}) và không tự khởi động lại được."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Máy chủ Organon đã dừng vì không thể cập nhật cơ sở dữ liệu của nó."
 
 msgid "The owner's account no longer exists."
 msgstr "Tài khoản của chủ sở hữu không còn tồn tại."

@@ -17,7 +17,10 @@ import * as os from "node:os";
 import path from "node:path";
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@organon/shared/host-version";
 import log from "electron-log/main";
-import { HostServiceCoordinator } from "./host-service-coordinator";
+import {
+	HostMigrationFailedError,
+	HostServiceCoordinator,
+} from "./host-service-coordinator";
 import { HOST_SERVICE_RESPAWN_MAX_ATTEMPTS } from "./host-service-respawn";
 
 let killedPids: Array<{ pid: number; signal: NodeJS.Signals | number }> = [];
@@ -175,9 +178,13 @@ test.each([
 	}
 });
 
-describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
+describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
 	const RUST = "/bin/organon-next-host";
-	const run = async (healthy: boolean[], manifestPid?: number) => {
+	const run = async (
+		healthy: boolean[],
+		manifestPid?: number,
+		exitCode?: number,
+	) => {
 		resetMocks();
 		if (manifestPid) manifestStore.current = baseManifest(manifestPid);
 		testManifestRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hsc-host-only-"));
@@ -196,7 +203,6 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
 			getHostId: () => "host-1",
 			showMessageBox: showAlertMock,
 			frontDoorBinary: () => RUST,
-			hostOnly: () => true,
 		});
 		const internals = coordinator as unknown as {
 			buildEnv: () => Promise<Record<string, string>>;
@@ -208,33 +214,41 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
 			ORGANON_NEXT_HOST_ONLY: "inherited",
 			ORGANON_NEXT_SELF_START: "inherited",
 		});
-		pollHealthCheckMock.mockImplementation(() =>
-			Promise.resolve(healthy.shift() ?? true),
-		);
 		const started: Array<{
 			command: string;
 			pid: number;
 			env: Record<string, string>;
+			child: EventEmitter;
 		}> = [];
+		pollHealthCheckMock.mockImplementation(() => {
+			// The Rust host exits before it answers, as it does when its migration fails.
+			if (exitCode !== undefined)
+				started.at(-1)?.child.emit("exit", exitCode, null);
+			return Promise.resolve(healthy.shift() ?? true);
+		});
 		const spawn = spyOn(childProcess, "spawn").mockImplementation(((
 			command: string,
 			_args: string[],
 			options: { env: Record<string, string> },
 		) => {
 			const pid = 700 + started.length;
-			started.push({ command, pid, env: options.env });
-			return Object.assign(new EventEmitter(), {
+			const child = Object.assign(new EventEmitter(), {
 				pid,
 				stdout: null,
 				stderr: null,
 				unref: () => {},
 				kill: () => true,
 			});
+			started.push({ command, pid, env: options.env, child });
+			return child;
 		}) as unknown as typeof childProcess.spawn);
 		try {
-			await internals.spawn("org-1", spawnConfig);
+			const error = await internals.spawn("org-1", spawnConfig).then(
+				() => null,
+				(e: unknown) => e,
+			);
 			const instance = { ...internals.instances.get("org-1") };
-			return { started, internals, instance };
+			return { started, internals, instance, error };
 		} finally {
 			spawn.mockRestore();
 			coordinator.stopAll();
@@ -243,7 +257,7 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
 		}
 	};
 
-	it("starts only the Rust host, with no upstream, as the instance's pid", async () => {
+	it("starts only the Rust host, with no file asking for it, no upstream, as the instance's pid", async () => {
 		const { started, instance } = await run([true]);
 		expect(instance).toMatchObject({ pid: 700, status: "running" });
 		expect(started.map((s) => s.command)).toEqual([RUST]);
@@ -269,6 +283,37 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4)", () => {
 		);
 		expect(internals.hostOnlyFailed.has("org-1")).toBe(true);
 		expect(instance).toMatchObject({ pid: 701, status: "running" });
+	});
+
+	it("stops with the migration error instead of starting host-service", async () => {
+		const { started, internals, instance, error } = await run([false], 700, 78);
+		expect(error).toBeInstanceOf(HostMigrationFailedError);
+		expect(started.map((s) => s.command)).toEqual([RUST]);
+		expect(removeManifestMock).toHaveBeenCalled();
+		expect(internals.hostOnlyFailed.has("org-1")).toBe(false);
+		expect(instance).toEqual({});
+	});
+
+	it("shows a failed migration at once and does not respawn", () => {
+		resetMocks();
+		const coordinator = createCoordinator();
+		const internals = coordinator as unknown as {
+			scheduleRespawn: (org: string, cause: string, error?: unknown) => void;
+			respawns: Map<string, unknown>;
+		};
+		internals.scheduleRespawn(
+			"org-1",
+			"initial start failed",
+			new HostMigrationFailedError("/logs/front-door.log"),
+		);
+		expect(internals.respawns.has("org-1")).toBe(false);
+		expect(showAlertMock).toHaveBeenCalledTimes(1);
+		const [options] = showAlertMock.mock.calls[0] as unknown as [
+			Electron.MessageBoxOptions,
+		];
+		expect(options.type).toBe("error");
+		expect(options.detail).toContain("/logs/front-door.log");
+		coordinator.stopAll();
 	});
 
 	it("leaves a manifest another pid holds when Rust does not answer", async () => {

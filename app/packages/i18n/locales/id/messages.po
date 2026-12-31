@@ -8950,6 +8950,9 @@ msgstr "Organon tidak dapat memindahkan beberapa proyek atau workspace v1 Anda. 
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon tidak bisa menyelesaikan proses masuk. Silakan coba lagi."
 
+msgid "Organon could not start its host"
+msgstr "Organon tidak dapat memulai host-nya"
+
 msgid "Organon CPU"
 msgstr "CPU Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Prompt saat ini akan diganti dengan versi yang dipilih. Entri \"Dipulihk
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon tidak bisa menyerahkan sesi aktif Anda ke biner yang baru. Alasan:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Database dibiarkan seperti semula. Kesalahannya tercatat di {logPath}. Pasang versi Organon sebelumnya agar tetap bisa bekerja."
+
 msgid "The Dev can't post there."
 msgstr "Dev tidak dapat memposting di sana."
 
@@ -12558,11 +12564,17 @@ msgstr "Koneksi jaringan berubah"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Angka di sidebar dan Dock. Jika pesan baru hanya ada di grup, yang muncul titik. WhatsApp menghitung chat yang dibisukan sebagai grup, tanpa titik."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Host Organon untuk {organization} berhenti karena tidak dapat memperbarui database-nya."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Organon untuk {organization} berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Organon berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Host Organon berhenti karena tidak dapat memperbarui database-nya."
 
 msgid "The owner's account no longer exists."
 msgstr "Akun pemiliknya sudah tidak ada."

@@ -8950,6 +8950,9 @@ msgstr "Organon가 일부 v1 프로젝트 또는 워크스페이스를 옮기지
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon가 로그인을 완료하지 못했습니다. 다시 시도해 주세요."
 
+msgid "Organon could not start its host"
+msgstr "Organon이 호스트를 시작하지 못했습니다"
+
 msgid "Organon CPU"
 msgstr "Organon CPU"
 
@@ -12461,6 +12464,9 @@ msgstr "현재 프롬프트가 선택한 버전으로 교체됩니다. 기록에
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "데몬이 실행 중인 세션을 새 바이너리로 넘기지 못했습니다. 이유:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "데이터베이스는 그대로 유지되었습니다. 오류는 {logPath}에 있습니다. 계속 작업하려면 이전 버전의 Organon을 설치하세요."
+
 msgid "The Dev can't post there."
 msgstr "Dev는 그곳에 게시할 수 없습니다."
 
@@ -12558,11 +12564,17 @@ msgstr "네트워크 연결이 바뀌었습니다"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "사이드바와 Dock에 표시되는 숫자입니다. 그룹에만 새 메시지가 있으면 대신 점이 표시됩니다. WhatsApp은 음소거한 채팅을 그룹으로 세며 점을 표시하지 않습니다."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "{organization}의 Organon 호스트가 데이터베이스를 업데이트하지 못해 중지되었습니다."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Organon 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Organon 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Organon 호스트가 데이터베이스를 업데이트하지 못해 중지되었습니다."
 
 msgid "The owner's account no longer exists."
 msgstr "소유자의 계정이 더 이상 존재하지 않습니다."

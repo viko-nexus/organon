@@ -8950,6 +8950,9 @@ msgstr "Organon nie mógł przenieść niektórych Twoich projektów lub obszar�
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon nie mógł dokończyć logowania. Spróbuj ponownie."
 
+msgid "Organon could not start its host"
+msgstr "Organon nie mógł uruchomić swojego hosta"
+
 msgid "Organon CPU"
 msgstr "CPU Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Bieżący prompt zostanie zastąpiony wybraną wersją. W historii pojaw
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Demon nie zdołał przekazać aktywnych sesji nowej wersji. Powód:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Baza danych pozostała bez zmian. Błąd znajduje się w {logPath}. Zainstaluj poprzednią wersję Organon, aby dalej pracować."
+
 msgid "The Dev can't post there."
 msgstr "Dev nie może tam publikować."
 
@@ -12558,11 +12564,17 @@ msgstr "Połączenie sieciowe się zmieniło"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Liczba na pasku bocznym i w Docku. Gdy nowe wiadomości są tylko w grupach, zamiast niej pojawia się kropka. WhatsApp liczy wyciszone czaty jako grupy, bez kropki."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Host Organon dla {organization} zatrzymał się, ponieważ nie mógł zaktualizować swojej bazy danych."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Usługa hosta Organon dla {organization} zatrzymała się nieoczekiwanie ({cause}) i nie udało się jej automatycznie uruchomić ponownie."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Usługa hosta Organon zatrzymała się nieoczekiwanie ({cause}) i nie udało się jej automatycznie uruchomić ponownie."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Host Organon zatrzymał się, ponieważ nie mógł zaktualizować swojej bazy danych."
 
 msgid "The owner's account no longer exists."
 msgstr "Konto właściciela już nie istnieje."
