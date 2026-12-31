@@ -34,6 +34,11 @@ do not downgrade without rerunning the process-wide real-FD churn test.
 tests run under Node (`bun run test:integration`) since they touch real
 PTYs. The daemon binary itself runs under Node in both dev and prod.
 
+**Another daemon:** set `PTY_DAEMON_TEST_COMMAND` to a command line (split on
+spaces, no shell) and the protocol suites start it with `--socket=` and
+`--buffer-bytes=` appended, e.g. `PTY_DAEMON_TEST_COMMAND="organon-next-host
+pty-daemon" bun run test:integration`. Tests that need in-process Node code skip.
+
 ## Layout
 
 ```

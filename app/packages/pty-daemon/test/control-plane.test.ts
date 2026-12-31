@@ -13,31 +13,30 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { encodeFrame } from "../src/protocol/index.ts";
-import { Server } from "../src/Server/index.ts";
 import {
 	accumulatedOutputAsString,
 	connect,
 	connectAndHello,
 	payloadAsString,
 } from "./helpers/client.ts";
+import { startDaemon, type TestDaemon } from "./helpers/daemon.ts";
 
 const sockPath = path.join(
 	os.tmpdir(),
 	`pty-daemon-control-${process.pid}.sock`,
 );
-let server: Server;
+let daemon: TestDaemon;
 
 before(async () => {
-	server = new Server({
+	daemon = await startDaemon({
 		socketPath: sockPath,
 		daemonVersion: "0.0.0-control",
 		bufferCap: 8 * 1024,
 	});
-	await server.listen();
 });
 
 after(async () => {
-	await server.close();
+	await daemon.close();
 });
 
 const SH = "/bin/sh";
@@ -968,11 +967,10 @@ describe("server shutdown", () => {
 			os.tmpdir(),
 			`pty-daemon-shutdown-${process.pid}-${Date.now()}.sock`,
 		);
-		const local = new Server({
+		const local = await startDaemon({
 			socketPath: localPath,
 			daemonVersion: "0.0.0-local",
 		});
-		await local.listen();
 
 		const c = await connectAndHello(localPath);
 		const id = uniqueId("shutdown");

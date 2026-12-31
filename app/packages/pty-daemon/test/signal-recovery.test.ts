@@ -7,7 +7,7 @@
 // Runs under Node (`node --experimental-strip-types --test`).
 
 import { strict as assert } from "node:assert";
-import * as childProcess from "node:child_process";
+import type * as childProcess from "node:child_process";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
@@ -20,6 +20,7 @@ import {
 	FrameDecoder,
 	type ServerMessage,
 } from "../src/protocol/index.ts";
+import { EXTERNAL_DAEMON, spawnDaemonProcess } from "./helpers/daemon.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DAEMON_BUNDLE = path.resolve(__dirname, "../dist/pty-daemon.js");
@@ -28,48 +29,15 @@ const SOCK = path.join(os.tmpdir(), `pty-daemon-sigkill-${process.pid}.sock`);
 let daemonProcess: childProcess.ChildProcess | null = null;
 
 before(async () => {
-	if (!fs.existsSync(DAEMON_BUNDLE)) {
+	if (!EXTERNAL_DAEMON && !fs.existsSync(DAEMON_BUNDLE)) {
 		throw new Error(
 			`Missing daemon bundle at ${DAEMON_BUNDLE}. Run \`bun run build:daemon\` first.`,
 		);
 	}
-
-	daemonProcess = childProcess.spawn(
-		process.execPath,
-		[DAEMON_BUNDLE, `--socket=${SOCK}`],
-		{
-			stdio: ["ignore", "pipe", "pipe"],
-			env: { ...process.env, NODE_ENV: "test" },
-		},
+	daemonProcess = await spawnDaemonProcess(
+		[process.execPath, DAEMON_BUNDLE],
+		SOCK,
 	);
-	daemonProcess.stderr?.on("data", (chunk) => {
-		process.stderr.write(`[daemon-stderr] ${chunk}`);
-	});
-
-	// Wait for socket to become connectable.
-	const deadline = Date.now() + 5000;
-	while (Date.now() < deadline) {
-		if (fs.existsSync(SOCK)) {
-			const ok = await new Promise<boolean>((resolve) => {
-				const s = net.createConnection({ path: SOCK });
-				const t = setTimeout(() => {
-					s.destroy();
-					resolve(false);
-				}, 200);
-				s.once("connect", () => {
-					clearTimeout(t);
-					s.end();
-					resolve(true);
-				});
-				s.once("error", () => {
-					clearTimeout(t);
-					resolve(false);
-				});
-			});
-			if (ok) break;
-		}
-		await new Promise((r) => setTimeout(r, 50));
-	}
 });
 
 after(async () => {
