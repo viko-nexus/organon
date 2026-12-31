@@ -638,7 +638,7 @@ async fn native_trpc(
                     results.push(if runs {
                         native.command(id, procedure, call).await
                     } else {
-                        Err(anyhow::anyhow!(NODE_CHAT_STOPPED))
+                        Err(node_chat_stopped(&door, id).await)
                     });
                 }
             }
@@ -831,7 +831,7 @@ fn names_rust_session(query: &str, body: &[u8]) -> bool {
 }
 
 /// Maps the CLI's `sessions.send` and `sessions.close` onto the chat command of the same chat.
-async fn native_sessions_command(
+pub(crate) async fn native_sessions_command(
     native: &Arc<crate::native_chat::NativeChat>,
     name: &str,
     input: &Value,
@@ -1496,7 +1496,21 @@ pub(crate) const NO_ORIGINAL: &str = "no original host-service runs";
 /// A create with no original that this host does not start (7-8c-5).
 pub(crate) const NO_CHAT_HERE: &str = "This agent's chats cannot start in this host";
 /// A call to a chat Node made, before its pane opened it again here.
-const NODE_CHAT_STOPPED: &str = "This chat stopped. Open it again to go on.";
+const NODE_CHAT_STOPPED: &str = "This chat stopped. Open it again from its pane to go on.";
+
+/// Why a call to a chat that is not this host's runs nothing: a chat Node made is stopped until
+/// its pane opens it again here; any other ID names no chat.
+async fn node_chat_stopped(door: &FrontDoor, id: &str) -> anyhow::Error {
+    let wanted = id.to_owned();
+    let row = crate::chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
+        crate::chat_db::read_session_row(conn, &wanted)
+    })
+    .await;
+    match row {
+        Some(None) => anyhow::anyhow!("Chat session {id} not found"),
+        _ => anyhow::anyhow!(NODE_CHAT_STOPPED),
+    }
+}
 /// A chat call no host answers: an unknown procedure or an input this host
 /// does not read.
 const NO_CHAT_CALL_HERE: &str = "This chat call is not answered here";
@@ -1831,8 +1845,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         here.is_some()
             && (call.path != "sessions.installedAgents"
                 && chats.iter().any(|router| call.path.starts_with(router))
-                // The chats on the terminal a pane's close ends, or a chat tab shows (7-2).
-                || matches!(call.path.as_str(), "panes.close" | "panes.newTab"))
+                // The chats on the terminal a pane's close ends, or a chat tab shows (7-2), and
+                // the chat an agent run starts or goes on in.
+                || matches!(call.path.as_str(), "panes.close" | "panes.newTab" | "agents.run"))
     });
     if reads_chats {
         // Only this host runs chats (D-128).

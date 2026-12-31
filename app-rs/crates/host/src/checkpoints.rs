@@ -222,7 +222,12 @@ async fn asked(db: &Path, input: &Value) -> Result<Option<(git::Turn, Place)>> {
             .map(str::to_owned)
             .with_context(|| format!("Invalid {key}"))
     };
-    let (session, turn, workspace) = (text("sessionId")?, text("turnId")?, text("workspaceId")?);
+    let (session, turn) = (text("sessionId")?, text("turnId")?);
+    // `getTurnChangesInputSchema` names no workspace: the chat's own is the one.
+    let workspace = match input.get("workspaceId") {
+        Some(_) => Some(text("workspaceId")?),
+        None => None,
+    };
     let items = match input.get("anchorItemIds") {
         Some(_) => texts(input, "anchorItemIds")?,
         None => Vec::new(),
@@ -232,10 +237,10 @@ async fn asked(db: &Path, input: &Value) -> Result<Option<(git::Turn, Place)>> {
     let row = chat_db::read_chat_db(Some(db), move |conn| chat_db::read_session_row(conn, &id))
         .await
         .context("The chat could not be read")?;
-    let Some(row) = row.filter(|row| row.scope_id == workspace) else {
+    let Some(row) = row.filter(|row| workspace.as_ref().is_none_or(|w| *w == row.scope_id)) else {
         return Ok(None);
     };
-    let place = place(db, &workspace)
+    let place = place(db, &row.scope_id)
         .await
         .context("The chat's workspace could not be read")?;
     let turn = git::Turn {
@@ -374,5 +379,13 @@ mod tests {
         };
         let (card, ()) = tokio::join!(card, free);
         assert_eq!(card.unwrap()["files"][0]["path"], "a.txt");
+        // The pane's schema names no workspace: the chat's own is read.
+        let bare = json!({"sessionId":CHAT,"turnId":"t"});
+        assert_eq!(
+            changes(&db, &bare).await.unwrap()["files"][0]["path"],
+            "a.txt"
+        );
+        let elsewhere = json!({"sessionId":CHAT,"workspaceId":"x","turnId":"t"});
+        assert_eq!(changes(&db, &elsewhere).await.unwrap(), Value::Null);
     }
 }

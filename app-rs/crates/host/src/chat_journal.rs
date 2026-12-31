@@ -1259,6 +1259,34 @@ impl ChatJournal {
         Ok(())
     }
 
+    /// Writes the agent session of a chat Node made into its row, as Node did from its journal,
+    /// so the chat is taken over, and closed, when it opens here.
+    pub(crate) fn note_agent_session(&mut self, id: &str, native_id: &str) -> Result<()> {
+        ensure!(!rust_owned(id), "session is owned by Rust");
+        self.0.execute(
+            "update chat_sessions_local set harness_session_id = ?2
+              where session_id = ?1 and harness_session_id is null",
+            params![id, native_id],
+        )?;
+        Ok(())
+    }
+
+    /// Closes the open chats Node made in `scope`, as the host closes them, not the user.
+    pub fn close_node_scope(&mut self, scope: &str, now: i64) -> Result<()> {
+        let ids: Vec<String> = self
+            .0
+            .prepare(
+                "select session_id from chat_sessions_local
+                  where scope_id = ?1 and session_id not like 'rust:%' and coalesce(closed_at, 0) = 0",
+            )?
+            .query_map([scope], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        for id in ids {
+            self.close_node(&id, now, false)?;
+        }
+        Ok(())
+    }
+
     pub fn close(&mut self, session: &Session, now: i64, by_user: bool) -> Result<()> {
         ensure!(rust_owned(&session.id), "session is not owned by Rust");
         ensure!(now > 0, "invalid chat close time");

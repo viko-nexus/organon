@@ -951,6 +951,62 @@ mod tests {
         assert!(to(&native, "claude:/work"));
     }
 
+    /// A move to Codex starts codex-acp with the backup's model, and never with more access.
+    #[test]
+    fn a_move_to_codex_takes_the_backups_model_and_no_more_access() {
+        let agents = ["claude-acp", "codex-acp"]
+            .map(|harness| NativeAgent {
+                harness: harness.into(),
+                command: "x".into(),
+                args: vec![],
+                translator: None,
+            })
+            .to_vec();
+        let (native, _leaving) = NativeChat::new("".into(), agents, None, None, None, None, None);
+        let configs = [("codex".to_owned(), "codex".to_owned())];
+        let home = json!({"key":"claude:"});
+        let to_codex = |mode: &str| {
+            let like = Start {
+                harness: "claude-acp".into(),
+                mode: Some(mode.into()),
+                model: Some("opus".into()),
+                fast: Some("on".into()),
+                ..Start::default()
+            };
+            let backup = Backup {
+                key: "codex:".into(),
+                model: Some("gpt-5".into()),
+                effort: Some("high".into()),
+            };
+            native
+                .target(backup, "claude:", &like, &home, &[], &configs)
+                .unwrap()
+                .start
+        };
+        let start = to_codex("plan");
+        assert_eq!(
+            (
+                start.harness.as_str(),
+                start.model.as_deref(),
+                start.effort.as_deref(),
+                start.fast,
+                start.mode.as_deref(),
+                start.agent_config_id,
+            ),
+            (
+                "codex-acp",
+                Some("gpt-5"),
+                Some("high"),
+                None,
+                Some(AGENT_DEFAULT_MODE),
+                None
+            )
+        );
+        assert_eq!(start.home, Some(home.clone()));
+        // A chat with full access keeps no mode, so Codex starts as its own default.
+        assert_eq!(to_codex("bypassPermissions").mode, None);
+    }
+
     #[test]
     fn nine_routers_models_are_backups_of_their_own() {
         let stored = |model: &str| {

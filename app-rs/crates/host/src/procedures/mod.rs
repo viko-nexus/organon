@@ -16,6 +16,7 @@ mod config;
 mod contributors;
 mod external_worktrees;
 mod filesystem;
+mod folder_trust;
 pub(crate) use filesystem::{is_search_ignored_dir, workspace_root};
 mod fs_write;
 mod git;
@@ -1392,7 +1393,7 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             // The one query among them: the original's five-second query limit.
             timeout_ms: (path == "terminalAgents.accountRestartCandidates").then_some(5_000),
-            run: |ctx, call, _| Box::pin(agents::run(ctx, call)),
+            run: |ctx, call, caller| Box::pin(agents::run(ctx, call, caller.native)),
         }),
         // `protectedProcedure`, not `queryProcedure`: no query limit.
         _ if browser::answers(path, ctx) => Some(Procedure {

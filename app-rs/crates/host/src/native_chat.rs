@@ -762,6 +762,9 @@ impl std::error::Error for NotStarted {}
 
 /// What a resume answers that no chat of this host can open, with nowhere else to go.
 pub(crate) const CANNOT_OPEN_HERE: &str = "This conversation cannot be opened here";
+/// A create sent again whose first try an earlier Organon ran.
+pub(crate) const NODE_CREATE_RETRIED: &str =
+    "This chat was started before Organon was updated. Open it again from its pane to go on.";
 
 /// A start's place under the cap, and on its login, until the chat is live or the start fails.
 struct Slot {
@@ -1200,6 +1203,15 @@ impl NativeChat {
         (native, leaving)
     }
 
+    /// `ChatJournal::note_agent_session`.
+    pub(crate) async fn note_agent_session(&self, id: &str, native_id: &str) -> Result<()> {
+        let (id, native_id) = (id.to_owned(), native_id.to_owned());
+        write(self.db.clone(), move |journal| {
+            journal.note_agent_session(&id, &native_id)
+        })
+        .await
+    }
+
     /// The workspace a Rust chat runs in, for a call that names one.
     pub(crate) async fn workspace_of(&self, id: &str) -> Option<String> {
         let id = id.to_owned();
@@ -1211,10 +1223,15 @@ impl NativeChat {
 
     /// Node's `closeScope` for the chats this host runs: each chat in `workspace` stops as the
     /// host closes it, not the user, as the original's workspace delete does. An open chat that
-    /// is not live is closed too, so a restart does not offer it again. The first failure is the
-    /// answer; the other chats are still closed.
+    /// is not live is closed too, so a restart does not offer it again, and so are the open chats
+    /// Node made there. The first failure is the answer; the other chats are still closed.
     pub(crate) async fn close_workspace(self: &Arc<Self>, workspace: &str) -> Result<()> {
-        let mut failed = None;
+        let scope = workspace.to_owned();
+        let mut failed = write(self.db.clone(), move |journal| {
+            journal.close_node_scope(&scope, now())
+        })
+        .await
+        .err();
         let mut ids = Vec::new();
         for id in self.live_ids().await {
             if self.workspace_of(&id).await.as_deref() == Some(workspace) {
@@ -1323,7 +1340,7 @@ impl NativeChat {
         .await?
         {
             // An old receipt of a create Node ran: no second chat is made for it.
-            CreateReceipt::Node => return Ok(None),
+            CreateReceipt::Node => return Err(NotStarted(NODE_CREATE_RETRIED.into()).into()),
             CreateReceipt::Rust(session) => {
                 return Ok(Some(json!({"sessionId":session.id,"epoch":session.epoch})));
             }

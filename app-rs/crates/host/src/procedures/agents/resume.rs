@@ -1,9 +1,9 @@
 //! The `terminalAgents` procedures that start an agent (phase 13, 6-4e-2c), host-service's
 //! trpc/router/terminal-agents/terminal-agents.ts: `resume`, `getOrCreate`,
 //! `accountRestartCandidates` and `restartAccountSessions`, answered only with
-//! `ORGANON_NEXT_AGENT_RESUME=1`. A resume launches through `agents.run`'s own path, so what it
-//! leaves to the original (a session workspace, a launch only the original can build) the
-//! original resumes, after the claim is given back.
+//! `ORGANON_NEXT_AGENT_RESUME=1`. A resume launches through `agents.run`'s own path, a session
+//! workspace's folder trusted first; a launch only the original can build the original resumes,
+//! after the claim is given back.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -11,7 +11,6 @@ use std::time::Duration;
 
 use futures_util::FutureExt;
 use futures_util::future::{BoxFuture, Shared};
-use rusqlite::OptionalExtension;
 use serde_json::{Map, Value, json};
 
 use super::super::terminals::{agent_input_ok, internal, string, terminal_error, value};
@@ -242,7 +241,12 @@ async fn resume_once(
         ..Run::default()
     };
     let launched = match check_workspace(ctx, workspace, path).await {
-        Ok(()) => launch_terminal_agent(ctx, layer, run, path).await,
+        Ok(session_workspace) => {
+            if session_workspace {
+                super::super::sessions::trust_session_folder(ctx, workspace, &config).await;
+            }
+            launch_terminal_agent(ctx, layer, run, path).await
+        }
         Err(answer) => Err(answer),
     };
     let launched = match launched {
@@ -309,30 +313,8 @@ fn candidates(store: &Store, provider: &str) -> anyhow::Result<Vec<(Binding, Str
 /// `restartAccountSessions`: every live `provider` agent killed and resumed onto the current
 /// default account, here on the host.
 async fn restart(ctx: Ctx, layer: Arc<TerminalLayer>, provider: String, path: &str) -> Outcome {
-    let found = blocking(&layer.store, path, move |s| {
-        let found = candidates(s, &provider)?;
-        // A session workspace's agent only the original can relaunch: the whole call is its,
-        // before anything is killed, or that agent stays dead with no pane to ask for it.
-        let mut session_workspace = false;
-        for (binding, _) in &found {
-            session_workspace |= s
-                .db(|c| {
-                    c.query_row(
-                        "select project_id is null from workspaces
-                      where id = ?1 and archived_at is null",
-                        [&binding.workspace_id],
-                        |r| r.get::<_, bool>(0),
-                    )
-                    .optional()
-                })?
-                .unwrap_or(false);
-        }
-        Ok((!session_workspace).then_some(found))
-    })
-    .await;
-    let found = match found {
-        Ok(Some(found)) => found,
-        Ok(None) => return Outcome::Original,
+    let found = match blocking(&layer.store, path, move |s| candidates(s, &provider)).await {
+        Ok(found) => found,
         Err(outcome) => return outcome,
     };
     let mut restarted = Vec::new();

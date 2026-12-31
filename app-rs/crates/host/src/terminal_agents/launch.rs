@@ -313,20 +313,47 @@ fn validate_effort(
     Ok(())
 }
 
-/// `validateAgentModeSelection` for a terminal launch.
-fn validate_mode(preset: &str, label: &str, mode: Option<&str>) -> Result<(), String> {
+/// `acpStartModes` (chat/core/harness): the modes a chat of `preset` may start in.
+fn chat_start_modes(preset: &str) -> Option<&'static [&'static str]> {
+    match preset {
+        "claude" => Some(&[
+            "default",
+            "acceptEdits",
+            "auto",
+            "plan",
+            "bypassPermissions",
+        ]),
+        "codex" => Some(&["read-only", "workspace-write", "agent", "agent-full-access"]),
+        "agy" => Some(&["default", "accept-edits", "auto", "plan"]),
+        _ => None,
+    }
+}
+
+/// `validateAgentModeSelection`: a chat takes its ACP start modes, where its agent has them.
+pub(crate) fn validate_mode(
+    preset: &str,
+    label: &str,
+    mode: Option<&str>,
+    chat: bool,
+) -> Result<(), String> {
     let Some(mode) = given(mode) else {
         return Ok(());
     };
-    let Some(support) = mode_support(preset) else {
-        return Err(format!(
-            "{label} does not support a launch mode override. Omit mode to use the agent default."
-        ));
+    let modes: Vec<&str> = match chat_start_modes(preset).filter(|_| chat) {
+        Some(modes) => modes.to_vec(),
+        None => match mode_support(preset) {
+            Some(support) => support.modes.iter().map(|m| m.id.as_str()).collect(),
+            None => {
+                return Err(format!(
+                    "{label} does not support a launch mode override. Omit mode to use the agent default."
+                ));
+            }
+        },
     };
-    if !support.modes.iter().any(|m| m.id == mode) {
+    if !modes.contains(&mode) {
         return Err(format!(
             "Unsupported launch mode \"{mode}\" for {label}. Choose one of: {}.",
-            ids(support.modes.iter().map(|m| m.id.as_str()))
+            modes.join(", ")
         ));
     }
     Ok(())
@@ -766,7 +793,7 @@ fn instruction_args(
 }
 
 /// `validateAgentLaunchOptions`: a launch's model, effort and mode, checked before a create
-/// writes anything. A chat's mode is checked against its ACP modes, which only the original reads.
+/// writes anything.
 pub fn validate_launch_options(
     conn: &Connection,
     agent: &str,
@@ -775,9 +802,6 @@ pub fn validate_launch_options(
 ) -> Result<(), Refused> {
     if given(model).is_none() && given(effort).is_none() && given(mode).is_none() {
         return Ok(());
-    }
-    if chat && given(mode).is_some() {
-        return Err(Refused::Original);
     }
     let config = persistence::resolve_agent_config(conn, agent)
         .map_err(|e| Refused::Internal(e.to_string()))?
@@ -790,7 +814,7 @@ pub fn validate_launch_options(
     let label = config.label.as_str();
     validate_config_model(&config, &preset, model).map_err(Refused::BadRequest)?;
     validate_effort(&preset, label, effort, model).map_err(Refused::BadRequest)?;
-    validate_mode(&preset, label, mode).map_err(Refused::BadRequest)
+    validate_mode(&preset, label, mode, chat).map_err(Refused::BadRequest)
 }
 
 /// `buildTerminalAgentLaunch`: the shell command that runs the agent, checked the way the
@@ -811,7 +835,7 @@ pub fn terminal_launch(
     let label = config.label.as_str();
     validate_config_model(&config, &preset, input.model).map_err(Refused::BadRequest)?;
     validate_effort(&preset, label, input.effort, input.model).map_err(Refused::BadRequest)?;
-    validate_mode(&preset, label, input.mode).map_err(Refused::BadRequest)?;
+    validate_mode(&preset, label, input.mode, false).map_err(Refused::BadRequest)?;
     if given(input.resume_session_id).is_some() && given(input.fork_session_id).is_some() {
         return Err(Refused::BadRequest(
             "Choose either resumeSessionId or forkSessionId, not both.".into(),
