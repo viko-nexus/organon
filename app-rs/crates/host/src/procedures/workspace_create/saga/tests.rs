@@ -902,8 +902,8 @@ async fn a_taken_pr_path_is_refused_here_and_left_alone() {
     assert!(host.seen().is_empty());
 }
 
-/// The setup and command terminals in a terminal layer on a real daemon. Needs Node 22 and
-/// `app/` installed: `cargo test workspace_create::saga -- --ignored`.
+/// The setup and command terminals in a terminal layer on a real daemon:
+/// `cargo test workspace_create::saga -- --ignored`.
 #[tokio::test]
 #[ignore]
 async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
@@ -925,8 +925,6 @@ async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
         .unwrap();
     let home = host.root.join("app");
     std::fs::create_dir_all(&home).unwrap();
-    let script =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts");
     let layer = TerminalLayer::open(Config {
         db_path: host.db.clone(),
         namespace: Namespace::new(
@@ -936,9 +934,7 @@ async fn the_setup_and_command_terminals_run_in_the_new_worktree() {
             None,
             tmp.path(),
         ),
-        node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
-        node_args: vec!["--experimental-strip-types".into()],
-        script,
+        daemon: crate::pty_daemon::tests::host_binary(),
         app_home: Some(home.clone()),
         home: host.root.display().to_string(),
         hook_url: String::new(),
@@ -1463,9 +1459,7 @@ async fn a_create_with_live_picks_refused_before_it_makes_anything_says_why() {
             None,
             tmp.path(),
         ),
-        node: PathBuf::from("/nonexistent"),
-        node_args: vec![],
-        script: PathBuf::from("/nonexistent"),
+        daemon: PathBuf::from("/nonexistent"),
         app_home: Some(home),
         home: host.root.display().to_string(),
         hook_url: String::new(),

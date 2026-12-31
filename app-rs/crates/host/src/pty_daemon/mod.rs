@@ -1,6 +1,6 @@
 //! The pty daemon's client and keeper, ported from host-service (phase 13, 6-4d-1). The daemon
-//! keeps the shells alive across host restarts. The supervisor still starts the Node daemon;
-//! `server` is its Rust port (phase 28), which nothing starts yet.
+//! keeps the shells alive across host restarts. `server` is the daemon itself, the Rust port of
+//! the Node daemon (phase 28), which the supervisor starts from this host's own binary.
 
 pub mod client;
 pub mod framing;
@@ -12,7 +12,7 @@ pub mod supervisor;
 mod trustd;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use std::sync::LazyLock;
 

@@ -5,11 +5,10 @@
  *   bin/organon                 — Bun-compiled CLI binary
  *   bin/organon                  — Symlink to bin/organon (alias)
  *   bin/organon-host            — The Rust host (app-rs organon-next-host) for the target (D-130)
- *   lib/node                     — Standalone Node.js runtime, for the pty daemon and the ACP
- *                                  translators the host runs
- *   lib/pty-daemon.js            — Bundled pty daemon
+ *   lib/node                     — Standalone Node.js runtime, for the ACP translators the host
+ *                                  runs (the host runs the pty daemon itself)
  *   lib/chat-migrations/         — chat.db Drizzle migrations
- *   lib/node_modules/            — node-pty and the Claude ACP translator, with their deps
+ *   lib/node_modules/            — the Claude ACP translator, with its deps
  *   share/migrations/            — host.db Drizzle migrations
  *
  * The Rust host builds for macOS only (apps/desktop/scripts/build-next-host.ts): a target it
@@ -45,14 +44,8 @@ const VALID_TARGETS: Target[] = [
 ];
 const NODE_VERSION = "22.23.4";
 
-/**
- * Runtime packages the host's Node children load from lib/node_modules: the
- * pty daemon's native addon and the Claude ACP translator.
- */
-const RUNTIME_PACKAGES = [
-	"node-pty",
-	"@agentclientprotocol/claude-agent-acp",
-] as const;
+/** Runtime packages the host's Node children load from lib/node_modules. */
+const RUNTIME_PACKAGES = ["@agentclientprotocol/claude-agent-acp"] as const;
 
 function parseArgs(): { target: Target } {
 	const targetArg = process.argv.find((a) => a.startsWith("--target="));
@@ -176,7 +169,6 @@ function findPackagePath(
 	}
 	const fallbacks = [
 		join(repoRoot, "packages", "host-service", "node_modules", packageName),
-		join(repoRoot, "packages", "pty-daemon", "node_modules", packageName),
 		join(repoRoot, "packages", "workspace-fs", "node_modules", packageName),
 		join(repoRoot, "node_modules", packageName),
 	];
@@ -264,45 +256,6 @@ function copyRuntimePackages(libDir: string): void {
 	}
 }
 
-/**
- * node-pty needs a build for the bundled Node runtime's ABI, not Electron's.
- * On macOS, desktop's `install:deps` runs electron-rebuild during root
- * `bun install` and clobbers the hoisted `build/Release/*.node` files with
- * Electron-ABI builds, so we delete `build/` and the `bindings` loader falls
- * through to its bundled `prebuilds/<target>/pty.node`.
- */
-function fixNativeBinariesForNode(libDir: string, target: Target): void {
-	const destModules = join(libDir, "node_modules");
-	const { platform, arch } = targetParts(target);
-	const nodePtyBuild = join(destModules, "node-pty", "build");
-	if (platform === "darwin" && existsSync(nodePtyBuild)) {
-		console.log(
-			"[build-dist] removing node-pty build/ so bindings falls back to prebuilds/",
-		);
-		rmSync(nodePtyBuild, { recursive: true, force: true });
-	}
-
-	// node-pty's `prebuilds/darwin-{arch}/spawn-helper` ships from npm with
-	// mode 0644. node-pty posix_spawnp's it as the actual fork helper at
-	// terminal-open time — without +x the kernel returns EACCES and the
-	// failure surfaces only as the cryptic "posix_spawnp failed" with no
-	// errno. The normal install path runs `npm rebuild` which fixes the
-	// mode; we ship raw prebuilds so we have to fix it ourselves.
-	if (platform === "darwin") {
-		const spawnHelper = join(
-			destModules,
-			"node-pty",
-			"prebuilds",
-			`darwin-${arch}`,
-			"spawn-helper",
-		);
-		if (existsSync(spawnHelper)) {
-			console.log(`[build-dist] chmod +x ${spawnHelper}`);
-			chmodSync(spawnHelper, 0o755);
-		}
-	}
-}
-
 async function buildCli(target: Target, outputPath: string): Promise<void> {
 	const cliDir = resolve(import.meta.dir, "..");
 	await exec(
@@ -341,12 +294,6 @@ async function buildRustHost(target: Target, outfile: string): Promise<void> {
 	}
 }
 
-async function buildPtyDaemon(): Promise<string> {
-	const ptyDaemonDir = resolve(import.meta.dir, "../../pty-daemon");
-	await exec("bun", ["run", "build:daemon"], ptyDaemonDir);
-	return join(ptyDaemonDir, "dist", "pty-daemon.js");
-}
-
 async function main(): Promise<void> {
 	const { target } = parseArgs();
 	const cliDir = resolve(import.meta.dir, "..");
@@ -368,20 +315,11 @@ async function main(): Promise<void> {
 	await buildCli(target, join(stagingRoot, "bin", "organon"));
 	linkBinAliases(join(stagingRoot, "bin"));
 
-	// The host runs the pty daemon on lib/node, which finds node-pty in
-	// lib/node_modules next to the script.
-	console.log("[build-dist] building pty-daemon bundle");
-	const ptyDaemonBundle = await buildPtyDaemon();
-	cpSync(ptyDaemonBundle, join(stagingRoot, "lib", "pty-daemon.js"));
-
 	console.log("[build-dist] fetching Node.js");
 	await downloadAndExtractNode(target, join(stagingRoot, "lib"));
 
 	console.log("[build-dist] copying runtime packages");
 	copyRuntimePackages(join(stagingRoot, "lib"));
-
-	console.log("[build-dist] fixing native binaries for Node runtime");
-	fixNativeBinariesForNode(join(stagingRoot, "lib"), target);
 
 	console.log("[build-dist] copying migrations");
 	const hostCrate = resolve(import.meta.dir, "../../../../app-rs/crates/host");

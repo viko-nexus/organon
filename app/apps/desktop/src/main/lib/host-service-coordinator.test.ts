@@ -235,7 +235,7 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 			"ORGANON_NEXT_NODE_MODULES",
 		]);
 		expect(env.ORGANON_NEXT_HOST_PORT).toBe("40000");
-		expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toEndWith("/pty-daemon.js");
+		expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toBeUndefined();
 		expect(env.HOST_SERVICE_PUBLIC_ENDPOINT).toBeUndefined();
 	});
 

@@ -26,6 +26,8 @@ struct Fake {
     trustd: bool,
     /// Refuses a handoff with this reason, after a pause.
     refuse_upgrade: Option<&'static str>,
+    /// Acknowledges a handoff to this pid and ends its own `pid`, yet keeps answering.
+    upgrade_to: Option<i32>,
     seen: Arc<Mutex<Vec<Value>>>,
 }
 
@@ -39,6 +41,7 @@ impl Default for Fake {
             modes: true,
             trustd: true,
             refuse_upgrade: None,
+            upgrade_to: None,
             seen: Arc::default(),
         }
     }
@@ -105,6 +108,14 @@ impl Fake {
                             out.extend(reply(json!({"type":"replay-complete","id":id,"modes":{"bracketedPaste":true}}), &[]));
                         }
                         out
+                    }
+                    "prepare-upgrade" if self.upgrade_to.is_some() => {
+                        let own = rustix::process::Pid::from_raw(self.pid.unwrap()).unwrap();
+                        let _ = rustix::process::kill_process(own, rustix::process::Signal::KILL);
+                        reply(
+                            json!({"type":"upgrade-prepared","result":{"ok":true,"successorPid":self.upgrade_to}}),
+                            &[],
+                        )
                     }
                     "prepare-upgrade" => {
                         tokio::time::sleep(Duration::from_millis(200)).await;
@@ -314,15 +325,16 @@ async fn probes_read_the_hello_and_tell_no_listener_from_silence() {
 
 #[test]
 fn only_an_older_or_unreadable_version_is_pending() {
-    assert_eq!(expected_version(), "0.3.6");
+    assert_eq!(expected_version(), "0.4.0");
     assert!(!is_update_pending(None));
-    assert!(!is_update_pending(Some("0.3.6")));
-    assert!(!is_update_pending(Some("v0.4.0")));
-    assert!(!is_update_pending(Some("0.3.6+build")));
-    assert!(is_update_pending(Some("0.3.5")));
-    assert!(is_update_pending(Some("0.3.7-beta.1")));
+    assert!(!is_update_pending(Some("0.4.0")));
+    assert!(!is_update_pending(Some("v0.5.0")));
+    assert!(!is_update_pending(Some("0.4.0+build")));
+    // The last Node daemon, so an installed one is replaced once its terminals are gone.
+    assert!(is_update_pending(Some("0.3.6")));
+    assert!(is_update_pending(Some("0.4.1-beta.1")));
     assert!(is_update_pending(Some("unknown")));
-    assert!(is_update_pending(Some("01.3.6")));
+    assert!(is_update_pending(Some("01.4.0")));
 }
 
 /// A process to stand in for a daemon's pid: never this test's own, so nothing here can signal it.
@@ -342,10 +354,7 @@ fn options(home: &Path, tmp: &Path, script: PathBuf) -> Options {
             None,
             tmp,
         ),
-        node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
-        node_args: vec!["--experimental-strip-types".into()],
-        script,
-        env: Vec::new(),
+        daemon: script,
         auto_update: false,
         kill_stale_for_dev: false,
         host_trustd: Some(false),
@@ -419,7 +428,7 @@ async fn adoption_follows_the_manifest_or_the_socket() {
         .unwrap();
     let sup = Supervisor::new(options(home.path(), tmp.path(), missing.clone()));
     let error = sup.ensure().await.unwrap_err().to_string();
-    assert!(error.contains("script not found"), "{error}");
+    assert!(error.contains("daemon not found"), "{error}");
     assert_eq!(ns.read(), None);
     assert!(super::process_tree::is_alive(pid));
 
@@ -486,6 +495,42 @@ async fn a_refused_update_is_shared_and_puts_everything_back() {
 }
 
 #[tokio::test]
+async fn a_successor_still_reporting_an_old_version_is_a_failed_update() {
+    let home = tempfile::tempdir().unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let mut old = stand_in();
+    let old_pid = i32::try_from(old.id()).unwrap();
+    let mut new = stand_in();
+    let new_pid = i32::try_from(new.id()).unwrap();
+    // Reaped as soon as the fake ends it, so the supervisor sees the predecessor exit.
+    let reaper = std::thread::spawn(move || old.wait());
+    let sup = Supervisor::new(options(home.path(), tmp.path(), tmp.path().join("none")));
+    let ns = Namespace::new(
+        "org-test",
+        home.path().to_str(),
+        "/nonexistent",
+        None,
+        tmp.path(),
+    );
+    Fake {
+        pid: Some(old_pid),
+        version: "0.3.6",
+        upgrade_to: Some(new_pid),
+        ..Fake::default()
+    }
+    .listen(&ns.socket_path());
+    assert!(sup.ensure().await.unwrap().update_pending);
+    assert_eq!(sup.update().await, Ok(new_pid));
+    let now = sup.instance().unwrap();
+    assert_eq!((now.pid, now.update_pending), (new_pid, true));
+    let failure = now.auto_update_failure.unwrap();
+    assert!(failure.reason.contains("0.3.6"), "{}", failure.reason);
+    reaper.join().unwrap().unwrap();
+    new.kill().unwrap();
+    new.wait().unwrap();
+}
+
+#[tokio::test]
 async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
     let home = tempfile::tempdir().unwrap();
     let tmp = tempfile::tempdir().unwrap();
@@ -507,19 +552,28 @@ async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
         ..Fake::default()
     }
     .listen(&ns.socket_path());
-    // Killed, then the respawn fails here for want of a script.
+    // Killed, then the respawn fails here for want of a daemon binary.
     let error = sup.ensure().await.unwrap_err().to_string();
-    assert!(error.contains("script not found"), "{error}");
+    assert!(error.contains("daemon not found"), "{error}");
     assert!(daemon.wait().unwrap().code().is_none(), "ended by a signal");
     assert_eq!(ns.read(), None);
 }
 
-fn daemon_script() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts")
+/// The host binary `cargo test` builds next to this test binary (`target/<profile>/deps/`).
+/// Run these with the integration tests built (`cargo test -p organon-next-host`, not `--lib`).
+pub(crate) fn host_binary() -> PathBuf {
+    let exe = std::env::current_exe().unwrap();
+    let binary = exe.parent().unwrap().parent().unwrap().join("organon-next-host");
+    assert!(
+        binary.is_file(),
+        "no host binary at {}: run `cargo test -p organon-next-host`, not `--lib`",
+        binary.display()
+    );
+    binary
 }
 
-/// The real daemon: spawn, open a shell, adopt it from a second supervisor, survive an update,
-/// respawn after a crash, and restart. Needs Node 22: `cargo test pty_daemon -- --ignored`.
+/// The real daemon: spawn, open a shell, adopt it from a second supervisor, keep it through a
+/// refused update, respawn after a crash, and restart: `cargo test pty_daemon -- --ignored`.
 #[tokio::test]
 #[ignore]
 async fn the_real_daemon_is_spawned_adopted_updated_and_restarted() {
@@ -528,7 +582,7 @@ async fn the_real_daemon_is_spawned_adopted_updated_and_restarted() {
         .prefix("p")
         .tempdir_in("/tmp")
         .unwrap();
-    let sup = Supervisor::new(options(home.path(), tmp.path(), daemon_script()));
+    let sup = Supervisor::new(options(home.path(), tmp.path(), host_binary()));
     let spawned = sup.ensure().await.unwrap();
     assert_eq!(
         (spawned.running_version.as_str(), spawned.update_pending),
@@ -553,7 +607,7 @@ async fn the_real_daemon_is_spawned_adopted_updated_and_restarted() {
 
     // A second keeper (the next host) adopts it from the manifest, and the shell is still there.
     // The first one goes, so its child's exit is not taken for a crash.
-    let other = Supervisor::new(options(home.path(), tmp.path(), daemon_script()));
+    let other = Supervisor::new(options(home.path(), tmp.path(), host_binary()));
     let adopted = other.ensure().await.unwrap();
     assert_eq!(adopted.pid, spawned.pid);
     drop(sup);
@@ -564,10 +618,9 @@ async fn the_real_daemon_is_spawned_adopted_updated_and_restarted() {
             .any(|s| s.id == "s1" && s.pid == shell && s.alive)
     );
 
-    // An update hands the shell to a successor.
-    let successor = other.update().await.unwrap();
-    assert_ne!(successor, spawned.pid);
-    assert!(!super::process_tree::is_alive(spawned.pid));
+    // The Rust daemon refuses a handoff: the update keeps it and its shell.
+    let successor = spawned.pid;
+    assert!(other.update().await.is_err());
     assert_eq!(other.instance().unwrap().pid, successor);
     let sessions = other.list_sessions(Duration::from_secs(2)).await.unwrap();
     assert!(sessions.iter().any(|s| s.id == "s1" && s.pid == shell));

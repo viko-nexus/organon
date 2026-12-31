@@ -782,10 +782,6 @@ async fn without_a_workspace_or_a_daemon_creation_fails_as_host_service_does() {
 
 // ---- the real daemon ----
 
-fn node() -> PathBuf {
-    PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into()))
-}
-
 struct Daemon {
     child: std::process::Child,
     socket: PathBuf,
@@ -805,11 +801,8 @@ async fn daemon() -> Daemon {
         .tempdir_in("/tmp")
         .unwrap();
     let socket = dir.path().join("d.sock");
-    let script =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts");
-    let child = std::process::Command::new(node())
-        .arg("--experimental-strip-types")
-        .arg(script)
+    let child = std::process::Command::new(crate::pty_daemon::tests::host_binary())
+        .arg("pty-daemon")
         .arg(format!("--socket={}", socket.display()))
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

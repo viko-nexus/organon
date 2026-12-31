@@ -23,20 +23,11 @@ echo "[smoke] dist=$DIST target=$TARGET"
 "$DIST/lib/node" --version
 test -x "$DIST/bin/organon-host" || { echo "[smoke] missing the Rust host bin/organon-host" >&2; exit 1; }
 test ! -e "$DIST/lib/host-service.js" || { echo "[smoke] host-service.js is still shipped" >&2; exit 1; }
-test -f "$DIST/lib/pty-daemon.js" || { echo "[smoke] missing pty-daemon.js" >&2; exit 1; }
+test ! -e "$DIST/lib/pty-daemon.js" || { echo "[smoke] pty-daemon.js is still shipped: the host runs the daemon" >&2; exit 1; }
 
-if [[ "$TARGET" == darwin-* ]]; then
-	HELPER="$DIST/lib/node_modules/node-pty/prebuilds/darwin-${TARGET#darwin-}/spawn-helper"
-	test -x "$HELPER" || { echo "[smoke] spawn-helper not executable: $HELPER" >&2; exit 1; }
-fi
-
-# Native addon require() probes. Run from /tmp so Node's module resolution
-# doesn't walk up into a host repo's node_modules and shadow the bundle.
+# Run from /tmp so Node's module resolution doesn't walk up into a host repo's
+# node_modules and shadow the bundle.
 ( cd /tmp && NODE_PATH="$DIST/lib/node_modules" DIST="$DIST" "$DIST/lib/node" -e '
-	for (const m of ["node-pty"]) {
-		require(m);
-		console.log("[smoke]", m, "OK");
-	}
 	const { dirname, join } = require("node:path");
 	const { existsSync } = require("node:fs");
 	const adapter = require.resolve("@agentclientprotocol/claude-agent-acp/package.json");
@@ -46,33 +37,6 @@ fi
 	const entry = join(dirname(adapter), "dist/index.js");
 	if (!existsSync(entry)) throw new Error("Missing Claude ACP adapter entry: " + entry);
 	console.log("[smoke] Claude ACP adapter OK");
-' )
-
-# node-pty must resolve from the bundled tree (not a leaked host copy), and a
-# real PTY spawn must work against the bundled Node + prebuild.
-( cd /tmp && NODE_PATH="$DIST/lib/node_modules" DIST="$DIST" "$DIST/lib/node" -e '
-	const resolved = require.resolve("node-pty/lib/unixTerminal");
-	if (!resolved.startsWith(process.env.DIST)) {
-		console.error("[smoke] node-pty leaked from non-bundled tree:", resolved);
-		process.exit(1);
-	}
-	const pty = require("node-pty");
-	const term = pty.spawn("/bin/sh", ["-c", "echo SPAWN_OK"], {
-		name: "xterm", cols: 80, rows: 24,
-		cwd: process.cwd(), env: process.env,
-	});
-	let got = "";
-	let exited = null;
-	const check = () => {
-		if (got.includes("SPAWN_OK") && exited && exited.exitCode === 0) {
-			console.log("[smoke] pty spawn OK"); process.exit(0);
-		}
-		console.error("[smoke] pty spawn FAIL exit=" + (exited && exited.exitCode) + " got=" + JSON.stringify(got));
-		process.exit(1);
-	};
-	term.onData((d) => { got += d.toString(); });
-	term.onExit((e) => { exited = e; setTimeout(check, 100); });
-	setTimeout(() => { console.error("[smoke] pty spawn timeout"); process.exit(1); }, 5000);
 ' )
 
 # Boot the host. RELAY_URL is omitted (no tunnel); a throwaway org, token,
@@ -87,7 +51,7 @@ cleanup_host() {
 		kill "$HSPID" 2>/dev/null || true
 		wait "$HSPID" 2>/dev/null || true
 	fi
-	pkill -f "$DIST/lib/pty-daemon" 2>/dev/null || true
+	pkill -f "$DIST/bin/organon-host pty-daemon" 2>/dev/null || true
 	rm -rf "$HSDIR"
 }
 trap cleanup_host EXIT
@@ -105,7 +69,6 @@ env ORGANIZATION_ID="$HSORG" \
 	ORGANON_NEXT_HOST_PORT="$HSPORT" \
 	ORGANON_NEXT_NODE="$DIST/lib/node" \
 	ORGANON_NEXT_NODE_MODULES="$DIST/lib/node_modules" \
-	ORGANON_PTY_DAEMON_SCRIPT_PATH="$DIST/lib/pty-daemon.js" \
 	HOST_MIGRATIONS_FOLDER="$DIST/share/migrations" \
 	ORGANON_CHAT_V3_MIGRATIONS="$DIST/lib/chat-migrations" \
 		"$DIST/bin/organon-host" serve > "$HSDIR/host.log" 2>&1 &
