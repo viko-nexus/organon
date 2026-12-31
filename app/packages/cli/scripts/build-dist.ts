@@ -176,6 +176,7 @@ function findPackagePath(
 	}
 	const fallbacks = [
 		join(repoRoot, "packages", "host-service", "node_modules", packageName),
+		join(repoRoot, "packages", "pty-daemon", "node_modules", packageName),
 		join(repoRoot, "packages", "workspace-fs", "node_modules", packageName),
 		join(repoRoot, "node_modules", packageName),
 	];

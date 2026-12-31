@@ -1,7 +1,7 @@
 //! The automatic memory review (D-89, D-93, D-101): the chat's own agent CLI reads the chat with its
 //! small model, tools off, and what passes the safety gate is written to the owner's memory. After
-//! host-service's reviewer (`app/packages/host-service/src/memory/runner.ts` and `review.ts`), which
-//! still reviews the chats Node runs. Routing and grounding rules from Hermes Agent
+//! host-service's former reviewer (`memory/runner.ts` and `review.ts`, last at commit 47bd85f171).
+//! Routing and grounding rules from Hermes Agent
 //! `agent/background_review.py` (MIT, Nous Research).
 
 use std::collections::HashSet;
