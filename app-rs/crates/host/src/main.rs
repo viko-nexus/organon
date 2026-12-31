@@ -1,27 +1,40 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
+use organon_next_host::pty_daemon::server as pty_daemon;
 use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures};
 use serde_json::json;
 
-const USAGE: &str = "usage: organon-next-host [serve | check-refs]";
+const USAGE: &str =
+    "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH [--buffer-bytes=N]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
 }
 
 fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // The shell helper execs at once, so it starts no runtime.
+    if let Some((command, rest)) = args.split_first()
+        && command == pty_daemon::EXEC_COMMAND
+    {
+        return pty_daemon::exec_child(rest);
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()?;
-    runtime.block_on(run(std::env::args().skip(1).collect()))
+    runtime.block_on(run(args))
 }
 
 async fn run(args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
+        Some("pty-daemon") => {
+            allow_many_watches();
+            pty_daemon::run(pty_daemon::parse_args(&args[1..])?).await
+        }
         Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
 }
