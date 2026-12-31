@@ -844,7 +844,6 @@ export class HostServiceCoordinator extends EventEmitter {
 				port,
 				nodePath: process.execPath,
 				appPath: app.getAppPath(),
-				ptyDaemonScript: path.join(__dirname, "pty-daemon.js"),
 			}),
 			secret,
 			isStartAllowed,

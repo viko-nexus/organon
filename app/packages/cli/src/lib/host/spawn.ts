@@ -113,8 +113,8 @@ function bundlePath(key: string, ...parts: string[]): string {
 
 /**
  * The Rust host's own environment, as the desktop gives it (`hostEnv` in
- * apps/desktop): its port, the Node that runs the pty daemon and the ACP
- * translators of Claude and Codex, and both databases' migrations.
+ * apps/desktop): its port, the Node that runs the ACP translators of Claude
+ * and Codex, and both databases' migrations. It runs the pty daemon itself.
  */
 function rustHostEnv(port: number): Record<string, string> {
 	return {
@@ -124,11 +124,6 @@ function rustHostEnv(port: number): Record<string, string> {
 			"ORGANON_NEXT_NODE_MODULES",
 			"lib",
 			"node_modules",
-		),
-		ORGANON_PTY_DAEMON_SCRIPT_PATH: bundlePath(
-			"ORGANON_PTY_DAEMON_SCRIPT_PATH",
-			"lib",
-			"pty-daemon.js",
 		),
 		HOST_MIGRATIONS_FOLDER: bundlePath(
 			"HOST_MIGRATIONS_FOLDER",

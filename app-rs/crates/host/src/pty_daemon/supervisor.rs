@@ -37,6 +37,7 @@ const CRASH_WINDOW_MS: i64 = 60_000;
 const PID_LIVENESS: Duration = Duration::from_secs(2);
 const REACHABILITY: Duration = Duration::from_secs(5);
 const REACHABILITY_TOTAL: Duration = Duration::from_secs(3);
+/// The shells inherit this limit; the daemon alone raises its own only to 10240.
 const RAISE_FILES: &str =
     r#"ulimit -n 1048576 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true; exec "$@""#;
 
@@ -77,13 +78,8 @@ pub fn update_json(result: &UpdateResult) -> Value {
 
 pub struct Options {
     pub namespace: Namespace,
-    /// Node, or Electron run as Node, with any arguments it needs before the script.
-    pub node: PathBuf,
-    pub node_args: Vec<String>,
-    /// `pty-daemon.js`.
-    pub script: PathBuf,
-    /// Added to this process's environment for the daemon.
-    pub env: Vec<(String, String)>,
+    /// This host's own binary, run as `<daemon> pty-daemon`.
+    pub daemon: PathBuf,
     /// Hand an older daemon's sessions to the bundled one after adopting it.
     pub auto_update: bool,
     /// Development: end a leftover daemon so code changes show.
@@ -487,11 +483,11 @@ impl Supervisor {
                     "reason":"adoption conceded but the socket is still accepting"}),
             );
         }
-        if !script_exists(&self.opts.script) {
+        if !self.opts.daemon.is_file() {
             bail!(
-                "[pty-daemon:{}] script not found at {} — has the daemon binary been bundled?",
+                "[pty-daemon:{}] daemon not found at {} — has the host binary been bundled?",
                 self.org(),
-                self.opts.script.display()
+                self.opts.daemon.display()
             );
         }
         let output = Self::open_log(&log);
@@ -503,7 +499,7 @@ impl Supervisor {
         println!(
             "[pty-daemon:{}] spawning {} → {} (log: {})",
             self.org(),
-            self.opts.script.display(),
+            self.opts.daemon.display(),
             socket.display(),
             log.display()
         );
@@ -512,12 +508,10 @@ impl Supervisor {
             .arg("-c")
             .arg(RAISE_FILES)
             .arg("sh")
-            .arg(&self.opts.node)
-            .args(&self.opts.node_args)
-            .arg(&self.opts.script)
+            .arg(&self.opts.daemon)
+            .arg("pty-daemon")
             .arg(format!("--socket={}", socket.display()))
             .arg(format!("--buffer-bytes={REPLAY_BUFFER_BYTES}"))
-            .envs(self.opts.env.iter().map(|(k, v)| (k, v)))
             .env("ORGANIZATION_ID", self.org())
             .env("ORGANON_PTY_DAEMON_VERSION", expected_version())
             .stdin(std::process::Stdio::null())
@@ -973,31 +967,3 @@ async fn wait_for_socket(socket: &Path, timeout: Duration) -> bool {
     false
 }
 
-/// The daemon runs under Electron as Node, which reads files inside `app.asar`; the
-/// archive is one file to the OS, so a script in it counts when the archive exists.
-fn script_exists(script: &std::path::Path) -> bool {
-    script.exists()
-        || script
-            .ancestors()
-            .skip(1)
-            .any(|dir| dir.extension().is_some_and(|e| e == "asar") && dir.is_file())
-}
-
-#[cfg(test)]
-mod script_exists_tests {
-    #[test]
-    fn a_script_inside_an_asar_archive_counts() {
-        let dir = tempfile::tempdir().unwrap();
-        let archive = dir.path().join("app.asar");
-        assert!(!super::script_exists(
-            &archive.join("dist/main/pty-daemon.js")
-        ));
-        std::fs::write(&archive, b"x").unwrap();
-        assert!(super::script_exists(
-            &archive.join("dist/main/pty-daemon.js")
-        ));
-        assert!(!super::script_exists(
-            &dir.path().join("dist/main/pty-daemon.js")
-        ));
-    }
-}

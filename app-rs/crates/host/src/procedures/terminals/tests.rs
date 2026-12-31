@@ -145,10 +145,6 @@ async fn calls_wait_for_a_starting_layer() {
     }
 }
 
-fn daemon_script() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/pty-daemon/src/main.ts")
-}
-
 struct Host {
     _dir: tempfile::TempDir,
     _tmp: tempfile::TempDir,
@@ -157,10 +153,10 @@ struct Host {
 }
 
 async fn host() -> Host {
-    host_with(daemon_script(), None).await
+    host_with(crate::pty_daemon::tests::host_binary(), None).await
 }
 
-async fn host_with(script: PathBuf, bridge: Option<crate::bridge::Bridge>) -> Host {
+async fn host_with(daemon: PathBuf, bridge: Option<crate::bridge::Bridge>) -> Host {
     let dir = tempfile::tempdir().unwrap();
     // The daemon's socket path must stay short.
     let tmp = tempfile::Builder::new()
@@ -191,9 +187,7 @@ async fn host_with(script: PathBuf, bridge: Option<crate::bridge::Bridge>) -> Ho
             None,
             tmp.path(),
         ),
-        node: PathBuf::from(std::env::var("TEST_NODE").unwrap_or_else(|_| "node".into())),
-        node_args: vec!["--experimental-strip-types".into()],
-        script,
+        daemon,
         app_home: Some(home.clone()),
         home: dir.path().display().to_string(),
         hook_url: String::new(),
@@ -256,7 +250,7 @@ impl Host {
 }
 
 /// The layer on a real daemon, through the procedures: a terminal, its screen, an agent's hook,
-/// a send to that agent, the kill that ends it, ports and the daemon's health. Needs Node 22:
+/// a send to that agent, the kill that ends it, ports and the daemon's health:
 /// `cargo test procedures::terminals -- --ignored`.
 #[tokio::test]
 #[ignore]
@@ -402,7 +396,7 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
 #[tokio::test]
 async fn a_hook_sends_the_bindings_then_the_lifecycle() {
     let (bridge, seen) = crate::bridge::testing::recording();
-    let h = host_with(PathBuf::from("/nonexistent/main.ts"), Some(bridge)).await;
+    let h = host_with(PathBuf::from("/nonexistent/organon-next-host"), Some(bridge)).await;
     crate::db::open_read_write(&h._dir.path().join("host.db"))
         .unwrap()
         .execute(

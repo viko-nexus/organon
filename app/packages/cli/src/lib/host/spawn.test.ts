@@ -203,9 +203,7 @@ test("runs the Rust host with the environment the desktop gives it (R6)", async 
 	expect(env.ORGANON_NEXT_NODE_MODULES).toBe(
 		join(bundle, "lib", "node_modules"),
 	);
-	expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toBe(
-		join(bundle, "lib", "pty-daemon.js"),
-	);
+	expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toBeUndefined();
 	expect(env.HOST_MIGRATIONS_FOLDER).toBe(join(bundle, "share", "migrations"));
 	expect(env.ORGANON_CHAT_V3_MIGRATIONS).toBe(
 		join(bundle, "lib", "chat-migrations"),

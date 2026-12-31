@@ -167,11 +167,8 @@ const LIST_TIMEOUT: Duration = Duration::from_millis(1500);
 pub struct Config {
     pub db_path: PathBuf,
     pub namespace: Namespace,
-    /// Electron run as Node (`ORGANON_NEXT_NODE`), as host-service runs the daemon.
-    pub node: PathBuf,
-    pub node_args: Vec<String>,
-    /// `pty-daemon.js` (`ORGANON_PTY_DAEMON_SCRIPT_PATH`).
-    pub script: PathBuf,
+    /// This host's own binary, which runs the daemon as `pty-daemon`.
+    pub daemon: PathBuf,
     /// `resolveAppHomeDir()`.
     pub app_home: Option<PathBuf>,
     /// `HOME`, which bounds the transcript paths a hook may name.
@@ -209,9 +206,7 @@ impl Config {
                 get("ORGANON_RUN_DIR").as_deref(),
                 std::path::Path::new(&tmp),
             ),
-            node: get("ORGANON_NEXT_NODE")?.into(),
-            node_args: Vec::new(),
-            script: get("ORGANON_PTY_DAEMON_SCRIPT_PATH")?.into(),
+            daemon: std::env::current_exe().ok()?,
             app_home: ctx.app_home().map(PathBuf::from),
             home,
             hook_url,
@@ -357,11 +352,7 @@ impl TerminalLayer {
         );
         let supervisor = Supervisor::new(Options {
             namespace: config.namespace,
-            node: config.node,
-            node_args: config.node_args,
-            script: config.script,
-            // The front door's environment drops it; the daemon is a Node script.
-            env: vec![("ELECTRON_RUN_AS_NODE".into(), "1".into())],
+            daemon: config.daemon,
             auto_update: true,
             kill_stale_for_dev: config.development,
             host_trustd: config.host_trustd,

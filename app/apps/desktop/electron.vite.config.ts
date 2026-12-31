@@ -101,9 +101,6 @@ export default defineConfig(({ command }) => ({
 					"terminal-host": resolve("src/main/terminal-host/index.ts"),
 					// PTY subprocess - spawned by terminal-host for each terminal
 					"pty-subprocess": resolve("src/main/terminal-host/pty-subprocess.ts"),
-					// pty-daemon - long-lived per-org Unix-socket server that owns PTYs.
-					// The Rust host runs it; it survives host restarts.
-					"pty-daemon": resolve("src/main/pty-daemon/index.ts"),
 				},
 				output: {
 					dir: resolve(devPath, "main"),

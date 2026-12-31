@@ -22,7 +22,7 @@ fi
 if $INSTALL; then
   # The terminal daemon outlives the app window. Stop it only when it holds no
   # terminals, since replacing the bundle under it breaks it.
-  for pid in $(pgrep -f "/Applications/Organon.app/.*/pty-daemon.js" || true); do
+  for pid in $(pgrep -f "/Applications/Organon.app/.*(/pty-daemon\.js|/organon-next-host pty-daemon)" || true); do
     if pgrep -P "$pid" >/dev/null; then
       echo "Organon's terminal daemon ($pid) still holds open terminals. Close them first." >&2
       exit 1

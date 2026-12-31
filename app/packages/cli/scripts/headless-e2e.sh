@@ -64,7 +64,7 @@ HSPID2=""
 cleanup() {
   [[ -n "$HSPID" ]] && kill "$HSPID" 2>/dev/null || true
   [[ -n "$HSPID2" ]] && kill "$HSPID2" 2>/dev/null || true
-  pkill -f "$DIST/lib/pty-daemon" 2>/dev/null || true
+  pkill -f "$DIST/bin/organon-host pty-daemon" 2>/dev/null || true
   rm -rf "$HSDIR"
 }
 trap cleanup EXIT
@@ -93,7 +93,6 @@ boot_host() {
     ORGANON_NEXT_HOST_PORT="$port" \
     ORGANON_NEXT_NODE="$DIST/lib/node" \
     ORGANON_NEXT_NODE_MODULES="$DIST/lib/node_modules" \
-    ORGANON_PTY_DAEMON_SCRIPT_PATH="$DIST/lib/pty-daemon.js" \
     "$@" \
     "$DIST/bin/organon-host" > "$log" 2>&1 &
   HSPID=$!

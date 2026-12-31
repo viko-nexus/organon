@@ -72,7 +72,8 @@ input so it does not depend on a package left by a previous install.
 ([build-dist.ts](../../app/packages/cli/scripts/build-dist.ts)) makes the tarball that
 `organon start` runs from without the desktop (D-130). It ships the Rust host for its target as
 `bin/organon-host`, built first by the desktop's `build-next-host.ts` (a release build, so check
-swap and disk as for any build), with Node only for the pty daemon and the Claude ACP translator.
+swap and disk as for any build), with Node only for the Claude ACP translator; the host runs the
+pty daemon itself as `organon-host pty-daemon` (phase 28).
 The Rust host builds for macOS only: `linux-x64` and `linux-arm64` stop with "no Rust host for
 <target>", and `darwin-x64` needs the `x86_64-apple-darwin` Rust target installed.
 `scripts/smoke-test.sh <dist-dir> <target>` boots the extracted host as `organon start` does and
