@@ -4659,7 +4659,11 @@ async fn pane_creates_start_here() {
         created(response).await
     };
     let (status, _) = create("wrong", 1, json!({})).await;
-    assert_eq!(status, StatusCode::NOT_FOUND, "a wrong secret starts nothing");
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "a wrong secret starts nothing"
+    );
     for (n, refused) in [
         (3, json!({"workspaceId":"unknown"})),
         (4, json!({"modelId":"not offered"})),

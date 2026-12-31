@@ -22,7 +22,8 @@ import {
 import { getRelayUrl } from "./relay-url";
 
 const HEALTH_POLL_INTERVAL_MS = 200;
-const HEALTH_POLL_TIMEOUT_MS = 10_000;
+// The Rust host answers only after its database backup and migrations, as the desktop allows.
+const HEALTH_POLL_TIMEOUT_MS = 10 * 60_000;
 
 export interface SpawnHostOptions {
 	organizationId: string;
@@ -67,9 +68,13 @@ async function findFreePort(): Promise<number> {
 	});
 }
 
-async function pollHealth(port: number, secret: string): Promise<boolean> {
+async function pollHealth(
+	port: number,
+	secret: string,
+	hasExited: () => boolean,
+): Promise<boolean> {
 	const deadline = Date.now() + HEALTH_POLL_TIMEOUT_MS;
-	while (Date.now() < deadline) {
+	while (Date.now() < deadline && !hasExited()) {
 		try {
 			const controller = new AbortController();
 			const timeout = setTimeout(() => controller.abort(), 2_000);
@@ -204,8 +209,12 @@ export async function spawnHostService(
 		},
 	});
 
+	let hasExited = false;
 	const exited = new Promise<HostExit>((resolve) => {
-		child.once("exit", (code, signal) => resolve({ code, signal }));
+		child.once("exit", (code, signal) => {
+			hasExited = true;
+			resolve({ code, signal });
+		});
 	});
 
 	if (logFd !== -1) {
@@ -218,7 +227,7 @@ export async function spawnHostService(
 		throw new Error("Failed to spawn the Organon host");
 	}
 
-	const healthy = await pollHealth(port, secret);
+	const healthy = await pollHealth(port, secret, () => hasExited);
 	if (!healthy) {
 		child.kill("SIGTERM");
 		throw new Error(

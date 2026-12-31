@@ -1405,8 +1405,11 @@ ported; Rust `workspaces.create` refuses a branch that already has a worktree (i
 not ported); the bridge refuses a Chat message with `"terminal": null` when the terminal layer is
 not running; tray Restart after a failure shows no dialog; a headless CLI host no longer provisions
 the agent-setup templates at start (host-service did; the dist no longer ships them); the CLI dist
-ships no Codex ACP translator; `organon start` waits 10 s for `health.check`, which a large
-database's migration can exceed.
+ships no Codex ACP translator (it needs `@openai/codex`'s per-platform binary); about 40
+host-service test files still point at the moved `drizzle` folder (dead code, not run in CI:
+repoint or delete); the CLI inside the app bundle looks for `organon-host`, not
+`organon-next-host`; a CLI-only host no longer runs `provisionAgentIntegrations` (notify hooks,
+PATH wrappers).
 
 ## Risks
 
