@@ -2621,3 +2621,23 @@ An import at the cap with no resting chat is refused, as D-119's fallback A alre
 - **Cost:** a flow that only the trial would have found becomes an error after the install, with
   no switch back short of reinstalling install-680. The dev E2E at the end covers the known
   hand-backs. The CLI dist needs a Rust build for each target it ships.
+
+## D-131 · 2026-12-31 · The browser stays a pane with CDP, so the shell stays Electron
+
+**Accepted 2026-12-31** by the owner in chat, after a discussion on going full Rust.
+
+1. The browser stays a pane inside Organon, with a CDP endpoint for agents and Playwright
+   (phase 24). So the shell stays Electron and the UI stays React.
+2. What can still move to Rust: the pty daemon, the Electron main logic, the CLI, and Codex through
+   `codex app-server` with a pinned Codex version and a schema check.
+3. The Claude translator stays a Node process: the official Agent SDK is Python and TypeScript
+   only, and the CLI's stream-json input and control protocol are not documented.
+
+- **Why:** Tauri 2 on macOS uses WKWebView, which has no CDP; Tauri 3's CEF runtime has CDP but is
+  alpha.
+- **Evidence:** [Tauri CEF](https://v3.tauri.app/develop/cef/), [Tauri WebDriver](https://v2.tauri.app/develop/tests/webdriver/),
+  [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview),
+  [Claude headless](https://code.claude.com/docs/en/headless),
+  [Codex app-server README](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md);
+  the bundled `codex` binary is a Rust build and `codex-acp` runs `codex app-server`.
+- **Cost:** Electron's memory use stays.
