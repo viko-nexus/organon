@@ -17,7 +17,6 @@ import {
 import { useEffect, useState } from "react";
 import { DndProvider } from "react-dnd";
 import { HiOutlineWifi } from "react-icons/hi2";
-import { Paywall } from "renderer/components/Paywall";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
@@ -34,7 +33,6 @@ import { ChatLookSync } from "renderer/routes/_authenticated/components/ChatLook
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
-import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
 import { OrganonShellSync } from "renderer/routes/_authenticated/components/OrganonShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
@@ -80,9 +78,6 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const signInRedirect = <Redirect to="/sign-in" replace />;
-const createOrganizationRedirect = (
-	<Redirect to="/create-organization" replace />
-);
 const onboardingRedirect = <Redirect to="/onboarding" replace />;
 
 const SESSION_PENDING_TIMEOUT_MS = 15_000;
@@ -265,8 +260,19 @@ function AuthenticatedLayout() {
 		);
 	}
 
+	// The local API always answers with one organization.
 	if (!activeOrganizationId) {
-		return createOrganizationRedirect;
+		return (
+			<div className="relative flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
+				<div className="drag absolute inset-x-0 top-0 h-12" />
+				<p className="text-sm text-muted-foreground">
+					Organon could not load your local organization.
+				</p>
+				<Button variant="outline" size="sm" onClick={() => refetch()}>
+					Retry
+				</Button>
+			</div>
+		);
 	}
 
 	if (
@@ -305,7 +311,6 @@ function AuthenticatedLayout() {
 									<LinkBrowserController />
 									<NineRouterController />
 									<StarNagObserver />
-									<LeaderboardAutoPublish />
 									<OrganizationPluginSync />
 									<RealtimeNudges />
 									<DaemonAutoUpdateFailureDialog />
@@ -320,7 +325,6 @@ function AuthenticatedLayout() {
 									<V1TerminalsNotice organizationId={activeOrganizationId} />
 									<V1AutoMigration />
 									<GitInitConfirmDialog />
-									<Paywall />
 								</DesktopChatHostProvider>
 							</WorkerPoolContextProvider>
 						</TagFolderWorkspacesProvider>

@@ -19,6 +19,7 @@ import { pruneExpiredTerminalState } from "./lib/terminal/terminal-buffer-gc";
 import { electronQueryClient } from "./providers/ElectronTRPCProvider";
 import { NotFound } from "./routes/not-found";
 import { routeTree } from "./routeTree.gen";
+import { useAppVersionHistoryStore } from "./stores/app-version-history";
 
 const rootElement = document.querySelector("app");
 initBootErrorHandling(rootElement);
@@ -28,6 +29,8 @@ initBootErrorHandling(rootElement);
 pruneExpiredTerminalState();
 // Keys from removed features otherwise live on user profiles forever.
 sweepDeadPersistedKeys();
+// The release notes card reads the version this boot updated from.
+useAppVersionHistoryStore.getState().recordBoot(window.App.appVersion);
 trackOpenOverlays();
 
 const router = createRouter({

@@ -1,1 +1,0 @@
-export { BrandRenameDialog } from "./BrandRenameDialog";

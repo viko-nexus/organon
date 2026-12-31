@@ -6,7 +6,6 @@
 export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	readonly [file: string, keys: readonly string[]]
 > = [
-	["src/renderer/stores/getting-started/store.ts", ["pro-getting-started-v1"]],
 	[
 		"src/renderer/routes/_authenticated/providers/CollectionsProvider/collections.ts",
 		[
@@ -111,10 +110,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["v2-changes-sections-v1"],
 	],
 	["src/renderer/stores/v2-notifications/store.ts", ["v2-notifications-v1"]],
-	[
-		"src/renderer/stores/payment-failed-card-dismissal/store.ts",
-		["payment-failed-card-dismissal-v1"],
-	],
 	["src/renderer/stores/star-nag/store.ts", ["star-nag-v1"]],
 	[
 		"src/renderer/stores/release-notes-card/store.ts",
@@ -134,11 +129,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	],
 	[
 		"src/renderer/stores/createDismissalsStore/createDismissalsStore.ts",
-		[
-			"desktop-notice-dismissals-v1",
-			"v2-setup-card-dismissals-v1",
-			"browser-import-banner-dismissals-v1",
-		],
+		["v2-setup-card-dismissals-v1", "browser-import-banner-dismissals-v1"],
 	],
 	["src/renderer/stores/workspace-agents-row.ts", ["workspace-agents-row"]],
 	["src/renderer/stores/chat-turn-snapshots.ts", ["chat-turn-snapshots"]],
@@ -167,10 +158,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	[
 		"src/renderer/components/ActiveOrganizationIdSync/ActiveOrganizationIdSync.tsx",
 		["active_organization_id"],
-	],
-	[
-		"src/renderer/routes/_authenticated/components/LeaderboardAutoPublish/hooks/useLeaderboardAutoPublish/autoPublishState.ts",
-		["leaderboard-auto-publish-v2"],
 	],
 	[
 		"packages/chat-ui/src/components/ModelPicker/hooks/useFavoriteModels/useFavoriteModels.ts",

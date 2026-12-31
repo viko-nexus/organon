@@ -5,39 +5,28 @@ import {
 	HiOutlineAdjustmentsHorizontal,
 	HiOutlineBeaker,
 	HiOutlineBell,
-	HiOutlineBuildingOffice2,
 	HiOutlineChartBar,
 	HiOutlineChatBubbleLeftRight,
 	HiOutlineCommandLine,
 	HiOutlineComputerDesktop,
 	HiOutlineCpuChip,
-	HiOutlineCreditCard,
-	HiOutlineDevicePhoneMobile,
 	HiOutlineDocumentText,
 	HiOutlineEnvelope,
 	HiOutlineFolder,
 	HiOutlineGlobeAlt,
-	HiOutlineKey,
 	HiOutlineLockClosed,
 	HiOutlinePaintBrush,
-	HiOutlinePuzzlePiece,
 	HiOutlineServerStack,
 	HiOutlineShieldCheck,
 	HiOutlineSquares2X2,
 	HiOutlineUser,
-	HiOutlineUserGroup,
 } from "react-icons/hi2";
-import { LuGitBranch, LuKeyboard, LuKeyRound, LuLink } from "react-icons/lu";
+import { LuGitBranch, LuKeyboard } from "react-icons/lu";
 import { greekIcon } from "renderer/components/icons/GreekIcon";
 import type { SettingsSection } from "renderer/stores/settings-state";
-import { CLOUD_ACCOUNT_SECTIONS } from "../settings-search";
 
 export type SettingsRoute =
-	| "/settings/mobile"
 	| "/settings/account"
-	| "/settings/connections"
-	| "/settings/organization"
-	| "/settings/teams"
 	| "/settings/appearance"
 	| "/settings/ringtones"
 	| "/settings/messages"
@@ -53,12 +42,8 @@ export type SettingsRoute =
 	| "/settings/agents"
 	| "/settings/terminal"
 	| "/settings/files"
-	| "/settings/agent-accounts"
 	| "/settings/experimental"
-	| "/settings/integrations"
 	| "/settings/plugins"
-	| "/settings/billing"
-	| "/settings/api-keys"
 	| "/settings/security"
 	| "/settings/permissions"
 	| "/settings/projects"
@@ -95,14 +80,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Account",
 				}),
 				icon: HiOutlineUser,
-			},
-			{
-				id: "/settings/connections",
-				section: "connections",
-				label: msg({
-					message: "Connections",
-				}),
-				icon: LuLink,
 			},
 			{
 				id: "/settings/appearance",
@@ -158,12 +135,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineChartBar,
 				keywords: ["tokens", "cost", "quota", "cpu", "memory", "resources"],
-			},
-			{
-				id: "/settings/mobile",
-				section: "mobile",
-				label: msg({ message: "Mobile" }),
-				icon: HiOutlineDevicePhoneMobile,
 			},
 		],
 	},
@@ -272,40 +243,9 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 	},
 	{
 		label: msg({
-			message: "Cloud",
-		}),
-		items: [
-			{
-				id: "/settings/agent-accounts",
-				section: "agentAccounts",
-				label: msg({
-					message: "Agents",
-				}),
-				icon: LuKeyRound,
-			},
-		],
-	},
-	{
-		label: msg({
 			message: "Organization",
 		}),
 		items: [
-			{
-				id: "/settings/organization",
-				section: "organization",
-				label: msg({
-					message: "Organization",
-				}),
-				icon: HiOutlineBuildingOffice2,
-			},
-			{
-				id: "/settings/teams",
-				section: "teams",
-				label: msg({
-					message: "Teams",
-				}),
-				icon: HiOutlineUserGroup,
-			},
 			{
 				id: "/settings/projects",
 				section: "project",
@@ -325,14 +265,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				fullWidth: true,
 			},
 			{
-				id: "/settings/integrations",
-				section: "integrations",
-				label: msg({
-					message: "Integrations",
-				}),
-				icon: HiOutlinePuzzlePiece,
-			},
-			{
 				id: "/settings/plugins",
 				section: "plugins",
 				label: msg({
@@ -340,23 +272,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineSquares2X2,
 				adminOnly: true,
-			},
-			{
-				id: "/settings/billing",
-				section: "billing",
-				label: msg({
-					message: "Billing",
-				}),
-				icon: HiOutlineCreditCard,
-			},
-			{
-				id: "/settings/api-keys",
-				section: "apikeys",
-				label: msg({
-					message: "API Keys",
-				}),
-				icon: HiOutlineKey,
-				keywords: ["token"],
 			},
 		],
 	},
@@ -428,16 +343,5 @@ export function isSettingsSectionVisible(
 		(item.section !== "plugins" || visibility.pluginsEnabled) &&
 		(!item.adminOnly || visibility.isAdmin) &&
 		visibility.allowedSections.has(item.section)
-	);
-}
-
-/** A page that needs the upstream cloud account, or one of its subpages. */
-export function isCloudAccountSettingsPath(pathname: string): boolean {
-	return SETTINGS_SECTION_GROUPS.some((group) =>
-		group.items.some(
-			(item) =>
-				CLOUD_ACCOUNT_SECTIONS.has(item.section) &&
-				(pathname === item.id || pathname.startsWith(`${item.id}/`)),
-		),
 	);
 }

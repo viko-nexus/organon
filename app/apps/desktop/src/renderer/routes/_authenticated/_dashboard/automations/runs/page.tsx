@@ -33,7 +33,6 @@ import {
 	LuRotateCw,
 	LuTriangleAlert,
 } from "react-icons/lu";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { DATA_TABLE_HEAD_CELL } from "renderer/routes/_authenticated/_dashboard/components/DataTableHeader";
@@ -66,7 +65,6 @@ function AutomationRunsPage() {
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const utils = cloudTrpc.useUtils();
-	const { gateFeature } = usePaywall();
 
 	const { status: statusParam, scope: scopeParam } = Route.useSearch();
 	// Your own runs are the ones you can act on: the retry controls are
@@ -292,11 +290,7 @@ function AutomationRunsPage() {
 									size="sm"
 									className="h-8 gap-1.5 px-3"
 									disabled={runAgainMutation.isPending}
-									onClick={() =>
-										gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-											runAgainMutation.mutate(selectedAutomationIds),
-										)
-									}
+									onClick={() => runAgainMutation.mutate(selectedAutomationIds)}
 								>
 									<LuRotateCw
 										className={cn(

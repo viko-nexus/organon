@@ -227,17 +227,9 @@ msgstr "{0, plural, one {刪除#個工作區？} other {刪除#個工作區？}}
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {已刪除 # 個自動化} other {已刪除 # 個自動化}}"
 
-#. placeholder {0}: cleanup.hosts
-msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
-msgstr "{0, plural, other {已刪除 # 台沒有其他擁有者的主機及其工作區。}}"
-
 #. placeholder {0}: deletedIds.length
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {已刪除#個工作區} other {已刪除#個工作區}}"
-
-#. placeholder {0}: cleanup.hosts
-msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
-msgstr "{0, plural, other {刪除 # 台沒有其他擁有者的主機及其工作區}}"
 
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
@@ -250,14 +242,6 @@ msgstr "{0, plural, one {其中 # 個自動化將移到「無群組」。自動�
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {把選中的#個工作區移動到群組} other {把選中的#個工作區移動到群組}}"
-
-#. placeholder {0}: cleanup.automations
-msgid "{0, plural, one {Paused # automation.} other {Paused # automations.}}"
-msgstr "{0, plural, other {已暫停 # 個自動化。}}"
-
-#. placeholder {0}: cleanup.automations
-msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
-msgstr "{0, plural, other {暫停 # 個自動化}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
@@ -316,18 +300,9 @@ msgstr "{0}已停用"
 msgid "{0} enabled"
 msgstr "{0}已啟用"
 
-#. placeholder {0}: capitalizeFirst(paymentMethod.brand)
-#. placeholder {1}: paymentMethod.last4
-msgid "{0} ending in {1}"
-msgstr "{0}，尾號{1}"
-
 #. placeholder {0}: collisions.length
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}個檔案。是否要替換它們？"
-
-#. placeholder {0}: formatNumber(hours)
-msgid "{0} GB-hours"
-msgstr "{0} GB 小時"
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
@@ -379,10 +354,6 @@ msgstr "{1}項檢查中有{0}項在執行"
 msgid "{0} options"
 msgstr "{0}選項"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "每 GB 小時 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}個專案"
@@ -407,11 +378,6 @@ msgstr "{0}，裝置離線"
 msgid "{0}. Try the Organon tray menu > Host Service > Restart."
 msgstr "{0}。請嘗試Organon托盤選單 > 主機服務 > 重啟。"
 
-#. placeholder {0}: String(bio.length)
-#. placeholder {1}: String(BIO_MAX)
-msgid "{0}/{1}. Links are stripped."
-msgstr "{0}/{1}。連結會被移除。"
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -427,9 +393,6 @@ msgstr "目前{actual} · 預計約{projected}"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "開啟對應工作區時，{agents} 工作階段會恢復。"
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount}（{hoursLabel} GB 小時）"
 
 msgid "{appPasswordLength} characters. Spaces do not matter."
 msgstr "{appPasswordLength} 個字元。空格無關緊要。"
@@ -452,9 +415,6 @@ msgstr "{commitCount, plural, one {#個提交} other {#個提交}}"
 #. placeholder {0}: relevant.length
 msgid "{completed} of {0} checks complete"
 msgstr "{0}項檢查中已完成{completed}項"
-
-msgid "{completed} of {total} completed"
-msgstr "已完成 {completed}/{total} 項"
 
 msgid "{configTitle} font size"
 msgstr "{configTitle}字型大小"
@@ -552,9 +512,6 @@ msgstr "{count} 台主機執行的主機服務比此應用程式舊"
 msgid "{count} selected"
 msgstr "已選取 {count} 個"
 
-msgid "{credit} of credit goes toward your next invoices."
-msgstr "{credit} 的抵扣額將用於後續帳單。"
-
 msgid "{current} of {total}"
 msgstr "第 {current} 項，共 {total} 項"
 
@@ -600,9 +557,6 @@ msgstr "{fileCount, plural, one {編輯了 # 個檔案} other {編輯了 # 個�
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} 不是 git 儲存庫，但其中包含儲存庫。你選擇的每個儲存庫都會成為獨立的專案。"
 
-msgid "{formerName} is now {productName}!"
-msgstr "{formerName} 現已更名為 {productName}！"
-
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} 已達使用上限，此聊天將在這裡繼續。"
 
@@ -626,12 +580,6 @@ msgstr "{imported, plural, one {已將#個worktree匯入為工作區} other {已
 
 msgid "{label} access to {pluginName}"
 msgstr "{label} 對 {pluginName} 的存取權限"
-
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} 將恢復為未設定。工作區內不會有任何變化：你的腳本及其維護的登入會一直保留，直到你將其刪除。"
-
-msgid "{label} is set to manual"
-msgstr "{label} 已設為手動登入"
 
 msgid "{label} port"
 msgstr "{label} 連接埠"
@@ -671,12 +619,6 @@ msgstr "{minutes}分"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "按月計費每位使用者每月 {monthlyPrice}，或按年計費 {yearlyPrice}。行動裝置、自動化、優先支援。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "每位使用者每月 {monthlyPrice}。行動裝置、自動化、優先支援。"
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
@@ -766,9 +708,6 @@ msgstr "{total}項檢查中有{pending}項執行中"
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
-msgid "{planName} plan"
-msgstr "{planName} 方案"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 
@@ -787,9 +726,6 @@ msgstr "{pullRequests} · 目標 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {佇列中有 # 則訊息等待} other {佇列中有 # 則訊息等待}}"
-
-msgid "{rate} per GB-hour. Used after the monthly pool, and never expire."
-msgstr "每 GB 小時 {rate}。在每月額度池之後使用，永不過期。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.ambiguousPlugin"
@@ -897,10 +833,6 @@ msgstr "{workspaceName}：主機不可用"
 msgid "{workspaceName}: teardown failed"
 msgstr "{workspaceName}：清理失敗"
 
-#. placeholder {0}: connection.login
-msgid "@{0} · cloud workspaces commit, push and open pull requests as you"
-msgstr "@{0} · 雲端工作區以你的身分提交、推送並建立提取請求"
-
 msgid "* if billed at full API rate"
 msgstr "* 如按API全價計費"
 
@@ -949,9 +881,6 @@ msgstr "⇧點選"
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "此係統未安裝<0>{primaryFont}</0>。將回退到下一個可用字型。"
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> 或 <1>apiKeyHelper</1>"
-
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推薦使用<0>Nerd Fonts</0>。"
 
@@ -972,12 +901,6 @@ msgstr "● 線上"
 
 msgid "${balance} credits"
 msgstr "${balance}額度"
-
-msgid "$0"
-msgstr "$0"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 account"
 msgstr "1 個帳號"
@@ -1098,9 +1021,6 @@ msgstr "任務鍵為 1 到 5 個字母或數字，且以字母開頭。"
 msgid "a teammate"
 msgstr "某位隊友"
 
-msgid "A unique identifier for your organization (auto-generated from name)"
-msgstr "組織的唯一識別符號（根據名稱自動生成）"
-
 msgid "Aa"
 msgstr "Aa"
 
@@ -1140,9 +1060,6 @@ msgstr "帳戶名稱"
 
 msgid "Account usage: {percent} used"
 msgstr "帳戶用量：已使用 {percent}"
-
-msgid "Acme Inc."
-msgstr "Acme Inc."
 
 msgid "Actions"
 msgstr "操作"
@@ -1295,12 +1212,6 @@ msgstr "將堆疊加入合併佇列"
 msgid "Add tag…"
 msgstr "新增標籤…"
 
-msgid "Add tax ID"
-msgstr "新增稅號"
-
-msgid "Add team member..."
-msgstr "新增團隊成員..."
-
 msgid "Add tests for the riskiest untested code…"
 msgstr "給風險最高又沒測試的程式碼補上測試…"
 
@@ -1345,9 +1256,6 @@ msgstr "已新增 {added}"
 
 msgid "Added {added} files to {where}"
 msgstr "已向{where}新增{added}個檔案"
-
-msgid "Added {bought} GB-hours."
-msgstr "已新增 {bought} GB 小時。"
 
 msgid "Added 1 file to {where}"
 msgstr "已向{where}新增1個檔案"
@@ -1475,10 +1383,6 @@ msgstr "所有檢查已跳過或取消"
 msgid "All commits"
 msgstr "所有提交"
 
-#. placeholder {0}: members.length
-msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
-msgstr "全部{0}名成員的所有資料都將被永久刪除。此操作無法復原。"
-
 msgid "All in a new tab (split panes)"
 msgstr "全部在新分頁（分屏窗格）"
 
@@ -1500,9 +1404,6 @@ msgstr "所有郵件"
 msgid "All models"
 msgstr "所有模型"
 
-msgid "All of the organization's data will be permanently deleted. This cannot be undone."
-msgstr "該組織的所有資料都將被永久刪除。此操作無法復原。"
-
 msgid "All of this project's worktrees are already tracked"
 msgstr "此專案的所有worktree均已追蹤"
 
@@ -1511,9 +1412,6 @@ msgstr "你的所有資料將在{ACCOUNT_DELETION_GRACE_DAYS}天後被永久刪�
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務也會停止。如果希望服務繼續執行以便下次啟動，請改用「關閉{displayName}」。"
-
-msgid "All plans"
-msgstr "全部方案"
 
 msgid "All projects"
 msgstr "所有專案"
@@ -1538,9 +1436,6 @@ msgstr "升級過程中所有會話都已保留。"
 
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "所有會話已關閉，全新的守護程式正在執行。"
-
-msgid "All teams"
-msgstr "所有團隊"
 
 msgid "All terminal sessions were closed."
 msgstr "所有終端會話已關閉。"
@@ -1671,18 +1566,6 @@ msgstr "API 計費"
 msgid "API key"
 msgstr "API金鑰"
 
-msgid "API key generated"
-msgstr "API金鑰已生成"
-
-msgid "API key revoked"
-msgstr "API金鑰已吊銷"
-
-msgid "API keys"
-msgstr "API金鑰"
-
-msgid "API Keys"
-msgstr "API金鑰"
-
 msgid "app {appVersion}"
 msgstr "應用程式 {appVersion}"
 
@@ -1778,17 +1661,8 @@ msgstr "確定要刪除此檔案嗎？此操作無法復原。"
 msgid "Are you sure you want to delete this folder? This action cannot be undone."
 msgstr "確定要刪除此資料夾嗎？此操作無法復原。"
 
-msgid "Are you sure you want to leave this organization? You will lose access immediately.{billingNote}"
-msgstr "確定要退出此組織嗎？你將立即失去存取權限。{billingNote}"
-
 msgid "Are you sure you want to quit?"
 msgstr "確定要退出嗎？"
-
-msgid "Are you sure you want to remove {memberName} ({memberEmail}) from the organization? They will lose access immediately.{billingNote}"
-msgstr "確定要將{memberName}（{memberEmail}）從組織中移除嗎？他們將立即失去存取權限。{billingNote}"
-
-msgid "Are you sure you want to revoke \"{keyName}\"? This action cannot be undone."
-msgstr "確定要吊銷「{keyName}」嗎？此操作無法復原。"
 
 msgid "Argv used to launch the agent."
 msgstr "用於啟動代理程式的argv。"
@@ -1838,9 +1712,6 @@ msgstr "編輯和執行指令前詢問"
 msgid "Asks only for risky actions"
 msgstr "僅在有風險時詢問"
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "每月最多加值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
-
 msgid "Attach"
 msgstr "附加"
 
@@ -1880,9 +1751,6 @@ msgstr "嘗試的變更"
 msgid "Audio"
 msgstr "音訊"
 
-msgid "Audit log"
-msgstr "審計日誌"
-
 msgid "Author"
 msgstr "作者"
 
@@ -1897,9 +1765,6 @@ msgstr "自動（跟隨系統）"
 
 msgid "Auto Save"
 msgstr "自動儲存"
-
-msgid "Auto top-up"
-msgstr "自動加值"
 
 msgid "Auto-run on new tab"
 msgstr "新建分頁時自動執行"
@@ -2033,11 +1898,6 @@ msgstr "基礎URL"
 msgid "based off PR #{0}"
 msgstr "基於PR #{0}"
 
-#. placeholder {0}: formatTokens(preview.tokens)
-#. placeholder {1}: preview.providers.join(" and ")
-msgid "Based on {0} tokens in the last 30 days, counting {1}."
-msgstr "基於最近30天的{0}個token，統計{1}。"
-
 msgid "Before"
 msgstr "變更前"
 
@@ -2047,20 +1907,11 @@ msgstr "落後於基礎分支"
 msgid "Behind main by ? commits, needs rebase"
 msgstr "落後main ?個提交，需要變基"
 
-msgid "Billed monthly"
-msgstr "按月計費"
-
 msgid "Billed per token."
 msgstr "按 token 計費。"
 
-msgid "Billed yearly"
-msgstr "按年計費"
-
 msgid "Billing"
 msgstr "帳單"
-
-msgid "Billing details"
-msgstr "帳單資訊"
 
 msgid "Billing refused to start a cloud workspace: the organization's plan does not include cloud workspaces, or it reached its cloud usage limit. Cloud workspaces need the Team or Ultra plan. Upgrade or raise the limit in Settings > Billing, or run the automation on a device."
 msgstr "計費系統拒絕啟動雲端工作區：組織的方案不包含雲端工作區，或已達到雲端使用上限。雲端工作區需要 Team 或 Ultra 方案。請在設定 > 帳單中升級或提高上限，或在裝置上執行此自動化。"
@@ -2073,9 +1924,6 @@ msgstr "二進位檔案已隱藏"
 
 msgid "Binary file. Cannot display"
 msgstr "二進位檔案。無法顯示"
-
-msgid "Bio"
-msgstr "簡介"
 
 msgid "Block"
 msgstr "方塊"
@@ -2101,9 +1949,6 @@ msgstr "看板"
 
 msgid "Bold"
 msgstr "粗體"
-
-msgid "Bought GB-hours left: {prepaid}"
-msgstr "已購 GB 小時剩餘：{prepaid}"
 
 msgid "Brain"
 msgstr "大腦"
@@ -2214,21 +2059,6 @@ msgstr "隨此裝置上的 Organon 應用程式一起提供。"
 msgid "Bundled with the Organon app on this device. Updates with the app."
 msgstr "隨此裝置上的 Organon 應用程式一起提供，並隨應用程式一起更新。"
 
-msgid "Business plan"
-msgstr "Business 方案"
-
-msgid "Buy"
-msgstr "購買"
-
-msgid "Buy extra GB-hours"
-msgstr "購買額外 GB 小時"
-
-msgid "Buy for {total}"
-msgstr "以 {total} 購買"
-
-msgid "Buy GB-hours"
-msgstr "購買 GB 小時"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "登入即表示你同意我們的<0>服務條款</0>和<1>隱私政策</1>"
 
@@ -2289,9 +2119,6 @@ msgstr "取消編輯"
 msgid "Cancel invite"
 msgstr "取消邀請"
 
-msgid "Cancel plan"
-msgstr "取消方案"
-
 msgid "Cancel reply"
 msgstr "取消回覆"
 
@@ -2301,18 +2128,11 @@ msgstr "取消自動繼續"
 msgid "Canceled"
 msgstr "已取消"
 
-msgid "Canceling..."
-msgstr "正在取消..."
-
 msgid "Cancelled"
 msgstr "已取消"
 
 msgid "Cancelled the invite for {name}"
 msgstr "已取消對 {name} 的邀請"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "將於{0}取消，在計費週期結束時降級為免費版。"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "無法{action}：未選擇活動組織。請選擇一個組織或重新登入。"
@@ -2362,12 +2182,6 @@ msgstr "更改位置"
 msgid "Change model"
 msgstr "更換模型"
 
-msgid "Change organization logo"
-msgstr "更改組織logo"
-
-msgid "Change organization slug"
-msgstr "更改組織slug"
-
 msgid "Change password"
 msgstr "變更密碼"
 
@@ -2380,24 +2194,11 @@ msgstr "更改專案圖示和顏色"
 msgid "Change project location"
 msgstr "更改專案位置"
 
-msgid "Change role"
-msgstr "更改角色"
-
 msgid "Change servers"
 msgstr "變更伺服器"
 
 msgid "Change state"
 msgstr "變更狀態"
-
-#. placeholder {0}: organizationRoleName(role)
-msgid "Change to {0}"
-msgstr "更改為{0}"
-
-msgid "Change to Annual"
-msgstr "改為按年"
-
-msgid "Change to Monthly"
-msgstr "改為按月"
 
 msgid "Change worktree location"
 msgstr "更改worktree位置"
@@ -2423,14 +2224,8 @@ msgstr "要求修改"
 msgid "Changes saved"
 msgstr "更改已儲存"
 
-msgid "Changing..."
-msgstr "正在更改..."
-
 msgid "Channel not found"
 msgstr "找不到頻道"
-
-msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
-msgstr "當購買的 GB 小時不足時，從已儲存的卡扣款購買更多 GB 小時。"
 
 msgid "charts"
 msgstr "圖表"
@@ -2589,9 +2384,6 @@ msgstr "選擇要從應用程式內瀏覽器清除的內容。"
 msgid "Choose where agents started from comments and design mode open."
 msgstr "選擇從留言和設計模式啟動的代理程式的開啟位置。"
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "選擇此項會刪除此處為 {label} 儲存的所有憑證。"
-
 msgid "Clean cache"
 msgstr "清除快取"
 
@@ -2630,9 +2422,6 @@ msgstr "清除歷史"
 
 msgid "Clear list"
 msgstr "清空列表"
-
-msgid "Clear notice preview"
-msgstr "清除通知預覽"
 
 msgid "Clear search"
 msgstr "清除搜尋"
@@ -2675,9 +2464,6 @@ msgstr "CLI"
 
 msgid "click"
 msgstr "點選"
-
-msgid "Click the “↑ update” pill to see the pre-update confirm"
-msgstr "點擊「↑ update」按鈕查看更新前的確認提示"
 
 msgid "Click to copy the session ID (resume with `claude --resume <id>`)."
 msgstr "點選複製會話ID（使用`claude --resume <id>`恢復）。"
@@ -2849,21 +2635,12 @@ msgstr "關閉此終端將結束正在執行的處理程序。"
 msgid "Cloud"
 msgstr "雲端"
 
-msgid "Cloud GB-hours per seat each month"
-msgstr "每席位每月雲端 GB 小時"
-
-msgid "Cloud usage"
-msgstr "雲端用量"
-
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
 msgstr "{account} 尚未啟用雲端工作區。雲端工作區包含在 Team 和 Ultra 方案中：請在設定的帳單中升級。"
 
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "雲端工作區需要 Team 或 Ultra 方案。請在設定的帳單中升級後啟動。"
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "雲端工作區將不再用它執行{agentLabel}。"
 
 msgid "Code"
 msgstr "程式碼"
@@ -3011,9 +2788,6 @@ msgstr "已為 {agent} 設定"
 msgid "Confirm before quitting"
 msgstr "退出前確認"
 
-msgid "Confirm switch"
-msgstr "確認切換"
-
 msgctxt "pull request status"
 msgid "Conflicts"
 msgstr "衝突"
@@ -3037,12 +2811,6 @@ msgstr "連接帳號"
 msgid "Connect another account"
 msgstr "連接其他帳號"
 
-msgid "Connect external services to sync data with your organization."
-msgstr "連線外部服務，與你的組織同步資料。"
-
-msgid "Connect external services to sync data."
-msgstr "連線外部服務以同步資料。"
-
 msgid "Connect GitHub"
 msgstr "連接 GitHub"
 
@@ -3054,9 +2822,6 @@ msgstr "連接 GitHub，以你自己的身分查看審查留言。"
 
 msgid "Connect repos and sync pull requests."
 msgstr "連線儲存庫並同步拉取請求。"
-
-msgid "Connect this computer"
-msgstr "連線至這台電腦"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3076,15 +2841,6 @@ msgstr "已連線 {label}"
 
 msgid "Connected accounts"
 msgstr "已連接帳號"
-
-msgid "Connected to {connectedOrgName}"
-msgstr "已連線到{connectedOrgName}"
-
-msgid "Connected via subscription"
-msgstr "已透過訂閱連線"
-
-msgid "Connected with API key"
-msgstr "已用API金鑰連線"
 
 msgid "Connected. This Mac is at <0>{address}</0>."
 msgstr "已連線。這台 Mac 的位址是 <0>{address}</0>。"
@@ -3113,9 +2869,6 @@ msgstr "連線被拒絕"
 
 msgid "Connection Timed Out"
 msgstr "連線逾時"
-
-msgid "Connections"
-msgstr "連線"
 
 msgid "Connector"
 msgstr "連接器"
@@ -3169,9 +2922,6 @@ msgstr "上限重設後繼續此對話"
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "繼續前往 {0}"
-
-msgid "Continue update"
-msgstr "繼續更新"
 
 msgid "Continue with another agent"
 msgstr "換一個代理程式繼續"
@@ -3232,12 +2982,6 @@ msgstr "已複製"
 msgid "Copied {0}"
 msgstr "已複製{0}"
 
-msgid "Copied to clipboard."
-msgstr "已複製到剪貼簿。"
-
-msgid "Copied!"
-msgstr "已複製！"
-
 msgid "Copy"
 msgstr "複製"
 
@@ -3289,9 +3033,6 @@ msgstr "複製圖片"
 msgid "Copy job logs to clipboard"
 msgstr "將任務日誌複製到剪貼簿"
 
-msgid "Copy key"
-msgstr "複製金鑰"
-
 msgid "Copy link"
 msgstr "複製連結"
 
@@ -3319,9 +3060,6 @@ msgstr "複製訊息"
 
 msgid "Copy on select"
 msgstr "選取即複製"
-
-msgid "Copy organization ID"
-msgstr "複製組織ID"
 
 msgid "Copy Page URL"
 msgstr "複製頁面URL"
@@ -3365,9 +3103,6 @@ msgstr "複製工作區ID"
 msgid "Copy your browsing history and logins from another browser into Organon. Your original browser isn't changed."
 msgstr "把其他瀏覽器的瀏覽歷史和登入資訊複製到Organon。原瀏覽器不會被修改。"
 
-msgid "Copy your key now. You won't be able to see it again."
-msgstr "請立即複製你的金鑰，之後將無法再次檢視。"
-
 msgid "Cost"
 msgstr "費用"
 
@@ -3391,9 +3126,6 @@ msgstr "無法檢查此 CLI。"
 
 msgid "Could not check whether LibreOffice is installed."
 msgstr "無法檢查是否已安裝 LibreOffice。"
-
-msgid "Could not check your plan. Check your connection and try again."
-msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
 msgid "Could not clear browsing data"
 msgstr "無法清除瀏覽資料"
@@ -3419,9 +3151,6 @@ msgstr "無法建立專案。請再試一次。"
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
 
-msgid "Could not disconnect."
-msgstr "無法中斷連線。"
-
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
 
@@ -3445,9 +3174,6 @@ msgstr "無法載入"
 
 msgid "Could not load image"
 msgstr "無法載入圖片"
-
-msgid "Could not load plans."
-msgstr "無法載入方案。"
 
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "無法載入外掛。請檢查連線後再試一次。"
@@ -3527,9 +3253,6 @@ msgstr "無法重新傳送邀請"
 msgid "Could not restart the host service"
 msgstr "無法重新啟動主機服務"
 
-msgid "Could not save the change."
-msgstr "無法儲存變更。"
-
 msgid "Could not save the workbook"
 msgstr "無法儲存活頁簿"
 
@@ -3584,9 +3307,6 @@ msgstr "無法變更代理程式學習技能的方式"
 
 msgid "Couldn't change the memory"
 msgstr "無法變更記憶"
-
-msgid "Couldn't check what removing this member affects"
-msgstr "無法檢查移除此成員會影響哪些內容"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "無法確認加星狀態，請檢查是否已安裝並登入GitHub CLI（`gh`），以及網路是否連通"
@@ -3667,9 +3387,6 @@ msgstr "無法載入執行紀錄"
 
 msgid "Couldn't load this run's payload."
 msgstr "無法載入此次執行的酬載。"
-
-msgid "Couldn't load your profile, so editing is disabled."
-msgstr "無法載入你的個人檔案，編輯已停用。"
 
 msgid "Couldn't mark ready for review"
 msgstr "無法標記為可供審查"
@@ -3844,14 +3561,8 @@ msgstr "CPU：已使用 {cpu}"
 msgid "Create"
 msgstr "建立"
 
-msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
-msgstr "為Claude Desktop或Claude Code等外部整合建立新的API金鑰。"
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "通過克隆儲存庫或本地路徑來建立新專案。"
-
-msgid "Create a team"
-msgstr "建立團隊"
 
 msgid "Create an automation from this prompt"
 msgstr "根據此提示詞建立自動化"
@@ -3868,9 +3579,6 @@ msgstr "建立新群組"
 msgid "Create new project"
 msgstr "新建專案"
 
-msgid "Create Organization"
-msgstr "建立組織"
-
 msgid "Create PR"
 msgstr "建立PR"
 
@@ -3886,9 +3594,6 @@ msgstr "建立技能"
 
 msgid "Create stack"
 msgstr "建立堆疊"
-
-msgid "Create team"
-msgstr "建立團隊"
 
 msgid "create the project"
 msgstr "建立專案"
@@ -3912,11 +3617,6 @@ msgctxt "file change"
 msgid "Created"
 msgstr "已建立"
 
-#. placeholder {0}: formatDate(key.createdAt)
-#. placeholder {1}: formatDate(key.lastRequest)
-msgid "Created {0} · Last used {1}"
-msgstr "創建於{0} · 最後使用{1}"
-
 msgid "Created {createdAtLabel}"
 msgstr "創建於{createdAtLabel}"
 
@@ -3928,9 +3628,6 @@ msgstr "已在{where}建立{createdDirs}個資料夾"
 
 msgid "Created 1 folder in {where}"
 msgstr "已在{where}建立1個資料夾"
-
-msgid "Created team \"{trimmedName}\""
-msgstr "已建立團隊「{trimmedName}」"
 
 msgid "creating"
 msgstr "建立中"
@@ -3959,9 +3656,6 @@ msgstr "正在建立工作區：{name}"
 
 msgid "Creating workspace..."
 msgstr "正在建立工作區..."
-
-msgid "Creating..."
-msgstr "正在建立..."
 
 msgid "Creating…"
 msgstr "建立中…"
@@ -3997,9 +3691,6 @@ msgstr "目前"
 msgid "Current access"
 msgstr "目前的存取權限"
 
-msgid "Current plan"
-msgstr "目前方案"
-
 msgid "Current tab"
 msgstr "目前分頁"
 
@@ -4012,26 +3703,11 @@ msgstr "游標樣式"
 msgid "Custom"
 msgstr "自訂"
 
-msgid "Custom amount"
-msgstr "自訂數量"
-
-msgid "Custom amount of GB-hours"
-msgstr "自訂 GB 小時數量"
-
-msgid "Custom contracts"
-msgstr "定製合約"
-
 msgid "Custom image"
 msgstr "自訂圖片"
 
 msgid "Custom prefix"
 msgstr "自訂字首"
-
-msgid "Custom pricing"
-msgstr "定製價格"
-
-msgid "Custom provider"
-msgstr "自訂提供商"
 
 msgid "Custom provider…"
 msgstr "自訂提供者…"
@@ -4084,12 +3760,6 @@ msgstr "日期：{when}"
 
 msgid "Day"
 msgstr "按天"
-
-msgid "Day One"
-msgstr "元老"
-
-msgid "Deactivated"
-msgstr "已停用"
 
 msgid "Dead"
 msgstr "已終止"
@@ -4145,7 +3815,6 @@ msgid "Delete {0} from the library?"
 msgstr "從技能庫中刪除 {0}？"
 
 #. placeholder {0}: deleting?.name ?? ""
-#. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "刪除{0}？"
 
@@ -4187,9 +3856,6 @@ msgstr "刪除主機"
 msgid "Delete image"
 msgstr "刪除圖片"
 
-msgid "Delete organization"
-msgstr "刪除組織"
-
 msgid "Delete permanently"
 msgstr "永久刪除"
 
@@ -4210,9 +3876,6 @@ msgstr "刪除選中的工作區"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "刪除會話「{workspaceName}」？"
-
-msgid "Delete team"
-msgstr "刪除團隊"
 
 msgid "Delete this view?"
 msgstr "要刪除此檢視嗎？"
@@ -4244,9 +3907,6 @@ msgstr "已刪除"
 #. placeholder {0}: only.name
 msgid "Deleted \"{0}\""
 msgstr "「{0}」已刪除"
-
-msgid "Deleted \"{deletedName}\""
-msgstr "已刪除「{deletedName}」"
 
 msgid "Deleted \"{hostName}\""
 msgstr "已刪除「{hostName}」"
@@ -4306,17 +3966,8 @@ msgstr "正在刪除第{0}個，共{1}個…"
 msgid "Deleting {name}..."
 msgstr "正在刪除{name}..."
 
-msgid "Deleting organization..."
-msgstr "正在刪除組織..."
-
-msgid "Deleting..."
-msgstr "正在刪除..."
-
 msgid "Deleting…"
 msgstr "正在刪除…"
-
-msgid "Demote yourself?"
-msgstr "降低自己的角色？"
 
 msgid "Denied"
 msgstr "已拒絕"
@@ -4350,9 +4001,6 @@ msgstr "設計模式：點選頁面中的任意元素即可傳送給代理程式
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "設計模式：點選頁面中的任意元素即可傳送給代理程式。"
-
-msgid "Desktop app"
-msgstr "桌面應用程式"
 
 msgid "Detached"
 msgstr "已分離"
@@ -4475,9 +4123,6 @@ msgstr "放棄錄音"
 msgid "Disconnect"
 msgstr "斷開連線"
 
-msgid "Disconnect {credential}?"
-msgstr "中斷{credential}連線？"
-
 msgid "Disconnect {title}"
 msgstr "中斷 {title}"
 
@@ -4583,12 +4228,6 @@ msgctxt "subagent status"
 msgid "Done"
 msgstr "已完成"
 
-msgid "Downgrade to Free"
-msgstr "降級為免費版"
-
-msgid "Downgrading..."
-msgstr "正在降級..."
-
 msgid "Download"
 msgstr "下載"
 
@@ -4650,23 +4289,11 @@ msgstr "拖放以取消固定"
 msgid "dropdown"
 msgstr "下拉選單"
 
-msgid "Due today"
-msgstr "今日應付"
-
 msgid "e.g. bun run dev"
 msgstr "例如：bun run dev"
 
-msgid "e.g. Claude Desktop"
-msgstr "例如 Claude Desktop"
-
 msgid "e.g. Dev server"
 msgstr "例如：開發伺服器"
-
-msgid "e.g. engineering"
-msgstr "例如：engineering"
-
-msgid "e.g. Engineering"
-msgstr "例如：工程"
 
 msgid "e.g. My cloud reviews"
 msgstr "例如：我的雲端審閱"
@@ -4691,12 +4318,6 @@ msgstr "每一步都會重新讀取 {used} 個 token。"
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "每個介面都有各自的排版設定。更改會立即體現在即時預覽中。"
-
-msgid "Earned {name}"
-msgstr "已獲得「{name}」"
-
-msgid "Earned {name} ×{tier}"
-msgstr "已獲得「{name}」×{tier}"
 
 msgid "Edit"
 msgstr "編輯"
@@ -4766,9 +4387,6 @@ msgstr "編輯器與工作流"
 msgid "Editor typography"
 msgstr "編輯器排版"
 
-msgid "Efficient"
-msgstr "高效"
-
 msgid "Effort"
 msgstr "推理強度"
 
@@ -4805,12 +4423,6 @@ msgstr "空命令"
 msgid "Empty project"
 msgstr "空白專案"
 
-msgid "Enable remote access"
-msgstr "啟用遠端存取"
-
-msgid "Enable Remote Access and keep this computer awake with Organon running."
-msgstr "啟用遠端存取，並保持這台電腦喚醒且 Organon 持續執行。"
-
 msgid "Enable skill"
 msgstr "啟用技能"
 
@@ -4841,9 +4453,6 @@ msgstr "請輸入一個值。"
 msgid "Enter a whole number"
 msgstr "輸入整數"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "請輸入 {minHours} 到 {maxHours} 之間的整數 GB 小時。"
-
 msgid "Enter an IP address or a domain name."
 msgstr "請輸入 IP 位址或網域名稱。"
 
@@ -4862,17 +4471,11 @@ msgstr "請輸入電子郵件服務商設定頁面上的伺服器。"
 msgid "Enter this code on the page we opened:"
 msgstr "在我們開啟的頁面上輸入此代碼："
 
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "OpenAI 要求時輸入此代碼："
-
 msgid "Enter URL or search..."
 msgstr "輸入URL或搜尋..."
 
 msgid "Enter URL..."
 msgstr "輸入URL..."
-
-msgid "Enterprise"
-msgstr "企業版"
 
 msgid "Equalize Pane Splits"
 msgstr "均分窗格"
@@ -4918,15 +4521,6 @@ msgstr "此組織中的所有人都使用此帳號。"
 
 msgid "Everyone in this organization uses this connection."
 msgstr "此組織中的所有人都使用此連線。"
-
-msgid "Everyone with access to this organization."
-msgstr "有權存取此組織的所有人。"
-
-msgid "Everything carries over."
-msgstr "一切都會保留。"
-
-msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
-msgstr "你釋出過的所有內容都會被刪除，而不是隱藏。你之後可以重新加入，屆時會根據此機器上仍保留的記錄重新生成。"
 
 msgid "Existing repo path"
 msgstr "已有儲存庫路徑"
@@ -5011,12 +4605,6 @@ msgstr "外部瀏覽器"
 msgid "extra ${used} of ${limit}"
 msgstr "額外用量${used}/${limit}"
 
-msgid "Extra GB-hours"
-msgstr "額外 GB 小時"
-
-msgid "Extra GB-hours, bought as needed"
-msgstr "依需求購買的額外 GB 小時"
-
 msgid "Extra usage limit reached"
 msgstr "已達到額外用量上限"
 
@@ -5044,14 +4632,8 @@ msgstr "新增成員失敗"
 msgid "Failed to archive automation"
 msgstr "無法歸檔自動化"
 
-msgid "Failed to cancel invitation"
-msgstr "取消邀請失敗"
-
 msgid "Failed to change base branch"
 msgstr "更改基準分支失敗"
-
-msgid "Failed to change role"
-msgstr "更改角色失敗"
 
 msgid "Failed to check for updates: {message}"
 msgstr "檢查更新失敗：{message}"
@@ -5106,9 +4688,6 @@ msgstr "建立項失敗"
 msgid "Failed to create organization"
 msgstr "建立組織失敗"
 
-msgid "Failed to create team"
-msgstr "建立團隊失敗"
-
 msgid "Failed to create terminal"
 msgstr "無法建立終端機"
 
@@ -5134,14 +4713,8 @@ msgstr "無法刪除自動化"
 msgid "Failed to delete host"
 msgstr "刪除主機失敗"
 
-msgid "Failed to delete organization"
-msgstr "刪除組織失敗"
-
 msgid "Failed to delete task"
 msgstr "刪除任務失敗"
-
-msgid "Failed to delete team"
-msgstr "刪除團隊失敗"
 
 msgid "Failed to discard the new item"
 msgstr "放棄新建項失敗"
@@ -5152,9 +4725,6 @@ msgstr "確保主機可用失敗"
 msgid "Failed to force stop workspace run command"
 msgstr "強制停止工作區執行命令失敗"
 
-msgid "Failed to generate API key"
-msgstr "生成API金鑰失敗"
-
 msgid "Failed to import theme file"
 msgstr "匯入主題檔案失敗"
 
@@ -5163,9 +4733,6 @@ msgstr "終止終端會話失敗"
 
 msgid "Failed to leave organization"
 msgstr "退出組織失敗"
-
-msgid "Failed to leave team"
-msgstr "退出團隊失敗"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Failed to list worktrees: {0}"
@@ -5203,9 +4770,6 @@ msgstr "開啟新視窗失敗：{0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "開啟新視窗失敗：{message}"
-
-msgid "Failed to open the billing portal"
-msgstr "開啟帳單門戶失敗"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -5286,9 +4850,6 @@ msgstr "在Finder中顯示失敗：{0}"
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "在Finder中顯示失敗：{reason}"
 
-msgid "Failed to revoke API key"
-msgstr "吊銷API金鑰失敗"
-
 msgid "Failed to run terminal script"
 msgstr "執行終端指令碼失敗"
 
@@ -5300,9 +4861,6 @@ msgstr "儲存失敗"
 
 msgid "Failed to save prompt"
 msgstr "儲存提示詞失敗"
-
-msgid "Failed to save team"
-msgstr "儲存團隊失敗"
 
 msgid "Failed to send"
 msgstr "傳送失敗"
@@ -5349,9 +4907,6 @@ msgstr "更新鉤子失敗"
 msgid "Failed to update language"
 msgstr "更新語言失敗"
 
-msgid "Failed to update logo"
-msgstr "更新logo失敗"
-
 msgid "Failed to update name"
 msgstr "更新姓名失敗"
 
@@ -5376,12 +4931,6 @@ msgstr "更新任務狀態失敗"
 msgid "Failed to update task title"
 msgstr "更新任務標題失敗"
 
-msgid "Failed to update task tracker"
-msgstr "無法更新任務管理位置"
-
-msgid "Failed to update URL"
-msgstr "更新URL失敗"
-
 msgid "Failed to upload avatar"
 msgstr "上傳頭像失敗"
 
@@ -5399,9 +4948,6 @@ msgstr "快速模式已開啟"
 
 msgid "Favorites"
 msgstr "最愛"
-
-msgid "Features"
-msgstr "功能"
 
 msgid "Feedback rate limiting is not configured"
 msgstr "未配置回饋速率限制"
@@ -5616,18 +5162,6 @@ msgstr "字重"
 msgid "For a project, open the importer to link it."
 msgstr "對於專案，請開啟匯入工具進行連結。"
 
-msgid "For individuals getting started"
-msgstr "面向剛上手的個人使用者"
-
-msgid "For organizations with advanced needs"
-msgstr "面向有進階需求的組織"
-
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "如有帳單相關問題，請<0>聯絡我們</0>。"
-
-msgid "For teams that need more power"
-msgstr "面向需要更多能力的團隊"
-
 msgid "Force merge"
 msgstr "強制合併"
 
@@ -5688,9 +5222,6 @@ msgstr "已識別為 {providerName}。"
 msgid "Free"
 msgstr "免費版"
 
-msgid "Free for everyone"
-msgstr "對所有人免費"
-
 msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
 msgstr "最多 50 位使用者免費。在兩台電腦上安裝 Cloudflare One Client，並將它們註冊到你的 Zero Trust 組織。"
 
@@ -5739,50 +5270,20 @@ msgstr "完全磁碟存取權限"
 msgid "Full page"
 msgstr "整頁"
 
-msgid "GB-hours"
-msgstr "GB 小時"
-
-msgid "GB-hours over the plan: {overage}"
-msgstr "超出方案的 GB 小時：{overage}"
-
-msgid "GB-hours used: {used}"
-msgstr "已用 GB 小時：{used}"
-
-msgid "GB-hours used: {used} of {included}"
-msgstr "已用 GB 小時：{used} / {included}"
-
 msgid "General"
 msgstr "通用"
 
 msgid "General access"
 msgstr "通用存取權限"
 
-msgid "Generate a key to use with MCP servers."
-msgstr "生成一個金鑰，用於MCP伺服器。"
-
-msgid "Generate API key"
-msgstr "生成API金鑰"
-
-msgid "Generate key"
-msgstr "生成金鑰"
-
 msgid "Generated file hidden"
 msgstr "已隱藏產生的檔案"
-
-msgid "Generating..."
-msgstr "正在生成..."
-
-msgid "Get an API key"
-msgstr "取得API金鑰"
 
 msgid "Get extensions"
 msgstr "取得擴充功能"
 
 msgid "Get Git"
 msgstr "取得 Git"
-
-msgid "Get key"
-msgstr "取得金鑰"
 
 msgid "Get more out of Organon"
 msgstr "把Organon用得更好"
@@ -5792,9 +5293,6 @@ msgstr "獲取Organon Pro"
 
 msgid "Get support"
 msgstr "取得支援"
-
-msgid "Get the best out of Pro"
-msgstr "充分運用 Pro"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "將收到加入 {organizationName} 的邀請"
@@ -5823,14 +5321,8 @@ msgstr "GitHub"
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub 無法在這裡一次合併此堆疊。"
 
-msgid "GitHub disconnected"
-msgstr "已中斷 GitHub 連結"
-
 msgid "GitHub installation not found"
 msgstr "未找到GitHub安裝"
-
-msgid "GitHub integration"
-msgstr "GitHub整合"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub 仍在合併。完成後此處會更新。"
@@ -5870,9 +5362,6 @@ msgstr "GitHub使用者名稱…"
 
 msgid "Give the provider a name."
 msgstr "為供應商命名。"
-
-msgid "Give your key a descriptive name to remember where it's used."
-msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "從 GitHub 儲存庫為你的組織加入專屬外掛。由你決定每個外掛提供給誰。"
@@ -5934,9 +5423,6 @@ msgstr "指導此專案中AI生成的工作區和分支名稱。留空則使用�
 msgid "Handing to agent…"
 msgstr "正在交給代理程式…"
 
-msgid "Handle"
-msgstr "暱稱"
-
 msgid "Hard reload"
 msgstr "強制重新載入"
 
@@ -5985,9 +5471,6 @@ msgstr "已隱藏"
 
 msgid "Hidden folders"
 msgstr "已隱藏的資料夾"
-
-msgid "Hidden from the sidebar"
-msgstr "已從側邊欄隱藏"
 
 msgid "Hide"
 msgstr "隱藏"
@@ -6147,9 +5630,6 @@ msgstr "~/.ssh/config 及其 Include 檔案中的主機。在此新增的伺服�
 msgid "Hourly"
 msgstr "每小時"
 
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "{label} 在雲端工作區中的驗證方式。"
-
 msgid "How do you want to work?"
 msgstr "你想如何工作？"
 
@@ -6170,9 +5650,6 @@ msgstr "提示詞如何傳遞給處理程序。"
 
 msgid "How you run agents"
 msgstr "執行代理程式的方式"
-
-msgid "How your agents sign in inside cloud workspaces. Other people connect their own subscriptions or API keys; on this machine each agent keeps using the login already on it."
-msgstr "你的代理程式在雲端工作區中如何登入。其他人連接各自的訂閱或API金鑰；在這台機器上，每個代理程式繼續使用它上面已有的登入。"
 
 msgid "HTML preview"
 msgstr "HTML 預覽"
@@ -6360,9 +5837,6 @@ msgstr "收件匣"
 msgid "Include the Linear ticket id from the prompt in the branch name (e.g. bin-344-fix-login). Prefix branches with fix/ or feat/ based on the task."
 msgstr "在分支名中包含提示詞裡的Linear工單ID（例如bin-344-fix-login）。根據任務為分支加上fix/或feat/字首。"
 
-msgid "Included in Enterprise"
-msgstr "企業版包含"
-
 msgid "Incognito"
 msgstr "無痕模式"
 
@@ -6391,9 +5865,6 @@ msgstr "正在檢查{0}"
 msgid "Install"
 msgstr "安裝"
 
-msgid "Install & restart"
-msgstr "安裝並重啟"
-
 msgid "Install & Restart"
 msgstr "安裝並重啟"
 
@@ -6417,9 +5888,6 @@ msgstr "安裝金鑰"
 
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "安裝 LibreOffice 後即可在此預覽此檔案。在此之前，請用快速查看或預設 App 開啟。"
-
-msgid "Install on your iPhone"
-msgstr "在 iPhone 上安裝"
 
 msgid "Install plugin"
 msgstr "安裝外掛"
@@ -6456,9 +5924,6 @@ msgstr "說明"
 msgid "Instructions for Claude"
 msgstr "給 Claude 的指示"
 
-msgid "Integrations"
-msgstr "整合"
-
 msgid "Internet Disconnected"
 msgstr "網路已斷開"
 
@@ -6470,9 +5935,6 @@ msgstr "圖片型別無效。僅允許PNG、JPEG和WebP"
 
 msgid "Invalid label"
 msgstr "無效的標籤"
-
-msgid "Invitation canceled"
-msgstr "邀請已取消"
 
 msgid "Invitation not found"
 msgstr "未找到邀請"
@@ -6495,14 +5957,8 @@ msgstr "邀請團隊加入共享工作區。檢視即時更新、同步配置，
 msgid "Invited"
 msgstr "已邀請"
 
-msgid "Invited By"
-msgstr "邀請人"
-
 msgid "IP address or domain"
 msgstr "IP 位址或網域"
-
-msgid "IP restrictions"
-msgstr "IP限制"
 
 msgid "is now signed in here."
 msgstr "現已在此登入。"
@@ -6561,32 +6017,17 @@ msgstr "張三"
 msgid "JetBrains"
 msgstr "JetBrains"
 
-msgid "Join"
-msgstr "加入"
-
 msgid "Join Discord"
 msgstr "加入Discord"
 
 msgid "Join the channel first"
 msgstr "請先加入頻道"
 
-msgid "Join the leaderboard"
-msgstr "加入排行榜"
-
-msgid "Joined"
-msgstr "加入時間"
-
-msgid "Joining…"
-msgstr "正在加入…"
-
 msgid "Jump to user message {position}"
 msgstr "跳轉到使用者訊息{position}"
 
 msgid "just now"
 msgstr "剛剛"
-
-msgid "Keep {planName}"
-msgstr "保留 {planName}"
 
 msgid "Keep chat history"
 msgstr "保留聊天記錄"
@@ -6626,9 +6067,6 @@ msgstr "已保留新資料夾，它已不再為空"
 
 msgid "Key"
 msgstr "鍵"
-
-msgid "Key name"
-msgstr "金鑰名稱"
 
 msgid "Keyboard"
 msgstr "鍵盤"
@@ -6733,23 +6171,11 @@ msgstr "從聊天中學習技能"
 msgid "Leave a comment"
 msgstr "留下留言"
 
-msgid "Leave and delete"
-msgstr "退出並刪除"
-
 msgid "Leave it empty to go back to the default name."
 msgstr "留空則恢復為預設名稱。"
 
 msgid "Leave it empty to go back to the name the terminal reports."
 msgstr "留空即可恢復終端回報的名稱。"
-
-msgid "Leave Organization"
-msgstr "退出組織"
-
-msgid "Leave organization?"
-msgstr "退出組織？"
-
-msgid "Leave organization..."
-msgstr "退出組織..."
 
 msgid "Leave out of pool"
 msgstr "移出帳號池"
@@ -6757,30 +6183,12 @@ msgstr "移出帳號池"
 msgid "Leave plan mode"
 msgstr "退出計劃模式"
 
-msgid "Leave team"
-msgstr "退出團隊"
-
-msgid "Leave the leaderboard?"
-msgstr "退出排行榜？"
-
-msgid "Leaving organization..."
-msgstr "正在退出組織..."
-
-msgid "Leaving..."
-msgstr "正在退出..."
-
 msgctxt "agent position"
 msgid "Left"
 msgstr "左側"
 
 msgid "Left alone, changed since this turn: {skippedNames}"
 msgstr "本輪之後又有更改，因此未撤銷：{skippedNames}"
-
-msgid "Left organization"
-msgstr "已退出組織"
-
-msgid "Left team"
-msgstr "已退出團隊"
 
 msgid "less than a minute ago"
 msgstr "不到一分鐘前"
@@ -6837,12 +6245,6 @@ msgstr "第 {0} 行：{1}"
 msgid "Line height"
 msgstr "行高"
 
-msgid "Linear"
-msgstr "Linear"
-
-msgid "Linear integration"
-msgstr "Linear整合"
-
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear正在限制請求，請幾分鐘後再試。"
 
@@ -6861,9 +6263,6 @@ msgstr "請先為專案關聯GitHub儲存庫才能克隆。"
 
 msgid "Link address"
 msgstr "連結網址"
-
-msgid "Link by Stripe"
-msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "連結已複製"
@@ -7003,9 +6402,6 @@ msgstr "本地網路"
 msgid "Local workspace"
 msgstr "本地工作區"
 
-msgid "Local workspaces"
-msgstr "本地工作區"
-
 msgid "Location"
 msgstr "位置"
 
@@ -7026,12 +6422,6 @@ msgstr "登入資訊（cookie）"
 
 msgid "logins skipped (Keychain access denied)"
 msgstr "已跳過登入資訊（鑰匙圈存取被拒絕）"
-
-msgid "Logo"
-msgstr "Logo"
-
-msgid "Logo updated"
-msgstr "Logo已更新"
 
 msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
 msgstr "請透過 SSH 檢查伺服器 {alias}（ssh {alias}）。Organon 的最新讀數：{facts}。如有問題，請先用唯讀指令找出原因，在伺服器上做任何變更之前先問我。"
@@ -7102,12 +6492,6 @@ msgstr "管理 {title}"
 msgid "Manage accounts…"
 msgstr "管理帳號…"
 
-msgid "Manage integrations in the web app to connect and configure services."
-msgstr "在網頁應用中管理整合，以連線和配置服務。"
-
-msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
-msgstr "管理用於MCP伺服器存取以及Claude Desktop、Claude Code等外部整合的金鑰。<0>瞭解更多<1/></0>"
-
 msgid "Manage plugins…"
 msgstr "管理外掛程式…"
 
@@ -7116,9 +6500,6 @@ msgstr "管理捷徑"
 
 msgid "Manage tasks from Slack conversations."
 msgstr "在Slack對話中管理任務。"
-
-msgid "Manage usage"
-msgstr "管理用量"
 
 msgid "Manage your account settings"
 msgstr "管理你的帳戶設定"
@@ -7129,29 +6510,14 @@ msgstr "管理你的應用程式、擴充功能和主題"
 msgid "Manage your downloads"
 msgstr "管理你的下載內容"
 
-msgid "Manage your organization's branding and members."
-msgstr "管理組織的品牌形象和成員。"
-
 msgid "Managed"
 msgstr "託管"
-
-msgid "Managed by your organization admin."
-msgstr "由你所在組織的管理員管理。"
 
 msgid "Manual"
 msgstr "手動"
 
-msgid "Manual mode is off for {label}."
-msgstr "已關閉 {label} 的手動模式。"
-
 msgid "Manual order"
 msgstr "手動排序"
-
-msgid "manual sign-in"
-msgstr "手動登入"
-
-msgid "Manual sign-in"
-msgstr "手動登入"
 
 msgid "Mark as read"
 msgstr "標示為已讀"
@@ -7390,12 +6756,6 @@ msgstr "已錯過 <0>· 7天</0>"
 msgid "serverError.plugins.missingInput"
 msgstr "缺少必填輸入 {input}"
 
-msgid "Mobile"
-msgstr "行動裝置"
-
-msgid "Mobile app"
-msgstr "行動應用程式"
-
 msgid "Mobile App"
 msgstr "行動應用程式"
 
@@ -7530,9 +6890,6 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "名稱"
 
-msgid "Name and a URL-friendly slug. Both can be changed later."
-msgstr "名稱和一個URL友好的slug。兩者稍後都可以更改。"
-
 msgid "Name for {defaultName}"
 msgstr "{defaultName} 的名稱"
 
@@ -7596,9 +6953,6 @@ msgstr "Nerd Fonts"
 
 msgid "Network Changed"
 msgstr "網路已變更"
-
-msgid "Never"
-msgstr "從未"
 
 msgid "Never allow"
 msgstr "永不允許"
@@ -7748,9 +7102,6 @@ msgstr "下一個匹配項（Enter）"
 msgid "Next branch"
 msgstr "下一個分支"
 
-msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
-msgstr "下次扣款：{nextDate} 扣 {nextTotal}，另加超出額度池的用量。"
-
 msgid "Next comment"
 msgstr "下一條評論"
 
@@ -7825,9 +7176,6 @@ msgstr "暫無代理程式"
 msgid "No agents yet."
 msgstr "暫無代理程式。"
 
-msgid "No API keys yet."
-msgstr "暫無API金鑰。"
-
 msgid "No archived automations"
 msgstr "沒有已歸檔的自動化"
 
@@ -7860,9 +7208,6 @@ msgstr "沒有檢查報告。"
 
 msgid "No Chrome, Brave, Arc, or other Chromium browsers were found."
 msgstr "未找到Chrome、Brave、Arc或其他Chromium瀏覽器。"
-
-msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
-msgstr "這臺機器上還沒有發現Claude或Codex的用量。現在加入，用過代理程式後你就會出現在榜單上。"
 
 msgid "No comment body"
 msgstr "沒有評論正文"
@@ -7981,26 +7326,17 @@ msgstr "沒有符合的MCP伺服器"
 msgid "No matching models"
 msgstr "沒有符合的模型"
 
-msgid "No matching org members."
-msgstr "沒有匹配的組織成員。"
-
 msgid "No matching pull requests"
 msgstr "沒有符合的拉取請求"
 
 msgid "No MCP servers found"
 msgstr "找不到MCP伺服器"
 
-msgid "No members yet"
-msgstr "暫無成員"
-
 msgid "No members yet."
 msgstr "暫無成員。"
 
 msgid "No merged pull requests."
 msgstr "沒有已合併的拉取請求。"
-
-msgid "No name on file"
-msgstr "未登記姓名"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName} 中沒有相符的人。輸入完整電子郵件地址即可邀請新成員。"
@@ -8011,20 +7347,11 @@ msgstr "沒有開啟的拉取請求。"
 msgid "No open review comments."
 msgstr "沒有未解決的審查評論。"
 
-msgid "No organization selected"
-msgstr "未選擇組織"
-
 msgid "No other chats here"
 msgstr "這裡沒有其他聊天"
 
 msgid "No payload is stored for this run."
 msgstr "此次執行未儲存酬載。"
-
-msgid "No payment method on file"
-msgstr "未登記支付方式"
-
-msgid "No pending invitations"
-msgstr "沒有待處理的邀請"
 
 msgid "No plugins available yet."
 msgstr "尚無可用的外掛。"
@@ -8138,14 +7465,8 @@ msgstr "不需摘要呼叫：新聊天直接從此對話的最後一部分開始
 msgid "no tags"
 msgstr "無標籤"
 
-msgid "No tax identifier on file"
-msgstr "未登記稅務標識"
-
 msgid "No team automations"
 msgstr "沒有團隊自動化"
-
-msgid "No teams yet"
-msgstr "暫無團隊"
 
 msgid "No terminal agent is configured on this device"
 msgstr "此裝置上沒有配置終端代理程式"
@@ -8216,17 +7537,11 @@ msgstr "未通過身份驗證。請登入。"
 msgid "Not authenticated. Provide a bearer JWT, x-api-key, or session."
 msgstr "未通過身份驗證。請提供bearer JWT、x-api-key或session。"
 
-msgid "Not available on this server"
-msgstr "此伺服器無法使用"
-
 msgid "Not bound · configure in Settings → Links"
 msgstr "未繫結 · 在設定→連結中配置"
 
 msgid "Not connected"
 msgstr "未連線"
-
-msgid "Not connected · cloud workspaces push as your organization's GitHub App"
-msgstr "未連結 · 雲端工作區以組織的 GitHub App 身分推送"
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "未連線：這台 Mac 在 <0>{range}</0> 中沒有位址。打開 {appName} 並連線。"
@@ -8239,9 +7554,6 @@ msgstr "未授予"
 
 msgid "Not in pool"
 msgstr "不在帳號池中"
-
-msgid "Not included"
-msgstr "不包含"
 
 msgid "Not installed"
 msgstr "未安裝"
@@ -8306,9 +7618,6 @@ msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
 msgid "Nothing was missed"
 msgstr "沒有錯過的執行"
 
-msgid "Notice"
-msgstr "提示"
-
 msgid "Notification sound"
 msgstr "通知聲音"
 
@@ -8345,9 +7654,6 @@ msgstr "預設關閉：來自網路的圖片可能會讓寄件人知道你已開
 
 msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
 msgstr "關閉時：瀏覽器分頁以及從郵件或訊息開啟的連結，在看不到 10 分鐘後卸載，再次顯示時重新載入。訊息服務依各自的模式運作。"
-
-msgid "Off. Buys more GB-hours when they run low."
-msgstr "已關閉。不足時購買更多 GB 小時。"
 
 msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
 msgstr "已關閉。請在「系統設定 › 一般 › 共享」中開啟，並只允許你自己的帳號。"
@@ -8394,9 +7700,6 @@ msgstr "每行一條 Claude 權限規則。變更會在下次啟動聊天時生�
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "每行一條命令。新增多條可啟動群組的終端指令碼。"
 
-msgid "One line about how you work"
-msgstr "用一句話介紹你的工作方式"
-
 msgid "one of the selected repositories"
 msgstr "所選儲存庫之一"
 
@@ -8438,9 +7741,6 @@ msgstr "僅限本機：會被 git 忽略，並套用至此儲存庫的每個 wor
 
 msgid "Only organization owners and admins can manage plugins."
 msgstr "只有組織擁有者和管理員可以管理外掛。"
-
-msgid "Only organization owners can modify these settings."
-msgstr "只有組織擁有者可以修改這些設定。"
 
 msgid "Only organization owners or the device's owner can delete this project."
 msgstr "只有組織擁有者或裝置擁有者可以刪除此專案。"
@@ -8575,12 +7875,6 @@ msgstr "開啟更改"
 msgid "Open Chat"
 msgstr "開啟聊天"
 
-msgid "Open ChatGPT admin settings"
-msgstr "開啟 ChatGPT 管理員設定"
-
-msgid "Open ChatGPT settings"
-msgstr "開啟 ChatGPT 設定"
-
 msgid "Open ChatGPT to sign in"
 msgstr "開啟 ChatGPT 登入"
 
@@ -8592,9 +7886,6 @@ msgstr "在GitHub上開啟評論"
 
 msgid "Open dashboard"
 msgstr "開啟控制台"
-
-msgid "Open device sign-in"
-msgstr "開啟裝置登入"
 
 msgid "Open DevTools"
 msgstr "開啟DevTools"
@@ -8723,9 +8014,6 @@ msgstr "在外部瀏覽器中開啟localhost:{0}"
 
 msgid "Open on GitHub"
 msgstr "在GitHub上開啟"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "開啟 OpenAI 的裝置登入頁面。"
 
 msgid "Open Organon at login"
 msgstr "登入時開啟 Organon"
@@ -8893,41 +8181,14 @@ msgstr "組織{id}"
 msgid "Organization already exists"
 msgstr "組織已存在"
 
-msgid "Organization created successfully!"
-msgstr "組織建立成功！"
-
-msgid "Organization deleted"
-msgstr "組織已刪除"
-
-msgid "Organization logo"
-msgstr "組織logo"
-
 msgid "Organization menu"
 msgstr "組織選單"
-
-msgid "Organization Name"
-msgstr "組織名稱"
-
-msgid "Organization name updated"
-msgstr "組織名稱已更新"
 
 msgid "Organization not found"
 msgstr "未找到組織"
 
-msgid "Organization not found."
-msgstr "找不到該組織。"
-
 msgid "Organization plugins"
 msgstr "組織外掛"
-
-msgid "Organization slug"
-msgstr "組織slug"
-
-msgid "Organization URL updated!"
-msgstr "組織URL已更新！"
-
-msgid "Organize your work into teams. Tasks and integrations can sync per-team."
-msgstr "把工作組織到團隊中。任務和整合可以按團隊同步。"
 
 msgid "Organon"
 msgstr "Organon"
@@ -8973,9 +8234,6 @@ msgstr "Organon 會移除此帳號及其儲存的密碼。你的郵件仍保留�
 
 msgid "Organon hit an unexpected error. Reload to try again."
 msgstr "Organon遇到意外錯誤。重新載入以重試。"
-
-msgid "Organon holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Organon 不保存 {label} 的任何憑證，也不會在雲端工作區啟動、重新啟動或喚醒時加入憑證。你在工作區中執行的腳本負責讓 {loginFile} 保持最新。如果腳本停止，{label} 會一直維持登出狀態，直到你的腳本重新登入。"
 
 msgid "Organon hooks"
 msgstr "Organon鉤子"
@@ -9149,23 +8407,8 @@ msgstr "已暫停以保持 Mac 可用"
 msgid "Paused when Organon closed"
 msgstr "Organon 關閉時已暫停"
 
-msgid "Pay {total}"
-msgstr "支付 {total}"
-
-msgid "Pay now"
-msgstr "立即支付"
-
-msgid "Payment failed."
-msgstr "支付失敗。"
-
-msgid "Payment method"
-msgstr "支付方式"
-
 msgid "PDF"
 msgstr "PDF"
-
-msgid "Pending Invitations"
-msgstr "待處理邀請"
 
 msgid "People"
 msgstr "人員"
@@ -9173,18 +8416,11 @@ msgstr "人員"
 msgid "People with access"
 msgstr "有存取權限的人"
 
-msgid "per user/month"
-msgstr "每使用者/月"
-
 msgid "Permanently delete \"{projectName}\"?"
 msgstr "永久刪除「{projectName}」？"
 
 msgid "Permanently deleted \"{projectName}\""
 msgstr "已永久刪除「{projectName}」"
-
-#. placeholder {0}: team.name
-msgid "Permanently remove <0>{0}</0> and all of its members. This can't be undone."
-msgstr "永久移除<0>{0}</0>及其所有成員。此操作無法復原。"
 
 msgid "Permissions"
 msgstr "權限"
@@ -9194,9 +8430,6 @@ msgstr "持續存取「文稿」「下載」「桌面」和iCloud。"
 
 msgid "Personal"
 msgstr "個人"
-
-msgid "Personal plan"
-msgstr "個人方案"
 
 msgid "Personal to you"
 msgstr "僅限你使用"
@@ -9212,9 +8445,6 @@ msgstr "選擇磁碟上的資料夾並將其新增為專案"
 
 msgid "Pick a folder…"
 msgstr "選擇資料夾…"
-
-msgid "pick a name for the board"
-msgstr "給榜單上的自己取個名字"
 
 msgid "Pick a parent directory"
 msgstr "請選擇父目錄"
@@ -9266,22 +8496,6 @@ msgstr "純文字"
 
 msgid "Plan"
 msgstr "計劃"
-
-msgctxt "billing"
-msgid "Plan"
-msgstr "方案"
-
-msgid "Plan restored"
-msgstr "方案已恢復"
-
-msgid "Plan updated"
-msgstr "方案已更新"
-
-msgid "Plans"
-msgstr "方案"
-
-msgid "Plant Floor"
-msgstr "廠房"
 
 msgid "Platform"
 msgstr "平臺"
@@ -9370,9 +8584,6 @@ msgstr "PR的URL必須匹配{repoMismatch}。"
 msgid "Prefix"
 msgstr "字首"
 
-msgid "Prefix of this team's task IDs. Changing it renames every task in the team."
-msgstr "此團隊任務 ID 的前綴。變更後，團隊中所有任務都會重新命名。"
-
 msgid "Preparing"
 msgstr "正在準備"
 
@@ -9387,21 +8598,6 @@ msgstr "預覽"
 
 msgid "Preview {filename}"
 msgstr "預覽{filename}"
-
-msgid "Preview notice: blocking (update required)"
-msgstr "通知預覽：阻擋（需要更新）"
-
-msgid "Preview notice: info"
-msgstr "通知預覽：資訊"
-
-msgid "Preview notice: post-update announcement"
-msgstr "通知預覽：更新後公告"
-
-msgid "Preview notice: pre-update confirm"
-msgstr "通知預覽：更新前確認"
-
-msgid "Preview notice: warning"
-msgstr "通知預覽：警告"
 
 msgid "Preview: GitHub star nag toast"
 msgstr "預覽：GitHub 星標提醒通知"
@@ -9448,14 +8644,8 @@ msgstr "上一個工作區"
 msgid "Print"
 msgstr "列印"
 
-msgid "Priority support"
-msgstr "優先支援"
-
 msgid "Private network"
 msgstr "私人網路"
-
-msgid "Pro"
-msgstr "專業版"
 
 msgid "PRO"
 msgstr "PRO"
@@ -9593,15 +8783,6 @@ msgstr "供應商切換"
 
 msgid "Providers"
 msgstr "提供者"
-
-msgid "Public leaderboard"
-msgstr "公開排行榜"
-
-msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
-msgstr "會公開你的token數量和模型名稱，絕不會公開儲存庫名、檔案路徑或提示詞。你可以隨時退出，退出會刪除你釋出過的所有內容。"
-
-msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "以<0>{handle}</0>的身份釋出。僅包含token數量和模型名稱，不含儲存庫名、檔案路徑或提示詞。"
 
 msgid "Pull request"
 msgstr "拉取請求"
@@ -9744,9 +8925,6 @@ msgstr "記憶體已達 {percent}%（{level}）"
 msgid "RAM back to {percent}%"
 msgstr "記憶體已回落到 {percent}%"
 
-msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "把你的代理程式用量與其他工程師排名比較。僅包含token數量和模型名稱，不含儲存庫名、檔案路徑或提示詞。"
-
 msgid "Rarely asks before acting"
 msgstr "執行操作前很少詢問"
 
@@ -9787,9 +8965,6 @@ msgstr "讀取及變更你在 {site} 上的資料"
 msgid "Read and plan without changing anything"
 msgstr "只讀取和規劃，不做任何變更"
 
-msgid "Read announcement"
-msgstr "閱讀公告"
-
 msgid "Read data you copy and paste"
 msgstr "讀取你複製及貼上的資料"
 
@@ -9805,9 +8980,6 @@ msgstr "讀取中"
 
 msgid "Reading usage…"
 msgstr "正在讀取用量…"
-
-msgid "Reading your local usage…"
-msgstr "正在讀取本地用量…"
 
 msgid "Reading…"
 msgstr "讀取中…"
@@ -9844,9 +9016,6 @@ msgstr "最近動態"
 msgid "Recent chats"
 msgstr "最近的聊天"
 
-msgid "Recent invoices"
-msgstr "最近的帳單"
-
 msgid "Recent prompts"
 msgstr "最近的提示詞"
 
@@ -9879,9 +9048,6 @@ msgstr "正在錄音"
 
 msgid "Red"
 msgstr "紅色"
-
-msgid "Redirecting..."
-msgstr "正在跳轉..."
 
 msgid "Ref {ref} · Path {path}"
 msgstr "參照 {ref} · 路徑 {path}"
@@ -10049,12 +9215,6 @@ msgstr "從側邊欄移除"
 msgid "Remove icon"
 msgstr "移除圖示"
 
-msgid "Remove member"
-msgstr "移除成員"
-
-msgid "Remove Member"
-msgstr "移除成員"
-
 msgid "Remove mention"
 msgstr "移除提及"
 
@@ -10087,9 +9247,6 @@ msgstr "移除技能 {0}"
 msgid "Remove skill {0}?"
 msgstr "移除技能 {0}？"
 
-msgid "Remove team member?"
-msgstr "移除團隊成員？"
-
 msgid "Remove terminal {createdAtLabel}"
 msgstr "移除終端{createdAtLabel}"
 
@@ -10111,9 +9268,6 @@ msgstr "移除…"
 msgid "Removed \"{name}\" from its group"
 msgstr "已將「{name}」移出群組"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "已移除{agentLabel}的{credential}。"
-
 msgid "Removed {name}"
 msgstr "已移除 {name}"
 
@@ -10125,9 +9279,6 @@ msgstr "已移出合併佇列"
 
 msgid "Removes this provider from this device only."
 msgstr "僅從此裝置移除此提供者。"
-
-msgid "Removing member..."
-msgstr "正在移除成員..."
 
 msgid "Removing terminal..."
 msgstr "正在移除終端..."
@@ -10190,10 +9341,6 @@ msgstr "渲染處理程序"
 
 msgid "Rendering style for markdown files. Tufte uses elegant serif typography inspired by Edward Tufte's books."
 msgstr "Markdown檔案的渲染樣式。Tufte採用受Edward Tufte著作啟發的優雅襯線排版。"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-msgid "Renews {0}."
-msgstr "將於{0}續訂。"
 
 msgid "Reopen"
 msgstr "重新開啟"
@@ -10270,9 +9417,6 @@ msgstr "儲存庫URL或路徑"
 msgid "Request"
 msgstr "要求"
 
-msgid "Request a trial"
-msgstr "申請試用"
-
 msgid "requested changes"
 msgstr "要求變更"
 
@@ -10326,9 +9470,6 @@ msgstr "重置縮放"
 
 msgid "Reset Zoom"
 msgstr "重置縮放"
-
-msgid "Resets {resetDate}"
-msgstr "{resetDate} 重設"
 
 msgid "Resets at {until}"
 msgstr "將於 {until} 重設"
@@ -10397,17 +9538,11 @@ msgstr "重新開始導覽"
 msgid "Restart running {providerLabel} agents?"
 msgstr "要重新啟動執行中的{providerLabel}代理程式嗎？"
 
-msgid "Restart running workspaces so their agents pick up the change."
-msgstr "重新啟動執行中的工作區，讓其中的代理程式套用此變更。"
-
 msgid "Restart terminal daemon?"
 msgstr "重啟終端守護程式？"
 
 msgid "Restart terminals"
 msgstr "重啟終端"
-
-msgid "Restart workspaces to pick up new agent credentials."
-msgstr "重新啟動工作區以套用新的代理憑證。"
 
 msgid "Restarted {restartedOrgCount} host services"
 msgstr "已重啟{restartedOrgCount}個主機服務"
@@ -10449,9 +9584,6 @@ msgstr "恢復預設值"
 msgid "Restore defaults"
 msgstr "恢復預設值"
 
-msgid "Restore plan"
-msgstr "恢復方案"
-
 msgid "restore the agent defaults"
 msgstr "恢復代理程式預設設定"
 
@@ -10492,9 +9624,6 @@ msgstr "正在還原「{workspaceName}」…"
 
 msgid "Restoring your session"
 msgstr "正在恢復你的會話"
-
-msgid "Restoring..."
-msgstr "正在恢復..."
 
 msgid "Restoring…"
 msgstr "正在還原…"
@@ -10599,15 +9728,6 @@ msgstr "審查"
 msgid "Reviews: {label}"
 msgstr "審查：{label}"
 
-msgid "Revoke"
-msgstr "吊銷"
-
-msgid "Revoke API key"
-msgstr "吊銷API金鑰"
-
-msgid "Revoke key"
-msgstr "吊銷金鑰"
-
 msgctxt "agent position"
 msgid "Right"
 msgstr "右側"
@@ -10621,17 +9741,11 @@ msgstr "火箭"
 msgid "Role"
 msgstr "角色"
 
-msgid "Role changed to {newRoleName}"
-msgstr "角色已更改為{newRoleName}"
-
 msgid "Role updated"
 msgstr "角色已更新"
 
 msgid "Rotate device"
 msgstr "旋轉裝置"
-
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "讓{label}走你自己運行的提供商，用你手中的憑證，或者把登入交給你自己的工具。"
 
 msgid "Routine not found"
 msgstr "找不到例行任務"
@@ -10651,12 +9765,6 @@ msgstr "執行 \"gh auth login\" 或設定 GITHUB_TOKEN"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "立即執行{0}"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "在終端中執行<0>{tokenCommand}</0><1><2/></1>，然後把取得的權杖貼到這裡。"
-
-msgid "Run 01"
-msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新執行"
@@ -10684,9 +9792,6 @@ msgstr "在工作區中執行議題"
 
 msgid "Run now"
 msgstr "立即執行"
-
-msgid "Run on any machine"
-msgstr "在任何機器上執行"
 
 msgid "Run script"
 msgstr "執行指令碼"
@@ -10802,9 +9907,6 @@ msgstr "儲存新版本"
 msgid "Save over a newer version?"
 msgstr "在較新的版本之上儲存？"
 
-msgid "Save profile"
-msgstr "儲存個人資料"
-
 msgid "save the agent"
 msgstr "儲存代理程式"
 
@@ -10838,12 +9940,6 @@ msgstr "正在儲存..."
 msgid "Saving…"
 msgstr "正在儲存…"
 
-msgid "Scan the QR code, then sign in with the same Organon account and select this organization."
-msgstr "掃描 QR 碼，然後使用同一個 Organon 帳號登入並選取此組織。"
-
-msgid "Scan to download Organon for iPhone"
-msgstr "掃碼下載 iPhone 版 Organon"
-
 msgid "Scanning transcript logs…"
 msgstr "正在掃描會話記錄日誌…"
 
@@ -10852,9 +9948,6 @@ msgstr "計劃"
 
 msgid "Schedules repeat — remove COUNT or UNTIL."
 msgstr "計劃會重複 — 請移除COUNT或UNTIL。"
-
-msgid "SCIM provisioning"
-msgstr "SCIM帳號開通"
 
 msgid "Screen Sharing"
 msgstr "螢幕共享"
@@ -11018,18 +10111,8 @@ msgctxt "shell intent"
 msgid "Searching"
 msgstr "搜尋中"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "週期中途移除的席位在 {0} 前仍然有效。"
-
 msgid "Sections"
 msgstr "分區"
-
-msgid "Security"
-msgstr "安全"
-
-msgid "See what it can do"
-msgstr "看看它能做什麼"
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -11140,9 +10223,6 @@ msgstr "選中工作區的操作"
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "在終端中選取文字後立即複製到剪貼簿，並移除結尾空白"
 
-msgid "Self-hosted"
-msgstr "自行託管"
-
 msgid "Send"
 msgstr "傳送"
 
@@ -11172,9 +10252,6 @@ msgstr "正在傳送…"
 #. placeholder {2}: selectedConfig.label
 msgid "Sends {0} characters of terminal context (about {1} tokens) to {2}."
 msgstr "將向 {2} 傳送 {0} 個字元的終端上下文（約 {1} 個 token）。"
-
-msgid "Sent"
-msgstr "傳送時間"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -11262,9 +10339,6 @@ msgstr "設定"
 msgid "Set up a host over SSH"
 msgstr "透過 SSH 設定主機"
 
-msgid "Set up an automation"
-msgstr "設定自動化"
-
 msgid "Set up as an agent"
 msgstr "已設為代理"
 
@@ -11276,9 +10350,6 @@ msgstr "配置專案…"
 
 msgid "Set up this project for Organon"
 msgstr "為Organon配置這個專案"
-
-msgid "Set up your organization to get started"
-msgstr "設定你的組織即可開始"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安裝的外掛改回「可用」後，每個人的副本仍會保留，之後可以自行移除。改為「不可用」會將其移除。"
@@ -11324,9 +10395,6 @@ msgstr "工作表"
 
 msgid "Shift+click"
 msgstr "Shift+點選"
-
-msgid "Ship It"
-msgstr "交付"
 
 msgid "Shortcut already in use"
 msgstr "快速鍵已被使用"
@@ -11431,9 +10499,6 @@ msgstr "顯示連結選單"
 msgid "Show Mail in the sidebar"
 msgstr "在側邊欄顯示郵件"
 
-msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "向我展示 Organon CLI 能做什麼。執行 `organon --help` 和 `organon schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`organon workspaces list`、`organon tasks list`、`organon automations list` 和 `organon hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
-
 msgid "Show Messages in the sidebar"
 msgstr "在側邊欄顯示訊息"
 
@@ -11485,9 +10550,6 @@ msgstr "顯示右側邊欄中的下一個分頁，不移動焦點"
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "顯示右側邊欄中的上一個分頁，不移動焦點"
 
-msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
-msgstr "在側邊欄顯示連結到行動裝置、雲端、CLI 和自行託管的按鈕。"
-
 msgid "Show the triggering payload"
 msgstr "顯示觸發酬載"
 
@@ -11505,9 +10567,6 @@ msgstr "顯示 {rowCount} 列中的 {shownRows} 列、{columnCount} 欄中的 {s
 
 msgid "Shown in launchers and this list."
 msgstr "會顯示在啟動器和此列表中。"
-
-msgid "Shown publicly alongside your name."
-msgstr "會與你的名字一起公開顯示。"
 
 msgid "Shows the Messages entry with its unread count."
 msgstr "顯示訊息入口及其未讀數。"
@@ -11557,9 +10616,6 @@ msgstr "使用 SSO 登入"
 msgid "Sign out"
 msgstr "登出"
 
-msgid "Sign Out"
-msgstr "登出"
-
 msgid "Sign out of {serverUrl}?"
 msgstr "要登出 {serverUrl} 嗎？"
 
@@ -11591,12 +10647,6 @@ msgstr "登入名稱"
 
 msgid "Sign-in name, if it is not the email address"
 msgstr "登入名稱（如果不是電子郵件地址）"
-
-msgid "Signed in to ChatGPT"
-msgstr "已登入 ChatGPT"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "已以 {connectedAs} 身分登入 ChatGPT"
 
 msgid "Signed in, but {label} did not restart."
 msgstr "已登入，但 {label} 未能重新啟動。"
@@ -11652,9 +10702,6 @@ msgstr "已跳過"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "已略過 {blocked} 個不在 {organizationName} 中的地址。只有管理員可以邀請新成員。"
 
-msgid "Slack integration"
-msgstr "Slack整合"
-
 msgid "Slack Integration"
 msgstr "Slack整合"
 
@@ -11675,9 +10722,6 @@ msgstr "未使用 {sleepAfterMinutes} 分鐘後休眠，每 {wakeEveryMinutes} �
 
 msgid "slicers"
 msgstr "交叉分析篩選器"
-
-msgid "Slug"
-msgstr "Slug"
 
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "在每輪聊天前後為 worktree 建立快照，讓該輪的卡片列出每個變更的檔案（包括 shell 編輯）並可以復原。每則提示詞會先等待其快照完成。"
@@ -11752,9 +10796,6 @@ msgstr "稀疏檢出"
 msgid "Specific"
 msgstr "指定"
 
-msgid "Spend"
-msgstr "支出"
-
 msgid "Split Along Longer Side"
 msgstr "沿較長邊分割"
 
@@ -11811,9 +10852,6 @@ msgstr "ssh-agent 和預設金鑰"
 
 msgid "SSO"
 msgstr "SSO"
-
-msgid "SSO/SAML"
-msgstr "SSO/SAML"
 
 msgid "Stack #{stackNumber} · PR {position} of {size} · targets {base}"
 msgstr "堆疊 #{stackNumber} · PR {position}/{size} · 目標 {base}"
@@ -11927,10 +10965,6 @@ msgstr "正在啟動，請稍等片刻。"
 msgid "Starting…"
 msgstr "正在啟動…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
-msgid "Starts {0}"
-msgstr "{0}開始"
-
 msgid "Status"
 msgstr "狀態"
 
@@ -12029,9 +11063,6 @@ msgstr "未配置提示詞提交速率限制"
 msgid "Submitting…"
 msgstr "正在提交…"
 
-msgid "subscription"
-msgstr "訂閱"
-
 msgid "Subscription"
 msgstr "訂閱"
 
@@ -12062,9 +11093,6 @@ msgstr "摘要"
 msgid "superseded"
 msgstr "已被取代"
 
-msgid "Support"
-msgstr "支援"
-
 msgid "Support rate limiting is not configured"
 msgstr "未配置支援請求速率限制"
 
@@ -12080,9 +11108,6 @@ msgstr "切換組織"
 msgid "Switch organization or sign in again to restart the host service."
 msgstr "請切換組織或重新登入以重啟主機服務。"
 
-msgid "Switch plan"
-msgstr "切換方案"
-
 msgid "Switch sign-in"
 msgstr "切換登入"
 
@@ -12092,9 +11117,6 @@ msgstr "切換登入…"
 #. placeholder {0}: switchOffer.label
 msgid "Switch to {0}"
 msgstr "切換到 {0}"
-
-msgid "Switch to {planName}"
-msgstr "切換到 {planName}"
 
 msgid "Switch to Active Workspace"
 msgstr "切換到作用中的工作區"
@@ -12168,10 +11190,6 @@ msgstr "切換工作區"
 msgid "Switched to {to}."
 msgstr "已切換到 {to}。"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "將於 {0} 切換至 {nextPlanName}。"
-
 msgid "Sync issues bidirectionally with Linear."
 msgstr "與Linear雙向同步議題。"
 
@@ -12226,9 +11244,6 @@ msgstr "表格"
 msgid "Take a screenshot"
 msgstr "截圖"
 
-msgid "Taken"
-msgstr "已被佔用"
-
 msgid "Takes effect in new agent sessions."
 msgstr "會在新的代理程式會話中生效。"
 
@@ -12241,9 +11256,6 @@ msgstr "targetHostId與該工作區的主機不匹配"
 msgid "Task interrupted"
 msgstr "任務已中斷"
 
-msgid "Task key"
-msgstr "任務鍵"
-
 msgid "Task Management"
 msgstr "任務管理"
 
@@ -12253,41 +11265,20 @@ msgstr "未找到任務"
 msgid "Task synced to Linear"
 msgstr "任務已同步到Linear"
 
-msgid "Task tracker updated"
-msgstr "任務管理位置已更新"
-
 msgid "Tasks"
 msgstr "任務"
-
-msgid "Tasks, the CLI and agents follow this. Each member uses their own Linear account."
-msgstr "任務、CLI 與代理都會遵循此設定。每位成員使用自己的 Linear 帳戶。"
-
-msgid "Tax ID"
-msgstr "稅號"
 
 msgid "Teal"
 msgstr "藍綠色"
 
-msgid "team"
-msgstr "團隊"
-
 msgid "Team"
 msgstr "團隊"
-
-msgid "Team collaboration"
-msgstr "團隊協作"
 
 msgid "Team Collaboration"
 msgstr "團隊協作"
 
-msgid "Team members"
-msgstr "團隊成員"
-
 msgid "Team not found in this organization"
 msgstr "在此組織中未找到該團隊"
-
-msgid "Team settings"
-msgstr "團隊設定"
 
 msgid "Teams"
 msgstr "團隊"
@@ -12431,9 +11422,6 @@ msgstr "此自動化及其執行歷史將被刪除。此操作無法復原。"
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "此自動化的擁有者已無法在此組織中使用雲端工作區。請對方檢查存取權限，或在裝置上執行此自動化。"
 
-msgid "The change starts now. You pay only the difference for the rest of this period."
-msgstr "變更立即生效。您只需支付本期剩餘時間的差額。"
-
 msgid "The chat could not start"
 msgstr "無法開始聊天"
 
@@ -12445,9 +11433,6 @@ msgstr "CLI 會自行選擇模型。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "雲端工作區應該已經啟動，但沒有及時回應。下次執行時會重試。"
-
-msgid "The code expired. Start again."
-msgstr "代碼已過期。請重新開始。"
 
 msgid "The commands Organon runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Organon 在設定、執行及封存此專案的工作區時執行的命令，來自儲存庫的 config.toml。"
@@ -12549,9 +11534,6 @@ msgstr "郵件伺服器拒絕了儲存的密碼。請在設定 › 郵件中更�
 msgid "The model declined to continue"
 msgstr "模型拒絕繼續"
 
-msgid "The name of your organization or team"
-msgstr "你的組織或團隊的名稱"
-
 msgid "The name shown in the provider list and in chats."
 msgstr "在供應商清單和聊天中顯示的名稱。"
 
@@ -12604,9 +11586,6 @@ msgstr "按原樣使用專案的簽出: 檔案和分支是共用的"
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "提供商回應了{0}。"
-
-msgid "The provider refused it."
-msgstr "提供商拒絕了它。"
 
 msgid "The reading failed."
 msgstr "讀取失敗。"
@@ -12702,9 +11681,6 @@ msgstr "思考"
 msgid "Thinking..."
 msgstr "正在思考..."
 
-msgid "Thirty"
-msgstr "三十天"
-
 msgid "This {plugin} account is already connected by another Organon organization."
 msgstr "這個 {plugin} 帳戶已由另一個 Organon 組織連接。"
 
@@ -12737,9 +11713,6 @@ msgstr "此代理已不存在。"
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "此代理僅顯示儲存在 Organon 中的聊天。"
-
-msgid "This also:"
-msgstr "同時還會："
 
 #. placeholder {0}: params?.organizationName
 msgid "This automation belongs to {0}. Switch to that organization to open it."
@@ -13006,13 +11979,6 @@ msgstr "這會使用變基將截至 #{prNumber} 的所有開啟的拉取請求�
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using squash."
 msgstr "這會使用壓縮將截至 #{prNumber} 的所有開啟的拉取請求以不可分割的方式合併到 {base}。"
 
-msgid "This will change your organization's public URL. Make sure to update any bookmarks or shared links."
-msgstr "這會更改組織的公開URL。請記得更新書籤和已分享的連結。"
-
-#. placeholder {0}: team?.name
-msgid "This will delete <0>{0}</0> and remove all of its members. This can't be undone."
-msgstr "這將刪除<0>{0}</0>並移除其所有成員。此操作無法復原。"
-
 msgid "This will merge #{prNumber} into {base} using a merge commit."
 msgstr "這會使用合併提交將 #{prNumber} 合併到 {base}。"
 
@@ -13069,9 +12035,6 @@ msgstr "思考了幾秒"
 
 msgid "threaded comments"
 msgstr "對話式註解"
-
-msgid "Threshold"
-msgstr "門檻"
 
 msgid "Tip"
 msgstr "提示"
@@ -13172,9 +12135,6 @@ msgstr "工具"
 msgid "Top level"
 msgstr "頂層"
 
-msgid "Top-up amount"
-msgstr "加值數量"
-
 msgid "Total"
 msgstr "合計"
 
@@ -13189,9 +12149,6 @@ msgstr "揪出那個不穩定的測試…"
 
 msgid "Track file changes per turn"
 msgstr "依輪次追蹤檔案變更"
-
-msgid "Track tasks in"
-msgstr "任務管理位置"
 
 msgid "Transcribing"
 msgstr "正在轉寫"
@@ -13247,18 +12204,6 @@ msgstr "通道已建立"
 msgid "Turn Fast mode on or off"
 msgstr "開啟或關閉快速模式"
 
-msgid "Turn it back on in Settings → General."
-msgstr "可在「設定 → 通用」中重新開啟。"
-
-msgid "Turn off manual mode"
-msgstr "關閉手動模式"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "要關閉 {label} 的手動模式嗎？"
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "為 Codex 開啟裝置代碼登入。"
-
 msgid "Turn on Servers"
 msgstr "開啟伺服器"
 
@@ -13268,17 +12213,11 @@ msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友�
 msgid "Turned off because its files changed"
 msgstr "已關閉，因為其檔案已變更"
 
-msgid "Two Hands"
-msgstr "雙手齊開"
-
 msgid "Type <0>{hostName}</0> to confirm"
 msgstr "輸入<0>{hostName}</0>以確認"
 
 msgid "Type a name, then press Enter"
 msgstr "輸入名稱後按 Enter"
-
-msgid "Type the organization name to confirm."
-msgstr "輸入組織名稱以確認。"
 
 msgid "Type to search files..."
 msgstr "輸入以搜尋檔案..."
@@ -13337,9 +12276,6 @@ msgstr "不可用"
 
 msgid "Uncached input"
 msgstr "未快取輸入"
-
-msgid "Uncollectible"
-msgstr "無法收款"
 
 msgid "Uncommitted"
 msgstr "未提交"
@@ -13430,17 +12366,8 @@ msgstr "未知專案"
 msgid "Unknown user"
 msgstr "未知使用者"
 
-msgid "Unlimited"
-msgstr "無限"
-
 msgid "Unmute notifications"
 msgstr "取消靜音通知"
-
-msgid "Unnamed key"
-msgstr "未命名金鑰"
-
-msgid "Unpaid"
-msgstr "未支付"
 
 msgid "Unpin"
 msgstr "取消固定"
@@ -13576,17 +12503,8 @@ msgstr "正在更新至 {0}"
 msgid "Updating…"
 msgstr "正在更新…"
 
-msgid "Upgrade"
-msgstr "升級"
-
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升級一個相依性，並修好被它弄壞的地方…"
-
-msgid "Upgrade to {planName}"
-msgstr "升級至 {planName}"
-
-msgid "Upgrade to Pro"
-msgstr "升級至 Pro"
 
 msgid "Upload image…"
 msgstr "上傳圖片…"
@@ -13594,17 +12512,11 @@ msgstr "上傳圖片…"
 msgid "Uptime"
 msgstr "運作時間"
 
-msgid "Uptime SLA"
-msgstr "可用性SLA"
-
 msgid "URL copied"
 msgstr "URL已複製"
 
 msgid "URL links"
 msgstr "URL連結"
-
-msgid "URL-friendly identifier, unique within your organization."
-msgstr "URL友好的識別符號，在你的組織內唯一。"
 
 msgid "Usage"
 msgstr "用量"
@@ -13658,20 +12570,8 @@ msgstr "請使用字母、數字、點、連字號或底線，不要有空格。
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "請使用小寫字母、數字、連字號和底線"
 
-msgid "Use manual sign-in"
-msgstr "使用手動登入"
-
 msgid "Use more browser features: {features}"
 msgstr "使用更多瀏覽器功能：{features}"
-
-msgid "Use Organon anywhere"
-msgstr "隨處使用 Organon"
-
-msgid "Use Organon anywhere button"
-msgstr "「隨處使用 Organon」按鈕"
-
-msgid "Use Organon on your phone with Pro."
-msgstr "透過 Pro 在手機上使用 Organon。"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "請使用Organon托盤選單 > 主機服務 > 重啟，然後重試。"
@@ -13685,9 +12585,6 @@ msgstr "使用此儲存庫"
 msgid "Use this version"
 msgstr "使用此版本"
 
-msgid "Use this when calling the Organon API."
-msgstr "呼叫Organon API時使用。"
-
 msgid "Use voice transcription and push-to-talk features."
 msgstr "使用語音轉寫和按住說話功能。"
 
@@ -13696,9 +12593,6 @@ msgstr "使用你的 ChatGPT 方案。"
 
 msgid "Used"
 msgstr "已使用"
-
-msgid "Used in URLs and APIs."
-msgstr "用於URL和API。"
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "用於複製先前的會話而不更動它。把 <0>{sessionId}</0> 放在來源 ID 應在的位置；若該代理程式無法分支會話，請留空。"
@@ -13744,14 +12638,8 @@ msgstr "v{0}"
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId與該工作區的專案不匹配"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway 拒絕了此金鑰。"
-
-msgid "Verified and saved"
-msgstr "已驗證並儲存"
 
 msgid "Version"
 msgstr "版本"
@@ -13839,9 +12727,6 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
 
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "正在等待核准。請保持此對話方塊開啟。"
-
 msgid "Waiting for approval…"
 msgstr "正在等待核准…"
 
@@ -13872,23 +12757,8 @@ msgstr "警告"
 msgid "We check it with the provider before we save it."
 msgstr "儲存前我們會向供應商驗證。"
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "我們無法扣取{amountDue}。請更新支付方式以保留此方案。"
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "我們無法從此組織的支付方式扣取{amountDue}。請讓擁有者更新它。"
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "我們無法從此組織的支付方式扣款。請讓擁有者更新它。"
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "我們無法從你的支付方式扣款。請更新支付方式以保留此方案。"
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "暫時無法連上裝置，請稍後重試。"
-
-msgid "We raised an {amount} seed round to help you run an army of coding agents."
-msgstr "我們完成了 {amount} 種子輪募資，幫你調動一支程式代理程式大軍。"
 
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "連線恢復後，我們會立即帶你回到工作區。"
@@ -13971,12 +12841,6 @@ msgstr "任務相符時此代理程式會查閱的內容。目前只有 Claude �
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "帳號喚醒時如果快取超過此值，會先清除快取。登入和聊天記錄保持不變。"
 
-msgid "When bought GB-hours fall below"
-msgstr "當購買的 GB 小時低於"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topupGbHours} GB 小時）。"
-
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "記憶體不足時，讓訊息休眠、暫緩自動化，並暫停占用大的代理程式程序，直到記憶體空出。"
 
@@ -14000,9 +12864,6 @@ msgstr "此終端指令碼在哪些地方可用。"
 
 msgid "Who can open it"
 msgstr "誰可以開啟"
-
-msgid "Whole Task"
-msgstr "整任務"
 
 msgid "Window"
 msgstr "視窗"
@@ -14149,17 +13010,11 @@ msgctxt "shell intent"
 msgid "Wrote"
 msgstr "已寫入"
 
-msgid "X handle"
-msgstr "X 帳號名稱"
-
 msgid "Yellow"
 msgstr "黃色"
 
 msgid "Yes"
 msgstr "是"
-
-msgid "Yes, demote me"
-msgstr "是，降低我的角色"
 
 msgid "you"
 msgstr "你"
@@ -14172,9 +13027,6 @@ msgstr "你似乎處於離線狀態"
 
 msgid "You are not a member of this organization"
 msgstr "你不是此組織的成員"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你目前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑問，或希望就方案獲得進一步支援，請<1>聯絡我們<2/></1>。"
 
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "你是某個仍有其他成員的組織的唯一擁有者。請先轉移所有權或刪除該組織。"
@@ -14212,9 +13064,6 @@ msgstr "你沒有此主機的存取權限"
 msgid "You don't have permission to remove this member"
 msgstr "你沒有移除該成員的權限"
 
-msgid "You need to be part of an organization to use integrations."
-msgstr "你需要加入一個組織才能使用整合。"
-
 msgid "You should be a member of at least one team"
 msgstr "你必須至少屬於一個團隊"
 
@@ -14232,22 +13081,8 @@ msgstr "你停止了這則回覆"
 msgid "You stopped this response at a tool call"
 msgstr "你在工具呼叫時停止了這則回覆"
 
-#. placeholder {0}: preview.rank
-#. placeholder {1}: preview.total
-msgid "You'd be <0>#{0}</0> of {1}."
-msgstr "你將位列<0>#{0}</0>，共{1}人。"
-
-msgid "You'd be one of the first on the board."
-msgstr "你會是最早上榜的人之一。"
-
 msgid "You'll need to sign in again to use Organon on this device."
 msgstr "你需要重新登入才能在此裝置上使用Organon。"
-
-msgid "You'll stop being a member of this team. You can be re-added by another team member."
-msgstr "你將不再是此團隊的成員。其他團隊成員可以重新把你加回來。"
-
-msgid "You're about to change your role from {currentRoleName} to {newRoleName}. Another owner will need to restore your permissions. Are you sure?"
-msgstr "你即將把自己的角色從{currentRoleName}改為{newRoleName}。恢復權限需要另一位擁有者操作。確定嗎？"
 
 msgid "You're all set!"
 msgstr "一切就緒！"
@@ -14283,9 +13118,6 @@ msgstr "你的 GitHub 帳戶無法存取此環境中的某個儲存庫"
 msgid "serverError.plugins.pluginSourceOutOfReach"
 msgstr "你的 GitHub 帳號無法讀取 {repo}"
 
-msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
-msgstr "你的 GitHub 連結來自登入所用的帳號，因此顯示為已驗證，無法在此編輯。"
-
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "由於此帳戶已達到用量或支出上限，模型供應商停止了這個請求。請等待上限重設、向供應商提高上限，或在用量設定中切換到其他帳戶。"
 
@@ -14315,23 +13147,14 @@ msgstr "你的組織為你安裝了 {plugin}，因此無法解除安裝。你可
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的組織為你安裝了此外掛。你可以停用它，但不能移除。"
 
-msgid "Your own accounts. Your organization's integrations let Organon reach its tools; connecting yours makes the work Organon does for you show up as you."
-msgstr "你自己的帳戶。組織的整合讓 Organon 存取其工具；連結你自己的帳戶後，Organon 為你完成的工作會以你的名義顯示。"
-
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "你的方案不包含雲端環境。請在設定的帳單中升級後再建立。"
-
-msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
-msgstr "您的方案將於 {startDate} 切換到 {planName}。今天不扣款。"
 
 msgid "Your prompt"
 msgstr "你的提示詞"
 
 msgid "Your SSH config already has this name."
 msgstr "你的 SSH 設定中已有此名稱。"
-
-msgid "Your subscription will be adjusted accordingly."
-msgstr "你的訂閱將相應調整。"
 
 msgid "Your terminal sessions won't be interrupted."
 msgstr "你的終端會話不會被中斷。"
@@ -14344,9 +13167,6 @@ msgstr "你的 v1 專案和工作區正在移轉到新版 Organon。每一項準
 
 msgid "Your version: {currentVersion}"
 msgstr "你的版本：{currentVersion}"
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Codex 的裝置碼登入由你的工作區管理員開啟。"
 
 msgid "Zap"
 msgstr "閃電"

@@ -32,13 +32,10 @@ const ACCOUNT_WIDE_READERS: Record<string, string> = {
 	"routes/_authenticated/components/V1ImportModal/V1ImportModal.tsx":
 		"v1 import is per account, not per window",
 
-	// The gate that decides whether the user has any organization at all, and
-	// the screen that creates the first one. Both run before — or outside — the
-	// per-window context, so the session is the only source available.
+	// The gate that decides whether the user has any organization at all. It
+	// runs before the per-window context, so the session is the only source.
 	"routes/_authenticated/layout.tsx":
 		"gates on having any org at all, before the per-window context exists",
-	"routes/create-organization/page.tsx":
-		"runs outside the authenticated layout, where no window org exists yet",
 
 	// The provider that establishes the per-window org. It reads the session
 	// exactly once, as the seed for a window that has no org yet.
@@ -47,8 +44,6 @@ const ACCOUNT_WIDE_READERS: Record<string, string> = {
 
 	// Reads the session's organization for membership and role, which is
 	// account-level data rather than a scoping decision.
-	"routes/_authenticated/settings/organization/components/OrganizationSettings/OrganizationSettings.tsx":
-		"reads account membership, not a window scope",
 	"routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider.tsx":
 		"session still owns membership and the auth token; the active org here is per-window",
 };

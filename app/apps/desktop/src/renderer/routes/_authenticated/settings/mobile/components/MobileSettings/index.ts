@@ -1,1 +1,0 @@
-export { MobileSettings } from "./MobileSettings";

@@ -22,7 +22,6 @@ import {
 import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import {
 	SidebarCardSlot,
-	usePaymentFailedCard,
 	useReleaseNotesCard,
 } from "renderer/components/SidebarCardSlot";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
@@ -797,14 +796,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	// Ordered by priority for the single card slot below — blocking first,
 	// then actionable, then nags.
-	const paymentFailedCard = usePaymentFailedCard();
 	const setupScriptCard = useV2SetupScriptCard({
 		hostUrl: activeHostUrl,
 		projectId: activeV2Project?.id ?? null,
 		projectName: activeV2Project?.name ?? null,
 	});
-	// Its steps (remote access, mobile, automations) need the cloud service.
-	const gettingStartedCard = null;
 	const releaseNotesCard = useReleaseNotesCard();
 	const isPreviewingReleaseNotes = useReleaseNotesCardStore(
 		(s) => s.isPreviewing,
@@ -999,9 +995,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			isCollapsed={isCollapsed}
 			entries={[
 				isPreviewingReleaseNotes ? releaseNotesCard : null,
-				paymentFailedCard,
 				setupScriptCard,
-				gettingStartedCard,
 				releaseNotesCard,
 			]}
 		/>

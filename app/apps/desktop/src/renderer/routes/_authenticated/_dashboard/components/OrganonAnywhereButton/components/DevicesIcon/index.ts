@@ -1,1 +1,0 @@
-export { DevicesIcon } from "./DevicesIcon";

@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
 import { LuPlus, LuTimer } from "react-icons/lu";
 import {
@@ -12,14 +11,11 @@ interface AutomationsEmptyStateProps {
 	onSelectTemplate: (template: AutomationTemplate) => void;
 	onCreateManually: () => void;
 	isCreatingManually: boolean;
-	/** The viewer's plan can't create one; the buttons open the paywall. */
-	showProBadge?: boolean;
 }
 export function AutomationsEmptyState({
 	onSelectTemplate,
 	onCreateManually,
 	isCreatingManually,
-	showProBadge = false,
 }: AutomationsEmptyStateProps) {
 	return (
 		<div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 py-12">
@@ -30,11 +26,6 @@ export function AutomationsEmptyState({
 				<div className="space-y-2">
 					<h2 className="flex items-center gap-2 font-semibold text-lg tracking-tight">
 						<Trans>What should run automatically?</Trans>
-						{showProBadge && (
-							<Badge variant="default">
-								<Trans>PRO</Trans>
-							</Badge>
-						)}
 					</h2>
 					<p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
 						<Trans>

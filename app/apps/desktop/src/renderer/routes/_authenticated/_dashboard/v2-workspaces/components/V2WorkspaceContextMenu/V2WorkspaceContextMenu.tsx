@@ -18,7 +18,6 @@ import {
 	LuPanelLeftOpen,
 	LuTrash2,
 } from "react-icons/lu";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -63,7 +62,6 @@ export function V2WorkspaceContextMenu({
 }: V2WorkspaceContextMenuProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { gateFeature } = usePaywall();
 	const { ensureWorkspaceInSidebar, hideWorkspaceInSidebar } =
 		useDashboardSidebarState();
 	const { copyToClipboard } = useCopyToClipboard();
@@ -91,38 +89,12 @@ export function V2WorkspaceContextMenu({
 
 	const open = useCallback(() => {
 		if (isArchived) return;
-		const go = () => {
-			void navigateToV2Workspace(workspace.id, navigate).then(markSeen);
-		};
-		if (workspace.hostType === "remote-device") {
-			gateFeature(GATED_FEATURES.REMOTE_ACCESS, go);
-			return;
-		}
-		go();
-	}, [
-		gateFeature,
-		isArchived,
-		markSeen,
-		navigate,
-		workspace.hostType,
-		workspace.id,
-	]);
+		void navigateToV2Workspace(workspace.id, navigate).then(markSeen);
+	}, [isArchived, markSeen, navigate, workspace.id]);
 
 	const addToSidebar = useCallback(() => {
-		const add = () =>
-			ensureWorkspaceInSidebar(workspace.id, workspace.projectId);
-		if (workspace.hostType === "local-device") {
-			add();
-			return;
-		}
-		gateFeature(GATED_FEATURES.REMOTE_ACCESS, add);
-	}, [
-		ensureWorkspaceInSidebar,
-		gateFeature,
-		workspace.hostType,
-		workspace.id,
-		workspace.projectId,
-	]);
+		ensureWorkspaceInSidebar(workspace.id, workspace.projectId);
+	}, [ensureWorkspaceInSidebar, workspace.id, workspace.projectId]);
 
 	const removeFromSidebar = useCallback(() => {
 		if (isCurrentRoute) return;
