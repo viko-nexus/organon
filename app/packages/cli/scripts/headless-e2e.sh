@@ -89,6 +89,11 @@ boot_host() {
     HOST_SERVICE_SECRET="e2e-secret" \
     HOST_DB_PATH="$db" \
     HOST_MIGRATIONS_FOLDER="$DIST/share/migrations" \
+    ORGANON_CHAT_V3_MIGRATIONS="$DIST/lib/chat-migrations" \
+    ORGANON_NEXT_HOST_PORT="$port" \
+    ORGANON_NEXT_NODE="$DIST/lib/node" \
+    ORGANON_NEXT_NODE_MODULES="$DIST/lib/node_modules" \
+    ORGANON_PTY_DAEMON_SCRIPT_PATH="$DIST/lib/pty-daemon.js" \
     "$@" \
     "$DIST/bin/organon-host" > "$log" 2>&1 &
   HSPID=$!

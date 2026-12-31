@@ -1,25 +1,13 @@
-export { createApiClient } from "./api";
-export { type CreateAppOptions, type CreateAppResult, createApp } from "./app";
+// The router types package (D-78 A): host-service no longer runs (phase 13 R6), so its root
+// gives the types the desktop, the CLI and workspace-client compile against.
 export type { HostDb } from "./db";
-export { captureFatalStartupError } from "./error-log";
 export type {
 	ClientMessage as EventBusClientMessage,
 	ServerMessage as EventBusServerMessage,
 } from "./events";
 export type { ApiAuthProvider } from "./providers/auth";
-export { DeviceKeyApiAuthProvider, JwtApiAuthProvider } from "./providers/auth";
-export {
-	CloudGitCredentialProvider,
-	LocalGitCredentialProvider,
-} from "./providers/git";
 export type { HostAuthProvider } from "./providers/host-auth";
-export { PskHostAuthProvider } from "./providers/host-auth";
-export { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 export type { GitCredentialProvider, GitFactory } from "./runtime/git";
-export { startVitalsLog } from "./runtime/vitals";
-export { detachFromLaunchDirectory } from "./runtime/working-directory";
-export { installProcessSafetyNet, installUpgradeSocketGuard } from "./safety";
-export { startTerminalReaper } from "./terminal/reaper";
 export type {
 	SubagentTranscript,
 	SubagentTranscriptEntry,

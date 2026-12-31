@@ -8,11 +8,10 @@
 #   <dist-dir>  extracted distribution root (contains bin/, lib/, share/)
 #   <target>    darwin-arm64 | darwin-x64 | linux-x64 | linux-arm64
 #
-# The decisive check is "boot the host service": a missing or unshippable
-# module (@xterm/headless, anything reached via createRequire)
-# crashes the boot, so reaching a healthy listening state proves the whole
-# host-service module graph is satisfiable. The require() probes above it
-# only load individual native addons — they never load host-service.js.
+# The decisive check is "boot the host": the Rust host (bin/organon-host,
+# D-130) with the environment `organon start` gives it (lib/host/spawn.ts)
+# must migrate both databases and answer health.check. The require() probes
+# above it check what its Node children load from the bundle.
 set -euo pipefail
 
 DIST="$(cd "${1:?usage: smoke-test.sh <dist-dir> <target>}" && pwd)"
@@ -22,7 +21,8 @@ echo "[smoke] dist=$DIST target=$TARGET"
 "$DIST/bin/organon" --version
 "$DIST/bin/organon" --help | head -5
 "$DIST/lib/node" --version
-test -f "$DIST/lib/host-service.js" || { echo "[smoke] missing host-service.js" >&2; exit 1; }
+test -x "$DIST/bin/organon-host" || { echo "[smoke] missing the Rust host bin/organon-host" >&2; exit 1; }
+test ! -e "$DIST/lib/host-service.js" || { echo "[smoke] host-service.js is still shipped" >&2; exit 1; }
 test -f "$DIST/lib/pty-daemon.js" || { echo "[smoke] missing pty-daemon.js" >&2; exit 1; }
 
 if [[ "$TARGET" == darwin-* ]]; then
@@ -33,7 +33,7 @@ fi
 # Native addon require() probes. Run from /tmp so Node's module resolution
 # doesn't walk up into a host repo's node_modules and shadow the bundle.
 ( cd /tmp && NODE_PATH="$DIST/lib/node_modules" DIST="$DIST" "$DIST/lib/node" -e '
-	for (const m of ["better-sqlite3", "node-pty", "@parcel/watcher"]) {
+	for (const m of ["node-pty"]) {
 		require(m);
 		console.log("[smoke]", m, "OK");
 	}
@@ -75,11 +75,12 @@ fi
 	setTimeout(() => { console.error("[smoke] pty spawn timeout"); process.exit(1); }, 5000);
 ' )
 
-# Boot the host service. RELAY_URL is omitted (no tunnel); a throwaway org,
-# token, secret and sqlite DB keep it fully isolated. Reaching health.check
-# means host-service.js and its entire module graph loaded.
+# Boot the host. RELAY_URL is omitted (no tunnel); a throwaway org, token,
+# secret, home and sqlite DB keep it fully isolated. Reaching health.check
+# means it migrated host.db.
 echo "[smoke] booting host service"
 HSDIR="$(mktemp -d)"
+mkdir -p "$HSDIR/home"
 HSPID=""
 cleanup_host() {
 	if [[ -n "$HSPID" ]]; then
@@ -100,8 +101,14 @@ env ORGANIZATION_ID="$HSORG" \
 	PORT="$HSPORT" HOST_SERVICE_PORT="$HSPORT" \
 	HOST_SERVICE_SECRET="smoke-test-secret" \
 	HOST_DB_PATH="$HSDIR/host.db" \
+	HOME="$HSDIR/home" ORGANON_HOME_DIR="$HSDIR/home/.organon" \
+	ORGANON_NEXT_HOST_PORT="$HSPORT" \
+	ORGANON_NEXT_NODE="$DIST/lib/node" \
+	ORGANON_NEXT_NODE_MODULES="$DIST/lib/node_modules" \
+	ORGANON_PTY_DAEMON_SCRIPT_PATH="$DIST/lib/pty-daemon.js" \
 	HOST_MIGRATIONS_FOLDER="$DIST/share/migrations" \
-		"$DIST/bin/organon-host" > "$HSDIR/host.log" 2>&1 &
+	ORGANON_CHAT_V3_MIGRATIONS="$DIST/lib/chat-migrations" \
+		"$DIST/bin/organon-host" serve > "$HSDIR/host.log" 2>&1 &
 HSPID=$!
 
 healthy=0

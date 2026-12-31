@@ -1,20 +1,13 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures, record};
+use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures};
 use serde_json::json;
 
-const USAGE: &str = "usage: organon-next-host [serve | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
+const USAGE: &str = "usage: organon-next-host [serve | check-refs]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
-}
-
-fn flag(args: &[String], name: &str) -> Option<PathBuf> {
-    args.iter()
-        .position(|a| a == name)
-        .and_then(|i| args.get(i + 1))
-        .map(PathBuf::from)
 }
 
 fn main() -> Result<()> {
@@ -29,28 +22,6 @@ async fn run(args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
-        Some("record") => {
-            let upstream = env("ORGANON_NEXT_TARGET").context("ORGANON_NEXT_TARGET is required")?;
-            let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
-            let calls = flag(&args, "--calls").context(USAGE)?;
-            let out = flag(&args, "--out").context(USAGE)?;
-            let effects = flag(&args, "--effects");
-            record::record(&upstream, &secret, &calls, &out, effects.as_deref()).await
-        }
-        Some("replay") => {
-            let target = env("ORGANON_NEXT_TARGET").context("ORGANON_NEXT_TARGET is required")?;
-            let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
-            let cases = flag(&args, "--cases").context(USAGE)?;
-            record::replay(
-                &target,
-                &secret,
-                &cases,
-                flag(&args, "--normalize").as_deref(),
-                flag(&args, "--effects").as_deref(),
-            )
-            .await
-            .map(|_| ())
-        }
         Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
 }

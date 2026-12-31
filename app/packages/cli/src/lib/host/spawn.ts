@@ -22,7 +22,8 @@ import {
 import { getRelayUrl } from "./relay-url";
 
 const HEALTH_POLL_INTERVAL_MS = 200;
-const HEALTH_POLL_TIMEOUT_MS = 10_000;
+// The Rust host answers only after its database backup and migrations, as the desktop allows.
+const HEALTH_POLL_TIMEOUT_MS = 10 * 60_000;
 
 export interface SpawnHostOptions {
 	organizationId: string;
@@ -67,9 +68,13 @@ async function findFreePort(): Promise<number> {
 	});
 }
 
-async function pollHealth(port: number, secret: string): Promise<boolean> {
+async function pollHealth(
+	port: number,
+	secret: string,
+	hasExited: () => boolean,
+): Promise<boolean> {
 	const deadline = Date.now() + HEALTH_POLL_TIMEOUT_MS;
-	while (Date.now() < deadline) {
+	while (Date.now() < deadline && !hasExited()) {
 		try {
 			const controller = new AbortController();
 			const timeout = setTimeout(() => controller.abort(), 2_000);
@@ -88,11 +93,9 @@ async function pollHealth(port: number, secret: string): Promise<boolean> {
 }
 
 /**
- * Resolve the sibling `organon-host` wrapper binary.
- *
- * When running as a compiled binary, it's a sibling file in the same bin/
- * directory as the current executable. In dev (`bun run dev`), allow
- * override via ORGANON_HOST_BIN env var.
+ * Resolve the sibling `organon-host` binary: the Rust host (D-130), shipped
+ * for the dist's target in the same bin/ directory as the CLI. In dev
+ * (`bun run dev`), allow override via ORGANON_HOST_BIN env var.
  */
 function resolveHostBinary(): string {
 	if (process.env.ORGANON_HOST_BIN) return process.env.ORGANON_HOST_BIN;
@@ -100,14 +103,47 @@ function resolveHostBinary(): string {
 	return join(dirname(cliBin), "organon-host");
 }
 
-function resolveMigrationsFolder(): string {
-	if (process.env.HOST_MIGRATIONS_FOLDER) {
-		return process.env.HOST_MIGRATIONS_FOLDER;
-	}
-	// Compiled layout: <bundle>/bin/organon → <bundle>/share/migrations
-	const cliBin = process.execPath;
-	const bundleRoot = dirname(dirname(cliBin));
-	return join(bundleRoot, "share", "migrations");
+/**
+ * A path in the dist (`<bundle>/bin/organon` → `<bundle>/...`), unless the
+ * environment names it: dev runs have no dist around them.
+ */
+function bundlePath(key: string, ...parts: string[]): string {
+	const override = process.env[key];
+	if (override) return override;
+	const bundleRoot = dirname(dirname(process.execPath));
+	return join(bundleRoot, ...parts);
+}
+
+/**
+ * The Rust host's own environment, as the desktop gives it (`hostEnv` in
+ * apps/desktop): its port, the Node that runs the pty daemon and the ACP
+ * translators of Claude and Codex, and both databases' migrations.
+ */
+function rustHostEnv(port: number): Record<string, string> {
+	return {
+		ORGANON_NEXT_HOST_PORT: String(port),
+		ORGANON_NEXT_NODE: bundlePath("ORGANON_NEXT_NODE", "lib", "node"),
+		ORGANON_NEXT_NODE_MODULES: bundlePath(
+			"ORGANON_NEXT_NODE_MODULES",
+			"lib",
+			"node_modules",
+		),
+		ORGANON_PTY_DAEMON_SCRIPT_PATH: bundlePath(
+			"ORGANON_PTY_DAEMON_SCRIPT_PATH",
+			"lib",
+			"pty-daemon.js",
+		),
+		HOST_MIGRATIONS_FOLDER: bundlePath(
+			"HOST_MIGRATIONS_FOLDER",
+			"share",
+			"migrations",
+		),
+		ORGANON_CHAT_V3_MIGRATIONS: bundlePath(
+			"ORGANON_CHAT_V3_MIGRATIONS",
+			"lib",
+			"chat-migrations",
+		),
+	};
 }
 
 export async function spawnHostService(
@@ -128,7 +164,6 @@ export async function spawnHostService(
 
 	const port = options.port ?? (await findFreePort());
 	const secret = randomBytes(32).toString("hex");
-	const migrationsFolder = resolveMigrationsFolder();
 	const relayUrl = await getRelayUrl(options.api);
 
 	// Daemon output goes to the same per-org host-service.log the desktop
@@ -141,7 +176,7 @@ export async function spawnHostService(
 				MAX_HOST_LOG_BYTES,
 			)
 		: -1;
-	const child = spawnProcess(hostBin, [], {
+	const child = spawnProcess(hostBin, ["serve"], {
 		stdio: options.daemon
 			? logFd === -1
 				? "ignore"
@@ -161,9 +196,9 @@ export async function spawnHostService(
 			HOST_SERVICE_PORT: String(port),
 			HOST_SERVICE_SECRET: secret,
 			HOST_DB_PATH: hostDbPath(options.organizationId),
-			HOST_MIGRATIONS_FOLDER: migrationsFolder,
+			...rustHostEnv(port),
 			// A standalone install can replace itself in place (system.update);
-			// the host-service reports this so clients offer the right action.
+			// the host reports this so clients offer the right action.
 			[HOST_INSTALL_SOURCE_ENV]: "cli",
 			ORGANON_HOST_AUTO_UPDATE: String(options.autoUpdate ?? false),
 			// The desktop injects this into hosts it spawns
@@ -174,8 +209,12 @@ export async function spawnHostService(
 		},
 	});
 
+	let hasExited = false;
 	const exited = new Promise<HostExit>((resolve) => {
-		child.once("exit", (code, signal) => resolve({ code, signal }));
+		child.once("exit", (code, signal) => {
+			hasExited = true;
+			resolve({ code, signal });
+		});
 	});
 
 	if (logFd !== -1) {
@@ -185,10 +224,10 @@ export async function spawnHostService(
 	}
 
 	if (!child.pid) {
-		throw new Error("Failed to spawn host-service");
+		throw new Error("Failed to spawn the Organon host");
 	}
 
-	const healthy = await pollHealth(port, secret);
+	const healthy = await pollHealth(port, secret, () => hasExited);
 	if (!healthy) {
 		child.kill("SIGTERM");
 		throw new Error(

@@ -44,7 +44,7 @@ const RESOURCES_TO_COPY = [
 		dest: resolve(__dirname, "..", devPath, "resources/migrations"),
 	},
 	{
-		src: resolve(__dirname, "../../../packages/host-service/drizzle"),
+		src: resolve(__dirname, "../../../../app-rs/crates/host/host-migrations"),
 		dest: resolve(__dirname, "..", devPath, "resources/host-migrations"),
 	},
 	{

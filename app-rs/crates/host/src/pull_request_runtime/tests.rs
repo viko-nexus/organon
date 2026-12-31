@@ -63,8 +63,7 @@ struct Harness {
 fn harness() -> Harness {
     let dir = tempfile::tempdir().expect("temp dir");
     let db = dir.path().join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
     let path = db.to_string_lossy().into_owned();
     let ctx = Ctx::from_env(|key| (key == "HOST_DB_PATH").then(|| path.clone()));

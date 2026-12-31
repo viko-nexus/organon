@@ -20,8 +20,7 @@ async fn spawn(app: Router) -> String {
 /// A host on a new database with a plain folder, gone and odd worktrees.
 async fn front_door(folder: &Path) -> String {
     let db = folder.join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
     let plain = folder.join("plain");
     std::fs::create_dir(&plain).expect("folder");

@@ -1181,8 +1181,7 @@ mod tests {
     async fn a_lifecycle_event_stamps_its_workspace_activity() {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
         let conn = rusqlite::Connection::open(&path).expect("open");
         conn.execute_batch(
@@ -1253,8 +1252,7 @@ mod tests {
     async fn a_shown_chat_is_written_into_this_hosts_layer() {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
         let store = crate::terminal_agents::Store::open(path, dir.path().display().to_string())
             .expect("store");
@@ -1297,8 +1295,7 @@ mod tests {
         .expect("login");
         let home = home.to_str().expect("utf-8").to_owned();
         let path = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
         let store = crate::terminal_agents::Store::open(path, home.clone()).expect("store");
         let ports = crate::ports::Ports::new(std::sync::Arc::new(crate::ports::system::Os));

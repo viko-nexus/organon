@@ -40,6 +40,10 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   `~/.organon/next-front-door-off` and `next-terminals-off` are no longer read; the undo for a bad
   build is the previous bundle. A packaged app without the binary shows "Organon could not start
   its host" and does not retry.
+- The host database's migrations live in `app-rs/crates/host/host-migrations` since phase 13 R6,
+  beside `chat-migrations`; the app ships them at `resources/host-migrations` and the dev app reads
+  them in place. `bun run generate` in `app/packages/host-service` (drizzle-kit) writes new ones
+  there.
 - Chats always run in the Rust host (phase 20 step 7-r8). `~/.organon/rust-chat-on`
   ([D-102](../product/decisions.md#d-102--2026-12-16--rust-chats-go-live-per-agent-behind-a-file))
   is no longer read; it stays on disk only for a rollback to an older build.
@@ -61,6 +65,18 @@ apps/desktop/dist/resources/bin/organon --version
 
 Ink imports its optional DevTools peer during compilation. The CLI lists it as a locked build
 input so it does not depend on a package left by a previous install.
+
+## Standalone CLI dist
+
+`bun run build:dist --target=<target>` in `app/packages/cli`
+([build-dist.ts](../../app/packages/cli/scripts/build-dist.ts)) makes the tarball that
+`organon start` runs from without the desktop (D-130). It ships the Rust host for its target as
+`bin/organon-host`, built first by the desktop's `build-next-host.ts` (a release build, so check
+swap and disk as for any build), with Node only for the pty daemon and the Claude ACP translator.
+The Rust host builds for macOS only: `linux-x64` and `linux-arm64` stop with "no Rust host for
+<target>", and `darwin-x64` needs the `x86_64-apple-darwin` Rust target installed.
+`scripts/smoke-test.sh <dist-dir> <target>` boots the extracted host as `organon start` does and
+checks that it migrates both databases.
 
 ## Installation gate
 

@@ -519,8 +519,7 @@ mod port_label_tests {
     async fn an_added_port_carries_its_label() {
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
         let worktree = dir.path().join("tree");
         std::fs::create_dir_all(worktree.join(".organon")).unwrap();

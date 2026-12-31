@@ -1327,10 +1327,13 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
     (a dev app without `ORGANON_DEV_FRONT_DOOR`, a build without cargo, `next-front-door-off`).
     R4 and R5 must both land before the install.
   - Not verified on the dev app; E2E check 9 covers it.
-- [ ] R4 (Rust): every `ORGANON_NEXT_*` flag in `Ctx` becomes the only behaviour. Delete the
+- [x] R4 (Rust; 2026-12-31, [#687](https://github.com/viko-nexus/organon/pull/687)): every `ORGANON_NEXT_*` flag in `Ctx` becomes the only behaviour. Delete the
   upstream proxy, `track_original_version`, the fallback, and the `/next/terminals`,
   `/next/pull-requests`, `/next/workspace-lock` and `/next/events` endpoints Node called.
   `Answer::Original` becomes one tRPC refusal with data, not a 503.
+  - Done, with two ports its review found missing: `createForWorkspace` (QA H-1) and adopt
+    (QA L-1).
+  - Not verified on the dev app; the E2E run at the end covers it.
 - [x] R5 (desktop and build; 2026-12-31, [#686](https://github.com/viko-nexus/organon/pull/686), merges after R4): delete the Node spawn, both fallbacks, the off files
   (`next-front-door-off`, `next-terminals-off`, `next-host-only`) and `nextTerminalsEnv`. Remove
   the `host-service` entry and its worker from electron-vite and the bundle; keep
@@ -1345,13 +1348,27 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
     dev app starts `app-rs/target/debug/organon-next-host` unless `ORGANON_DEV_FRONT_DOOR` names
     another build. `next-host-only` was already not read since R3.
   - Not verified on the dev app; E2E checks 1, 7, 9 and 10 cover it.
-- [ ] R6 (packages and CLI):
+- [x] R6 (packages and CLI; 2026-12-31, [#688](https://github.com/viko-nexus/organon/pull/688)):
   - Move `app/packages/host-service/drizzle` to `app-rs/crates/host/host-migrations` byte for
     byte, as 7-r6 did for chat migrations; drizzle-kit writes there.
   - The CLI dist ships the Rust host binary for its target, and `organon start` runs it
     (D-130). A target without a built binary stops the dist build with an error.
   - host-service's runtime entry and wiring (`serve.ts`, the desktop entry, `app.ts`, `EventBus`,
     the bridge) leave every build. The package stays for its router types (D-78 A).
+  - Done: the 90 files (45 SQL migrations and drizzle-kit's meta) moved with equal sha256 sums;
+    the Rust host, its tests, the desktop (dev path and the `resources/host-migrations` copy), the
+    CLI dist and drizzle-kit read or write the new folder. `HOST_SERVICE_VERSION` became the constant `2.0.9` in Rust, the
+    version it gave before. `/next/chats/create` and `/next/chats/cut-off*` are gone; their tests
+    make chats through the pane's `createSession` and answer cut-off chats through
+    `sessions.closedMidTurn` and its two answers. `terminal_api::handle` is gone (only `run`, for
+    teardown, stays), and so are the dev `record` and `replay` commands with `app-rs/cases/` and
+    the recording scripts: they recorded host-service. The CLI dist ships the Rust host as
+    `bin/organon-host` (built by `build-next-host.ts`; Linux targets stop with "no Rust host"),
+    and `organon start` runs `organon-host serve` with the desktop's host environment.
+    host-service has no `serve.ts`, `build.ts` or `dev`/`build:host` scripts, and its root exports
+    only types; `app.ts`, `EventBus` and the bridge stay as source only, unbundled, because the
+    router's context type and the package's own tests use them.
+  - Not verified on the dev app; E2E checks 1 and 12 cover it.
 - [ ] E2E on the dev app, one run at the end, ticked here with evidence:
   1. Fresh data folder: the first chat works, Rust migrates both databases and writes the
      manifest, `organon ws list` works.
@@ -1381,7 +1398,18 @@ unverified"; 7-16a is dropped.
 Next phase follow-ups (D-129 rule 2): the CLI cannot read Pi and Gemini rows; the changes card
 for a snapshot turn; a double launch on a failed New Workspace; the OpenCode "below version"
 message; Stop does not cut a failed chat's recoveries; renderer nits O4 to O6; the AppRouter
-types still come from host-service's implementations.
+types still come from host-service's implementations; the managed-skills port (a profile with its
+own `skills/`); usage's `Unsupported` cases should refuse; the two ignored failover tests need a
+fake quota provider; the slow `/events` client close has no test; the `memory.*` procedures are not
+ported; Rust `workspaces.create` refuses a branch that already has a worktree (inline adoption is
+not ported); the bridge refuses a Chat message with `"terminal": null` when the terminal layer is
+not running; tray Restart after a failure shows no dialog; a headless CLI host no longer provisions
+the agent-setup templates at start (host-service did; the dist no longer ships them); the CLI dist
+ships no Codex ACP translator (it needs `@openai/codex`'s per-platform binary); about 40
+host-service test files still point at the moved `drizzle` folder (dead code, not run in CI:
+repoint or delete); the CLI inside the app bundle looks for `organon-host`, not
+`organon-next-host`; a CLI-only host no longer runs `provisionAgentIntegrations` (notify hooks,
+PATH wrappers).
 
 ## Risks
 

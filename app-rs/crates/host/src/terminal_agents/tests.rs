@@ -16,8 +16,7 @@ struct Db {
 fn db() -> Db {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&path, &migrations, None, 1).unwrap();
     crate::db::open_read_write(&path)
         .unwrap()

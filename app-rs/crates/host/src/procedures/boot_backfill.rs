@@ -107,8 +107,7 @@ mod tests {
 
     fn scratch_db(dir: &std::path::Path, seed: &str) -> Ctx {
         let path = dir.join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&path, &migrations, None, 1).expect("migrate");
         rusqlite::Connection::open(&path)
             .expect("open")

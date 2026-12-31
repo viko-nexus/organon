@@ -102,8 +102,7 @@ fn a_newer_folder_or_another_branch_is_not_the_same_worktree() {
 /// A migrated host database in `dir`.
 fn db(dir: &Path) -> rusqlite::Connection {
     let path = dir.join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&path, &migrations, None, 1).unwrap();
     rusqlite::Connection::open(path).unwrap()
 }

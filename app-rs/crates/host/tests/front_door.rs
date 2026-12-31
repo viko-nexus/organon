@@ -370,17 +370,13 @@ async fn native_owner_routes_two_turns_reconnect_cancel_and_close() {
     register_chat_workspace(&db, &cwd);
     let host = rusqlite::Connection::open(&db).unwrap();
     for migration in [
-        include_str!("../../../../app/packages/host-service/drizzle/0004_mean_blacklash.sql"),
-        include_str!(
-            "../../../../app/packages/host-service/drizzle/0006_ambitious_princess_powerful.sql"
-        ),
-        include_str!("../../../../app/packages/host-service/drizzle/0007_host_agent_icon_id.sql"),
-        include_str!("../../../../app/packages/host-service/drizzle/0017_nappy_satana.sql"),
-        include_str!("../../../../app/packages/host-service/drizzle/0028_funny_gideon.sql"),
-        include_str!(
-            "../../../../app/packages/host-service/drizzle/0039_add_agent_config_parent.sql"
-        ),
-        include_str!("../../../../app/packages/host-service/drizzle/0040_add_host_roles.sql"),
+        include_str!("../host-migrations/0004_mean_blacklash.sql"),
+        include_str!("../host-migrations/0006_ambitious_princess_powerful.sql"),
+        include_str!("../host-migrations/0007_host_agent_icon_id.sql"),
+        include_str!("../host-migrations/0017_nappy_satana.sql"),
+        include_str!("../host-migrations/0028_funny_gideon.sql"),
+        include_str!("../host-migrations/0039_add_agent_config_parent.sql"),
+        include_str!("../host-migrations/0040_add_host_roles.sql"),
     ] {
         host.execute_batch(migration).unwrap();
     }
@@ -951,7 +947,7 @@ async fn native_create_takes_the_desktop_fields_and_applies_its_picks() {
     rusqlite::Connection::open(&db)
         .unwrap()
         .execute_batch(include_str!(
-            "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+            "../host-migrations/0044_add_agent_profiles.sql"
         ))
         .unwrap();
     let door = FrontDoor::new(
@@ -4619,9 +4615,9 @@ const AGENT_CONFIGS: &str = "create table host_agent_configs (id text primary ke
            env_json text not null default '{}', display_order integer not null default 0,
            parent_id text, role_key text);";
 
-/// host-service asks for the chats it starts itself, and starts those this host does not take.
+/// A pane's create starts here; a retried create, or a resume of the chat that runs, names it.
 #[tokio::test]
-async fn host_service_creates_start_here() {
+async fn pane_creates_start_here() {
     use organon_next_host::front_door::router_with_native_chat;
     let dir = chat_fixture();
     let db = dir.path().join("host.db");
@@ -4653,27 +4649,20 @@ async fn host_service_creates_start_here() {
             input[key] = value.clone();
         }
         let response = client
-            .post(format!("http://{host}/next/chats/create"))
+            .post(format!("http://{host}/chat-v3/trpc/createSession"))
             .bearer_auth(secret)
             .header("content-type", "application/json")
             .body(input.to_string())
             .send()
             .await
             .unwrap();
-        let status = response.status();
-        let body = response.text().await.unwrap();
-        (
-            status,
-            serde_json::from_str::<Value>(&body).unwrap_or_default(),
-        )
+        created(response).await
     };
     let (status, _) = create("wrong", 1, json!({})).await;
-    assert_eq!(status, StatusCode::UNAUTHORIZED);
-    let answer = create("s3cret", 2, json!({"harness":"codex-acp"})).await;
     assert_eq!(
-        answer,
-        (StatusCode::OK, Value::Null),
-        "an agent this host does not run"
+        status,
+        StatusCode::NOT_FOUND,
+        "a wrong secret starts nothing"
     );
     for (n, refused) in [
         (3, json!({"workspaceId":"unknown"})),
@@ -4689,7 +4678,6 @@ async fn host_service_creates_start_here() {
     let (status, chat) = create("s3cret", 6, json!({})).await;
     assert_eq!(status, StatusCode::OK, "{chat}");
     assert!(chat["sessionId"].as_str().unwrap().starts_with("rust:"));
-    assert_eq!(chat["terminalId"], "t-6");
     // The same command, and a resume of the chat that runs, name the chat and its own terminal.
     assert_eq!(
         create("s3cret", 6, json!({"terminalId":"t-7"})).await.1,
@@ -4731,10 +4719,18 @@ async fn host_service_creates_start_here() {
     default["agentConfigId"] = Value::Null;
     let (status, again) = create("s3cret", 10, default).await;
     assert_eq!(status, StatusCode::OK, "{again}");
-    assert_eq!(again["terminalId"], "t-10");
     close(&again).await;
     let (status, later) = create("s3cret", 12, resume).await;
     assert_eq!(status, StatusCode::OK, "it stays on that account: {later}");
+}
+
+/// A pane's `createSession` answer: its chat, or the refusal.
+async fn created(response: reqwest::Response) -> (StatusCode, Value) {
+    let status = response.status();
+    let body = response.text().await.unwrap();
+    let body = serde_json::from_str::<Value>(&body).unwrap_or(json!(body));
+    let chat = body["result"]["data"].clone();
+    (status, if chat.is_null() { body } else { chat })
 }
 
 const EVICT_WORK: &str = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
@@ -4792,7 +4788,9 @@ async fn evict_create(dir: &std::path::Path, host: &str, n: u32) -> (StatusCode,
     std::fs::write(dir.join("work/new-id"), format!("native-{n}")).unwrap();
     let input = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":format!("t-{n}"),
         "commandId":format!("{n:08}-1234-4234-8234-123456789abc")});
-    evict_post(host, "/next/chats/create", input).await
+    let (status, answer) = evict_post(host, "/chat-v3/trpc/createSession", input).await;
+    let chat = answer["result"]["data"].clone();
+    (status, if chat.is_null() { answer } else { chat })
 }
 
 /// The chats whose agent runs.
@@ -5047,8 +5045,7 @@ async fn fallback_create(host: &str, n: u32, resume: Option<Value>) -> (StatusCo
 /// An agent that starts once and exits at once, as a missing or broken CLI does.
 const BROKEN_AGENT: &str = "echo started >> starts; exit 1";
 
-/// 7-r3: a failed launch is shown once with the agent's error, from the pane and from a host
-/// create.
+/// 7-r3: a failed launch is shown once with the agent's error.
 #[tokio::test]
 async fn no_node_fallback_shows_a_failed_launch_instead_of_node() {
     let (dir, host) = fallback_host(BROKEN_AGENT).await;
@@ -5059,14 +5056,10 @@ async fn no_node_fallback_shows_a_failed_launch_instead_of_node() {
             .count()
     };
     let (status, answer) = fallback_create(&host, 1, None).await;
-    let input = json!({"harness":"agy-acp","workspaceId":EVICT_WORK,"terminalId":"t-2",
-        "commandId":"00000002-1234-4234-8234-123456789abc"});
-    let (host_status, host_answer) = evict_post(&host, "/next/chats/create", input).await;
     assert_eq!(status, StatusCode::CONFLICT, "{answer}");
     let message = answer["error"]["message"].as_str().unwrap();
     assert!(!message.contains("could not be confirmed"), "{answer}");
-    assert_eq!(host_status, StatusCode::CONFLICT, "{host_answer}");
-    assert_eq!(starts(), 2, "one start each, no retry");
+    assert_eq!(starts(), 1, "one start, no retry");
 }
 
 /// 7-r3: a resume of a chat that is not in chat.db is refused.
@@ -5722,19 +5715,14 @@ async fn a_conversation_from_outside_opens_with_its_history() {
             "commandId":format!("{n:08}-1234-4234-8234-123456789abc"),
             "resume":{"harnessSessionId":"native"}});
         let response = client
-            .post(format!("http://{host}/next/chats/create"))
+            .post(format!("http://{host}/chat-v3/trpc/createSession"))
             .bearer_auth("s3cret")
             .header("content-type", "application/json")
             .body(input.to_string())
             .send()
             .await
             .unwrap();
-        let status = response.status();
-        let body = response.text().await.unwrap();
-        (
-            status,
-            serde_json::from_str::<Value>(&body).unwrap_or_default(),
-        )
+        created(response).await
     };
     // An agent that cannot open it, or has no such conversation, is refused.
     for (n, mode) in [(2, "broken"), (3, "lost")] {
@@ -5887,14 +5875,20 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
         let data: Value = serde_json::from_str(&body).unwrap_or(json!(body));
         (status, data)
     };
+    let cut_off = |host: &str| {
+        client.get(format!(
+            "http://{host}/trpc/sessions.closedMidTurn?input=%7B%22json%22%3Anull%7D"
+        ))
+    };
     let offered = async |host: &str| {
-        let response = client
-            .get(format!("http://{host}/next/chats/cut-off"))
-            .bearer_auth("s3cret")
-            .send()
-            .await
-            .unwrap();
-        serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap()
+        let response = cut_off(host).bearer_auth("s3cret").send().await.unwrap();
+        let body = serde_json::from_str::<Value>(&response.text().await.unwrap()).unwrap();
+        body["result"]["data"]["json"].clone()
+    };
+    let answer = async |host: &str, procedure: &str| {
+        let path = format!("/trpc/sessions.{procedure}");
+        let (status, body) = call(host, &path, json!({"json":null})).await;
+        (status, body["result"]["data"]["json"].clone())
     };
     let command = |n: u32| format!("{n:08}-1234-4234-8234-123456789abc");
     let prompt = |id: &str, n: u32, text: &str| json!({"sessionId":id,"commandId":command(n),"clientId":format!("c-{n}"),"content":[{"type":"text","text":text}]});
@@ -5951,11 +5945,7 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     assert_eq!(offered(&host).await, json!([]));
 
     let host = spawn(start()).await;
-    let refused = client
-        .get(format!("http://{host}/next/chats/cut-off"))
-        .send()
-        .await
-        .unwrap();
+    let refused = cut_off(&host).send().await.unwrap();
     assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
     let waiting = offered(&host).await;
     assert_eq!(waiting.as_array().map(Vec::len), Some(1), "{waiting}");
@@ -5965,14 +5955,14 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     let closing = json!({"sessionId":first});
     call(&host, "/chat-v3/trpc/closeSession", closing).await;
     assert_eq!(offered(&host).await, waiting);
-    let (status, resumed) = call(&host, "/next/chats/cut-off/resume", json!({})).await;
+    let (status, resumed) = answer(&host, "resumeClosedMidTurn").await;
     assert_eq!(
         (status, resumed),
         (StatusCode::OK, json!({"resumed":1})),
         "the chats go on behind the answer"
     );
     // A second answer waits for the first and finds nothing left.
-    let (_, again) = call(&host, "/next/chats/cut-off/resume", json!({})).await;
+    let (_, again) = answer(&host, "resumeClosedMidTurn").await;
     assert_eq!(again, json!({"resumed":0}));
     wait!({
         let (_, said, status) = open_chat();
@@ -6023,7 +6013,7 @@ async fn cut_off_chats_go_on_and_a_message_wakes_a_stopped_one() {
     // What the owner leaves paused is not offered again.
     let host = spawn(start()).await;
     assert_eq!(offered(&host).await[0]["sessionId"], json!(third));
-    let (status, _) = call(&host, "/next/chats/cut-off/keep-paused", json!({})).await;
+    let (status, _) = answer(&host, "keepClosedMidTurnPaused").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(offered(&host).await, json!([]));
     assert_eq!(offered(&spawn(start()).await).await, json!([]));
@@ -6341,7 +6331,7 @@ async fn real_claude_opens_a_conversation_from_outside() {
     println!("{listed}");
     assert!(listed.contains(&session), "{listed}");
     let response = reqwest::Client::new()
-        .post(format!("http://{host}/next/chats/create"))
+        .post(format!("http://{host}/chat-v3/trpc/createSession"))
         .bearer_auth("s3cret")
         .header("content-type", "application/json")
         .body(
@@ -6384,7 +6374,7 @@ async fn real_claude_finds_the_skills_of_its_agent() {
     register_chat_workspace(&db, work.path());
     let host = rusqlite::Connection::open(&db).unwrap();
     host.execute_batch(include_str!(
-        "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        "../host-migrations/0044_add_agent_profiles.sql"
     ))
     .unwrap();
     host.execute(
@@ -6830,7 +6820,7 @@ done
     let agent = json!({"id":"deployer","name":"Deployer","instructions":"You ship.",
         "rules":{"ask":["Bash(gh pr merge *)"],"deny":["Edit(./**)"]}});
     host.execute_batch(include_str!(
-        "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+        "../host-migrations/0044_add_agent_profiles.sql"
     ))
     .unwrap();
     host.execute(
@@ -7516,7 +7506,7 @@ async fn native_chats_move_along_their_backups_and_back() {
     let host_db = rusqlite::Connection::open(&db).unwrap();
     host_db
         .execute_batch(include_str!(
-            "../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+            "../host-migrations/0044_add_agent_profiles.sql"
         ))
         .unwrap();
     host_db
@@ -8109,7 +8099,7 @@ async fn claude_chats_run_on_a_gateway() {
     .await;
     let host_db = rusqlite::Connection::open(&db).unwrap();
     for part in [
-        include_str!("../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"),
+        include_str!("../host-migrations/0044_add_agent_profiles.sql"),
         AGENT_CONFIGS,
     ] {
         host_db.execute_batch(part).unwrap();
@@ -8333,8 +8323,7 @@ async fn claude_chats_run_on_a_gateway() {
 async fn pull_requests_are_answered_here_and_refreshed_for_host_service() {
     let dir = tempfile::tempdir().expect("temp dir");
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
     rusqlite::Connection::open(&db)
         .expect("open")
@@ -8375,8 +8364,7 @@ async fn the_terminal_layer_answers_terminal_routes_and_procedures() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let home = dir.path().join("app");
     std::fs::create_dir(&home).unwrap();
@@ -8498,8 +8486,7 @@ async fn panes_go_to_the_desktop_with_terminal_details() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let worktree = dir.path().join("work");
     std::fs::create_dir(&worktree).unwrap();
@@ -8719,8 +8706,7 @@ async fn panes_end_and_show_the_rust_chats_this_host_runs() {
     let db = dir.path().join("host.db");
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let host = || rusqlite::Connection::open(&db).unwrap();
     {
@@ -8922,8 +8908,7 @@ async fn panes_open_chats_and_end_terminals_here() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -9073,8 +9058,7 @@ async fn agents_run_launches_terminal_agents() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -9241,8 +9225,7 @@ async fn terminal_agent_resume_and_restarts() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -9465,8 +9448,7 @@ async fn project_remove_and_purge() {
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let repo = dir.path().join("repo");
     let worktree = dir.path().join("worktree");
@@ -9793,8 +9775,7 @@ async fn workspace_destroy_runs_in_rust() {
     git_in(&session, &["commit", "-q", "-m", "first"]);
 
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -10085,8 +10066,7 @@ async fn workspace_destroy_closes_the_native_chats_of_the_workspace() {
     let dir = chat_fixture();
     let root = dir.path().canonicalize().unwrap();
     let db = root.join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let (work_a, work_b, home, app_home) = (
         root.join("a"),
@@ -10246,8 +10226,7 @@ async fn workspace_destroy_resumes_interrupted_deletes_at_startup() {
         + 1;
 
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -10501,8 +10480,7 @@ async fn usage_session_account_checks_the_login() {
         .unwrap();
     let (home, security) = usage_fixture(dir.path());
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let start = || {
         let (db_text, home, security) = (db.display().to_string(), home.clone(), security.clone());
@@ -10632,8 +10610,7 @@ async fn usage_writes_switch_to_the_system_login_and_leave_the_rest_to_the_origi
     let (home, security) = usage_fixture(dir.path());
     let work = format!("{home}/.claude-work");
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     rusqlite::Connection::open(&db)
         .unwrap()
@@ -10761,8 +10738,7 @@ async fn usage_switches_to_a_profile_and_prepares_one_as_the_original_does() {
     write(".codex/AGENTS.md", "# Codex\n");
     write(".codex/sessions/2026/a.jsonl", "{}\n");
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let row = || -> (Option<String>, Option<String>) {
         rusqlite::Connection::open(&db)
@@ -10934,8 +10910,7 @@ async fn usage_remove_account_deletes_a_discovered_profile_and_clears_its_pointe
         format!("{home}/.codex-two"),
     );
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let settings = |sql: &str| {
         rusqlite::Connection::open(&db)
@@ -11051,8 +11026,7 @@ async fn usage_remove_account_refuses_a_default_codex_home_listed_as_a_profile()
     let dir = tempfile::tempdir().unwrap();
     let (home, security) = usage_fixture(dir.path());
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let state = format!("{home}/.organon/state");
     std::fs::create_dir_all(&state).unwrap();
@@ -11098,8 +11072,7 @@ async fn usage_hands_back_what_it_cannot_finish_or_read() {
     let dir = tempfile::tempdir().unwrap();
     let (home, security) = usage_fixture(dir.path());
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     rusqlite::Connection::open(&db)
         .unwrap()
@@ -11173,8 +11146,7 @@ async fn usage_quota_answers_here_only() {
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let start = || {
         let (home, db) = (
@@ -11343,8 +11315,7 @@ async fn workspace_restore_runs_in_rust() {
     );
 
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -11684,8 +11655,7 @@ async fn browser_calls_go_to_the_bridge() {
     use std::sync::{Arc, Mutex};
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -12083,15 +12053,8 @@ async fn browser_cdp_is_relayed_to_the_bridge() {
 /// answers this build's version (7-8a).
 #[tokio::test]
 async fn the_host_starts_on_its_own_migrations() {
-    let package: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../app/packages/host-service/package.json"),
-        )
-        .unwrap(),
-    )
-    .unwrap();
-    let version = package["version"].as_str().unwrap().to_owned();
+    // The version host-service's package.json gave before it retired (R6).
+    let version = "2.0.9".to_owned();
     {
         let dir = tempfile::tempdir().unwrap();
         let tmp = tempfile::Builder::new()
@@ -12099,8 +12062,7 @@ async fn the_host_starts_on_its_own_migrations() {
             .tempdir_in("/tmp")
             .unwrap();
         let db = dir.path().join("host.db");
-        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
         let home = dir.path().join("app");
         std::fs::create_dir(&home).unwrap();
@@ -12825,8 +12787,7 @@ async fn creates_and_agent_runs_go_on_in_a_chat_or_start_one_here() {
     let db = dir.path().join("host.db");
     let cwd = dir.path().join("work");
     std::fs::create_dir(&cwd).unwrap();
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     {
         let conn = rusqlite::Connection::open(&db).unwrap();
@@ -12985,9 +12946,21 @@ done
     );
 }
 
-/// What host-service's `showChat` wrote into the terminal layer for a chat a terminal shows.
+/// A chat's binding to the terminal that shows it, as the chat bridge records it.
 async fn record_terminal_event(door: &FrontDoor, event: Value) {
     let layer = door.terminal_layer().await.expect("the terminal layer");
-    let answer = organon_next_host::terminal_api::handle(&layer, "recordEvent", event).await;
-    assert!(matches!(answer, Some(Ok(_))), "the binding");
+    let text = |key: &str| event[key].as_str().map(str::to_owned);
+    let binding = organon_next_host::terminal_agents::Event {
+        launch_id: text("launchId"),
+        account: event.get("account").filter(|a| !a.is_null()).cloned(),
+        terminal_id: text("terminalId").unwrap(),
+        workspace_id: text("workspaceId").unwrap(),
+        event_type: text("eventType").unwrap(),
+        agent_id: text("agentId"),
+        agent_session_id: None,
+        definition_id: None,
+        occurred_at: event["occurredAt"].as_i64().unwrap(),
+    };
+    let chat = text("chatSessionId").expect("a chat's event");
+    layer.store.record_chat_event(binding, &chat);
 }

@@ -541,7 +541,7 @@ mod tests {
     fn db() -> Connection {
         let conn = Connection::open_in_memory().expect("open");
         conn.execute_batch(include_str!(
-            "../../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"
+            "../../host-migrations/0044_add_agent_profiles.sql"
         ))
         .expect("table");
         conn

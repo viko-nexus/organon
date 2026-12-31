@@ -376,8 +376,7 @@ mod tests {
 
     #[test]
     fn host_services_own_migrations_apply_to_an_empty_database() -> Result<()> {
-        let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         let db = tempfile::tempdir()?;
         let path = db.path().join("host.db");
         let count = migrate(&path, &folder, None, 1)?;

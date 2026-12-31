@@ -19,7 +19,7 @@ const sqlite = new Database(":memory:");
 sqlite.exec("PRAGMA foreign_keys = ON;");
 const db = drizzle(sqlite, { schema });
 migrate(db, {
-	migrationsFolder: resolve(here, "../../../../../app/packages/host-service/drizzle"),
+	migrationsFolder: resolve(here, "../../host-migrations"),
 });
 seed(sqlite, scenario);
 

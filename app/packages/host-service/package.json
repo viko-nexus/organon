@@ -75,8 +75,6 @@
 	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
-		"dev": "bun run src/serve.ts",
-		"build:host": "bun run build.ts",
 		"build:types": "tsc -p tsconfig.types.json",
 		"generate": "drizzle-kit generate",
 		"test": "bun test --pass-with-no-tests --parallel",

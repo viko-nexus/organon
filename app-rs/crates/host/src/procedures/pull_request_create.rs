@@ -308,8 +308,7 @@ mod tests {
         git(&repo, &["checkout", "-q", "-b", "feature"]);
         git(&repo, &["config", "branch.feature.base", "origin/develop"]);
         let db = root.join("host.db");
-        let migrations = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../app/packages/host-service/drizzle");
+        let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
         crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
         let repo_text = repo.to_str().unwrap();
         rusqlite::Connection::open(&db)
