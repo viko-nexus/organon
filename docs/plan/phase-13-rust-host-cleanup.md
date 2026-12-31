@@ -1384,6 +1384,32 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
   10. `/next/stats` shows 0 original calls, and no host-service process runs.
   11. Smoke: usage, pull requests, naming, the browser CLI, file watch, git status.
   12. The CLI dist's `organon start` runs the Rust host.
+
+  **Run 1 (2026-12-31, main 79d5ba759c, dev app, throwaway HOME, fake agents):** 10 of 12 pass.
+  Evidence is local, in `~/.organon/evidence/phase13-retirement/` (`results.md`, `C1-*` to
+  `C12-*`, redacted logs); it is not in the repository.
+  - [x] 1: 7 chat and 45 host migrations applied, manifest written, first Claude chat, `ws list`.
+  - [x] 2: a chat cut off by a restart is offered again and resumes in a successor chat.
+  - [x] 3: Claude, 9Router, OpenCode, Codex and Antigravity (all fakes) finish a turn in Rust.
+    The real agy was not run (its own Keychain item and quota).
+  - [x] 4: install-680's bundle reads copies of the databases Rust wrote (health.check OK, 8
+    chats listed). Its Rust binary alone answers 503: it needs its own host-service, so the
+    rollback is the whole install-680 bundle.
+  - [x] 5: attachment, plan mode, continue, close, resume; a session workspace chat; a UI
+    automation ran as a Rust chat; `notifications show`; `project.setTagSetting` (API, not UI).
+  - [x] 6: a workspace delete returns no warnings and logs nothing about chats.
+  - [x] 7: a terminal survives a host SIGTERM and two app restarts (dev needs
+    `ORGANON_PTY_DAEMON_ADOPT_IN_DEV=1`; without it the dev-only stale-daemon kill ends it).
+  - [x] 8: a corrupt `auth-token.enc` is quarantined, respawn works, sign-in works after restart.
+  - [ ] 9: exit 78 and no respawn loop work, but the alert closes after about 1.5 s and fires
+    twice per start (bug A). Fix in progress.
+  - [x] 10: `/next/stats` `originalCalls: 0` in normal use; an unknown procedure is refused;
+    no host-service process from the dev app.
+  - [x] 11: Usage, Pull requests, naming, browser CLI, file watch, git status. Create PR not run
+    (no GitHub remote).
+  - [ ] 12: the dist builds, but `organon start` hangs: Rust skips health.check when `RELAY_URL`
+    is set, and the CLI always sets it (bug B); the dist's `bin/organon` is a self-symlink, since
+    D-14 (bug C). Fix in progress.
 - [ ] Install: one install. The installer asserts no host-service process and no `host-service.js`
   in the bundle. Rollback: install-680's bundle.
 
