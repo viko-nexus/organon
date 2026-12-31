@@ -84,6 +84,12 @@ export const DEAD_KEYS: DeadKey[] = [
 	// File explorer and search dialog zustand stores had no consumers
 	{ key: "file-explorer-store", match: "exact" },
 	{ key: "search-dialog-store", match: "exact" },
+	// Cloud-only desktop UI removed in phase 27-3: leaderboard auto-publish,
+	// the Pro getting-started card, the payment-failed card, desktop notices
+	{ key: "leaderboard-auto-publish-v2", match: "exact" },
+	{ key: "pro-getting-started-v1", match: "exact" },
+	{ key: "payment-failed-card-dismissal-v1", match: "exact" },
+	{ key: "desktop-notice-dismissals-v1", match: "exact" },
 ];
 
 function matchesDeadKey(key: string): boolean {

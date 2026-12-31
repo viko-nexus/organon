@@ -1,7 +1,6 @@
 import {
 	createFileRoute,
 	Outlet,
-	redirect,
 	useLocation,
 	useNavigate,
 } from "@tanstack/react-router";
@@ -22,23 +21,14 @@ import { SearchResultsBanner } from "./components/SearchResultsBanner";
 import { SettingsSidebar } from "./components/SettingsSidebar";
 import { useScrollReset } from "./hooks/useScrollReset";
 import { getVisibleMatchCountBySection } from "./utils/settings-search";
-import {
-	FULL_WIDTH_SECTION_PATHS,
-	isCloudAccountSettingsPath,
-} from "./utils/settingsSections";
+import { FULL_WIDTH_SECTION_PATHS } from "./utils/settingsSections";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-	beforeLoad: ({ location }) => {
-		if (isCloudAccountSettingsPath(location.pathname)) {
-			throw redirect({ to: "/settings/account", replace: true });
-		}
-	},
 	component: SettingsLayout,
 });
 
 const SECTION_ORDER: SettingsSection[] = [
 	"account",
-	"connections",
 	"appearance",
 	"ringtones",
 	"messages",
@@ -46,7 +36,6 @@ const SECTION_ORDER: SettingsSection[] = [
 	"servers",
 	"providers",
 	"agentProfiles",
-	"mobile",
 	"keyboard",
 	"behavior",
 	"git",
@@ -54,14 +43,8 @@ const SECTION_ORDER: SettingsSection[] = [
 	"terminal",
 	"files",
 	"browser",
-	"agentAccounts",
-	"organization",
-	"teams",
 	"project",
-	"integrations",
 	"plugins",
-	"billing",
-	"apikeys",
 	"security",
 	"permissions",
 	"hosts",
@@ -74,14 +57,10 @@ const SECTION_ORDER: SettingsSection[] = [
  * hand-maintained lookups that can drift out of sync with each other.
  */
 const SECTION_PATHS: Partial<Record<SettingsSection, string>> = {
-	mobile: "/settings/mobile",
 	account: "/settings/account",
-	connections: "/settings/connections",
 	messages: "/settings/messages",
 	mail: "/settings/mail",
 	servers: "/settings/servers",
-	organization: "/settings/organization",
-	teams: "/settings/teams",
 	appearance: "/settings/appearance",
 	ringtones: "/settings/ringtones",
 	// Usage opens beside the workspace, outside Settings (phase 22).
@@ -96,10 +75,7 @@ const SECTION_PATHS: Partial<Record<SettingsSection, string>> = {
 	files: "/settings/files",
 	browser: "/settings/browser",
 	experimental: "/settings/experimental",
-	integrations: "/settings/integrations",
 	plugins: "/settings/plugins",
-	billing: "/settings/billing",
-	apikeys: "/settings/api-keys",
 	security: "/settings/security",
 	permissions: "/settings/permissions",
 	hosts: "/settings/hosts",

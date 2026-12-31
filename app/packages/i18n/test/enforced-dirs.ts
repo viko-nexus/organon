@@ -18,30 +18,24 @@ export const ENFORCED_DIRS: readonly string[] = [
 	// of v2-project that dies with the v1 sunset.
 	"apps/desktop/src/renderer/routes/_authenticated/settings/account",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/agents",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/api-keys",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/appearance",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/behavior",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/billing",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/browser",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/components",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/experimental",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/git",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/hooks",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/hosts",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/integrations",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/keyboard",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/links",
 	// settings/models is absent, not un-enforced: the Models page and the
 	// provider chain behind it were deleted, so the directory no longer exists.
-	"apps/desktop/src/renderer/routes/_authenticated/settings/members",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/organization",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/permissions",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/plugins",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/presets",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/projects",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/ringtones",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/security",
-	"apps/desktop/src/renderer/routes/_authenticated/settings/teams",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/terminal",
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/usage",
 	"apps/desktop/src/renderer/routes/_authenticated/settings/utils",
@@ -51,7 +45,6 @@ export const ENFORCED_DIRS: readonly string[] = [
 	"apps/desktop/src/renderer/commandPalette",
 	"apps/desktop/src/renderer/components",
 	"apps/desktop/src/renderer/react-query",
-	"apps/desktop/src/renderer/routes/create-organization",
 	"apps/desktop/src/renderer/routes/sign-in",
 	// batch 5: the Expo mobile app (routing, screens, shared components)
 	// batch 5: the shared composer package. `packages/ui/src` is converted too

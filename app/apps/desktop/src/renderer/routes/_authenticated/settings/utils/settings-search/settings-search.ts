@@ -1,28 +1,9 @@
-import {
-	INTEGRATIONS,
-	type IntegrationProvider,
-} from "@organon/shared/integrations";
 import type { SettingsSection } from "renderer/stores/settings-state";
 
 export const SETTING_ITEM_ID = {
-	MOBILE_APP: "mobile-app",
 	ACCOUNT_PROFILE: "account-profile",
 	ACCOUNT_SIGNOUT: "account-signout",
 	ACCOUNT_DELETE: "account-delete",
-	ACCOUNT_LEADERBOARD: "account-leaderboard",
-
-	ORGANIZATION_LOGO: "organization-logo",
-	ORGANIZATION_NAME: "organization-name",
-	ORGANIZATION_SLUG: "organization-slug",
-	ORGANIZATION_ID: "organization-id",
-	ORGANIZATION_TASK_TRACKER: "organization-task-tracker",
-	ORGANIZATION_MEMBERS_LIST: "organization-members-list",
-	ORGANIZATION_MEMBERS_INVITE: "organization-members-invite",
-	ORGANIZATION_MEMBERS_PENDING_INVITATIONS:
-		"organization-members-pending-invitations",
-	ORGANIZATION_DELETE: "organization-delete",
-
-	TEAMS_LIST: "teams-list",
 
 	APPEARANCE_THEME: "appearance-theme",
 	APPEARANCE_LANGUAGE: "appearance-language",
@@ -113,10 +94,6 @@ export const SETTING_ITEM_ID = {
 		"experimental-wait-for-setup-before-agent",
 	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
 
-	BILLING_OVERVIEW: "billing-overview",
-	BILLING_PLANS: "billing-plans",
-	BILLING_USAGE: "billing-usage",
-
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
 	PROJECT_SCRIPTS: "project-scripts",
@@ -127,9 +104,6 @@ export const SETTING_ITEM_ID = {
 
 	ORGANIZATION_PLUGIN_SOURCES: "organization-plugin-sources",
 	ORGANIZATION_PLUGIN_ACCESS: "organization-plugin-access",
-
-	API_KEYS_LIST: "api-keys-list",
-	API_KEYS_GENERATE: "api-keys-generate",
 
 	PERMISSIONS_FULL_DISK_ACCESS: "permissions-full-disk-access",
 	PERMISSIONS_ACCESSIBILITY: "permissions-accessibility",
@@ -143,8 +117,6 @@ export const SETTING_ITEM_ID = {
 
 	HOST_MEMBERS: "host-members",
 	HOST_ALLOW_CLOUD_WORKSPACES: "host-allow-cloud-workspaces",
-	AGENT_ACCOUNTS: "agent-accounts",
-	CONNECTIONS: "connections",
 	HOST_INVITE_MEMBER: "host-invite-member",
 	HOST_MEMBER_ROLE: "host-member-role",
 	HOST_WORKTREE_LOCATION: "host-worktree-location",
@@ -152,18 +124,8 @@ export const SETTING_ITEM_ID = {
 	HOST_DELETE: "host-delete",
 } as const;
 
-/** One settings-search row per roster entry, id derived from the provider. */
-export function integrationSettingItemId<P extends IntegrationProvider>(
-	provider: P,
-): `integrations-${P}` {
-	return `integrations-${provider}`;
-}
-
-type IntegrationSettingItemId = `integrations-${IntegrationProvider}`;
-
 export type SettingItemId =
-	| (typeof SETTING_ITEM_ID)[keyof typeof SETTING_ITEM_ID]
-	| IntegrationSettingItemId;
+	(typeof SETTING_ITEM_ID)[keyof typeof SETTING_ITEM_ID];
 
 export interface SettingsItem {
 	id: SettingItemId;
@@ -173,74 +135,7 @@ export interface SettingsItem {
 	keywords: string[];
 }
 
-/**
- * Search keywords per integration; everything else (title, description, id)
- * comes from the shared roster. Exhaustive so a new roster entry fails
- * typecheck until it gets keywords.
- */
-const INTEGRATION_KEYWORDS: Record<IntegrationProvider, string[]> = {
-	linear: ["issues", "tasks", "sync", "project management"],
-	github: [
-		"repos",
-		"repositories",
-		"pull requests",
-		"pr",
-		"sync",
-		"version control",
-		"git",
-	],
-	slack: [
-		"messages",
-		"conversations",
-		"tasks",
-		"chat",
-		"sync",
-		"communication",
-	],
-	notion: [
-		"pages",
-		"databases",
-		"data sources",
-		"comments",
-		"docs",
-		"knowledge",
-	],
-	microsoft_teams: [
-		"teams",
-		"microsoft",
-		"channels",
-		"messages",
-		"chat",
-		"communication",
-	],
-	sentry: ["errors", "issues", "monitoring", "alerts", "triage"],
-	google: ["gmail", "email", "mail", "triggers", "automations"],
-};
-
-const INTEGRATION_SEARCH_ITEMS: SettingsItem[] = INTEGRATIONS.map(
-	(integration) => ({
-		id: integrationSettingItemId(integration.provider),
-		section: "integrations",
-		title: integration.label,
-		description: integration.description(),
-		keywords: [
-			"integrations",
-			integration.label.toLowerCase(),
-			...INTEGRATION_KEYWORDS[integration.provider],
-			"connect",
-			"connected",
-		],
-	}),
-);
-
 const SETTINGS_ITEMS: SettingsItem[] = [
-	{
-		id: SETTING_ITEM_ID.MOBILE_APP,
-		section: "mobile",
-		title: "Mobile",
-		description: "Use Organon on your iPhone",
-		keywords: ["phone", "mobile", "qr", "scan", "ios", "app store"],
-	},
 	{
 		id: SETTING_ITEM_ID.ACCOUNT_PROFILE,
 		section: "account",
@@ -285,183 +180,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"deactivate",
 			"gdpr",
 			"erase",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ACCOUNT_LEADERBOARD,
-		section: "account",
-		title: "Leaderboard",
-		description: "Publish your agent usage to the public leaderboard",
-		keywords: [
-			"leaderboard",
-			"rank",
-			"ranking",
-			"public",
-			"share",
-			"usage",
-			"tokens",
-			"stats",
-			"opt in",
-			"opt out",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_LOGO,
-		section: "organization",
-		title: "Organization Logo",
-		description: "Upload and manage your organization's logo",
-		keywords: [
-			"organization",
-			"logo",
-			"image",
-			"branding",
-			"upload",
-			"icon",
-			"picture",
-			"avatar",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_NAME,
-		section: "organization",
-		title: "Organization Name",
-		description: "Change your organization's display name",
-		keywords: [
-			"organization",
-			"name",
-			"rename",
-			"title",
-			"company",
-			"team name",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_SLUG,
-		section: "organization",
-		title: "Organization Slug",
-		description: "Your organization's unique identifier",
-		keywords: [
-			"organization",
-			"slug",
-			"url",
-			"identifier",
-			"subdomain",
-			"link",
-			"unique",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_TASK_TRACKER,
-		section: "organization",
-		title: "Track tasks in",
-		description: "Use Organon tasks or your Linear issues",
-		keywords: [
-			"organization",
-			"tasks",
-			"linear",
-			"tracker",
-			"issues",
-			"integration",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_ID,
-		section: "organization",
-		title: "Organization ID",
-		description: "Your organization's unique identifier",
-		keywords: [
-			"organization",
-			"id",
-			"identifier",
-			"uuid",
-			"unique",
-			"copy",
-			"api",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_MEMBERS_LIST,
-		section: "organization",
-		title: "Team Members",
-		description: "View and manage team members and their roles",
-		keywords: [
-			"organization",
-			"members",
-			"team",
-			"users",
-			"roles",
-			"people",
-			"collaborators",
-			"permissions",
-			"access",
-			"admin",
-			"owner",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_MEMBERS_INVITE,
-		section: "organization",
-		title: "Invite Members",
-		description: "Invite new members to your organization",
-		keywords: [
-			"organization",
-			"members",
-			"invite",
-			"add",
-			"new member",
-			"team",
-			"share",
-			"collaborate",
-			"email",
-			"send invite",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_MEMBERS_PENDING_INVITATIONS,
-		section: "organization",
-		title: "Pending Invitations",
-		description: "View and manage pending organization invitations",
-		keywords: [
-			"organization",
-			"members",
-			"invite",
-			"invitation",
-			"pending",
-			"team",
-			"waiting",
-			"sent",
-			"cancel",
-			"resend",
-			"email",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.ORGANIZATION_DELETE,
-		section: "organization",
-		title: "Delete Organization",
-		description: "Permanently delete this organization",
-		keywords: [
-			"organization",
-			"delete",
-			"remove",
-			"close",
-			"disband",
-			"danger",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.TEAMS_LIST,
-		section: "teams",
-		title: "Teams",
-		description: "Create, rename, and delete teams within your organization",
-		keywords: [
-			"teams",
-			"team",
-			"group",
-			"create team",
-			"rename team",
-			"delete team",
-			"organize",
 		],
 	},
 	{
@@ -1827,54 +1545,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"chat",
 		],
 	},
-	...INTEGRATION_SEARCH_ITEMS,
-	{
-		id: SETTING_ITEM_ID.BILLING_OVERVIEW,
-		section: "billing",
-		title: "Current plan",
-		description: "View your current subscription and usage",
-		keywords: [
-			"billing",
-			"plan",
-			"subscription",
-			"pro",
-			"free",
-			"enterprise",
-			"current",
-			"payment",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.BILLING_PLANS,
-		section: "billing",
-		title: "All plans",
-		description: "Compare and upgrade plans",
-		keywords: [
-			"billing",
-			"upgrade",
-			"pricing",
-			"plans",
-			"pro",
-			"enterprise",
-			"compare",
-			"features",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.BILLING_USAGE,
-		section: "billing",
-		title: "Usage limits",
-		description: "Track workspace and user limits",
-		keywords: [
-			"billing",
-			"usage",
-			"limits",
-			"workspaces",
-			"users",
-			"quota",
-			"seats",
-		],
-	},
 	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,
 		section: "project",
@@ -2007,40 +1677,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"install",
 			"members",
 			"admins",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.API_KEYS_LIST,
-		section: "apikeys",
-		title: "API Keys",
-		description: "Manage API keys for MCP server access",
-		keywords: [
-			"api",
-			"key",
-			"keys",
-			"mcp",
-			"claude",
-			"integration",
-			"external",
-			"access",
-			"token",
-			"authentication",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.API_KEYS_GENERATE,
-		section: "apikeys",
-		title: "Generate API Key",
-		description: "Create new API keys for external integrations",
-		keywords: [
-			"api",
-			"key",
-			"generate",
-			"create",
-			"new",
-			"mcp",
-			"claude desktop",
-			"claude code",
 		],
 	},
 	{
@@ -2184,38 +1820,6 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"hosts",
 			"access",
 			"owner",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
-		section: "agentAccounts",
-		title: "Agents",
-		description: "Sign-ins cloud agents run with",
-		keywords: [
-			"claude",
-			"codex",
-			"subscription",
-			"api key",
-			"oauth",
-			"sign in",
-			"token",
-			"account",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.CONNECTIONS,
-		section: "connections",
-		title: "Connections",
-		description: "Your own GitHub account for cloud workspaces",
-		keywords: [
-			"github",
-			"connect",
-			"account",
-			"commit",
-			"author",
-			"push",
-			"pull request",
-			"personal",
 		],
 	},
 	{
@@ -2370,30 +1974,13 @@ export function getVisibleItemsForSection(params: {
 	return matched.map((item) => item.id);
 }
 
-/** Sections that need the upstream cloud account, which Organon has no use for. */
-export const CLOUD_ACCOUNT_SECTIONS: ReadonlySet<SettingsSection> = new Set([
-	"mobile",
-	"organization",
-	"teams",
-	"integrations",
-	"billing",
-	"apikeys",
-	"agentAccounts",
-	"connections",
-]);
-
-function isItemOffered(item: { section: SettingsSection }): boolean {
-	return !CLOUD_ACCOUNT_SECTIONS.has(item.section);
-}
-
-/** Like `getMatchCountBySection`, but excludes items that are not offered. */
+/** Like `getMatchCountBySection`, but leaves out Plugins while it is hidden. */
 export function getVisibleMatchCountBySection(
 	query: string,
 	pluginsVisible = false,
 ): Partial<Record<SettingsSection, number>> {
 	const matches = searchSettings(query).filter(
-		(item) =>
-			isItemOffered(item) && (item.section !== "plugins" || pluginsVisible),
+		(item) => item.section !== "plugins" || pluginsVisible,
 	);
 	const counts: Partial<Record<SettingsSection, number>> = {};
 	for (const item of matches) {
@@ -2402,11 +1989,7 @@ export function getVisibleMatchCountBySection(
 	return counts;
 }
 
-/** Sections that contain at least one offered item. */
+/** Sections that contain at least one item. */
 export function getOfferedSections(): Set<SettingsSection> {
-	const sections = new Set<SettingsSection>();
-	for (const item of SETTINGS_ITEMS) {
-		if (isItemOffered(item)) sections.add(item.section);
-	}
-	return sections;
+	return new Set(SETTINGS_ITEMS.map((item) => item.section));
 }

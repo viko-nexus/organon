@@ -227,17 +227,9 @@ msgstr "{0, plural, one {# çalışma alanı silinsin mi?} other {# çalışma a
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# otomasyon silindi} other {# otomasyon silindi}}"
 
-#. placeholder {0}: cleanup.hosts
-msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
-msgstr "{0, plural, one {Başka sahibi olmayan # host, çalışma alanlarıyla birlikte silindi.} other {Başka sahibi olmayan # host, çalışma alanlarıyla birlikte silindi.}}"
-
 #. placeholder {0}: deletedIds.length
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {# çalışma alanı silindi} other {# çalışma alanı silindi}}"
-
-#. placeholder {0}: cleanup.hosts
-msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
-msgstr "{0, plural, one {Başka sahibi olmayan # host'u çalışma alanlarıyla birlikte siler} other {Başka sahibi olmayan # host'u çalışma alanlarıyla birlikte siler}}"
 
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
@@ -250,14 +242,6 @@ msgstr "{0, plural, one {İçindeki # otomasyon \"Grup yok\" bölümüne taşın
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {Seçili # çalışma alanını bir gruba taşı} other {Seçili # çalışma alanını bir gruba taşı}}"
-
-#. placeholder {0}: cleanup.automations
-msgid "{0, plural, one {Paused # automation.} other {Paused # automations.}}"
-msgstr "{0, plural, one {# otomasyon duraklatıldı.} other {# otomasyon duraklatıldı.}}"
-
-#. placeholder {0}: cleanup.automations
-msgid "{0, plural, one {Pauses # automation} other {Pauses # automations}}"
-msgstr "{0, plural, one {# otomasyonu duraklatır} other {# otomasyonu duraklatır}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Restored # automation. Paused ones stay paused.} other {Restored # automations. Paused ones stay paused.}}"
@@ -316,18 +300,9 @@ msgstr "{0} devre dışı bırakıldı"
 msgid "{0} enabled"
 msgstr "{0} etkin"
 
-#. placeholder {0}: capitalizeFirst(paymentMethod.brand)
-#. placeholder {1}: paymentMethod.last4
-msgid "{0} ending in {1}"
-msgstr "{1} ile biten {0}"
-
 #. placeholder {0}: collisions.length
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
-
-#. placeholder {0}: formatNumber(hours)
-msgid "{0} GB-hours"
-msgstr "{0} GB-saat"
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
@@ -379,10 +354,6 @@ msgstr "{1} kontrolden {0} tanesi çalışıyor"
 msgid "{0} options"
 msgstr "{0} seçenekleri"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "GB-saat başına {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proje"
@@ -407,11 +378,6 @@ msgstr "{0}: cihaz çevrimdışı"
 msgid "{0}. Try the Organon tray menu > Host Service > Restart."
 msgstr "{0}. Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu deneyin."
 
-#. placeholder {0}: String(bio.length)
-#. placeholder {1}: String(BIO_MAX)
-msgid "{0}/{1}. Links are stripped."
-msgstr "{0}/{1}. Bağlantılar kaldırılır."
-
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -427,9 +393,6 @@ msgstr "şu ana kadar {actual} · ~{projected} öngörülüyor"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} oturumları, çalışma alanlarını açtığınızda devam eder."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-saat)"
 
 msgid "{appPasswordLength} characters. Spaces do not matter."
 msgstr "{appPasswordLength} karakter. Boşluklar önemli değil."
@@ -452,9 +415,6 @@ msgstr "{commitCount, plural, one {# commit} other {# commit}}"
 #. placeholder {0}: relevant.length
 msgid "{completed} of {0} checks complete"
 msgstr "{0} kontrolden {completed} tanesi tamamlandı"
-
-msgid "{completed} of {total} completed"
-msgstr "{total} adımdan {completed} tanesi tamamlandı"
 
 msgid "{configTitle} font size"
 msgstr "{configTitle} yazı tipi boyutu"
@@ -552,9 +512,6 @@ msgstr "{count} ana makine bu uygulamadan daha eski bir ana makine hizmeti çal�
 msgid "{count} selected"
 msgstr "{count} seçildi"
 
-msgid "{credit} of credit goes toward your next invoices."
-msgstr "{credit} kredi sonraki faturalarınızdan düşülür."
-
 msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
@@ -600,9 +557,6 @@ msgstr "{fileCount, plural, one {# dosya düzenlendi} other {# dosya düzenlendi
 msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
 msgstr "{folderLabel} bir git deposu değil, ancak depolar içeriyor. Seçtiğiniz her depo kendi projesi olur."
 
-msgid "{formerName} is now {productName}!"
-msgstr "{formerName} artık {productName}!"
-
 msgid "{fromLabel} reached its usage limit, so this chat continues here."
 msgstr "{fromLabel} kullanım sınırına ulaştı, bu yüzden bu sohbet burada devam ediyor."
 
@@ -626,12 +580,6 @@ msgstr "{imported, plural, one {# worktree çalışma alanı olarak içe aktarı
 
 msgid "{label} access to {pluginName}"
 msgstr "{label} rolünün {pluginName} erişimi"
-
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} yeniden ayarlanmamış duruma döner. Çalışma alanlarınızda hiçbir şey değişmez: betiğiniz ve onun sürdürdüğü oturum, siz kaldırana kadar yerinde kalır."
-
-msgid "{label} is set to manual"
-msgstr "{label} artık manuel oturum açma kullanıyor"
 
 msgid "{label} port"
 msgstr "{label} bağlantı noktası"
@@ -671,12 +619,6 @@ msgstr "{minutes}dk"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "Aylık faturalandırmada kullanıcı başına aylık {monthlyPrice} veya yıllık faturalandırmada {yearlyPrice}. Mobil, otomasyonlar, öncelikli destek."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "Kullanıcı başına aylık {monthlyPrice}. Mobil, otomasyonlar, öncelikli destek."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
@@ -766,9 +708,6 @@ msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 msgid "{percent} used"
 msgstr "{percent} kullanıldı"
 
-msgid "{planName} plan"
-msgstr "{planName} planı"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} için bu dağıtımda henüz bir OAuth istemcisi yapılandırılmadı."
 
@@ -787,9 +726,6 @@ msgstr "{pullRequests} · hedef {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {Kuyrukta bekleyen # mesaj} other {Kuyrukta bekleyen # mesaj}}"
-
-msgid "{rate} per GB-hour. Used after the monthly pool, and never expire."
-msgstr "GB-saat başına {rate}. Aylık havuzdan sonra kullanılır ve süresi dolmaz."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.ambiguousPlugin"
@@ -897,10 +833,6 @@ msgstr "{workspaceName}: host kullanılamıyor"
 msgid "{workspaceName}: teardown failed"
 msgstr "{workspaceName}: kapatma başarısız"
 
-#. placeholder {0}: connection.login
-msgid "@{0} · cloud workspaces commit, push and open pull requests as you"
-msgstr "@{0} · bulut çalışma alanları senin adına commit, push yapar ve pull request açar"
-
 msgid "* if billed at full API rate"
 msgstr "* tam API tarifesiyle faturalandırılsaydı"
 
@@ -949,9 +881,6 @@ msgstr "⇧ tık"
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> bu sistemde kurulu değil. Sıradaki kullanılabilir yazı tipine geçiliyor."
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> veya bir <1>apiKeyHelper</1>"
-
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> önerilir."
 
@@ -972,12 +901,6 @@ msgstr "● Çevrimiçi"
 
 msgid "${balance} credits"
 msgstr "${balance} kredi"
-
-msgid "$0"
-msgstr "$0"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 account"
 msgstr "1 hesap"
@@ -1098,9 +1021,6 @@ msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başla
 msgid "a teammate"
 msgstr "bir takım arkadaşı"
 
-msgid "A unique identifier for your organization (auto-generated from name)"
-msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
-
 msgid "Aa"
 msgstr "Aa"
 
@@ -1140,9 +1060,6 @@ msgstr "Hesap adı"
 
 msgid "Account usage: {percent} used"
 msgstr "Hesap kullanımı: {percent} kullanıldı"
-
-msgid "Acme Inc."
-msgstr "Acme Inc."
 
 msgid "Actions"
 msgstr "Eylemler"
@@ -1295,12 +1212,6 @@ msgstr "Yığını birleştirme kuyruğuna ekle"
 msgid "Add tag…"
 msgstr "Etiket ekle…"
 
-msgid "Add tax ID"
-msgstr "Vergi kimliği ekle"
-
-msgid "Add team member..."
-msgstr "Takım üyesi ekle..."
-
 msgid "Add tests for the riskiest untested code…"
 msgstr "Test edilmemiş en riskli kod için test ekle…"
 
@@ -1345,9 +1256,6 @@ msgstr "{added} eklendi"
 
 msgid "Added {added} files to {where}"
 msgstr "{where} konumuna {added} dosya eklendi"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB-saat eklendi."
 
 msgid "Added 1 file to {where}"
 msgstr "{where} konumuna 1 dosya eklendi"
@@ -1475,10 +1383,6 @@ msgstr "Tüm kontroller atlandı veya iptal edildi"
 msgid "All commits"
 msgstr "Tüm commit'ler"
 
-#. placeholder {0}: members.length
-msgid "All data will be permanently deleted for all {0} members. This cannot be undone."
-msgstr "Tüm veriler {0} üyenin tamamı için kalıcı olarak silinecek. Bu geri alınamaz."
-
 msgid "All in a new tab (split panes)"
 msgstr "Tümü yeni bir sekmede (bölünmüş bölmeler)"
 
@@ -1500,9 +1404,6 @@ msgstr "Tüm postalar"
 msgid "All models"
 msgstr "Tüm modeller"
 
-msgid "All of the organization's data will be permanently deleted. This cannot be undone."
-msgstr "Kuruluşun tüm verileri kalıcı olarak silinecek. Bu geri alınamaz."
-
 msgid "All of this project's worktrees are already tracked"
 msgstr "Bu projenin tüm worktree'leri zaten izleniyor"
 
@@ -1511,9 +1412,6 @@ msgstr "Tüm verileriniz {ACCOUNT_DELETION_GRACE_DAYS} gün sonra kalıcı olara
 
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hizmetleri durdurulacak. Hizmetlerin sonraki açılış için çalışmaya devam etmesini istiyorsanız “{displayName}'i kapat” seçeneğini kullanın."
-
-msgid "All plans"
-msgstr "Tüm planlar"
 
 msgid "All projects"
 msgstr "Tüm projeler"
@@ -1538,9 +1436,6 @@ msgstr "Yükseltme boyunca tüm oturumlar korundu."
 
 msgid "All sessions were closed and a fresh daemon is running."
 msgstr "Tüm oturumlar kapatıldı ve yeni bir daemon çalışıyor."
-
-msgid "All teams"
-msgstr "Tüm takımlar"
 
 msgid "All terminal sessions were closed."
 msgstr "Tüm terminal oturumları kapatıldı."
@@ -1671,18 +1566,6 @@ msgstr "API faturalandırması"
 msgid "API key"
 msgstr "API anahtarı"
 
-msgid "API key generated"
-msgstr "API anahtarı oluşturuldu"
-
-msgid "API key revoked"
-msgstr "API anahtarı iptal edildi"
-
-msgid "API keys"
-msgstr "API anahtarları"
-
-msgid "API Keys"
-msgstr "API anahtarları"
-
 msgid "app {appVersion}"
 msgstr "uygulama {appVersion}"
 
@@ -1778,17 +1661,8 @@ msgstr "Bu dosyayı silmek istediğinizden emin misiniz? Bu işlem geri alınama
 msgid "Are you sure you want to delete this folder? This action cannot be undone."
 msgstr "Bu klasörü silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
 
-msgid "Are you sure you want to leave this organization? You will lose access immediately.{billingNote}"
-msgstr "Bu kuruluştan ayrılmak istediğinizden emin misiniz? Erişiminizi hemen kaybedersiniz.{billingNote}"
-
 msgid "Are you sure you want to quit?"
 msgstr "Çıkmak istediğinizden emin misiniz?"
-
-msgid "Are you sure you want to remove {memberName} ({memberEmail}) from the organization? They will lose access immediately.{billingNote}"
-msgstr "{memberName} ({memberEmail}) kişisini kuruluştan kaldırmak istediğinizden emin misiniz? Erişimini hemen kaybedecek.{billingNote}"
-
-msgid "Are you sure you want to revoke \"{keyName}\"? This action cannot be undone."
-msgstr "\"{keyName}\" anahtarını iptal etmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
 
 msgid "Argv used to launch the agent."
 msgstr "Ajanı başlatmak için kullanılan argv."
@@ -1838,9 +1712,6 @@ msgstr "Düzenleme ve komutlardan önce sorar"
 msgid "Asks only for risky actions"
 msgstr "Yalnızca riskli işlemlerde sorar"
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Ayda en fazla {AUTO_TOPUP_MONTHLY_LIMIT} yükleme, yani ayda en fazla {monthlyMax}."
-
 msgid "Attach"
 msgstr "Ekle"
 
@@ -1880,9 +1751,6 @@ msgstr "Denenen değişiklikler"
 msgid "Audio"
 msgstr "Ses"
 
-msgid "Audit log"
-msgstr "Denetim günlüğü"
-
 msgid "Author"
 msgstr "Yazar"
 
@@ -1897,9 +1765,6 @@ msgstr "Otomatik (sistem)"
 
 msgid "Auto Save"
 msgstr "Otomatik Kaydetme"
-
-msgid "Auto top-up"
-msgstr "Otomatik yükleme"
 
 msgid "Auto-run on new tab"
 msgstr "Yeni sekmede otomatik çalıştır"
@@ -2033,11 +1898,6 @@ msgstr "Temel URL"
 msgid "based off PR #{0}"
 msgstr "PR #{0} temel alınarak"
 
-#. placeholder {0}: formatTokens(preview.tokens)
-#. placeholder {1}: preview.providers.join(" and ")
-msgid "Based on {0} tokens in the last 30 days, counting {1}."
-msgstr "Son 30 gündeki {0} token temel alınmıştır; {1} sayılıyor."
-
 msgid "Before"
 msgstr "Önce"
 
@@ -2047,20 +1907,11 @@ msgstr "Tabanın gerisinde"
 msgid "Behind main by ? commits, needs rebase"
 msgstr "main dalının ? commit gerisinde, rebase gerekiyor"
 
-msgid "Billed monthly"
-msgstr "Aylık faturalandırılır"
-
 msgid "Billed per token."
 msgstr "Token başına faturalandırılır."
 
-msgid "Billed yearly"
-msgstr "Yıllık faturalandırılır"
-
 msgid "Billing"
 msgstr "Faturalandırma"
-
-msgid "Billing details"
-msgstr "Faturalandırma bilgileri"
 
 msgid "Billing refused to start a cloud workspace: the organization's plan does not include cloud workspaces, or it reached its cloud usage limit. Cloud workspaces need the Team or Ultra plan. Upgrade or raise the limit in Settings > Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: kuruluşun planı bulut çalışma alanlarını içermiyor veya bulut kullanım sınırına ulaşıldı. Bulut çalışma alanları Team veya Ultra planı gerektirir. Ayarlar > Faturalandırma bölümünden yükseltin veya sınırı artırın ya da otomasyonu bir cihazda çalıştırın."
@@ -2073,9 +1924,6 @@ msgstr "İkili dosya gizlendi"
 
 msgid "Binary file. Cannot display"
 msgstr "İkili dosya. Görüntülenemiyor"
-
-msgid "Bio"
-msgstr "Hakkında"
 
 msgid "Block"
 msgstr "Blok"
@@ -2101,9 +1949,6 @@ msgstr "Pano"
 
 msgid "Bold"
 msgstr "Kalın"
-
-msgid "Bought GB-hours left: {prepaid}"
-msgstr "Kalan satın alınmış GB-saat: {prepaid}"
 
 msgid "Brain"
 msgstr "Beyin"
@@ -2214,21 +2059,6 @@ msgstr "Bu cihazdaki Organon uygulamasıyla birlikte gelir."
 msgid "Bundled with the Organon app on this device. Updates with the app."
 msgstr "Bu cihazdaki Organon uygulamasıyla birlikte gelir. Uygulamayla birlikte güncellenir."
 
-msgid "Business plan"
-msgstr "Business planı"
-
-msgid "Buy"
-msgstr "Satın al"
-
-msgid "Buy extra GB-hours"
-msgstr "Ek GB-saat satın al"
-
-msgid "Buy for {total}"
-msgstr "{total} karşılığında satın al"
-
-msgid "Buy GB-hours"
-msgstr "GB-saat satın al"
-
 msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 msgstr "Oturum açarak <0>Hizmet Şartları</0> ve <1>Gizlilik Politikası</1> belgelerimizi kabul etmiş olursunuz"
 
@@ -2289,9 +2119,6 @@ msgstr "Düzenlemeleri iptal et"
 msgid "Cancel invite"
 msgstr "Daveti iptal et"
 
-msgid "Cancel plan"
-msgstr "Planı iptal et"
-
 msgid "Cancel reply"
 msgstr "Yanıtı iptal et"
 
@@ -2301,18 +2128,11 @@ msgstr "Otomatik devam etmeyi iptal et"
 msgid "Canceled"
 msgstr "İptal edildi"
 
-msgid "Canceling..."
-msgstr "İptal ediliyor..."
-
 msgid "Cancelled"
 msgstr "İptal edildi"
 
 msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0} tarihinde iptal edilir, faturalandırma döneminin sonunda Ücretsiz plana düşer."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} işlemi yapılamıyor: etkin kuruluş seçili değil. Bir kuruluş seçin veya yeniden oturum açın."
@@ -2362,12 +2182,6 @@ msgstr "Konumu değiştir"
 msgid "Change model"
 msgstr "Modeli değiştir"
 
-msgid "Change organization logo"
-msgstr "Kuruluş logosunu değiştir"
-
-msgid "Change organization slug"
-msgstr "Kuruluş slug'ını değiştir"
-
 msgid "Change password"
 msgstr "Parolayı değiştir"
 
@@ -2380,24 +2194,11 @@ msgstr "Proje simgesini ve rengini değiştir"
 msgid "Change project location"
 msgstr "Proje konumunu değiştir"
 
-msgid "Change role"
-msgstr "Rolü değiştir"
-
 msgid "Change servers"
 msgstr "Sunucuları değiştir"
 
 msgid "Change state"
 msgstr "Durumu değiştir"
-
-#. placeholder {0}: organizationRoleName(role)
-msgid "Change to {0}"
-msgstr "{0} rolüne değiştir"
-
-msgid "Change to Annual"
-msgstr "Yıllığa geç"
-
-msgid "Change to Monthly"
-msgstr "Aylığa geç"
 
 msgid "Change worktree location"
 msgstr "Worktree konumunu değiştir"
@@ -2423,14 +2224,8 @@ msgstr "Değişiklik istendi"
 msgid "Changes saved"
 msgstr "Değişiklikler kaydedildi"
 
-msgid "Changing..."
-msgstr "Değiştiriliyor..."
-
 msgid "Channel not found"
 msgstr "Kanal bulunamadı"
-
-msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
-msgstr "Satın alınan GB-saatler azaldığında kayıtlı kartınızdan daha fazla GB-saat için ücret alır."
 
 msgid "charts"
 msgstr "grafikler"
@@ -2589,9 +2384,6 @@ msgstr "Uygulama içi tarayıcıdan neyin temizleneceğini seçin."
 msgid "Choose where agents started from comments and design mode open."
 msgstr "Yorumlardan ve tasarım modundan başlatılan ajanların nerede açılacağını seçin."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "Bunu seçmek, burada {label} için kayıtlı tüm kimlik bilgilerini kaldırır."
-
 msgid "Clean cache"
 msgstr "Önbelleği temizle"
 
@@ -2630,9 +2422,6 @@ msgstr "Geçmişi temizle"
 
 msgid "Clear list"
 msgstr "Listeyi temizle"
-
-msgid "Clear notice preview"
-msgstr "Bildirim önizlemesini temizle"
 
 msgid "Clear search"
 msgstr "Aramayı temizle"
@@ -2675,9 +2464,6 @@ msgstr "CLI"
 
 msgid "click"
 msgstr "tık"
-
-msgid "Click the “↑ update” pill to see the pre-update confirm"
-msgstr "Güncelleme öncesi onayı görmek için “↑ update” düğmesine tıklayın"
 
 msgid "Click to copy the session ID (resume with `claude --resume <id>`)."
 msgstr "Oturum kimliğini kopyalamak için tıklayın (`claude --resume <id>` ile sürdürün)."
@@ -2849,21 +2635,12 @@ msgstr "Bu terminali kapatmak çalışan süreci sonlandırır."
 msgid "Cloud"
 msgstr "Bulut"
 
-msgid "Cloud GB-hours per seat each month"
-msgstr "Koltuk başına aylık bulut GB-saat"
-
-msgid "Cloud usage"
-msgstr "Bulut kullanımı"
-
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
 msgstr "Bulut çalışma alanları {account} için etkin değil. Team ve Ultra planlarıyla gelir: Ayarlar, Faturalandırma bölümünden yükseltin."
 
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Bulut çalışma alanları Team veya Ultra planı gerektirir. Başlatmak için Ayarlar, Faturalandırma bölümünden yükseltin."
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "Bulut çalışma alanları {agentLabel} için bunu kullanmayı bırakacak."
 
 msgid "Code"
 msgstr "Kod"
@@ -3011,9 +2788,6 @@ msgstr "{agent} için yapılandırıldı"
 msgid "Confirm before quitting"
 msgstr "Çıkmadan önce onay iste"
 
-msgid "Confirm switch"
-msgstr "Geçişi onayla"
-
 msgctxt "pull request status"
 msgid "Conflicts"
 msgstr "Çakışmalar"
@@ -3037,12 +2811,6 @@ msgstr "Hesap bağla"
 msgid "Connect another account"
 msgstr "Başka bir hesap bağla"
 
-msgid "Connect external services to sync data with your organization."
-msgstr "Kuruluşunuzla veri eşitlemek için harici hizmetleri bağlayın."
-
-msgid "Connect external services to sync data."
-msgstr "Verileri eşitlemek için harici hizmetleri bağlayın."
-
 msgid "Connect GitHub"
 msgstr "GitHub'ı bağla"
 
@@ -3054,9 +2822,6 @@ msgstr "İnceleme yorumlarını kendi adınıza görmek için GitHub'ı bağlay�
 
 msgid "Connect repos and sync pull requests."
 msgstr "Depoları bağlayın ve pull request'leri eşitleyin."
-
-msgid "Connect this computer"
-msgstr "Bu bilgisayarı bağlayın"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
@@ -3076,15 +2841,6 @@ msgstr "{label} bağlandı"
 
 msgid "Connected accounts"
 msgstr "Bağlı hesaplar"
-
-msgid "Connected to {connectedOrgName}"
-msgstr "{connectedOrgName} kuruluşuna bağlı"
-
-msgid "Connected via subscription"
-msgstr "Abonelikle bağlandı"
-
-msgid "Connected with API key"
-msgstr "API anahtarıyla bağlandı"
 
 msgid "Connected. This Mac is at <0>{address}</0>."
 msgstr "Bağlı. Bu Mac'in adresi <0>{address}</0>."
@@ -3113,9 +2869,6 @@ msgstr "Bağlantı reddedildi"
 
 msgid "Connection Timed Out"
 msgstr "Bağlantı zaman aşımına uğradı"
-
-msgid "Connections"
-msgstr "Bağlantılar"
 
 msgid "Connector"
 msgstr "Bağlayıcı"
@@ -3169,9 +2922,6 @@ msgstr "Sınır sıfırlandığında bu sohbete devam et"
 #. placeholder {0}: connector.displayName
 msgid "Continue to {0}"
 msgstr "{0} adresine devam et"
-
-msgid "Continue update"
-msgstr "Güncellemeye devam et"
 
 msgid "Continue with another agent"
 msgstr "Başka bir ajanla devam et"
@@ -3232,12 +2982,6 @@ msgstr "Kopyalandı"
 msgid "Copied {0}"
 msgstr "{0} kopyalandı"
 
-msgid "Copied to clipboard."
-msgstr "Panoya kopyalandı."
-
-msgid "Copied!"
-msgstr "Kopyalandı!"
-
 msgid "Copy"
 msgstr "Kopyala"
 
@@ -3289,9 +3033,6 @@ msgstr "Görseli kopyala"
 msgid "Copy job logs to clipboard"
 msgstr "İş günlüklerini panoya kopyala"
 
-msgid "Copy key"
-msgstr "Anahtarı kopyala"
-
 msgid "Copy link"
 msgstr "Bağlantıyı kopyala"
 
@@ -3319,9 +3060,6 @@ msgstr "Mesajı kopyala"
 
 msgid "Copy on select"
 msgstr "Seçince kopyala"
-
-msgid "Copy organization ID"
-msgstr "Kuruluş kimliğini kopyala"
 
 msgid "Copy Page URL"
 msgstr "Sayfa URL'sini kopyala"
@@ -3365,9 +3103,6 @@ msgstr "Çalışma alanı kimliğini kopyala"
 msgid "Copy your browsing history and logins from another browser into Organon. Your original browser isn't changed."
 msgstr "Tarama geçmişinizi ve oturum bilgilerinizi başka bir tarayıcıdan Organon'e kopyalayın. Özgün tarayıcınız değişmez."
 
-msgid "Copy your key now. You won't be able to see it again."
-msgstr "Anahtarınızı şimdi kopyalayın. Bir daha göremezsiniz."
-
 msgid "Cost"
 msgstr "Maliyet"
 
@@ -3391,9 +3126,6 @@ msgstr "Bu CLI denetlenemedi."
 
 msgid "Could not check whether LibreOffice is installed."
 msgstr "LibreOffice’in yüklü olup olmadığı denetlenemedi."
-
-msgid "Could not check your plan. Check your connection and try again."
-msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "Could not clear browsing data"
 msgstr "Tarama verileri temizlenemedi"
@@ -3419,9 +3151,6 @@ msgstr "Proje oluşturulamadı. Lütfen tekrar deneyin."
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
 
-msgid "Could not disconnect."
-msgstr "Bağlantı kesilemedi."
-
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
 
@@ -3445,9 +3174,6 @@ msgstr "Yüklenemedi"
 
 msgid "Could not load image"
 msgstr "Görsel yüklenemedi"
-
-msgid "Could not load plans."
-msgstr "Planlar yüklenemedi."
 
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
@@ -3527,9 +3253,6 @@ msgstr "Davet yeniden gönderilemedi"
 msgid "Could not restart the host service"
 msgstr "Ana makine hizmeti yeniden başlatılamadı"
 
-msgid "Could not save the change."
-msgstr "Değişiklik kaydedilemedi."
-
 msgid "Could not save the workbook"
 msgstr "Çalışma kitabı kaydedilemedi"
 
@@ -3584,9 +3307,6 @@ msgstr "Ajanların beceri öğrenme şekli değiştirilemedi"
 
 msgid "Couldn't change the memory"
 msgstr "Bellek değiştirilemedi"
-
-msgid "Couldn't check what removing this member affects"
-msgstr "Bu üyeyi kaldırmanın nelere etki edeceği kontrol edilemedi"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Yıldız durumu doğrulanamadı. GitHub CLI'nin (`gh`) kurulu ve oturum açmış olduğunu ve ağ bağlantınızın bulunduğunu kontrol edin"
@@ -3667,9 +3387,6 @@ msgstr "Çalıştırmalar yüklenemedi"
 
 msgid "Couldn't load this run's payload."
 msgstr "Bu çalıştırmanın yükü yüklenemedi."
-
-msgid "Couldn't load your profile, so editing is disabled."
-msgstr "Profilin yüklenemedi, bu yüzden düzenleme devre dışı."
 
 msgid "Couldn't mark ready for review"
 msgstr "İncelemeye hazır olarak işaretlenemedi"
@@ -3844,14 +3561,8 @@ msgstr "CPU: {cpu} kullanımda"
 msgid "Create"
 msgstr "Oluştur"
 
-msgid "Create a new API key for external integrations like Claude Desktop or Claude Code."
-msgstr "Claude Desktop veya Claude Code gibi harici entegrasyonlar için yeni bir API anahtarı oluşturun."
-
 msgid "Create a new project by cloning a repository or local path."
 msgstr "Bir depoyu veya yerel yolu klonlayarak yeni bir proje oluşturun."
-
-msgid "Create a team"
-msgstr "Takım oluştur"
 
 msgid "Create an automation from this prompt"
 msgstr "Bu istemden otomasyon oluştur"
@@ -3868,9 +3579,6 @@ msgstr "Yeni grup oluştur"
 msgid "Create new project"
 msgstr "Yeni proje oluştur"
 
-msgid "Create Organization"
-msgstr "Kuruluş oluştur"
-
 msgid "Create PR"
 msgstr "PR oluştur"
 
@@ -3886,9 +3594,6 @@ msgstr "Beceri oluştur"
 
 msgid "Create stack"
 msgstr "Yığın oluştur"
-
-msgid "Create team"
-msgstr "Takım oluştur"
 
 msgid "create the project"
 msgstr "projeyi oluşturma"
@@ -3912,11 +3617,6 @@ msgctxt "file change"
 msgid "Created"
 msgstr "Oluşturuldu"
 
-#. placeholder {0}: formatDate(key.createdAt)
-#. placeholder {1}: formatDate(key.lastRequest)
-msgid "Created {0} · Last used {1}"
-msgstr "Oluşturulma {0} · Son kullanım {1}"
-
 msgid "Created {createdAtLabel}"
 msgstr "Oluşturulma: {createdAtLabel}"
 
@@ -3928,9 +3628,6 @@ msgstr "{where} konumunda {createdDirs} klasör oluşturuldu"
 
 msgid "Created 1 folder in {where}"
 msgstr "{where} konumunda 1 klasör oluşturuldu"
-
-msgid "Created team \"{trimmedName}\""
-msgstr "\"{trimmedName}\" takımı oluşturuldu"
 
 msgid "creating"
 msgstr "oluşturuluyor"
@@ -3959,9 +3656,6 @@ msgstr "Çalışma alanı oluşturuluyor: {name}"
 
 msgid "Creating workspace..."
 msgstr "Çalışma alanı oluşturuluyor..."
-
-msgid "Creating..."
-msgstr "Oluşturuluyor..."
 
 msgid "Creating…"
 msgstr "Oluşturuluyor…"
@@ -3997,9 +3691,6 @@ msgstr "Geçerli"
 msgid "Current access"
 msgstr "Mevcut erişim"
 
-msgid "Current plan"
-msgstr "Mevcut plan"
-
 msgid "Current tab"
 msgstr "Geçerli sekme"
 
@@ -4012,26 +3703,11 @@ msgstr "İmleç stili"
 msgid "Custom"
 msgstr "Özel"
 
-msgid "Custom amount"
-msgstr "Özel miktar"
-
-msgid "Custom amount of GB-hours"
-msgstr "Özel GB-saat miktarı"
-
-msgid "Custom contracts"
-msgstr "Özel sözleşmeler"
-
 msgid "Custom image"
 msgstr "Özel görsel"
 
 msgid "Custom prefix"
 msgstr "Özel ön ek"
-
-msgid "Custom pricing"
-msgstr "Özel fiyatlandırma"
-
-msgid "Custom provider"
-msgstr "Özel sağlayıcı"
 
 msgid "Custom provider…"
 msgstr "Özel sağlayıcı…"
@@ -4084,12 +3760,6 @@ msgstr "Tarih: {when}"
 
 msgid "Day"
 msgstr "Gün"
-
-msgid "Day One"
-msgstr "Birinci gün"
-
-msgid "Deactivated"
-msgstr "Devre dışı"
 
 msgid "Dead"
 msgstr "Ölü"
@@ -4145,7 +3815,6 @@ msgid "Delete {0} from the library?"
 msgstr "{0} kitaplıktan silinsin mi?"
 
 #. placeholder {0}: deleting?.name ?? ""
-#. placeholder {0}: organization.name
 msgid "Delete {0}?"
 msgstr "{0} silinsin mi?"
 
@@ -4187,9 +3856,6 @@ msgstr "Host'u sil"
 msgid "Delete image"
 msgstr "Görseli sil"
 
-msgid "Delete organization"
-msgstr "Kuruluşu sil"
-
 msgid "Delete permanently"
 msgstr "Kalıcı olarak sil"
 
@@ -4210,9 +3876,6 @@ msgstr "Seçili çalışma alanlarını sil"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "\"{workspaceName}\" oturumu silinsin mi?"
-
-msgid "Delete team"
-msgstr "Takımı sil"
 
 msgid "Delete this view?"
 msgstr "Bu görünüm silinsin mi?"
@@ -4244,9 +3907,6 @@ msgstr "Silindi"
 #. placeholder {0}: only.name
 msgid "Deleted \"{0}\""
 msgstr "\"{0}\" silindi"
-
-msgid "Deleted \"{deletedName}\""
-msgstr "\"{deletedName}\" silindi"
 
 msgid "Deleted \"{hostName}\""
 msgstr "\"{hostName}\" silindi"
@@ -4306,17 +3966,8 @@ msgstr "{1} öğeden {0} tanesi siliniyor…"
 msgid "Deleting {name}..."
 msgstr "{name} siliniyor..."
 
-msgid "Deleting organization..."
-msgstr "Kuruluş siliniyor..."
-
-msgid "Deleting..."
-msgstr "Siliniyor..."
-
 msgid "Deleting…"
 msgstr "Siliniyor…"
-
-msgid "Demote yourself?"
-msgstr "Kendi rolünüzü düşürmek mi istiyorsunuz?"
 
 msgid "Denied"
 msgstr "Reddedildi"
@@ -4350,9 +4001,6 @@ msgstr "Tasarım modu: ajana göndermek için sayfadaki herhangi bir öğeye tı
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Tasarım modu: ajana göndermek için sayfadaki herhangi bir öğeye tıklayın."
-
-msgid "Desktop app"
-msgstr "Masaüstü uygulaması"
 
 msgid "Detached"
 msgstr "Ayrılmış"
@@ -4475,9 +4123,6 @@ msgstr "Kaydı at"
 msgid "Disconnect"
 msgstr "Bağlantıyı kes"
 
-msgid "Disconnect {credential}?"
-msgstr "{credential} bağlantısı kesilsin mi?"
-
 msgid "Disconnect {title}"
 msgstr "{title} bağlantısını kes"
 
@@ -4583,12 +4228,6 @@ msgctxt "subagent status"
 msgid "Done"
 msgstr "Tamamlandı"
 
-msgid "Downgrade to Free"
-msgstr "Ücretsiz plana düş"
-
-msgid "Downgrading..."
-msgstr "Düşürülüyor..."
-
 msgid "Download"
 msgstr "İndir"
 
@@ -4650,23 +4289,11 @@ msgstr "Sabitlemeyi kaldırmak için bırakın"
 msgid "dropdown"
 msgstr "açılır menü"
 
-msgid "Due today"
-msgstr "Bugün ödenecek"
-
 msgid "e.g. bun run dev"
 msgstr "örn. bun run dev"
 
-msgid "e.g. Claude Desktop"
-msgstr "örn. Claude Desktop"
-
 msgid "e.g. Dev server"
 msgstr "örn. Dev sunucusu"
-
-msgid "e.g. engineering"
-msgstr "örn. muhendislik"
-
-msgid "e.g. Engineering"
-msgstr "örn. Mühendislik"
 
 msgid "e.g. My cloud reviews"
 msgstr "ör. Bulut incelemelerim"
@@ -4691,12 +4318,6 @@ msgstr "Her adım {used} token'ı yeniden okur."
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizlemelerde hemen görünür."
-
-msgid "Earned {name}"
-msgstr "{name} kazanıldı"
-
-msgid "Earned {name} ×{tier}"
-msgstr "{name} ×{tier} kazanıldı"
 
 msgid "Edit"
 msgstr "Düzenle"
@@ -4766,9 +4387,6 @@ msgstr "Düzenleyici ve iş akışı"
 msgid "Editor typography"
 msgstr "Düzenleyici tipografisi"
 
-msgid "Efficient"
-msgstr "Verimli"
-
 msgid "Effort"
 msgstr "Çaba"
 
@@ -4805,12 +4423,6 @@ msgstr "Boş komut"
 msgid "Empty project"
 msgstr "Boş proje"
 
-msgid "Enable remote access"
-msgstr "Uzaktan erişimi etkinleştirin"
-
-msgid "Enable Remote Access and keep this computer awake with Organon running."
-msgstr "Uzaktan erişimi etkinleştirin ve Organon çalışırken bu bilgisayarı uyanık tutun."
-
 msgid "Enable skill"
 msgstr "Beceriyi etkinleştir"
 
@@ -4841,9 +4453,6 @@ msgstr "Bir değer girin."
 msgid "Enter a whole number"
 msgstr "Bir tam sayı girin"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "{minHours} ile {maxHours} GB-saat arasında tam sayı girin."
-
 msgid "Enter an IP address or a domain name."
 msgstr "Bir IP adresi veya alan adı girin."
 
@@ -4862,17 +4471,11 @@ msgstr "E-posta sağlayıcınızın ayarlar sayfasındaki sunucuları girin."
 msgid "Enter this code on the page we opened:"
 msgstr "Bu kodu açtığımız sayfaya girin:"
 
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "OpenAI istediğinde bu kodu girin:"
-
 msgid "Enter URL or search..."
 msgstr "URL girin veya arayın..."
 
 msgid "Enter URL..."
 msgstr "URL girin..."
-
-msgid "Enterprise"
-msgstr "Kurumsal"
 
 msgid "Equalize Pane Splits"
 msgstr "Bölme boyutlarını eşitle"
@@ -4918,15 +4521,6 @@ msgstr "Bu kuruluştaki herkes bu hesabı kullanır."
 
 msgid "Everyone in this organization uses this connection."
 msgstr "Bu kuruluştaki herkes bu bağlantıyı kullanır."
-
-msgid "Everyone with access to this organization."
-msgstr "Bu kuruluşa erişimi olan herkes."
-
-msgid "Everything carries over."
-msgstr "Her şey olduğu gibi kalıyor."
-
-msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
-msgstr "Yayımladığınız her şey gizlenmez, silinir. Daha sonra yeniden katılabilirsiniz ve bu makinede duran kayıtlardan yeniden oluşturulur."
 
 msgid "Existing repo path"
 msgstr "Mevcut depo yolu"
@@ -5011,12 +4605,6 @@ msgstr "Harici Tarayıcı"
 msgid "extra ${used} of ${limit}"
 msgstr "ek ${used}/${limit}"
 
-msgid "Extra GB-hours"
-msgstr "Ek GB-saat"
-
-msgid "Extra GB-hours, bought as needed"
-msgstr "İhtiyaç duyuldukça satın alınan ek GB-saat"
-
 msgid "Extra usage limit reached"
 msgstr "Ek kullanım sınırına ulaşıldı"
 
@@ -5044,14 +4632,8 @@ msgstr "Üye eklenemedi"
 msgid "Failed to archive automation"
 msgstr "Otomasyon arşivlenemedi"
 
-msgid "Failed to cancel invitation"
-msgstr "Davet iptal edilemedi"
-
 msgid "Failed to change base branch"
 msgstr "Temel dal değiştirilemedi"
-
-msgid "Failed to change role"
-msgstr "Rol değiştirilemedi"
 
 msgid "Failed to check for updates: {message}"
 msgstr "Güncellemeler denetlenemedi: {message}"
@@ -5106,9 +4688,6 @@ msgstr "Öğe oluşturulamadı"
 msgid "Failed to create organization"
 msgstr "Kuruluş oluşturulamadı"
 
-msgid "Failed to create team"
-msgstr "Takım oluşturulamadı"
-
 msgid "Failed to create terminal"
 msgstr "Terminal oluşturulamadı"
 
@@ -5134,14 +4713,8 @@ msgstr "Otomasyon silinemedi"
 msgid "Failed to delete host"
 msgstr "Ana makine silinemedi"
 
-msgid "Failed to delete organization"
-msgstr "Kuruluş silinemedi"
-
 msgid "Failed to delete task"
 msgstr "Görev silinemedi"
-
-msgid "Failed to delete team"
-msgstr "Takım silinemedi"
 
 msgid "Failed to discard the new item"
 msgstr "Yeni öğe atılamadı"
@@ -5152,9 +4725,6 @@ msgstr "Host hazırlanamadı"
 msgid "Failed to force stop workspace run command"
 msgstr "Çalışma alanı çalıştırma komutu zorla durdurulamadı"
 
-msgid "Failed to generate API key"
-msgstr "API anahtarı oluşturulamadı"
-
 msgid "Failed to import theme file"
 msgstr "Tema dosyası içe aktarılamadı"
 
@@ -5163,9 +4733,6 @@ msgstr "Terminal oturumu sonlandırılamadı"
 
 msgid "Failed to leave organization"
 msgstr "Kuruluştan ayrılınamadı"
-
-msgid "Failed to leave team"
-msgstr "Takımdan ayrılınamadı"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Failed to list worktrees: {0}"
@@ -5203,9 +4770,6 @@ msgstr "Yeni pencere açılamadı: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Yeni pencere açılamadı: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Faturalandırma portalı açılamadı"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -5286,9 +4850,6 @@ msgstr "Finder'da gösterilemedi: {0}"
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Finder'da gösterilemedi: {reason}"
 
-msgid "Failed to revoke API key"
-msgstr "API anahtarı iptal edilemedi"
-
 msgid "Failed to run terminal script"
 msgstr "Terminal betiği çalıştırılamadı"
 
@@ -5300,9 +4861,6 @@ msgstr "Kaydedilemedi"
 
 msgid "Failed to save prompt"
 msgstr "İstem kaydedilemedi"
-
-msgid "Failed to save team"
-msgstr "Takım kaydedilemedi"
 
 msgid "Failed to send"
 msgstr "Gönderilemedi"
@@ -5349,9 +4907,6 @@ msgstr "Hook'lar güncellenemedi"
 msgid "Failed to update language"
 msgstr "Dil güncellenemedi"
 
-msgid "Failed to update logo"
-msgstr "Logo güncellenemedi"
-
 msgid "Failed to update name"
 msgstr "Ad güncellenemedi"
 
@@ -5376,12 +4931,6 @@ msgstr "Görev durumu güncellenemedi"
 msgid "Failed to update task title"
 msgstr "Görev başlığı güncellenemedi"
 
-msgid "Failed to update task tracker"
-msgstr "Görev takibi güncellenemedi"
-
-msgid "Failed to update URL"
-msgstr "URL güncellenemedi"
-
 msgid "Failed to upload avatar"
 msgstr "Avatar yüklenemedi"
 
@@ -5399,9 +4948,6 @@ msgstr "Hızlı mod açık"
 
 msgid "Favorites"
 msgstr "Favoriler"
-
-msgid "Features"
-msgstr "Özellikler"
 
 msgid "Feedback rate limiting is not configured"
 msgstr "Geri bildirim hız sınırlaması yapılandırılmamış"
@@ -5616,18 +5162,6 @@ msgstr "Yazı tipi kalınlığı"
 msgid "For a project, open the importer to link it."
 msgstr "Bir proje için bağlamak üzere içe aktarıcıyı açın."
 
-msgid "For individuals getting started"
-msgstr "Yeni başlayan bireyler için"
-
-msgid "For organizations with advanced needs"
-msgstr "Gelişmiş ihtiyaçları olan kuruluşlar için"
-
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Faturalandırmayla ilgili sorularınız için <0>bize ulaşın</0>."
-
-msgid "For teams that need more power"
-msgstr "Daha fazla güce ihtiyaç duyan takımlar için"
-
 msgid "Force merge"
 msgstr "Zorla birleştir"
 
@@ -5688,9 +5222,6 @@ msgstr "{providerName} bulundu."
 msgid "Free"
 msgstr "Ücretsiz"
 
-msgid "Free for everyone"
-msgstr "Herkes için ücretsiz"
-
 msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
 msgstr "50 kullanıcıya kadar ücretsiz. Cloudflare One Client'ı iki bilgisayara da kurun ve Zero Trust kuruluşunuza kaydedin."
 
@@ -5739,50 +5270,20 @@ msgstr "Tam Disk Erişimi"
 msgid "Full page"
 msgstr "Tam sayfa"
 
-msgid "GB-hours"
-msgstr "GB-saat"
-
-msgid "GB-hours over the plan: {overage}"
-msgstr "Plan dışı GB-saat: {overage}"
-
-msgid "GB-hours used: {used}"
-msgstr "Kullanılan GB-saat: {used}"
-
-msgid "GB-hours used: {used} of {included}"
-msgstr "Kullanılan GB-saat: {used} / {included}"
-
 msgid "General"
 msgstr "Genel"
 
 msgid "General access"
 msgstr "Genel erişim"
 
-msgid "Generate a key to use with MCP servers."
-msgstr "MCP sunucularıyla kullanmak için bir anahtar oluşturun."
-
-msgid "Generate API key"
-msgstr "API anahtarı oluştur"
-
-msgid "Generate key"
-msgstr "Anahtar oluştur"
-
 msgid "Generated file hidden"
 msgstr "Oluşturulan dosya gizlendi"
-
-msgid "Generating..."
-msgstr "Oluşturuluyor..."
-
-msgid "Get an API key"
-msgstr "API anahtarı alın"
 
 msgid "Get extensions"
 msgstr "Uzantı ekle"
 
 msgid "Get Git"
 msgstr "Git'i indir"
-
-msgid "Get key"
-msgstr "Anahtar alın"
 
 msgid "Get more out of Organon"
 msgstr "Organon'den daha fazlasını al"
@@ -5792,9 +5293,6 @@ msgstr "Organon Pro'yu edinin"
 
 msgid "Get support"
 msgstr "Destek al"
-
-msgid "Get the best out of Pro"
-msgstr "Pro’dan en iyi şekilde yararlanın"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"
@@ -5823,14 +5321,8 @@ msgstr "GitHub"
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub bu yığını burada tek adımda birleştiremiyor."
 
-msgid "GitHub disconnected"
-msgstr "GitHub bağlantısı kesildi"
-
 msgid "GitHub installation not found"
 msgstr "GitHub kurulumu bulunamadı"
-
-msgid "GitHub integration"
-msgstr "GitHub entegrasyonu"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub hâlâ birleştiriyor. Bittiğinde bu güncellenecek."
@@ -5870,9 +5362,6 @@ msgstr "GitHub kullanıcı adı…"
 
 msgid "Give the provider a name."
 msgstr "Sağlayıcıya bir ad verin."
-
-msgid "Give your key a descriptive name to remember where it's used."
-msgstr "Nerede kullanıldığını hatırlamak için anahtarınıza açıklayıcı bir ad verin."
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Kuruluşunuza bir GitHub deposundan kendi eklentilerini verin. Her birini kimin alacağını siz seçersiniz."
@@ -5933,9 +5422,6 @@ msgstr "Bu proje için AI tarafından üretilen çalışma alanı ve dal adları
 
 msgid "Handing to agent…"
 msgstr "Ajana devrediliyor…"
-
-msgid "Handle"
-msgstr "Kullanıcı adı"
 
 msgid "Hard reload"
 msgstr "Sert yeniden yükleme"
@@ -6147,9 +5633,6 @@ msgstr "~/.ssh/config ve Include dosyalarındaki sunucular. Burada eklediğiniz 
 msgid "Hourly"
 msgstr "Saatlik"
 
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "{label} bulut çalışma alanlarında nasıl kimlik doğrular."
-
 msgid "How do you want to work?"
 msgstr "Nasıl çalışmak istersiniz?"
 
@@ -6170,9 +5653,6 @@ msgstr "İstemin sürece nasıl iletileceği."
 
 msgid "How you run agents"
 msgstr "Ajanları nasıl çalıştırdığınız"
-
-msgid "How your agents sign in inside cloud workspaces. Other people connect their own subscriptions or API keys; on this machine each agent keeps using the login already on it."
-msgstr "Ajanlarınızın bulut çalışma alanlarında nasıl oturum açtığı. Başkaları kendi aboneliklerini veya API anahtarlarını bağlar; bu makinede her ajan üzerinde zaten bulunan oturumu kullanmayı sürdürür."
 
 msgid "HTML preview"
 msgstr "HTML önizleme"
@@ -6360,9 +5840,6 @@ msgstr "Gelen kutusu"
 msgid "Include the Linear ticket id from the prompt in the branch name (e.g. bin-344-fix-login). Prefix branches with fix/ or feat/ based on the task."
 msgstr "Dal adına istemdeki Linear bilet kimliğini ekle (örn. bin-344-fix-login). Göreve göre dallara fix/ veya feat/ ön eki koy."
 
-msgid "Included in Enterprise"
-msgstr "Enterprise'a dahil"
-
 msgid "Incognito"
 msgstr "Gizli"
 
@@ -6391,9 +5868,6 @@ msgstr "{0} inceleniyor"
 msgid "Install"
 msgstr "Kur"
 
-msgid "Install & restart"
-msgstr "Kur ve yeniden başlat"
-
 msgid "Install & Restart"
 msgstr "Kur ve yeniden başlat"
 
@@ -6417,9 +5891,6 @@ msgstr "Anahtarı yükle"
 
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Bu dosyayı burada önizlemek için LibreOffice’i yükleyin. O zamana kadar Hızlı Bakış’ta veya varsayılan uygulamasında açın."
-
-msgid "Install on your iPhone"
-msgstr "iPhone’unuza yükleyin"
 
 msgid "Install plugin"
 msgstr "Eklenti kur"
@@ -6456,9 +5927,6 @@ msgstr "Yönergeler"
 msgid "Instructions for Claude"
 msgstr "Claude için talimatlar"
 
-msgid "Integrations"
-msgstr "Entegrasyonlar"
-
 msgid "Internet Disconnected"
 msgstr "İnternet bağlantısı kesildi"
 
@@ -6470,9 +5938,6 @@ msgstr "Geçersiz görsel türü. Yalnızca PNG, JPEG ve WebP kabul edilir"
 
 msgid "Invalid label"
 msgstr "Geçersiz etiket"
-
-msgid "Invitation canceled"
-msgstr "Davet iptal edildi"
 
 msgid "Invitation not found"
 msgstr "Davet bulunamadı"
@@ -6495,14 +5960,8 @@ msgstr "Takımınızı paylaşılan çalışma alanlarına davet edin. Anlık g�
 msgid "Invited"
 msgstr "Davet edildi"
 
-msgid "Invited By"
-msgstr "Davet eden"
-
 msgid "IP address or domain"
 msgstr "IP adresi veya alan adı"
-
-msgid "IP restrictions"
-msgstr "IP kısıtlamaları"
 
 msgid "is now signed in here."
 msgstr "artık burada oturum açtı."
@@ -6561,32 +6020,17 @@ msgstr "Ayşe Yılmaz"
 msgid "JetBrains"
 msgstr "JetBrains"
 
-msgid "Join"
-msgstr "Katıl"
-
 msgid "Join Discord"
 msgstr "Discord'a katıl"
 
 msgid "Join the channel first"
 msgstr "Önce kanala katılın"
 
-msgid "Join the leaderboard"
-msgstr "Lider tablosuna katıl"
-
-msgid "Joined"
-msgstr "Katılım"
-
-msgid "Joining…"
-msgstr "Katılınıyor…"
-
 msgid "Jump to user message {position}"
 msgstr "{position} numaralı kullanıcı mesajına git"
 
 msgid "just now"
 msgstr "az önce"
-
-msgid "Keep {planName}"
-msgstr "{planName} planını koru"
 
 msgid "Keep chat history"
 msgstr "Sohbet geçmişini sakla"
@@ -6626,9 +6070,6 @@ msgstr "Yeni klasör korundu, artık boş değil"
 
 msgid "Key"
 msgstr "Anahtar"
-
-msgid "Key name"
-msgstr "Anahtar adı"
 
 msgid "Keyboard"
 msgstr "Klavye"
@@ -6733,23 +6174,11 @@ msgstr "Sohbetlerden beceri öğren"
 msgid "Leave a comment"
 msgstr "Yorum bırak"
 
-msgid "Leave and delete"
-msgstr "Ayrıl ve sil"
-
 msgid "Leave it empty to go back to the default name."
 msgstr "Varsayılan ada dönmek için boş bırakın."
 
 msgid "Leave it empty to go back to the name the terminal reports."
 msgstr "Terminalin bildirdiği ada dönmek için boş bırakın."
-
-msgid "Leave Organization"
-msgstr "Kuruluştan ayrıl"
-
-msgid "Leave organization?"
-msgstr "Kuruluştan ayrılınsın mı?"
-
-msgid "Leave organization..."
-msgstr "Kuruluştan ayrıl..."
 
 msgid "Leave out of pool"
 msgstr "Havuzun dışında bırak"
@@ -6757,30 +6186,12 @@ msgstr "Havuzun dışında bırak"
 msgid "Leave plan mode"
 msgstr "Plan modundan çık"
 
-msgid "Leave team"
-msgstr "Takımdan ayrıl"
-
-msgid "Leave the leaderboard?"
-msgstr "Lider tablosundan ayrılınsın mı?"
-
-msgid "Leaving organization..."
-msgstr "Kuruluştan ayrılınıyor..."
-
-msgid "Leaving..."
-msgstr "Ayrılınıyor..."
-
 msgctxt "agent position"
 msgid "Left"
 msgstr "Sol"
 
 msgid "Left alone, changed since this turn: {skippedNames}"
 msgstr "Dokunulmadı, bu turdan sonra değişti: {skippedNames}"
-
-msgid "Left organization"
-msgstr "Kuruluştan ayrılındı"
-
-msgid "Left team"
-msgstr "Takımdan ayrılındı"
 
 msgid "less than a minute ago"
 msgstr "bir dakikadan az önce"
@@ -6837,12 +6248,6 @@ msgstr "Satır {0}: {1}"
 msgid "Line height"
 msgstr "Satır yüksekliği"
 
-msgid "Linear"
-msgstr "Linear"
-
-msgid "Linear integration"
-msgstr "Linear entegrasyonu"
-
 msgid "Linear is limiting requests. Try again in a few minutes."
 msgstr "Linear istekleri sınırlıyor. Birkaç dakika sonra tekrar dene."
 
@@ -6861,9 +6266,6 @@ msgstr "Klonlamayı etkinleştirmek için önce projeye bir GitHub deposu bağla
 
 msgid "Link address"
 msgstr "Bağlantı adresi"
-
-msgid "Link by Stripe"
-msgstr "Link by Stripe"
 
 msgid "Link copied"
 msgstr "Bağlantı kopyalandı"
@@ -7003,9 +6405,6 @@ msgstr "Yerel ağ"
 msgid "Local workspace"
 msgstr "Yerel çalışma alanı"
 
-msgid "Local workspaces"
-msgstr "Yerel çalışma alanları"
-
 msgid "Location"
 msgstr "Konum"
 
@@ -7026,12 +6425,6 @@ msgstr "Oturum bilgileri (çerezler)"
 
 msgid "logins skipped (Keychain access denied)"
 msgstr "oturum bilgileri atlandı (Anahtar Zinciri erişimi reddedildi)"
-
-msgid "Logo"
-msgstr "Logo"
-
-msgid "Logo updated"
-msgstr "Logo güncellendi"
 
 msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
 msgstr "{alias} sunucusuna SSH ile bak (ssh {alias}). Organon'un son ölçümü: {facts}. Bir sorun varsa nedenini önce yalnızca okuyan komutlarla bul ve sunucuda bir şeyi değiştirmeden önce bana sor."
@@ -7102,12 +6495,6 @@ msgstr "{title} yönet"
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
 
-msgid "Manage integrations in the web app to connect and configure services."
-msgstr "Hizmetleri bağlamak ve yapılandırmak için entegrasyonları web uygulamasından yönetin."
-
-msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
-msgstr "MCP sunucusu erişimi ve Claude Desktop veya Claude Code gibi harici entegrasyonlar için anahtarları yönetin. <0>Daha fazla bilgi<1/></0>"
-
 msgid "Manage plugins…"
 msgstr "Eklentileri yönet…"
 
@@ -7116,9 +6503,6 @@ msgstr "Kısayolları yönet"
 
 msgid "Manage tasks from Slack conversations."
 msgstr "Görevleri Slack konuşmalarından yönetin."
-
-msgid "Manage usage"
-msgstr "Kullanımı yönet"
 
 msgid "Manage your account settings"
 msgstr "Hesap ayarlarınızı yönetin"
@@ -7129,29 +6513,14 @@ msgstr "Uygulamalarınızı, uzantılarınızı ve temalarınızı yönetme"
 msgid "Manage your downloads"
 msgstr "İndirmelerinizi yönetme"
 
-msgid "Manage your organization's branding and members."
-msgstr "Kuruluşunuzun marka görünümünü ve üyelerini yönetin."
-
 msgid "Managed"
 msgstr "Yönetilen"
-
-msgid "Managed by your organization admin."
-msgstr "Kuruluş yöneticiniz tarafından yönetiliyor."
 
 msgid "Manual"
 msgstr "Elle"
 
-msgid "Manual mode is off for {label}."
-msgstr "{label} için manuel mod kapatıldı."
-
 msgid "Manual order"
 msgstr "Manuel sıralama"
-
-msgid "manual sign-in"
-msgstr "manuel oturum açma"
-
-msgid "Manual sign-in"
-msgstr "Manuel oturum açma"
 
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
@@ -7390,12 +6759,6 @@ msgstr "Kaçırılan <0>· 7g</0>"
 msgid "serverError.plugins.missingInput"
 msgstr "Zorunlu girdi {input} eksik"
 
-msgid "Mobile"
-msgstr "Mobil"
-
-msgid "Mobile app"
-msgstr "Mobil uygulama"
-
 msgid "Mobile App"
 msgstr "Mobil uygulama"
 
@@ -7530,9 +6893,6 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "Ad"
 
-msgid "Name and a URL-friendly slug. Both can be changed later."
-msgstr "Bir ad ve URL dostu bir slug. İkisi de sonradan değiştirilebilir."
-
 msgid "Name for {defaultName}"
 msgstr "{defaultName} için ad"
 
@@ -7596,9 +6956,6 @@ msgstr "Nerd Fonts"
 
 msgid "Network Changed"
 msgstr "Ağ değişti"
-
-msgid "Never"
-msgstr "Hiç"
 
 msgid "Never allow"
 msgstr "Asla izin verme"
@@ -7748,9 +7105,6 @@ msgstr "Sonraki (Enter)"
 msgid "Next branch"
 msgstr "Sonraki dal"
 
-msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
-msgstr "Sonraki ödeme: {nextDate} tarihinde {nextTotal}, artı havuzu aşan kullanım."
-
 msgid "Next comment"
 msgstr "Sonraki yorum"
 
@@ -7825,9 +7179,6 @@ msgstr "Henüz ajan yok"
 msgid "No agents yet."
 msgstr "Henüz ajan yok."
 
-msgid "No API keys yet."
-msgstr "Henüz API anahtarı yok."
-
 msgid "No archived automations"
 msgstr "Arşivlenmiş otomasyon yok"
 
@@ -7860,9 +7211,6 @@ msgstr "Kontrol bildirilmedi."
 
 msgid "No Chrome, Brave, Arc, or other Chromium browsers were found."
 msgstr "Chrome, Brave, Arc veya başka bir Chromium tarayıcısı bulunamadı."
-
-msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
-msgstr "Bu makinede henüz Claude veya Codex kullanımı bulunamadı. Şimdi katılın; bir ajan kullandığınızda listede görüneceksiniz."
 
 msgid "No comment body"
 msgstr "Yorum gövdesi yok"
@@ -7981,26 +7329,17 @@ msgstr "Eşleşen MCP sunucusu yok"
 msgid "No matching models"
 msgstr "Eşleşen model yok"
 
-msgid "No matching org members."
-msgstr "Eşleşen kuruluş üyesi yok."
-
 msgid "No matching pull requests"
 msgstr "Eşleşen pull request yok"
 
 msgid "No MCP servers found"
 msgstr "MCP sunucusu bulunamadı"
 
-msgid "No members yet"
-msgstr "Henüz üye yok"
-
 msgid "No members yet."
 msgstr "Henüz üye yok."
 
 msgid "No merged pull requests."
 msgstr "Birleştirilmiş pull request yok."
-
-msgid "No name on file"
-msgstr "Kayıtlı ad yok"
 
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName} içinde eşleşen kimse yok. Yeni birini davet etmek için tam bir e-posta adresi yazın."
@@ -8011,20 +7350,11 @@ msgstr "Açık pull request yok."
 msgid "No open review comments."
 msgstr "Açık inceleme yorumu yok."
 
-msgid "No organization selected"
-msgstr "Kuruluş seçilmedi"
-
 msgid "No other chats here"
 msgstr "Burada başka sohbet yok"
 
 msgid "No payload is stored for this run."
 msgstr "Bu çalıştırma için saklanan yük yok."
-
-msgid "No payment method on file"
-msgstr "Kayıtlı ödeme yöntemi yok"
-
-msgid "No pending invitations"
-msgstr "Bekleyen davet yok"
 
 msgid "No plugins available yet."
 msgstr "Henüz kullanılabilir eklenti yok."
@@ -8138,14 +7468,8 @@ msgstr "Özet çağrısı yok: yeni sohbet bu konuşmanın son bölümünden old
 msgid "no tags"
 msgstr "etiket yok"
 
-msgid "No tax identifier on file"
-msgstr "Kayıtlı vergi kimliği yok"
-
 msgid "No team automations"
 msgstr "Takım otomasyonu yok"
-
-msgid "No teams yet"
-msgstr "Henüz takım yok"
 
 msgid "No terminal agent is configured on this device"
 msgstr "Bu cihazda yapılandırılmış terminal ajanı yok"
@@ -8216,17 +7540,11 @@ msgstr "Kimlik doğrulanmadı. Lütfen oturum açın."
 msgid "Not authenticated. Provide a bearer JWT, x-api-key, or session."
 msgstr "Kimlik doğrulanmadı. Bir bearer JWT, x-api-key veya oturum sağlayın."
 
-msgid "Not available on this server"
-msgstr "Bu sunucuda kullanılamıyor"
-
 msgid "Not bound · configure in Settings → Links"
 msgstr "Atanmadı · Ayarlar → Bağlantılar bölümünden yapılandırın"
 
 msgid "Not connected"
 msgstr "Bağlı değil"
-
-msgid "Not connected · cloud workspaces push as your organization's GitHub App"
-msgstr "Bağlı değil · bulut çalışma alanları organizasyonunun GitHub App'i olarak push yapar"
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Bağlı değil: bu Mac'in <0>{range}</0> aralığında adresi yok. {appName} uygulamasını açıp bağlanın."
@@ -8239,9 +7557,6 @@ msgstr "Verilmedi"
 
 msgid "Not in pool"
 msgstr "Havuzda değil"
-
-msgid "Not included"
-msgstr "Dahil değil"
 
 msgid "Not installed"
 msgstr "Yüklü değil"
@@ -8306,9 +7621,6 @@ msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
 msgid "Nothing was missed"
 msgstr "Hiçbir şey kaçırılmadı"
 
-msgid "Notice"
-msgstr "Bildirim"
-
 msgid "Notification sound"
 msgstr "Bildirim sesi"
 
@@ -8345,9 +7657,6 @@ msgstr "Varsayılan olarak kapalı: internetteki görseller, e-postayı açtığ
 
 msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
 msgstr "Kapalı: tarayıcı sekmeleri ve Posta ya da Mesajlar'dan açılan bağlantılar 10 dakika görünmez kalınca boşaltılır ve gösterildiğinde yeniden yüklenir. Mesajlar hizmetleri kendi modlarını izler."
-
-msgid "Off. Buys more GB-hours when they run low."
-msgstr "Kapalı. Azaldığında daha fazla GB-saat satın alır."
 
 msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
 msgstr "Kapalı. Sistem Ayarları › Genel › Paylaşma'dan açın ve yalnızca kendi hesabınıza izin verin."
@@ -8394,9 +7703,6 @@ msgstr "Her satıra bir Claude izin kuralı yazın. Değişiklik, bir sohbetin s
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Her satıra bir komut. Gruplanmış bir terminal betiği başlatmak için birden fazla ekleyin."
 
-msgid "One line about how you work"
-msgstr "Nasıl çalıştığını bir satırda anlat"
-
 msgid "one of the selected repositories"
 msgstr "seçili depolardan biri"
 
@@ -8438,9 +7744,6 @@ msgstr "Yalnızca bu makinede: git tarafından yok sayılır ve bu deponun her w
 
 msgid "Only organization owners and admins can manage plugins."
 msgstr "Eklentileri yalnızca kuruluş sahipleri ve yöneticileri yönetebilir."
-
-msgid "Only organization owners can modify these settings."
-msgstr "Bu ayarları yalnızca kuruluş sahipleri değiştirebilir."
 
 msgid "Only organization owners or the device's owner can delete this project."
 msgstr "Bu projeyi yalnızca kuruluş sahipleri veya cihazın sahibi silebilir."
@@ -8575,12 +7878,6 @@ msgstr "Değişiklikleri aç"
 msgid "Open Chat"
 msgstr "Sohbeti aç"
 
-msgid "Open ChatGPT admin settings"
-msgstr "ChatGPT yönetici ayarlarını aç"
-
-msgid "Open ChatGPT settings"
-msgstr "ChatGPT ayarlarını aç"
-
 msgid "Open ChatGPT to sign in"
 msgstr "Oturum açmak için ChatGPT'yi aç"
 
@@ -8592,9 +7889,6 @@ msgstr "Yorumu GitHub'da aç"
 
 msgid "Open dashboard"
 msgstr "Paneli aç"
-
-msgid "Open device sign-in"
-msgstr "Cihaz girişini aç"
 
 msgid "Open DevTools"
 msgstr "DevTools'u aç"
@@ -8723,9 +8017,6 @@ msgstr "localhost:{0} adresini harici tarayıcıda aç"
 
 msgid "Open on GitHub"
 msgstr "GitHub'da aç"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "OpenAI'ın cihaz giriş sayfasını açın."
 
 msgid "Open Organon at login"
 msgstr "Oturum açılınca Organon'u aç"
@@ -8893,41 +8184,14 @@ msgstr "{id} kuruluşu"
 msgid "Organization already exists"
 msgstr "Kuruluş zaten var"
 
-msgid "Organization created successfully!"
-msgstr "Kuruluş oluşturuldu!"
-
-msgid "Organization deleted"
-msgstr "Kuruluş silindi"
-
-msgid "Organization logo"
-msgstr "Kuruluş logosu"
-
 msgid "Organization menu"
 msgstr "Kuruluş menüsü"
-
-msgid "Organization Name"
-msgstr "Kuruluş adı"
-
-msgid "Organization name updated"
-msgstr "Kuruluş adı güncellendi"
 
 msgid "Organization not found"
 msgstr "Kuruluş bulunamadı"
 
-msgid "Organization not found."
-msgstr "Kuruluş bulunamadı."
-
 msgid "Organization plugins"
 msgstr "Kuruluş eklentileri"
-
-msgid "Organization slug"
-msgstr "Kuruluş slug'ı"
-
-msgid "Organization URL updated!"
-msgstr "Kuruluş URL'si güncellendi!"
-
-msgid "Organize your work into teams. Tasks and integrations can sync per-team."
-msgstr "İşinizi takımlar hâlinde düzenleyin. Görevler ve entegrasyonlar takım bazında eşitlenebilir."
 
 msgid "Organon"
 msgstr "Organon"
@@ -8973,9 +8237,6 @@ msgstr "Organon bu hesabı ve kayıtlı parolasını unutur. E-postalarınız su
 
 msgid "Organon hit an unexpected error. Reload to try again."
 msgstr "Organon beklenmeyen bir hatayla karşılaştı. Yeniden denemek için sayfayı yeniden yükleyin."
-
-msgid "Organon holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Organon, {label} için hiçbir kimlik bilgisi saklamaz ve bulut çalışma alanlarınız başlarken, yeniden başlarken veya uyanırken hiçbirini eklemez. Çalışma alanında çalıştırdığınız bir betik {loginFile} dosyasını güncel tutar. Betik durursa, betiğiniz yeniden oturum açana kadar {label} oturumu kapalı kalır."
 
 msgid "Organon hooks"
 msgstr "Organon hook'ları"
@@ -9149,23 +8410,8 @@ msgstr "Mac kullanılabilir kalsın diye duraklatıldı"
 msgid "Paused when Organon closed"
 msgstr "Organon kapanınca duraklatıldı"
 
-msgid "Pay {total}"
-msgstr "{total} öde"
-
-msgid "Pay now"
-msgstr "Şimdi öde"
-
-msgid "Payment failed."
-msgstr "Ödeme başarısız."
-
-msgid "Payment method"
-msgstr "Ödeme yöntemi"
-
 msgid "PDF"
 msgstr "PDF"
-
-msgid "Pending Invitations"
-msgstr "Bekleyen davetler"
 
 msgid "People"
 msgstr "Kişiler"
@@ -9173,18 +8419,11 @@ msgstr "Kişiler"
 msgid "People with access"
 msgstr "Erişimi olan kişiler"
 
-msgid "per user/month"
-msgstr "kullanıcı/ay başına"
-
 msgid "Permanently delete \"{projectName}\"?"
 msgstr "\"{projectName}\" kalıcı olarak silinsin mi?"
 
 msgid "Permanently deleted \"{projectName}\""
 msgstr "\"{projectName}\" kalıcı olarak silindi"
-
-#. placeholder {0}: team.name
-msgid "Permanently remove <0>{0}</0> and all of its members. This can't be undone."
-msgstr "<0>{0}</0> takımını ve tüm üyelerini kalıcı olarak kaldırın. Bu geri alınamaz."
 
 msgid "Permissions"
 msgstr "İzinler"
@@ -9194,9 +8433,6 @@ msgstr "Belgeler, İndirilenler, Masaüstü ve iCloud'a kalıcı erişim."
 
 msgid "Personal"
 msgstr "Kişisel"
-
-msgid "Personal plan"
-msgstr "Kişisel plan"
 
 msgid "Personal to you"
 msgstr "Yalnızca size özel"
@@ -9212,9 +8448,6 @@ msgstr "Diskte bir klasör seçip proje olarak ekleyin"
 
 msgid "Pick a folder…"
 msgstr "Bir klasör seçin…"
-
-msgid "pick a name for the board"
-msgstr "tablo için bir ad seçin"
 
 msgid "Pick a parent directory"
 msgstr "Bir üst dizin seçin"
@@ -9266,22 +8499,6 @@ msgstr "Düz metin"
 
 msgid "Plan"
 msgstr "Plan"
-
-msgctxt "billing"
-msgid "Plan"
-msgstr "Plan"
-
-msgid "Plan restored"
-msgstr "Plan geri yüklendi"
-
-msgid "Plan updated"
-msgstr "Plan güncellendi"
-
-msgid "Plans"
-msgstr "Planlar"
-
-msgid "Plant Floor"
-msgstr "Üretim sahası"
 
 msgid "Platform"
 msgstr "Platform"
@@ -9370,9 +8587,6 @@ msgstr "PR URL'si {repoMismatch} ile eşleşmeli."
 msgid "Prefix"
 msgstr "Ön ek"
 
-msgid "Prefix of this team's task IDs. Changing it renames every task in the team."
-msgstr "Bu ekibin görev kimliklerinin ön eki. Değiştirmek ekipteki tüm görevleri yeniden adlandırır."
-
 msgid "Preparing"
 msgstr "Hazırlanıyor"
 
@@ -9387,21 +8601,6 @@ msgstr "Önizleme"
 
 msgid "Preview {filename}"
 msgstr "Önizle: {filename}"
-
-msgid "Preview notice: blocking (update required)"
-msgstr "Bildirim önizlemesi: engelleyici (güncelleme gerekli)"
-
-msgid "Preview notice: info"
-msgstr "Bildirim önizlemesi: bilgi"
-
-msgid "Preview notice: post-update announcement"
-msgstr "Bildirim önizlemesi: güncelleme sonrası duyuru"
-
-msgid "Preview notice: pre-update confirm"
-msgstr "Bildirim önizlemesi: güncelleme öncesi onay"
-
-msgid "Preview notice: warning"
-msgstr "Bildirim önizlemesi: uyarı"
 
 msgid "Preview: GitHub star nag toast"
 msgstr "Önizleme: GitHub yıldız hatırlatma bildirimi"
@@ -9448,14 +8647,8 @@ msgstr "Önceki çalışma alanı"
 msgid "Print"
 msgstr "Yazdır"
 
-msgid "Priority support"
-msgstr "Öncelikli destek"
-
 msgid "Private network"
 msgstr "Özel ağ"
-
-msgid "Pro"
-msgstr "Pro"
 
 msgid "PRO"
 msgstr "PRO"
@@ -9593,15 +8786,6 @@ msgstr "Sağlayıcı geçişleri"
 
 msgid "Providers"
 msgstr "Sağlayıcılar"
-
-msgid "Public leaderboard"
-msgstr "Herkese açık lider tablosu"
-
-msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
-msgstr "Token sayılarınızı ve model adlarınızı yayımlar; depo adlarını, dosya yollarını veya istemleri asla yayımlamaz. İstediğiniz zaman ayrılabilirsiniz; ayrıldığınızda yayımladığınız her şey silinir."
-
-msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "<0>{handle}</0> adıyla yayımlanıyor. Yalnızca token sayıları ve model adları; depo adı, dosya yolu veya istem yok."
 
 msgid "Pull request"
 msgstr "Pull request"
@@ -9744,9 +8928,6 @@ msgstr "RAM %{percent} ({level})"
 msgid "RAM back to {percent}%"
 msgstr "RAM yeniden %{percent}"
 
-msgid "Rank your agent usage against other engineers. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Ajan kullanımınızı diğer mühendislerle karşılaştırın. Yalnızca token sayıları ve model adları; depo adı, dosya yolu veya istem yok."
-
 msgid "Rarely asks before acting"
 msgstr "Harekete geçmeden önce nadiren sorar"
 
@@ -9787,9 +8968,6 @@ msgstr "{site} üzerindeki verilerinizi okuma ve değiştirme"
 msgid "Read and plan without changing anything"
 msgstr "Hiçbir şeyi değiştirmeden oku ve planla"
 
-msgid "Read announcement"
-msgstr "Duyuruyu oku"
-
 msgid "Read data you copy and paste"
 msgstr "Kopyalayıp yapıştırdığınız verileri okuma"
 
@@ -9805,9 +8983,6 @@ msgstr "Okunuyor"
 
 msgid "Reading usage…"
 msgstr "Kullanım okunuyor…"
-
-msgid "Reading your local usage…"
-msgstr "Yerel kullanımınız okunuyor…"
 
 msgid "Reading…"
 msgstr "Okunuyor…"
@@ -9844,9 +9019,6 @@ msgstr "Son etkinlik"
 msgid "Recent chats"
 msgstr "Son sohbetler"
 
-msgid "Recent invoices"
-msgstr "Son faturalar"
-
 msgid "Recent prompts"
 msgstr "Son istemler"
 
@@ -9879,9 +9051,6 @@ msgstr "Kaydediliyor"
 
 msgid "Red"
 msgstr "Kırmızı"
-
-msgid "Redirecting..."
-msgstr "Yönlendiriliyor..."
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · Yol {path}"
@@ -10049,12 +9218,6 @@ msgstr "Kenar çubuğundan kaldır"
 msgid "Remove icon"
 msgstr "Simgeyi kaldır"
 
-msgid "Remove member"
-msgstr "Üyeyi kaldır"
-
-msgid "Remove Member"
-msgstr "Üyeyi kaldır"
-
 msgid "Remove mention"
 msgstr "Bahsi kaldır"
 
@@ -10087,9 +9250,6 @@ msgstr "{0} becerisini kaldır"
 msgid "Remove skill {0}?"
 msgstr "{0} becerisi kaldırılsın mı?"
 
-msgid "Remove team member?"
-msgstr "Takım üyesi kaldırılsın mı?"
-
 msgid "Remove terminal {createdAtLabel}"
 msgstr "{createdAtLabel} terminalini kaldır"
 
@@ -10111,9 +9271,6 @@ msgstr "Kaldır…"
 msgid "Removed \"{name}\" from its group"
 msgstr "\"{name}\" grubundan çıkarıldı"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "{agentLabel} için {credential} kaldırıldı."
-
 msgid "Removed {name}"
 msgstr "{name} kaldırıldı"
 
@@ -10125,9 +9282,6 @@ msgstr "Birleştirme kuyruğundan çıkarıldı"
 
 msgid "Removes this provider from this device only."
 msgstr "Bu sağlayıcıyı yalnızca bu cihazdan kaldırır."
-
-msgid "Removing member..."
-msgstr "Üye kaldırılıyor..."
 
 msgid "Removing terminal..."
 msgstr "Terminal kaldırılıyor..."
@@ -10190,10 +9344,6 @@ msgstr "Renderer"
 
 msgid "Rendering style for markdown files. Tufte uses elegant serif typography inspired by Edward Tufte's books."
 msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitaplarından esinlenen zarif serif tipografiyi kullanır."
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-msgid "Renews {0}."
-msgstr "{0} tarihinde yenilenir."
 
 msgid "Reopen"
 msgstr "Yeniden aç"
@@ -10270,9 +9420,6 @@ msgstr "Depo URL'si veya yolu"
 msgid "Request"
 msgstr "İste"
 
-msgid "Request a trial"
-msgstr "Deneme talep et"
-
 msgid "requested changes"
 msgstr "değişiklik istedi"
 
@@ -10326,9 +9473,6 @@ msgstr "Yakınlaştırmayı sıfırla"
 
 msgid "Reset Zoom"
 msgstr "Yakınlaştırmayı sıfırla"
-
-msgid "Resets {resetDate}"
-msgstr "{resetDate} tarihinde sıfırlanır"
 
 msgid "Resets at {until}"
 msgstr "{until} saatinde sıfırlanır"
@@ -10397,17 +9541,11 @@ msgstr "Başlangıç adımlarını yeniden başlat"
 msgid "Restart running {providerLabel} agents?"
 msgstr "Çalışan {providerLabel} ajanları yeniden başlatılsın mı?"
 
-msgid "Restart running workspaces so their agents pick up the change."
-msgstr "Ajanların değişikliği alması için çalışan çalışma alanlarını yeniden başlatın."
-
 msgid "Restart terminal daemon?"
 msgstr "Terminal daemon'u yeniden başlatılsın mı?"
 
 msgid "Restart terminals"
 msgstr "Terminalleri yeniden başlat"
-
-msgid "Restart workspaces to pick up new agent credentials."
-msgstr "Yeni ajan kimlik bilgilerinin geçerli olması için çalışma alanlarını yeniden başlatın."
 
 msgid "Restarted {restartedOrgCount} host services"
 msgstr "{restartedOrgCount} host hizmeti yeniden başlatıldı"
@@ -10449,9 +9587,6 @@ msgstr "Varsayılanı geri yükle"
 msgid "Restore defaults"
 msgstr "Varsayılanları geri yükle"
 
-msgid "Restore plan"
-msgstr "Planı geri yükle"
-
 msgid "restore the agent defaults"
 msgstr "ajan varsayılanlarını geri yükleme"
 
@@ -10492,9 +9627,6 @@ msgstr "\"{workspaceName}\" geri yükleniyor…"
 
 msgid "Restoring your session"
 msgstr "Oturumunuz geri yükleniyor"
-
-msgid "Restoring..."
-msgstr "Geri yükleniyor..."
 
 msgid "Restoring…"
 msgstr "Geri yükleniyor…"
@@ -10599,15 +9731,6 @@ msgstr "İncelemeler"
 msgid "Reviews: {label}"
 msgstr "İncelemeler: {label}"
 
-msgid "Revoke"
-msgstr "İptal et"
-
-msgid "Revoke API key"
-msgstr "API anahtarını iptal et"
-
-msgid "Revoke key"
-msgstr "Anahtarı iptal et"
-
 msgctxt "agent position"
 msgid "Right"
 msgstr "Sağ"
@@ -10621,17 +9744,11 @@ msgstr "Roket"
 msgid "Role"
 msgstr "Rol"
 
-msgid "Role changed to {newRoleName}"
-msgstr "Rol {newRoleName} olarak değiştirildi"
-
 msgid "Role updated"
 msgstr "Rol güncellendi"
 
 msgid "Rotate device"
 msgstr "Cihazı döndür"
-
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "{label} ajanını kendi işlettiğiniz bir sağlayıcı üzerinden, elinizdeki kimlik bilgileriyle yönlendirin ya da oturum açmayı kendi araçlarınıza bırakın."
 
 msgid "Routine not found"
 msgstr "Rutin bulunamadı"
@@ -10651,12 +9768,6 @@ msgstr "\"gh auth login\" çalıştırın veya GITHUB_TOKEN ayarlayın"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "{0} otomasyonunu şimdi çalıştır"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "Bir terminalde <0>{tokenCommand}</0><1><2/></1> çalıştırın ve aldığınız token'ı buraya yapıştırın."
-
-msgid "Run 01"
-msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Yeniden çalıştır"
@@ -10802,9 +9913,6 @@ msgstr "Yeni sürümü kaydet"
 msgid "Save over a newer version?"
 msgstr "Daha yeni bir sürümün üzerine kaydedilsin mi?"
 
-msgid "Save profile"
-msgstr "Profili kaydet"
-
 msgid "save the agent"
 msgstr "ajanı kaydetme"
 
@@ -10838,12 +9946,6 @@ msgstr "Kaydediliyor..."
 msgid "Saving…"
 msgstr "Kaydediliyor…"
 
-msgid "Scan the QR code, then sign in with the same Organon account and select this organization."
-msgstr "QR kodunu tarayın, ardından aynı Organon hesabıyla oturum açıp bu kuruluşu seçin."
-
-msgid "Scan to download Organon for iPhone"
-msgstr "iPhone için Organon’i indirmek üzere tarayın"
-
 msgid "Scanning transcript logs…"
 msgstr "Kayıt günlükleri taranıyor…"
 
@@ -10852,9 +9954,6 @@ msgstr "Zamanlama"
 
 msgid "Schedules repeat — remove COUNT or UNTIL."
 msgstr "Zamanlamalar yinelenir — COUNT veya UNTIL değerini kaldırın."
-
-msgid "SCIM provisioning"
-msgstr "SCIM sağlama"
 
 msgid "Screen Sharing"
 msgstr "Ekran Paylaşma"
@@ -11018,15 +10117,8 @@ msgctxt "shell intent"
 msgid "Searching"
 msgstr "Aranıyor"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Dönem ortasında kaldırılan koltuklar {0} tarihine kadar aktif kalır."
-
 msgid "Sections"
 msgstr "Bölümler"
-
-msgid "Security"
-msgstr "Güvenlik"
 
 msgid "See what it can do"
 msgstr "Neler yapabildiğini görün"
@@ -11173,9 +10265,6 @@ msgstr "Gönderiliyor…"
 msgid "Sends {0} characters of terminal context (about {1} tokens) to {2}."
 msgstr "{2} ajanına {0} karakterlik terminal bağlamı (yaklaşık {1} token) gönderir."
 
-msgid "Sent"
-msgstr "Gönderildi"
-
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
 msgstr "Davet {0} adresine yeniden gönderildi"
@@ -11262,9 +10351,6 @@ msgstr "Kur"
 msgid "Set up a host over SSH"
 msgstr "SSH ile host kur"
 
-msgid "Set up an automation"
-msgstr "Bir otomasyon kur"
-
 msgid "Set up as an agent"
 msgstr "Ajan olarak kuruldu"
 
@@ -11276,9 +10362,6 @@ msgstr "Projeyi kur…"
 
 msgid "Set up this project for Organon"
 msgstr "Bu projeyi Organon için kur"
-
-msgid "Set up your organization to get started"
-msgstr "Başlamak için kuruluşunuzu kurun"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Yüklü bir eklentiyi yeniden Kullanılabilir yapmak herkesin kopyasını korur; sonra kaldırabilirler. Kullanılamaz yapmak onu kaldırır."
@@ -11324,9 +10407,6 @@ msgstr "Sayfa"
 
 msgid "Shift+click"
 msgstr "Shift+tık"
-
-msgid "Ship It"
-msgstr "Teslim edildi"
 
 msgid "Shortcut already in use"
 msgstr "Kısayol zaten kullanımda"
@@ -11506,9 +10586,6 @@ msgstr "{rowCount} satırdan {shownRows} tanesi ve {columnCount} sütundan {show
 msgid "Shown in launchers and this list."
 msgstr "Başlatıcılarda ve bu listede gösterilir."
 
-msgid "Shown publicly alongside your name."
-msgstr "Adınızın yanında herkese açık gösterilir."
-
 msgid "Shows the Messages entry with its unread count."
 msgstr "Mesajlar girişini okunmamış sayısıyla gösterir."
 
@@ -11557,9 +10634,6 @@ msgstr "SSO ile oturum aç"
 msgid "Sign out"
 msgstr "Oturumu kapat"
 
-msgid "Sign Out"
-msgstr "Oturumu kapat"
-
 msgid "Sign out of {serverUrl}?"
 msgstr "{serverUrl} oturumu kapatılsın mı?"
 
@@ -11591,12 +10665,6 @@ msgstr "Oturum açma adı"
 
 msgid "Sign-in name, if it is not the email address"
 msgstr "E-posta adresi değilse oturum açma adı"
-
-msgid "Signed in to ChatGPT"
-msgstr "ChatGPT'ye giriş yapıldı"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "ChatGPT'ye {connectedAs} olarak giriş yapıldı"
 
 msgid "Signed in, but {label} did not restart."
 msgstr "Oturum açıldı ancak {label} yeniden başlamadı."
@@ -11652,9 +10720,6 @@ msgstr "Atlandı"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{organizationName} dışındaki {blocked} adres atlandı. Yeni kişileri yalnızca yöneticiler davet edebilir."
 
-msgid "Slack integration"
-msgstr "Slack entegrasyonu"
-
 msgid "Slack Integration"
 msgstr "Slack entegrasyonu"
 
@@ -11675,9 +10740,6 @@ msgstr "{sleepAfterMinutes} dk kullanılmayınca uyur ve her {wakeEveryMinutes} 
 
 msgid "slicers"
 msgstr "dilimleyiciler"
-
-msgid "Slug"
-msgstr "Slug"
 
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "Her sohbet turundan önce ve sonra worktree'nin anlık görüntüsünü alır; böylece kartı, kabukta yapılan düzenlemeler dahil değişen her dosyayı listeler ve bunları geri alabilir. Her istem önce kendi anlık görüntüsünü bekler."
@@ -11752,9 +10814,6 @@ msgstr "Seyrek checkout"
 msgid "Specific"
 msgstr "Belirli"
 
-msgid "Spend"
-msgstr "Harcama"
-
 msgid "Split Along Longer Side"
 msgstr "Uzun kenar boyunca böl"
 
@@ -11811,9 +10870,6 @@ msgstr "ssh-agent ve varsayılan anahtarlar"
 
 msgid "SSO"
 msgstr "SSO"
-
-msgid "SSO/SAML"
-msgstr "SSO/SAML"
 
 msgid "Stack #{stackNumber} · PR {position} of {size} · targets {base}"
 msgstr "Yığın #{stackNumber} · PR {position} / {size} · hedef {base}"
@@ -11927,10 +10983,6 @@ msgstr "Başlatılıyor. Yalnızca kısa bir süre alacaktır."
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
-msgid "Starts {0}"
-msgstr "{0} tarihinde başlar"
-
 msgid "Status"
 msgstr "Durum"
 
@@ -12029,9 +11081,6 @@ msgstr "İstem gönderme hız sınırlaması yapılandırılmamış"
 msgid "Submitting…"
 msgstr "Gönderiliyor…"
 
-msgid "subscription"
-msgstr "abonelik"
-
 msgid "Subscription"
 msgstr "Abonelik"
 
@@ -12062,9 +11111,6 @@ msgstr "Özet"
 msgid "superseded"
 msgstr "geçersiz kılındı"
 
-msgid "Support"
-msgstr "Destek"
-
 msgid "Support rate limiting is not configured"
 msgstr "Destek hız sınırlaması yapılandırılmamış"
 
@@ -12080,9 +11126,6 @@ msgstr "Kuruluş değiştir"
 msgid "Switch organization or sign in again to restart the host service."
 msgstr "Host hizmetini yeniden başlatmak için kuruluş değiştirin veya yeniden oturum açın."
 
-msgid "Switch plan"
-msgstr "Plan değiştir"
-
 msgid "Switch sign-in"
 msgstr "Oturumu değiştir"
 
@@ -12092,9 +11135,6 @@ msgstr "Oturumu değiştir…"
 #. placeholder {0}: switchOffer.label
 msgid "Switch to {0}"
 msgstr "{0} sağlayıcısına geç"
-
-msgid "Switch to {planName}"
-msgstr "{planName} planına geç"
 
 msgid "Switch to Active Workspace"
 msgstr "Etkin çalışma alanına geç"
@@ -12168,10 +11208,6 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switched to {to}."
 msgstr "{to} sağlayıcısına geçildi."
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0} tarihinde {nextPlanName} planına geçer."
-
 msgid "Sync issues bidirectionally with Linear."
 msgstr "Issue'ları Linear ile çift yönlü eşitleyin."
 
@@ -12226,9 +11262,6 @@ msgstr "tablolar"
 msgid "Take a screenshot"
 msgstr "Ekran görüntüsü al"
 
-msgid "Taken"
-msgstr "Alınmış"
-
 msgid "Takes effect in new agent sessions."
 msgstr "Yeni ajan oturumlarında geçerli olur."
 
@@ -12241,9 +11274,6 @@ msgstr "targetHostId, çalışma alanının host'uyla eşleşmiyor"
 msgid "Task interrupted"
 msgstr "Görev kesintiye uğradı"
 
-msgid "Task key"
-msgstr "Görev anahtarı"
-
 msgid "Task Management"
 msgstr "Görev yönetimi"
 
@@ -12253,41 +11283,20 @@ msgstr "Görev bulunamadı"
 msgid "Task synced to Linear"
 msgstr "Görev Linear'a eşitlendi"
 
-msgid "Task tracker updated"
-msgstr "Görev takibi güncellendi"
-
 msgid "Tasks"
 msgstr "Görevler"
-
-msgid "Tasks, the CLI and agents follow this. Each member uses their own Linear account."
-msgstr "Görevler, CLI ve ajanlar bunu izler. Her üye kendi Linear hesabını kullanır."
-
-msgid "Tax ID"
-msgstr "Vergi kimliği"
 
 msgid "Teal"
 msgstr "Deniz yeşili"
 
-msgid "team"
-msgstr "takım"
-
 msgid "Team"
 msgstr "Takım"
-
-msgid "Team collaboration"
-msgstr "Takım iş birliği"
 
 msgid "Team Collaboration"
 msgstr "Takım iş birliği"
 
-msgid "Team members"
-msgstr "Takım üyeleri"
-
 msgid "Team not found in this organization"
 msgstr "Bu kuruluşta takım bulunamadı"
-
-msgid "Team settings"
-msgstr "Takım ayarları"
 
 msgid "Teams"
 msgstr "Takımlar"
@@ -12431,9 +11440,6 @@ msgstr "Otomasyon ve çalıştırma geçmişi kaldırılır. Bu işlem geri alı
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Otomasyonun sahibi artık bu kuruluşta bulut çalışma alanlarını kullanamıyor. Erişimini kontrol etmesini isteyin veya otomasyonu bir cihazda çalıştırın."
 
-msgid "The change starts now. You pay only the difference for the rest of this period."
-msgstr "Değişiklik hemen başlar. Dönemin kalanı için yalnızca farkı ödersiniz."
-
 msgid "The chat could not start"
 msgstr "Sohbet başlatılamadı"
 
@@ -12445,9 +11451,6 @@ msgstr "CLI kendi modelini seçer."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Bulut çalışma alanının başlamış olması gerekiyordu ancak zamanında yanıt vermedi. Bir sonraki çalıştırma yeniden deneyecek."
-
-msgid "The code expired. Start again."
-msgstr "Kodun süresi doldu. Yeniden başlayın."
 
 msgid "The commands Organon runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Organon'in bu projenin çalışma alanlarını hazırlamak, çalıştırmak ve arşivlemek için çalıştırdığı komutlar (deponun config.toml dosyası)."
@@ -12549,9 +11552,6 @@ msgstr "Posta sunucusu kayıtlı parolayı reddetti. Ayarlar › Posta bölümü
 msgid "The model declined to continue"
 msgstr "Model devam etmeyi reddetti"
 
-msgid "The name of your organization or team"
-msgstr "Kuruluşunuzun veya takımınızın adı"
-
 msgid "The name shown in the provider list and in chats."
 msgstr "Sağlayıcı listesinde ve sohbetlerde gösterilen ad."
 
@@ -12604,9 +11604,6 @@ msgstr "Projenin checkout'u olduğu gibi: dosyalar ve dal paylaşılır"
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "Sağlayıcı {0} yanıtı verdi."
-
-msgid "The provider refused it."
-msgstr "Sağlayıcı kabul etmedi."
 
 msgid "The reading failed."
 msgstr "Okuma başarısız oldu."
@@ -12702,9 +11699,6 @@ msgstr "Düşünme"
 msgid "Thinking..."
 msgstr "Düşünülüyor..."
 
-msgid "Thirty"
-msgstr "Otuz"
-
 msgid "This {plugin} account is already connected by another Organon organization."
 msgstr "Bu {plugin} hesabı zaten başka bir Organon kuruluşuna bağlı."
 
@@ -12737,9 +11731,6 @@ msgstr "Bu ajan artık yok."
 
 msgid "This agent only shows chats saved in Organon."
 msgstr "Bu ajan yalnızca Organon'de kaydedilen sohbetleri gösterir."
-
-msgid "This also:"
-msgstr "Ayrıca:"
 
 #. placeholder {0}: params?.organizationName
 msgid "This automation belongs to {0}. Switch to that organization to open it."
@@ -13006,13 +11997,6 @@ msgstr "#{prNumber} dahil tüm açık pull request'ler rebase ile {base} dalına
 msgid "This will atomically merge every open pull request through #{prNumber} into {base} using squash."
 msgstr "#{prNumber} dahil tüm açık pull request'ler squash ile {base} dalına atomik olarak birleştirilecek."
 
-msgid "This will change your organization's public URL. Make sure to update any bookmarks or shared links."
-msgstr "Bu, kuruluşunuzun herkese açık URL'sini değiştirir. Yer imlerinizi veya paylaşılan bağlantıları güncellemeyi unutmayın."
-
-#. placeholder {0}: team?.name
-msgid "This will delete <0>{0}</0> and remove all of its members. This can't be undone."
-msgstr "Bu işlem <0>{0}</0> takımını siler ve tüm üyelerini kaldırır. Bu geri alınamaz."
-
 msgid "This will merge #{prNumber} into {base} using a merge commit."
 msgstr "#{prNumber}, birleştirme commit'i ile {base} dalına birleştirilecek."
 
@@ -13069,9 +12053,6 @@ msgstr "Birkaç saniye düşündü"
 
 msgid "threaded comments"
 msgstr "yazışmalı açıklamalar"
-
-msgid "Threshold"
-msgstr "Eşik"
 
 msgid "Tip"
 msgstr "İpucu"
@@ -13172,9 +12153,6 @@ msgstr "Araçlar"
 msgid "Top level"
 msgstr "En üst düzey"
 
-msgid "Top-up amount"
-msgstr "Yükleme miktarı"
-
 msgid "Total"
 msgstr "Toplam"
 
@@ -13189,9 +12167,6 @@ msgstr "Şu kararsız testin izini sür…"
 
 msgid "Track file changes per turn"
 msgstr "Dosya değişikliklerini tur başına izle"
-
-msgid "Track tasks in"
-msgstr "Görevleri şurada takip et"
 
 msgid "Transcribing"
 msgstr "Yazıya dökülüyor"
@@ -13250,15 +12225,6 @@ msgstr "Hızlı modu aç veya kapat"
 msgid "Turn it back on in Settings → General."
 msgstr "Ayarlar → Genel bölümünden yeniden açabilirsiniz."
 
-msgid "Turn off manual mode"
-msgstr "Manuel modu kapat"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "{label} için manuel mod kapatılsın mı?"
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Codex için cihaz koduyla girişi açın."
-
 msgid "Turn on Servers"
 msgstr "Sunucuları aç"
 
@@ -13268,17 +12234,11 @@ msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan
 msgid "Turned off because its files changed"
 msgstr "Dosyaları değiştiği için kapatıldı"
 
-msgid "Two Hands"
-msgstr "İki el"
-
 msgid "Type <0>{hostName}</0> to confirm"
 msgstr "Onaylamak için <0>{hostName}</0> yazın"
 
 msgid "Type a name, then press Enter"
 msgstr "Bir ad yazın, ardından Enter tuşuna basın"
-
-msgid "Type the organization name to confirm."
-msgstr "Onaylamak için kuruluş adını yazın."
 
 msgid "Type to search files..."
 msgstr "Dosya aramak için yazın..."
@@ -13337,9 +12297,6 @@ msgstr "Kullanılamaz"
 
 msgid "Uncached input"
 msgstr "Önbelleksiz girdi"
-
-msgid "Uncollectible"
-msgstr "Tahsil edilemez"
 
 msgid "Uncommitted"
 msgstr "Commit'lenmemiş"
@@ -13430,17 +12387,8 @@ msgstr "Bilinmeyen proje"
 msgid "Unknown user"
 msgstr "Bilinmeyen kullanıcı"
 
-msgid "Unlimited"
-msgstr "Sınırsız"
-
 msgid "Unmute notifications"
 msgstr "Bildirimlerin sesini aç"
-
-msgid "Unnamed key"
-msgstr "Adsız anahtar"
-
-msgid "Unpaid"
-msgstr "Ödenmemiş"
 
 msgid "Unpin"
 msgstr "Sabitlemeyi kaldır"
@@ -13576,17 +12524,8 @@ msgstr "{0} sürümüne güncelleniyor"
 msgid "Updating…"
 msgstr "Güncelleniyor…"
 
-msgid "Upgrade"
-msgstr "Yükselt"
-
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
-
-msgid "Upgrade to {planName}"
-msgstr "{planName} planına yükselt"
-
-msgid "Upgrade to Pro"
-msgstr "Pro'ya yükselt"
 
 msgid "Upload image…"
 msgstr "Görsel yükle…"
@@ -13594,17 +12533,11 @@ msgstr "Görsel yükle…"
 msgid "Uptime"
 msgstr "Çalışma süresi"
 
-msgid "Uptime SLA"
-msgstr "Çalışma süresi SLA'sı"
-
 msgid "URL copied"
 msgstr "URL kopyalandı"
 
 msgid "URL links"
 msgstr "URL bağlantıları"
-
-msgid "URL-friendly identifier, unique within your organization."
-msgstr "Kuruluşunuz içinde benzersiz, URL dostu tanımlayıcı."
 
 msgid "Usage"
 msgstr "Kullanım"
@@ -13658,9 +12591,6 @@ msgstr "Boşluk olmadan harf, rakam, nokta, tire veya alt çizgi kullanın."
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Küçük harf, rakam, tire ve alt çizgi kullanın"
 
-msgid "Use manual sign-in"
-msgstr "Manuel oturum açmayı kullan"
-
 msgid "Use more browser features: {features}"
 msgstr "Daha fazla tarayıcı özelliği kullanma: {features}"
 
@@ -13669,9 +12599,6 @@ msgstr "Organon’i her yerde kullanın"
 
 msgid "Use Organon anywhere button"
 msgstr "\"Organon’i her yerde kullanın\" düğmesi"
-
-msgid "Use Organon on your phone with Pro."
-msgstr "Pro ile Organon’i telefonunuzda kullanın."
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu kullanın, sonra yeniden deneyin."
@@ -13685,9 +12612,6 @@ msgstr "Bu depoyu kullan"
 msgid "Use this version"
 msgstr "Bu sürümü kullan"
 
-msgid "Use this when calling the Organon API."
-msgstr "Organon API'yi çağırırken bunu kullanın."
-
 msgid "Use voice transcription and push-to-talk features."
 msgstr "Sesli yazıya dökme ve bas-konuş özelliklerini kullanın."
 
@@ -13696,9 +12620,6 @@ msgstr "ChatGPT planınızı kullanın."
 
 msgid "Used"
 msgstr "Kullanılan"
-
-msgid "Used in URLs and APIs."
-msgstr "URL'lerde ve API'lerde kullanılır."
 
 msgid "Used to clone a previous session without changing it. Put <0>{sessionId}</0> where the source id belongs, or leave empty if the agent cannot fork sessions."
 msgstr "Önceki bir oturumu değiştirmeden klonlamak için kullanılır. Kaynak kimliğinin geleceği yere <0>{sessionId}</0> koyun ya da ajan oturum forklayamıyorsa boş bırakın."
@@ -13744,14 +12665,8 @@ msgstr "v{0}"
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId, çalışma alanının projesiyle eşleşmiyor"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
-
-msgid "Verified and saved"
-msgstr "Doğrulandı ve kaydedildi"
 
 msgid "Version"
 msgstr "Sürüm"
@@ -13839,9 +12754,6 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ajanları başlatmadan önce çalışma alanı kurulumunu bekle"
 
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "Onay bekleniyor. Bu pencereyi açık tutun."
-
 msgid "Waiting for approval…"
 msgstr "Onay bekleniyor…"
 
@@ -13872,23 +12784,8 @@ msgstr "Uyarı"
 msgid "We check it with the provider before we save it."
 msgstr "Kaydetmeden önce sağlayıcıyla kontrol ediyoruz."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "{amountDue} tutarını tahsil edemedik. Bu planı sürdürmek için ödeme yönteminizi güncelleyin."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Bu kuruluşun ödeme yönteminden {amountDue} tutarını tahsil edemedik. Bir sahipten güncellemesini isteyin."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Bu kuruluşun ödeme yönteminden tahsilat yapamadık. Bir sahipten güncellemesini isteyin."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Ödeme yönteminizden tahsilat yapamadık. Bu planı sürdürmek için güncelleyin."
-
 msgid "We couldn't reach the device. Please try again in a moment."
 msgstr "Cihaza ulaşamadık. Lütfen birazdan tekrar deneyin."
-
-msgid "We raised an {amount} seed round to help you run an army of coding agents."
-msgstr "Bir kodlama ajanı ordusu yönetmenize yardımcı olmak için {amount} tutarında bir tohum yatırım turu tamamladık."
 
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Bağlantı yeniden kurulur kurulmaz kaldığınız yere döneceksiniz."
@@ -13971,12 +12868,6 @@ msgstr "Bir görev uyduğunda bu ajanın başvurduğu bilgiler. Şimdilik beceri
 msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temizlenir. Oturum ve sohbetler kalır."
 
-msgid "When bought GB-hours fall below"
-msgstr "Satın alınan GB-saat şunun altına düştüğünde"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "{topupThreshold} GB-saatten az kaldığında {topupPrice} ekle ({topupGbHours} GB-saat)."
-
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Bellek azaldığında Mesajlar'ı uykuya al, otomasyonları beklet ve ağır ajan işlemlerini bellek boşalana kadar duraklat."
 
@@ -14000,9 +12891,6 @@ msgstr "Bu terminal betiğinin nerede kullanılabilir olduğu."
 
 msgid "Who can open it"
 msgstr "Kimler açabilir"
-
-msgid "Whole Task"
-msgstr "Tüm görev"
 
 msgid "Window"
 msgstr "Pencere"
@@ -14149,17 +13037,11 @@ msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Yazıldı"
 
-msgid "X handle"
-msgstr "X kullanıcı adı"
-
 msgid "Yellow"
 msgstr "Sarı"
 
 msgid "Yes"
 msgstr "Evet"
-
-msgid "Yes, demote me"
-msgstr "Evet, rolümü düşür"
 
 msgid "you"
 msgstr "siz"
@@ -14172,9 +13054,6 @@ msgstr "Çevrimdışı görünüyorsunuz"
 
 msgid "You are not a member of this organization"
 msgstr "Bu kuruluşun üyesi değilsiniz"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "<0>{currentPlanLabel} planındasınız</0>. Sorularınız varsa veya planınızla ilgili destek isterseniz <1>bize ulaşın<2/></1>."
 
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Başka üyeleri olan bir kuruluşun tek sahibisiniz. Önce sahipliği devredin veya kuruluşu silin."
@@ -14212,9 +13091,6 @@ msgstr "Bu host'a erişiminiz yok"
 msgid "You don't have permission to remove this member"
 msgstr "Bu üyeyi kaldırma izniniz yok"
 
-msgid "You need to be part of an organization to use integrations."
-msgstr "Entegrasyonları kullanmak için bir kuruluşun parçası olmanız gerekir."
-
 msgid "You should be a member of at least one team"
 msgstr "En az bir takımın üyesi olmalısınız"
 
@@ -14232,22 +13108,8 @@ msgstr "Bu yanıtı durdurdunuz"
 msgid "You stopped this response at a tool call"
 msgstr "Bu yanıtı bir araç çağrısında durdurdunuz"
 
-#. placeholder {0}: preview.rank
-#. placeholder {1}: preview.total
-msgid "You'd be <0>#{0}</0> of {1}."
-msgstr "{1} kişi arasında <0>#{0}</0> olurdunuz."
-
-msgid "You'd be one of the first on the board."
-msgstr "Tabloya ilk girenlerden biri olurdunuz."
-
 msgid "You'll need to sign in again to use Organon on this device."
 msgstr "Organon'i bu cihazda kullanmak için yeniden oturum açmanız gerekecek."
-
-msgid "You'll stop being a member of this team. You can be re-added by another team member."
-msgstr "Bu takımın üyesi olmaktan çıkacaksınız. Başka bir takım üyesi sizi yeniden ekleyebilir."
-
-msgid "You're about to change your role from {currentRoleName} to {newRoleName}. Another owner will need to restore your permissions. Are you sure?"
-msgstr "Rolünüzü {currentRoleName} rolünden {newRoleName} rolüne değiştirmek üzeresiniz. İzinlerinizi başka bir sahibin geri vermesi gerekecek. Emin misiniz?"
 
 msgid "You're all set!"
 msgstr "Her şey hazır!"
@@ -14283,9 +13145,6 @@ msgstr "GitHub hesabın bu ortamdaki bir depoya erişemiyor"
 msgid "serverError.plugins.pluginSourceOutOfReach"
 msgstr "GitHub hesabınız {repo} deposunu okuyamıyor"
 
-msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
-msgstr "GitHub bağlantın oturum açtığın hesaptan gelir, bu yüzden doğrulanmış görünür ve burada düzenlenemez."
-
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Hesap kullanım veya harcama sınırına ulaştığı için model sağlayıcınız bu isteği durdurdu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan sınırı yükseltin veya Kullanım ayarları'ndan başka bir hesaba geçin."
 
@@ -14315,23 +13174,14 @@ msgstr "Kuruluşunuz {plugin} eklentisini sizin için yüklüyor, bu yüzden kal
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Kuruluşunuz bu eklentiyi sizin için yüklüyor. Devre dışı bırakabilirsiniz ama kaldıramazsınız."
 
-msgid "Your own accounts. Your organization's integrations let Organon reach its tools; connecting yours makes the work Organon does for you show up as you."
-msgstr "Kendi hesapların. Organizasyonunun entegrasyonları Organon'in araçlarına erişmesini sağlar; kendi hesaplarını bağladığında Organon'in senin için yaptığı işler senin adınla görünür."
-
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Planınız bulut ortamlarını içermiyor. Oluşturmak için Ayarlar, Faturalandırma bölümünden yükseltin."
-
-msgid "Your plan switches to {planName} on {startDate}. Nothing is charged today."
-msgstr "Planınız {startDate} tarihinde {planName} olarak değişir. Bugün ücret alınmaz."
 
 msgid "Your prompt"
 msgstr "İsteminiz"
 
 msgid "Your SSH config already has this name."
 msgstr "SSH yapılandırmanızda bu ad zaten var."
-
-msgid "Your subscription will be adjusted accordingly."
-msgstr "Aboneliğiniz buna göre düzenlenecek."
 
 msgid "Your terminal sessions won't be interrupted."
 msgstr "Terminal oturumlarınız kesintiye uğramaz."
@@ -14344,9 +13194,6 @@ msgstr "v1 projeleriniz ve çalışma alanlarınız yeni Organon'e aktarılıyor
 
 msgid "Your version: {currentVersion}"
 msgstr "Sürümünüz: {currentVersion}"
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Codex için cihaz koduyla girişi çalışma alanı yöneticiniz açar."
 
 msgid "Zap"
 msgstr "Şimşek"

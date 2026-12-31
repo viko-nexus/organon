@@ -2,10 +2,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
 export type SettingsSection =
-	| "mobile"
 	| "account"
-	| "organization"
-	| "teams"
 	| "appearance"
 	| "ringtones"
 	| "messages"
@@ -22,16 +19,11 @@ export type SettingsSection =
 	| "terminal"
 	| "files"
 	| "experimental"
-	| "integrations"
 	| "plugins"
-	| "billing"
-	| "apikeys"
 	| "permissions"
 	| "security"
 	| "project"
-	| "hosts"
-	| "agentAccounts"
-	| "connections";
+	| "hosts";
 
 interface SettingsState {
 	activeSection: SettingsSection;

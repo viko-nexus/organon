@@ -59,7 +59,6 @@ import {
 	LuSearchX,
 	LuTriangleAlert,
 } from "react-icons/lu";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
@@ -555,13 +554,6 @@ function AutomationsPage() {
 	}, [selectable, selected, shownOrder, clearSelection, setSelectedMany]);
 
 	const navigate = useNavigate();
-	// Automations are Pro. Creating, running, and resuming go through the
-	// paywall; the server refuses the same three, so this is the friendly
-	// front of one gate. Pausing, editing, and deleting stay open so a
-	// downgraded org keeps control of what it has.
-	const { gateFeature, hasAccess, isReady: planReady } = usePaywall();
-	const showProBadge = planReady && !hasAccess(GATED_FEATURES.AUTOMATIONS);
-
 	const { create: createAutomation, isPending: creatingAutomation } =
 		useCreateAutomation();
 	const recentProjectId = recentProjects.find((p) => p != null)?.id ?? null;
@@ -640,12 +632,10 @@ function AutomationsPage() {
 				setGroup({ ids: [a.id], name: a.name, group })
 			}
 			onRunNow={(a) =>
-				gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-					runNowMutation.mutate({
-						id: a.id,
-						name: a.name,
-					}),
-				)
+				runNowMutation.mutate({
+					id: a.id,
+					name: a.name,
+				})
 			}
 			onToggleEnabled={(a) => {
 				const toggle = () =>
@@ -655,7 +645,7 @@ function AutomationsPage() {
 						name: a.name,
 					});
 				if (a.enabled) toggle();
-				else gateFeature(GATED_FEATURES.AUTOMATIONS, toggle);
+				else toggle();
 			}}
 			onArchive={(a) => archiveAutomations([a])}
 			onRestore={(a) => restoreAutomations([a])}
@@ -842,7 +832,6 @@ function AutomationsPage() {
 									onSelectTemplate={handleSelectTemplate}
 									onCreateManually={handleCreateManually}
 									isCreatingManually={creatingAutomation}
-									showProBadge={showProBadge}
 								/>
 							</div>
 						) : showTeamEmptyState ? (
@@ -1096,12 +1085,10 @@ function AutomationsPage() {
 							})
 						}
 						onResume={() =>
-							gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
-								bulkEnabledMutation.mutate({
-									ids: selectedRows.filter((a) => !a.enabled).map((a) => a.id),
-									enabled: true,
-								}),
-							)
+							bulkEnabledMutation.mutate({
+								ids: selectedRows.filter((a) => !a.enabled).map((a) => a.id),
+								enabled: true,
+							})
 						}
 						onArchive={() => {
 							archiveAutomations(selectedRows);

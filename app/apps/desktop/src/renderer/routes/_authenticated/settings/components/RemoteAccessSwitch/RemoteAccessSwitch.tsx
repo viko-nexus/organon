@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "@organon/ui/sonner";
 import { Switch } from "@organon/ui/switch";
 import { useState } from "react";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { ExposeViaRelayConfirmDialog } from "renderer/routes/_authenticated/components/ExposeViaRelayConfirmDialog";
 
@@ -39,7 +38,6 @@ export function RemoteAccessSwitch({ id }: RemoteAccessSwitchProps) {
 
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [confirmTargetEnabled, setConfirmTargetEnabled] = useState(false);
-	const { gateFeature } = usePaywall();
 
 	const runToggle = (enabled: boolean) => {
 		toast.promise(setExpose.mutateAsync({ enabled }), {
@@ -73,20 +71,12 @@ export function RemoteAccessSwitch({ id }: RemoteAccessSwitchProps) {
 		setConfirmOpen(true);
 	};
 
-	const handleChange = (next: boolean) => {
-		if (next) {
-			gateFeature(GATED_FEATURES.REMOTE_ACCESS, () => openConfirm(true));
-		} else {
-			openConfirm(false);
-		}
-	};
-
 	return (
 		<>
 			<Switch
 				id={id}
 				checked={exposeEnabled ?? false}
-				onCheckedChange={handleChange}
+				onCheckedChange={openConfirm}
 				disabled={isLoading || setExpose.isPending}
 			/>
 			<ExposeViaRelayConfirmDialog

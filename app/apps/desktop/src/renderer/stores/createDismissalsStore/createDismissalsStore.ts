@@ -11,7 +11,7 @@ interface DismissalsStore {
 
 /**
  * Factory for a persisted "timestamped id-keyed dismissals" store. Callers
- * pass a versioned persist key (e.g. "desktop-notice-dismissals-v1") and a
+ * pass a versioned persist key (e.g. "v2-setup-card-dismissals-v1") and a
  * devtools label. Used by any "dismiss this card/notice, remember it" surface.
  */
 export function createDismissalsStore(

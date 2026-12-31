@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { CliScene } from "./components/CliScene";
 import { RemoteScene } from "./components/RemoteScene";
 import { SurfaceTile } from "./components/SurfaceTile";
@@ -30,7 +29,6 @@ export function OrganonAnywherePanel({
 }: OrganonAnywherePanelProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { gateFeature } = usePaywall();
 	const startCliTour = useStartCliTour();
 
 	const surfaces: Surface[] = [
@@ -46,10 +44,7 @@ export function OrganonAnywherePanel({
 			title: t({ message: "Self-hosted" }),
 			caption: t({ message: "Run on any machine" }),
 			scene: <RemoteScene />,
-			open: () =>
-				gateFeature(GATED_FEATURES.REMOTE_ACCESS, () =>
-					navigate({ to: "/settings/hosts" }),
-				),
+			open: () => navigate({ to: "/settings/hosts" }),
 		},
 	];
 

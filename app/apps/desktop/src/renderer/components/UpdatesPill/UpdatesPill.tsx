@@ -3,11 +3,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useState } from "react";
 import { LuCircleArrowUp, LuCircleCheck } from "react-icons/lu";
-import { useDesktopNotices } from "renderer/hooks/useDesktopNotices";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { AUTO_UPDATE_STATUS } from "shared/auto-update";
 import { CountdownBorder } from "./CountdownBorder";
-import { PreUpdateConfirmPopover } from "./components/PreUpdateConfirmPopover";
 import { DownloadRing } from "./DownloadRing";
 import { useAutoUpdateStatus } from "./useAutoUpdateStatus";
 
@@ -46,9 +44,7 @@ interface UpdatesPillProps {
  */
 export function UpdatesPill({ isCollapsed = false }: UpdatesPillProps) {
 	const event = useAutoUpdateStatus();
-	const { preUpdateNotice } = useDesktopNotices();
 	const [isInstalling, setIsInstalling] = useState(false);
-	const [isConfirming, setIsConfirming] = useState(false);
 	const [confirmationDone, setConfirmationDone] = useState(false);
 	const [isLeaving, setIsLeaving] = useState(false);
 	const installMutation = electronTrpc.autoUpdate.install.useMutation();
@@ -106,18 +102,12 @@ export function UpdatesPill({ isCollapsed = false }: UpdatesPillProps) {
 	const percent = event?.progress?.percent ?? null;
 
 	const startInstall = () => {
-		setIsConfirming(false);
 		setIsInstalling(true);
 		installMutation.mutate();
 	};
 
 	const handleClick = () => {
 		if (isReady && !isInstalling) {
-			// a server-driven pre-update notice intercepts the install click
-			if (preUpdateNotice) {
-				setIsConfirming(true);
-				return;
-			}
 			startInstall();
 		} else if (isError) {
 			checkMutation.mutate();
@@ -282,14 +272,5 @@ export function UpdatesPill({ isCollapsed = false }: UpdatesPillProps) {
 		</Tooltip>
 	);
 
-	return (
-		<PreUpdateConfirmPopover
-			open={isConfirming}
-			notice={preUpdateNotice}
-			onConfirm={startInstall}
-			onCancel={() => setIsConfirming(false)}
-		>
-			{pill}
-		</PreUpdateConfirmPopover>
-	);
+	return pill;
 }

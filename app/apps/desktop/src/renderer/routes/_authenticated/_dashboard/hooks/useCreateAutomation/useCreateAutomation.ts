@@ -3,7 +3,6 @@ import { toast } from "@organon/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -29,8 +28,7 @@ export type AutomationDraft = {
 
 /**
  * Writes an automation with no triggers (or the draft's schedule) and opens
- * its detail page, which is the editor. Automations are Pro, so this goes
- * through the paywall.
+ * its detail page, which is the editor.
  */
 export function useCreateAutomation(): {
 	/** Resolves true when the automation was created. */
@@ -42,7 +40,6 @@ export function useCreateAutomation(): {
 	const utils = cloudTrpc.useUtils();
 	const { machineId, activeHostUrl } = useLocalHostService();
 	const { agents: agentChoices } = useV2AgentChoices(activeHostUrl);
-	const { runGatedFeature } = usePaywall();
 
 	const { mutateAsync, isPending } = useMutation({
 		mutationFn: (draft: AutomationDraft) => {
@@ -92,16 +89,12 @@ export function useCreateAutomation(): {
 	const create = useCallback(
 		async (draft: AutomationDraft) => {
 			if (isPending) return false;
-			let created = false;
-			await runGatedFeature(GATED_FEATURES.AUTOMATIONS, async () => {
-				created = await mutateAsync(draft).then(
-					() => true,
-					() => false,
-				);
-			});
-			return created;
+			return mutateAsync(draft).then(
+				() => true,
+				() => false,
+			);
 		},
-		[isPending, mutateAsync, runGatedFeature],
+		[isPending, mutateAsync],
 	);
 
 	return { create, isPending };

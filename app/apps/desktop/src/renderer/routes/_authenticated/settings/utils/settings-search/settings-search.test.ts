@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import {
-	getOfferedSections,
 	getVisibleItemsForSection,
 	getVisibleMatchCountBySection,
 	SETTING_ITEM_ID,
@@ -138,35 +137,6 @@ describe("settings search - auto save", () => {
 			searchQuery,
 		});
 		expect(ids).toContain(SETTING_ITEM_ID.BEHAVIOR_FILE_AUTO_SAVE);
-	});
-});
-
-describe("settings search - cloud account sections", () => {
-	const cloudAccountSections = [
-		"mobile",
-		"organization",
-		"teams",
-		"integrations",
-		"billing",
-		"apikeys",
-		"agentAccounts",
-		"connections",
-	] as const;
-
-	it("never offers sections that need the upstream cloud account", () => {
-		const offered = getOfferedSections();
-		for (const section of cloudAccountSections) {
-			expect(offered.has(section)).toBe(false);
-		}
-		expect(offered.has("account")).toBe(true);
-		expect(offered.has("servers")).toBe(true);
-	});
-
-	it("does not count their matches", () => {
-		expect(getVisibleMatchCountBySection("iPhone").mobile).toBeUndefined();
-		expect(
-			getVisibleMatchCountBySection("subscription").billing,
-		).toBeUndefined();
 	});
 });
 
