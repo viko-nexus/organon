@@ -2641,3 +2641,24 @@ An import at the cap with no resting chat is refused, as D-119's fallback A alre
   [Codex app-server README](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md);
   the bundled `codex` binary is a Rust build and `codex-acp` runs `codex app-server`.
 - **Cost:** Electron's memory use stays.
+
+## D-132 · 2027-01-01 · Order of the Rust moves: pty daemon, main logic, CLI, Codex
+
+**Accepted 2027-01-01** by the orchestrator, on the owner's request to move to Rust what D-131
+allows, with dev agents, an E2E agent and an orchestrator deciding up to install.
+
+1. Phase 28: the pty daemon. Smallest, with a clear boundary: the Rust host already supervises it
+   and speaks its protocol.
+2. Phase 29: Electron main logic that needs no Electron API (automations first).
+3. Phase 30: the CLI. After phase 29, because the CLI's loopback "cloud" calls are answered by
+   Electron main today.
+4. Phase 31: Codex through `codex app-server`, after 2027-01-21: the Codex quota is spent until
+   then and the switch needs live checks.
+
+Each move is one phase with one install (D-129). At most two agents run at once, with the heavy
+lock for builds.
+
+- **Why:** risk and dependency order; live checks need the Codex quota.
+- **Evidence:** surveys in [phase 28](../plan/phase-28-rust-pty-daemon.md),
+  [29](../plan/phase-29-rust-main-logic.md), [30](../plan/phase-30-rust-cli.md),
+  [31](../plan/phase-31-rust-codex.md).
