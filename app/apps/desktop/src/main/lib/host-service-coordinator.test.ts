@@ -321,6 +321,26 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 		coordinator.stopAll();
 	});
 
+	it("shows a start failure once per organization per app run", () => {
+		resetMocks();
+		const coordinator = createCoordinator();
+		const internals = coordinator as unknown as {
+			scheduleRespawn: (org: string, cause: string, error?: unknown) => void;
+		};
+		const failed = new HostMigrationFailedError("/logs/front-door.log");
+		const missing = new HostBinaryMissingError("/missing/organon-next-host");
+		// The startup reconcile and the organization-ids-saved reconcile both fail.
+		internals.scheduleRespawn("org-1", "initial start failed", failed);
+		internals.scheduleRespawn("org-1", "initial start failed", failed);
+		expect(showAlertMock).toHaveBeenCalledTimes(1);
+		internals.scheduleRespawn("org-2", "initial start failed", failed);
+		expect(showAlertMock).toHaveBeenCalledTimes(2);
+		internals.scheduleRespawn("org-1", "initial start failed", missing);
+		internals.scheduleRespawn("org-2", "initial start failed", missing);
+		expect(showAlertMock).toHaveBeenCalledTimes(3);
+		coordinator.stopAll();
+	});
+
 	it("leaves a manifest another pid holds when Rust does not answer", async () => {
 		await run([false], 999);
 		expect(removeManifestMock).not.toHaveBeenCalled();
