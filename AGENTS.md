@@ -17,7 +17,8 @@ as a layer (D-115). [Phase 23](docs/plan/phase-23-shared-chat-module.md) is done
 module with the VS Code look on every screen, installed as install-603. Step 7-r8 (install-680) removed
 the Node hand-off code and the chat flags; `rust-chat-on` is no longer read. Phase 13 is done
 (install-688, D-130): host-service is retired and the Rust host runs alone; `organon start` runs it
-too. Next: a new phase from phase 13's follow-up list, survey first. Phases are done as one package
+too. Phase 27 is done (install-700): upstream docs, host-service's runtime code, hidden cloud UI and
+third-party plugins removed. Next: replace the cloud packages, then D-131 Rust moves, survey first. Phases are done as one package
 (D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
