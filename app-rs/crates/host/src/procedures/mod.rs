@@ -79,16 +79,10 @@ use serde_json::{Value, json};
 
 use crate::trpc::{Call, Output};
 
-/// host-service's `HOST_SERVICE_VERSION`: the version in its package.json, built from the same
-/// revision as this host.
-static HOST_SERVICE_VERSION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    serde_json::from_str::<Value>(include_str!(
-        "../../../../../app/packages/host-service/package.json"
-    ))
-    .ok()
-    .and_then(|package| package["version"].as_str().map(str::to_owned))
-    .unwrap_or_default()
-});
+/// The host API version clients compare with their floors (`MIN_HOST_SERVICE_VERSION` and the
+/// attachment floor in `packages/shared`). It was host-service's package.json version; raise it
+/// when the API changes in a way a client must know about.
+const HOST_VERSION: &str = "2.0.9";
 
 /// What the procedures read about this host.
 #[derive(Debug, Clone)]
@@ -258,11 +252,11 @@ impl Ctx {
     }
 
     /// The version `health.check` and `host.info` give, once this host has migrated its database:
-    /// `HOST_SERVICE_VERSION`, host-service's package.json, which the bundle ships beside it.
+    /// `HOST_VERSION`.
     pub fn host_version(&self) -> Option<String> {
         self.migrated
             .load(std::sync::atomic::Ordering::Acquire)
-            .then(|| HOST_SERVICE_VERSION.clone())
+            .then(|| HOST_VERSION.to_owned())
     }
 
     /// Waits until this host has migrated the host database, before a part that reads it starts.
@@ -1684,8 +1678,7 @@ mod tests {
         own.database_ready().await;
         assert!(lookup("health.check", &own).is_some());
         let version = health_check(&own).json_value()["version"].clone();
-        assert_eq!(version.as_str(), Some(HOST_SERVICE_VERSION.as_str()));
-        assert!(HOST_SERVICE_VERSION.split('.').count() >= 3);
+        assert_eq!(version.as_str(), Some(HOST_VERSION));
     }
 
     /// This host answers its chats cut off by a restart, with or without an original (R1).

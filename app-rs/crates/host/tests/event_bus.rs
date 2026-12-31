@@ -151,8 +151,7 @@ fn fixture() -> Value {
 /// archived one, and a live one a `deleted` must not drop.
 fn snapshot_db(dir: &std::path::Path) -> String {
     let db = dir.join("host.db");
-    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../app/packages/host-service/drizzle");
+    let migrations = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).unwrap();
     rusqlite::Connection::open(&db)
         .unwrap()

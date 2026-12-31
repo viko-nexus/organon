@@ -43,8 +43,7 @@ async fn front_door(
     worktrees: &[(&str, &Path)],
 ) -> (String, UnboundedReceiver<Value>) {
     let db = folder.join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     let mut conn = rusqlite::Connection::open(&db).expect("database");
     organon_next_host::migrate::migrate(&db, &migrations, None, 1).expect("migrated");
     let row = conn.transaction().expect("transaction");

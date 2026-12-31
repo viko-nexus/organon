@@ -143,7 +143,7 @@ mod tests {
         let db = dir.path().join("host.db");
         let conn = Connection::open(&db).expect("open");
         conn.execute_batch(concat!(
-            include_str!("../../../../../app/packages/host-service/drizzle/0044_add_agent_profiles.sql"),
+            include_str!("../../host-migrations/0044_add_agent_profiles.sql"),
             "create table host_roles (key text primary key, label text, display_order integer);
              create table host_agent_configs (id text, parent_id text, role_key text, display_order integer);
              insert into host_roles values ('analyst','Business Analyst',0), ('product','Product',1),

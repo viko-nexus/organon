@@ -700,8 +700,7 @@ struct Host {
 fn host() -> Host {
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let worktree = dir.path().join("work");
     std::fs::create_dir(&worktree).unwrap();

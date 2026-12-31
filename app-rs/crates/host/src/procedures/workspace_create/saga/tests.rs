@@ -84,8 +84,7 @@ async fn host() -> Host {
     git(&repo, &["add", "."]);
     git(&repo, &["commit", "-q", "-m", "first"]);
     let db = root.join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let conn = rusqlite::Connection::open(&db).unwrap();
     conn.execute(

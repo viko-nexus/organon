@@ -168,8 +168,7 @@ async fn host_with(script: PathBuf, bridge: Option<crate::bridge::Bridge>) -> Ho
         .tempdir_in("/tmp")
         .unwrap();
     let db = dir.path().join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let worktree = dir.path().join("work");
     std::fs::create_dir(&worktree).unwrap();
@@ -377,25 +376,21 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
     assert_eq!(gone["data"]["code"], "NOT_FOUND");
 
     // `runTeardown`'s session through the local API: run to its end, and killed at its time.
-    let run = |command: &str, timeout: u64| {
-        json!({"terminalId": format!("run-{timeout}"), "workspaceId":"w1",
-            "initialCommand": command, "timeoutMs": timeout})
+    let run = |command: &str, timeout_ms: u64| crate::terminal_api::Run {
+        terminal_id: format!("run-{timeout_ms}"),
+        workspace_id: "w1".into(),
+        initial_command: command.into(),
+        cwd: None,
+        timeout_ms,
     };
-    let done =
-        crate::terminal_api::handle(&h.layer, "run", run("echo teardown-ok; exit 3", 10_000))
-            .await
-            .unwrap()
-            .unwrap();
+    let done = crate::terminal_api::run(&h.layer, run("echo teardown-ok; exit 3", 10_000)).await;
     assert_eq!(done["exitCode"], 3, "{done}");
     assert_eq!(done["timedOut"], false);
     assert!(
         done["output"].as_str().unwrap().contains("teardown-ok"),
         "{done}"
     );
-    let slow = crate::terminal_api::handle(&h.layer, "run", run("sleep 30", 500))
-        .await
-        .unwrap()
-        .unwrap();
+    let slow = crate::terminal_api::run(&h.layer, run("sleep 30", 500)).await;
     assert_eq!(
         (slow["timedOut"].clone(), slow["exitCode"].clone()),
         (json!(true), Value::Null)
@@ -464,83 +459,6 @@ async fn a_hook_sends_the_bindings_then_the_lifecycle() {
         .find(|m| m["kind"] == "agentBindings")
         .unwrap();
     assert_eq!(copy["bindings"][0]["terminalId"], "t1");
-    h.layer.stop().await;
-}
-
-/// `/next/terminals/{action}` without a daemon: the store, the chats' copy, refused input and a
-/// create that fails the way host-service's own one returns it.
-#[tokio::test]
-async fn the_local_api_answers_what_host_service_functions_return() {
-    use crate::terminal_api::{BadInput, handle};
-    let h = host_with(PathBuf::from("/nonexistent/main.ts"), None).await;
-    crate::db::open_read_write(&h._dir.path().join("host.db"))
-        .unwrap()
-        .execute(
-            "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
-             values ('t1', 'w1', 'active', 1)",
-            [],
-        )
-        .unwrap();
-    let layer = &h.layer;
-    let ok = json!({"ok": true});
-    let call = |action: &'static str, input: Value| async move {
-        handle(layer, action, input).await.expect("known action")
-    };
-
-    let event = json!({"terminalId":"t1","workspaceId":"w1","eventType":"Start",
-        "agentId":"claude","launchId":"l-1","occurredAt":5});
-    assert_eq!(call("recordEvent", event).await, Ok(ok.clone()));
-    let found = call("findActive", json!({"workspaceId":"w1","agentId":"claude"}))
-        .await
-        .unwrap();
-    assert_eq!(found["binding"]["terminalId"], "t1");
-
-    let chat = json!({"terminalId":"c1","workspaceId":"w1","eventType":"Start",
-        "agentId":"claude","occurredAt":6,"chatSessionId":"chat-1"});
-    assert_eq!(call("recordEvent", chat).await, Ok(ok.clone()));
-    let update = json!({"terminalId":"c1","queuedPrompts":2,"account":null});
-    assert_eq!(call("updateChat", update).await, Ok(ok.clone()));
-    let shown = layer.store.get_chat("c1").unwrap();
-    assert_eq!((shown.queued_prompts, shown.account), (Some(2), None));
-    assert_eq!(
-        call("endChat", json!({"terminalId":"c1"})).await,
-        Ok(ok.clone())
-    );
-    assert!(layer.store.get_chat("c1").is_none());
-
-    // A send to an agent the caller expected, after another launch took the terminal.
-    let stale = json!({"terminalId":"t1","workspaceId":"w1","text":"hi","submit":true,
-        "expectedAgent":{"terminalId":"t1","workspaceId":"w1","agentId":"claude","launchId":"l-0"}});
-    let refused = call("sendAgent", stale).await.unwrap();
-    assert_eq!(refused["kind"], "SESSION_NOT_ACTIVE");
-    let elsewhere = json!({"terminalId":"t1","workspaceId":"w2","text":"hi","submit":true});
-    let refused = call("sendAgent", elsewhere).await.unwrap();
-    assert_eq!(refused["kind"], "SESSION_WRONG_WORKSPACE");
-
-    assert_eq!(
-        call("markDisposed", json!({"terminalId":"t1"})).await,
-        Ok(ok.clone())
-    );
-    let gone = call("findActive", json!({"workspaceId":"w1","agentId":"claude"}))
-        .await
-        .unwrap();
-    assert_eq!(gone, json!({"binding": null}));
-
-    assert_eq!(
-        call("list", json!({"workspaceId":"w1"})).await,
-        Ok(json!([]))
-    );
-    let created = call("create", json!({"terminalId":"t2","workspaceId":"w1"}))
-        .await
-        .unwrap();
-    assert!(created["kind"].is_string(), "{created}");
-    assert!(created["error"].is_string(), "{created}");
-
-    assert!(matches!(
-        call("recordEvent", json!({"terminalId":"t1"})).await,
-        Err(BadInput(_))
-    ));
-    assert!(handle(layer, "nope", json!({})).await.is_none());
     h.layer.stop().await;
 }
 

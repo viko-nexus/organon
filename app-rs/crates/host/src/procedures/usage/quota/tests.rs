@@ -674,8 +674,7 @@ async fn usage_quota_is_answered_from_the_one_cache_when_switched_on() {
     let scene = Scene::new(&[]).await;
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let app = dir.path().join("app");
     let vars: HashMap<&str, String> = [

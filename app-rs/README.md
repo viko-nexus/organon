@@ -8,10 +8,9 @@ Organon Next: a thin Electron shell, a Rust core and the React + Vite UI (D-57).
 
 | Path | What |
 |---|---|
-| `crates/host` | The Rust host: the front door in front of host-service, and the procedures ported so far ([host-port-plan.md](../docs/app-rs/host-port-plan.md)). |
-| `MAP.md` | What is answered in Rust and what still goes to the original, per router. |
-| `cases/` | Calls, recorded cases and normalization rules for `record` and `replay`. |
-| `scripts/` | The isolated original host-service to record from, and the measurement scripts. |
+| `crates/host` | The Rust host: every route and procedure host-service had ([host-port-plan.md](../docs/app-rs/host-port-plan.md)). Its database migrations are in `crates/host/host-migrations` and `crates/host/chat-migrations`. |
+| `MAP.md` | What was answered in Rust and what went to the original, per router, until host-service retired (phase 13). |
+| `scripts/` | Fixture generators and measurement scripts. |
 
 Run from `app-rs/`, with `cargo` from Homebrew's `rustup` (`/opt/homebrew/opt/rustup/bin`):
 
@@ -27,17 +26,12 @@ The host's commands:
 | Command | What |
 |---|---|
 | `serve` | The host. Needs `HOST_SERVICE_SECRET`; `ORGANON_NEXT_HOST_PORT` picks its port. |
-| `record --calls F --out F [--effects F]` | Records the answers of the host at `ORGANON_NEXT_TARGET` to the calls in `F`; with `--effects`, also what each call changed. |
-| `replay --cases F [--normalize F] [--effects F]` | Replays recorded cases against `ORGANON_NEXT_TARGET`. |
 | `check-refs` | Compares refs read in Rust with what Organon stored. |
 
 Point the host at a read-only copy of Organon's `host.db`, never at the live file.
 
-`scripts/replay-waves.sh <scratch-dir>` records every wave from the isolated original and replays
-it against the original and the front door. A wave with `cases/<wave>.effects.json` is a write
-wave: each call starts from the same database and folders, and the rows, files and events it
-changed are compared too. A call there can name `setup` SQL, run on the restored database
-before it. The harness only takes a database copy and folders next to it.
+The `record` and `replay` commands, which compared this host with the original host-service,
+went with host-service in phase 13 R6.
 
 Rules for this folder:
 

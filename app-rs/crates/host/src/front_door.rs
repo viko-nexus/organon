@@ -11,7 +11,7 @@ use axum::extract::ws::{self, WebSocket, WebSocketUpgrade};
 use axum::extract::{FromRequestParts, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, get, post};
+use axum::routing::{any, get};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -206,7 +206,7 @@ impl FrontDoor {
             pid: std::process::id(),
             endpoint: format!("http://127.0.0.1:{port}"),
             auth_token: self.secret.clone(),
-            started_at: crate::effects::now_ms() as i64,
+            started_at: crate::native_chat::now(),
             organization_id,
         };
         let (ctx, client) = (ctx.clone(), self.client.clone());
@@ -381,9 +381,6 @@ pub fn router_with_native_agents(
         .route("/chat-v3/trpc/{*paths}", any(native_trpc))
         .route("/chat-v3/sessions/{session_id}/stream", get(native_ws))
         .route("/trpc/{*paths}", any(native_host_trpc))
-        .route("/next/chats/create", post(native_host_create))
-        .route("/next/chats/cut-off", any(native_cut_off))
-        .route("/next/chats/cut-off/{answer}", any(native_cut_off))
         .fallback(any(fallback))
         .layer(axum::Extension(native))
         .layer(axum::middleware::from_fn_with_state(
@@ -777,63 +774,6 @@ pub(crate) async fn native_sessions_command(
         answer.insert("sessionId".into(), json!(id));
     }
     Ok(answer)
-}
-
-/// A chat host-service starts for the CLI or an automation, while it still ships (R6 removes
-/// both routes). `null`: an agent this host does not run.
-async fn native_host_create(
-    State(door): State<Arc<FrontDoor>>,
-    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
-    headers: HeaderMap,
-    axum::Json(input): axum::Json<Value>,
-) -> Response {
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    match native.create_for_host(&input, None).await {
-        Ok(chat) => axum::Json(chat).into_response(),
-        Err(error) => {
-            let message = format!("{error:#}");
-            (
-                StatusCode::CONFLICT,
-                axum::Json(json!({"error":{"message":message}})),
-            )
-                .into_response()
-        }
-    }
-}
-
-/// The chats a restart cut off, for host-service's `sessions.closedMidTurn` and its two answers.
-async fn native_cut_off(
-    State(door): State<Arc<FrontDoor>>,
-    axum::Extension(native): axum::Extension<Arc<crate::native_chat::NativeChat>>,
-    answer: Option<Path<String>>,
-    method: Method,
-    headers: HeaderMap,
-) -> Response {
-    if !door.authenticated(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let answer = answer.as_ref().map(|Path(answer)| answer.as_str());
-    let result = match (method, answer) {
-        (Method::GET, None) => native.cut_off().await.map(crate::native_chat::offered),
-        (Method::POST, Some("resume")) => native
-            .resume_cut_off()
-            .await
-            .map(|resumed| json!({"resumed":resumed})),
-        (Method::POST, Some("keep-paused")) => native
-            .keep_cut_off_paused()
-            .await
-            .map(|()| json!({"ok":true})),
-        _ => return StatusCode::NOT_FOUND.into_response(),
-    };
-    match result {
-        Ok(value) => axum::Json(value).into_response(),
-        Err(error) => {
-            eprintln!("[native-chat] chats cut off by a restart: {error:#}");
-            StatusCode::INTERNAL_SERVER_ERROR.into_response()
-        }
-    }
 }
 
 async fn native_ws(

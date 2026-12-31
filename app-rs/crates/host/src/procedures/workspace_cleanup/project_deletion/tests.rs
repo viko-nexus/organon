@@ -31,8 +31,7 @@ async fn host() -> Host {
     let dir = tempfile::tempdir().unwrap();
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let db = root.join("host.db");
-    let migrations =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/host-service/drizzle");
+    let migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("host-migrations");
     crate::migrate::migrate(&db, &migrations, None, 1).unwrap();
     let db = db.to_string_lossy().into_owned();
     let mut ctx = super::super::super::tests::ctx(&[("HOST_DB_PATH", &db)]);

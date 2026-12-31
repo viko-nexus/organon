@@ -1000,7 +1000,10 @@ export class HostServiceCoordinator extends EventEmitter {
 			HOST_DB_PATH: path.join(organizationDir, "host.db"),
 			HOST_MIGRATIONS_FOLDER: app.isPackaged
 				? path.join(process.resourcesPath, "resources/host-migrations")
-				: path.join(app.getAppPath(), "../../packages/host-service/drizzle"),
+				: path.join(
+						app.getAppPath(),
+						"../../../app-rs/crates/host/host-migrations",
+					),
 			ORGANON_CHAT_V3_MIGRATIONS: app.isPackaged
 				? path.join(process.resourcesPath, "resources/chat-migrations")
 				: path.join(
