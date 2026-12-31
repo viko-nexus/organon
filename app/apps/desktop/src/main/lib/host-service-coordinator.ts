@@ -784,10 +784,6 @@ export class HostServiceCoordinator extends EventEmitter {
 			secret: manifest.authToken,
 			status: "running",
 			spawnedAt: manifest.startedAt,
-			outputTail: "",
-			// Adopted children are owned by another app instance: we never see
-			// their stdio, so outputTail stays empty and this is belt-and-braces.
-			redactions: [manifest.authToken],
 			owned: false,
 		});
 		this.rememberPort(organizationId, port);

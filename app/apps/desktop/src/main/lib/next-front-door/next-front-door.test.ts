@@ -44,7 +44,8 @@ describe("hostEnv", () => {
 					port: 5000,
 					nodePath: "/App/Contents/MacOS/Organon",
 					appPath: "/App/Contents/Resources/app.asar",
-					ptyDaemonScript: "/App/Contents/Resources/app.asar/dist/main/pty-daemon.js",
+					ptyDaemonScript:
+						"/App/Contents/Resources/app.asar/dist/main/pty-daemon.js",
 				},
 			),
 		).toEqual({
@@ -52,7 +53,8 @@ describe("hostEnv", () => {
 			HOST_SERVICE_SECRET: "s",
 			ORGANON_NEXT_HOST_PORT: "5000",
 			ORGANON_NEXT_NODE: "/App/Contents/MacOS/Organon",
-			ORGANON_NEXT_NODE_MODULES: "/App/Contents/Resources/app.asar/node_modules",
+			ORGANON_NEXT_NODE_MODULES:
+				"/App/Contents/Resources/app.asar/node_modules",
 			ORGANON_PTY_DAEMON_SCRIPT_PATH:
 				"/App/Contents/Resources/app.asar/dist/main/pty-daemon.js",
 		});

@@ -223,9 +223,13 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 		expect(instance).toMatchObject({ pid: 700, status: "running" });
 		expect(started.map((s) => s.command)).toEqual([RUST]);
 		const env = started[0]?.env ?? {};
-		expect(Object.keys(env).filter((k) => k.startsWith("ORGANON_NEXT_"))).toEqual(
-			["ORGANON_NEXT_HOST_PORT", "ORGANON_NEXT_NODE", "ORGANON_NEXT_NODE_MODULES"],
-		);
+		expect(
+			Object.keys(env).filter((k) => k.startsWith("ORGANON_NEXT_")),
+		).toEqual([
+			"ORGANON_NEXT_HOST_PORT",
+			"ORGANON_NEXT_NODE",
+			"ORGANON_NEXT_NODE_MODULES",
+		]);
 		expect(env.ORGANON_NEXT_HOST_PORT).toBe("40000");
 		expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toEndWith("/pty-daemon.js");
 		expect(env.HOST_SERVICE_PUBLIC_ENDPOINT).toBeUndefined();
@@ -271,17 +275,30 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 	});
 
 	it("starts nothing without the binary", async () => {
-		const { started, instance, error } = await run([], undefined, undefined, () => {
-			throw new HostBinaryMissingError("/missing/organon-next-host");
-		});
+		const { started, instance, error } = await run(
+			[],
+			undefined,
+			undefined,
+			() => {
+				throw new HostBinaryMissingError("/missing/organon-next-host");
+			},
+		);
 		expect(error).toBeInstanceOf(HostBinaryMissingError);
 		expect(started).toEqual([]);
 		expect(instance).toEqual({});
 	});
 
 	it.each([
-		["a failed migration", new HostMigrationFailedError("/logs/front-door.log"), "/logs/front-door.log"],
-		["a missing binary", new HostBinaryMissingError("/missing/organon-next-host"), "/missing/organon-next-host"],
+		[
+			"a failed migration",
+			new HostMigrationFailedError("/logs/front-door.log"),
+			"/logs/front-door.log",
+		],
+		[
+			"a missing binary",
+			new HostBinaryMissingError("/missing/organon-next-host"),
+			"/missing/organon-next-host",
+		],
 	])("shows %s at once and does not respawn", (_name, error, shownPath) => {
 		resetMocks();
 		const coordinator = createCoordinator();
