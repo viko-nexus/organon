@@ -19,13 +19,8 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 27 · [Repo cleanup: remove dead code and stale docs](phase-27-repo-cleanup.md) — approved
-      2026-12-31 after its survey: upstream docs and plans, host-service down to a types package,
-      the hidden cloud-only settings, and the third-party plugins. One install at the end.
-      2026-12-31: 27-1 to 27-4 merged ([#698](https://github.com/viko-nexus/organon/pull/698), [#697](https://github.com/viko-nexus/organon/pull/697), [#699](https://github.com/viko-nexus/organon/pull/699), [#700](https://github.com/viko-nexus/organon/pull/700)); dev-app E2E 8 of 9 pass (the Organon
-      Anywhere button never renders, predates the phase, follow-up). Install next.
-      After it: replace the cloud packages, then move the pty daemon, Electron main logic, CLI and
-      Codex to Rust (D-131).
+- None. Next: replace the cloud packages, then move the pty daemon, Electron main logic, CLI and
+  Codex to Rust (D-131), survey first.
 
 ### Built, live checks open
 
@@ -103,6 +98,8 @@ that were not run; each phase file names them as "not verified".
       Approved 2026-12-27 (D-126): the New Workspace picker shows the chat panel's rows (providers, logins, 9Router upstreams, custom providers); terminal-only agents leave it. 25-1 to 25-3 done 2026-12-27 ([#633](https://github.com/viko-nexus/organon/pull/633), behind a flag; the dev-app E2E passed on its second run after the F1 fix). 25-4: the switch turns it on by default, with the G1/G2 fix: a created chat opens on its config ([#634](https://github.com/viko-nexus/organon/pull/634)). Done 2026-12-27: installed and verified as install-634.
 - [x] 26 · [Follow-up bugs from phases 13, 24 and 25](phase-26-follow-up-bugs.md) —
       Approved 2026-12-27: the launch prompt on a fresh restart, Stop and automatic recoveries, a create stuck when the host dies, the lost incognito tab (F7), a test seam for the Keychain tool, and 5 failing browser-bridge tests. Done 2026-12-27: 26-1 [#640](https://github.com/viko-nexus/organon/pull/640), 26-4 [#641](https://github.com/viko-nexus/organon/pull/641), 26-5a [#638](https://github.com/viko-nexus/organon/pull/638), 26-5b [#639](https://github.com/viko-nexus/organon/pull/639); 26-2 and 26-3 not reproduced and closed with E2E evidence. Installed and verified as install-641.
+- [x] 27 · [Repo cleanup: remove dead code and stale docs](phase-27-repo-cleanup.md) —
+      Approved 2026-12-31: upstream docs and plans, host-service down to a types package, the hidden cloud-only settings, and the third-party plugins. Done 2026-12-31: [#698](https://github.com/viko-nexus/organon/pull/698), [#697](https://github.com/viko-nexus/organon/pull/697), [#699](https://github.com/viko-nexus/organon/pull/699), [#700](https://github.com/viko-nexus/organon/pull/700); dev-app E2E 8 of 9 pass (the Organon Anywhere button never renders, predates the phase, follow-up). Installed and verified as install-700 (merge `57d5f79f0a`): signature, bundle hash, local API and chats PASS; `/next/stats` 117 Rust calls, 0 fallback.
 
 ## Phase 0 · Repository (done 2026-11-17)
 

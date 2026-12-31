@@ -72,7 +72,10 @@ Read-only; `git grep`, `git log` and an import-reachability script. No build, `t
   fails: the Organon Anywhere button never renders, because `NavigationRail` mounts only behind a
   feature flag that is always false; this predates the phase (follow-up). Evidence is local in
   `~/.organon/evidence/phase27-e2e/` (not pushed: screenshots of a dev window).
-- [ ] Install: one build and install at the end. Rollback: install-688.
+- [x] Install: one build and install at the end. Rollback: install-688. Done 2026-12-31 23:35:
+  install-700 (merge `57d5f79f0a`) installed and verified: signature, bundle hash, local API, chats
+  and profile migration PASS; no host-service process; `/next/stats` 117 Rust calls, 0 fallback.
+  Rollback copy: `install-700/Organon-prev.app`.
 
 ## Not in this phase (next phase follow-ups)
 
