@@ -825,7 +825,10 @@ export class HostServiceCoordinator extends EventEmitter {
 		this.emitStatus(organizationId, "starting", null);
 
 		const childEnv = await this.buildEnv(organizationId, port, secret, config);
-		// The Rust host's hook URL would follow a value inherited from the shell.
+		// The shell env merged into it can carry stale switches and endpoints.
+		for (const key of Object.keys(childEnv)) {
+			if (key.startsWith("ORGANON_NEXT_")) delete childEnv[key];
+		}
 		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
 		if (!isStartAllowed()) {
 			if (this.instances.get(organizationId) === instance) {
@@ -1478,12 +1481,15 @@ export class HostServiceCoordinator extends EventEmitter {
 				}),
 				values: { binaryPath },
 			}),
-			detail: i18n._(
-				msg({
-					message:
-						"Workspaces, terminals and chats are unavailable. Install Organon again.",
-				}),
-			),
+			// A dev app's fix is a `cargo build`, which the path in the message names.
+			detail: app.isPackaged
+				? i18n._(
+						msg({
+							message:
+								"Workspaces, terminals and chats are unavailable. Install Organon again.",
+						}),
+					)
+				: undefined,
 		});
 	}
 

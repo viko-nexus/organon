@@ -171,9 +171,13 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 			spawn: (org: string, config: typeof spawnConfig) => Promise<unknown>;
 			instances: Map<string, { pid: number; status: string }>;
 		};
+		// What the owner's shell rc can leave in the merged env.
 		internals.buildEnv = async () => ({
 			HOST_SERVICE_SECRET: "s",
 			HOST_SERVICE_PUBLIC_ENDPOINT: "http://127.0.0.1:1",
+			ORGANON_NEXT_TERMINALS: "0",
+			ORGANON_NEXT_UPSTREAM: "http://127.0.0.1:2",
+			ORGANON_NEXT_HOST_PORT: "1",
 		});
 		const started: Array<{
 			command: string;
@@ -218,7 +222,7 @@ describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 		}
 	};
 
-	it("starts only the Rust host, as the instance's pid, with no next flags", async () => {
+	it("starts only the Rust host, as the instance's pid, with no inherited next flags", async () => {
 		const { started, instance } = await run([true]);
 		expect(instance).toMatchObject({ pid: 700, status: "running" });
 		expect(started.map((s) => s.command)).toEqual([RUST]);

@@ -6,7 +6,7 @@
  * the same org against an ISOLATED temp $ORGANON_HOME_DIR. Only Electron and
  * a couple of leaf deps are mocked; `spawn` is overridden to launch a countable
  * stand-in child + a real localhost health server + write the real manifest,
- * standing in for the (unbuilt) host-service bundle.
+ * standing in for the Rust host.
  *
  * Expectation: exactly one process spawns; the other adopts it over HTTP.
  *
@@ -73,9 +73,7 @@ async function runWorker(home: string, marker: string, label: string) {
 	const { HostServiceCoordinator } = await import(
 		"../src/main/lib/host-service-coordinator"
 	);
-	const { writeManifest } = await import(
-		"../src/main/lib/host-service-manifest"
-	);
+	const { manifestDir } = await import("../src/main/lib/host-service-manifest");
 	const { findFreePort } = await import("../src/main/lib/host-service-utils");
 
 	const coordinator = new HostServiceCoordinator();
@@ -118,13 +116,18 @@ async function runWorker(home: string, marker: string, label: string) {
 		childPid = child.pid ?? null;
 		didSpawn = true;
 
-		writeManifest({
-			pid: childPid ?? process.pid,
-			endpoint: `http://127.0.0.1:${port}`,
-			authToken: secret,
-			startedAt: Date.now(),
-			organizationId: org,
-		});
+		// The Rust host writes its own manifest; this stands in for it.
+		fs.mkdirSync(manifestDir(org), { recursive: true });
+		fs.writeFileSync(
+			path.join(manifestDir(org), "manifest.json"),
+			JSON.stringify({
+				pid: childPid ?? process.pid,
+				endpoint: `http://127.0.0.1:${port}`,
+				authToken: secret,
+				startedAt: Date.now(),
+				organizationId: org,
+			}),
+		);
 
 		(
 			coordinator as unknown as {
