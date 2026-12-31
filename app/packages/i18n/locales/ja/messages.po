@@ -12880,6 +12880,9 @@ msgstr "このモデルは利用できません"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "この移動は停止しました。チャットは元のワークスペースにあります。"
 
+msgid "This Organon build has no host program at {binaryPath}."
+msgstr "この Organon ビルドには {binaryPath} にホストプログラムがありません。"
+
 msgid "This pane can't be shown"
 msgstr "このペインは表示できません"
 
@@ -14089,6 +14092,9 @@ msgstr "ワークスペース"
 
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"
+
+msgid "Workspaces, terminals and chats are unavailable. Install Organon again."
+msgstr "ワークスペース、ターミナル、チャットは使用できません。Organon を再インストールしてください。"
 
 msgid "worktree"
 msgstr "ワークツリー"

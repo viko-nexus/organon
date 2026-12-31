@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { msg } from "@lingui/core/macro";
@@ -37,7 +37,6 @@ import { applyShellEnvToProcess } from "lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "main/env.main";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { startLocalApi } from "main/lib/local-api";
-import { authRespawnOn } from "main/lib/next-front-door";
 import {
 	APP_PARTITION,
 	BROWSER_PARTITION,
@@ -667,10 +666,7 @@ if (!gotTheLock) {
 				return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
 			},
 			{
-				reuseLastConfig: authRespawnOn({
-					homeDir: ORGANON_HOME_DIR,
-					exists: existsSync,
-				}),
+				reuseLastConfig: true,
 				isTokenGone: isStoredTokenGone,
 			},
 		);
@@ -751,14 +747,6 @@ if (!gotTheLock) {
 			installBundledCliShim();
 		} catch (error) {
 			console.error("[main] Failed to install bundled CLI shim:", error);
-		}
-
-		if (IS_DEV) {
-			hostServiceCoordinator.enableDevReload(async () => {
-				const { token } = await loadToken();
-				if (!token) return null;
-				return { authToken: token, cloudApiUrl: mainEnv.NEXT_PUBLIC_API_URL };
-			});
 		}
 
 		initAppServices();
