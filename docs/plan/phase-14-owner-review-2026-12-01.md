@@ -6,9 +6,9 @@ The live cache-guard check remains open. Decision for item 1:
 [D-83](../product/decisions.md).
 
 **Remaining acceptance:** verify the installed cache-guard behavior here (also referenced by
-[phase 9](phase-09-token-methodology.md)). Provider-by-provider resume (Claude and OpenCode passed, Codex and Antigravity wait for
-quota, 2026-12-17) is a cutover check in
-[phase 20](phase-20-rust-agent-runtime.md#step-3-execution-order), not a second implementation task.
+[phase 9](phase-09-token-methodology.md)). Left open 2026-12-31: no record of a live run. Provider-by-provider
+resume is closed: Claude and OpenCode passed by 2026-12-17, Codex on 2026-12-24 and Antigravity
+on 2026-12-30, all in [phase 20](phase-20-rust-agent-runtime.md#how).
 
 ## Findings
 
@@ -131,6 +131,9 @@ Open points:
 
 - From a 9Router chat the picker shows 9Router, not plain Claude: both are the Claude agent, and
   the picker lists one entry per agent. Switching between them needs a picker per config.
+  Closed 2026-12-31: the [phase 17](phase-17-chat-provider-dropdown.md#installed-ui-follow-up--2026-12-13)
+  dropdown lists native logins and each 9Router entry apart
+  ([#228](https://github.com/viko-nexus/organon/pull/228), [#306](https://github.com/viko-nexus/organon/pull/306)).
 - In this dev setup 9Router refused the Claude default model (claude-opus-5-5); "Change model"
   recovers. An automatic switch to 9Router starts on the default model.
 - Codex's quota reads `token_expired` on this host, so Codex is not known to be out of quota in
@@ -204,6 +207,10 @@ Already in place before this round; no code was changed.
   agent at once (AcpChatPane recovery), so it would save nothing without a change to that path.
 - Not verified per provider in this round: resuming each provider's agent session after a stop.
   The restart path is the same for every agent (it resumes by the stored agent session id).
+- Since 2026-12-30 ([D-128](../product/decisions.md#d-128--2026-12-30--chat-v3-retires-chats-never-go-to-node))
+  the Rust host does this, with the same 10 minutes
+  ([stopped.rs L19](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat/stopped.rs#L19),
+  [L77](https://github.com/viko-nexus/organon/blob/744c045feb/app-rs/crates/host/src/native_chat/stopped.rs#L77)). The Node files named above are deleted.
 
 ## Follow-up: Sort by Name mixes folders and projects (2026-12-02)
 

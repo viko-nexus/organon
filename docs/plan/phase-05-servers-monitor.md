@@ -31,11 +31,13 @@ Organon (Mac)                                     VPS / container
 │  • security score                │  one session │ read-only commands       │
 │  • alerts → notification / Mail  │  every 30–60 s                          │
 │  • Terminal button (xterm)       │ ───────────► │                          │
-│ host-service: collector + SQLite │              │                          │
+│ Electron main: collector         │              │                          │
 └──────────────────────────────────┘              └──────────────────────────┘
 ```
 
-- **Collector:** runs in host-service. It sends one read-only shell script per server per
+- **Collector:** runs in Electron main
+  ([servers-service.ts L35-L57](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/main/lib/servers/servers-service.ts#L35-L57)).
+  It sends one read-only shell script per server per
   interval (30–60 s) and gets JSON back.
   - It reuses one SSH connection per server (ControlMaster/ControlPersist), so there is no
     handshake per reading.
@@ -66,7 +68,7 @@ Organon (Mac)                                     VPS / container
 ## Weight
 
 - No extra Chromium process.
-- Target: under 50 MB more in host-service. This is an estimate, not measured.
+- Target: under 50 MB more in Electron main. This is an estimate, not measured.
 
 ## What to take from existing projects
 
@@ -96,6 +98,7 @@ Licenses were read from the GitHub API on 2026-11-21.
 - [x] 2. Containers and alerts ([#66](https://github.com/viko-nexus/organon/pull/66), [#68](https://github.com/viko-nexus/organon/pull/68), [#69](https://github.com/viko-nexus/organon/pull/69), restart counts
       [#78](https://github.com/viko-nexus/organon/pull/78)).
 - [ ] 3. Security checks and confirmed maintenance actions.
+      Left open 2026-12-31: not started; no PR found.
 
 ## Name and settings (agreed 2026-11-21)
 
@@ -317,7 +320,7 @@ beyond the current session.
    reading interval.
 4. A server with no usable key shows "needs a key" and never opens a password prompt.
 5. Terminal opens an interactive `ssh <alias>` that works like one typed by hand.
-6. Cost while open with 3 servers at 60 s: host-service under 50 MB more and under 1% CPU on
+6. Cost while open with 3 servers at 60 s: Electron main under 50 MB more and under 1% CPU on
    average, measured with `footprint` and `ps`.
 
 **Tests:**

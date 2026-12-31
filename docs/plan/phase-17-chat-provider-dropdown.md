@@ -35,6 +35,8 @@ switch is accepted. Keep the Electron shell, React renderer and existing runtime
 
 **Files:** `app/apps/desktop/src/renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/components/ModelPanel/ModelPanel.tsx`
 and its colocated test; extract a component in a colocated folder only if the dropdown requires it.
+Moved in [phase 23](phase-23-shared-chat-module.md) to `app/packages/chat-ui`; the dropdown is at
+[ModelPanel.tsx L271-L285](https://github.com/viko-nexus/organon/blob/744c045feb/app/packages/chat-ui/src/components/ModelPicker/components/ModelPanel/ModelPanel.tsx#L271-L285).
 
 - [x] Add regression tests using the real dropdown: current entry is selected; another entry calls
   the existing `onSwitch(presetId, model, configId, key)` exactly once; native logins/9Router
@@ -94,7 +96,7 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
   [phase 20 step 5](phase-20-rust-agent-runtime.md#how). The tab label after the move was not checked.
 - [ ] Verify the still-uncovered live cases: an accepted move to a Claude model on 9Router, and a
   rejected provider move in the installed UI. Do not induce rate limits or send real work to exercise
-  a branch.
+  a branch. Left open 2026-12-31: no record of either live case.
 
 ## Implementation verification record · 2026-12-04
 
@@ -204,9 +206,9 @@ Use this acceptance pass for provider identity, dropdown, and sidebar checks sti
 The model picker's **Provider agent** row is the current session's `agent` option, sent by the
 provider. It does not list or change Organon profiles. Open a profile chat from **Chat with an
 agent** in the chat title menu; it reads [Settings › Agents](phase-19-openbot-agents-and-fallback.md#steps-one-pr-each-in-order).
-Only the row label changes. Provider option IDs, entries, and selections are unchanged. Keep the
-legacy roles until [phase 20 step 6a](phase-20-rust-agent-runtime.md#how) preserves their instructions
-and approval rules.
+Only the row label changes. Provider option IDs, entries, and selections are unchanged. The
+legacy roles became agents with their instructions and rules in
+[phase 20 step 6a](phase-20-rust-agent-runtime.md#how) ([#351](https://github.com/viko-nexus/organon/pull/351)).
 
 - [x] Label and localized catalogs verified, 2026-12-13: the focused picker regression failed
   before the change and passed afterward. Six picker tests, desktop typecheck, Biome, and strict
@@ -234,8 +236,8 @@ and approval rules.
 
 A live 9Router Claude move, a rejected move, and real usage-limit fallback were not exercised in
 this pass. The installed quota UI reported 0% remaining for the 9Router Claude weekly window;
-this is not a failed move or a verified fallback. Runtime fallback migration remains in
-[phase 20 step 5](phase-20-rust-agent-runtime.md#how).
+this is not a failed move or a verified fallback. Runtime fallback moved to the Rust host in
+[phase 20 step 5](phase-20-rust-agent-runtime.md#how), which is done.
 
 ## Acceptance
 
