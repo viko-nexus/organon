@@ -272,6 +272,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	private stableSecrets = new Map<string, string>();
 	private machineId: string;
 	private respawns = new Map<string, RespawnState>();
+	/** Start failures already shown this app run: every reconcile retries the start. */
+	private shownStartFailures = new Set<string>();
 	private desiredOrganizationIds = new Set<string>();
 	/**
 	 * SIGKILL escalations pending for SIGTERMed children, by pid. Cancelled by
@@ -1116,12 +1118,16 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (error instanceof HostMigrationFailedError) {
 			// The same migration fails again on every start.
 			this.clearRespawnState(organizationId);
-			this.alertMigrationFailed(organizationId, error.logPath);
+			if (this.firstShowing(`migration:${organizationId}`)) {
+				this.alertMigrationFailed(organizationId, error.logPath);
+			}
 			return;
 		}
 		if (error instanceof HostBinaryMissingError) {
 			this.clearRespawnState(organizationId);
-			this.alertHostMissing(error.binaryPath);
+			if (this.firstShowing(`missing:${error.binaryPath}`)) {
+				this.alertHostMissing(error.binaryPath);
+			}
 			return;
 		}
 		const state = this.respawns.get(organizationId) ?? {
@@ -1441,6 +1447,13 @@ export class HostServiceCoordinator extends EventEmitter {
 				}),
 			),
 		});
+	}
+
+	/** True the first time `key` is shown this app run. */
+	private firstShowing(key: string): boolean {
+		if (this.shownStartFailures.has(key)) return false;
+		this.shownStartFailures.add(key);
+		return true;
 	}
 
 	/** Async like `alertChildCrashed`. */

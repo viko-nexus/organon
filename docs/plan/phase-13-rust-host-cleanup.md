@@ -1435,7 +1435,11 @@ ships no Codex ACP translator (it needs `@openai/codex`'s per-platform binary); 
 host-service test files still point at the moved `drizzle` folder (dead code, not run in CI:
 repoint or delete); the CLI inside the app bundle looks for `organon-host`, not
 `organon-next-host`; a CLI-only host no longer runs `provisionAgentIntegrations` (notify hooks,
-PATH wrappers).
+PATH wrappers); the CLI's `automations create` fails with "No procedure found on path host.list";
+the dev-only sign-in button answers Unauthorized after an auth-token quarantine until the app
+restarts; `HOST_MIGRATIONS_FOLDER` cannot be overridden in a dev app (`buildEnv` sets it after
+spreading `process.env`); the host start alerts have no parent window, so macOS runs them as an
+app-modal `runModal` that holds the whole main process (timers, IPC, CDP) until clicked.
 
 ## Risks
 

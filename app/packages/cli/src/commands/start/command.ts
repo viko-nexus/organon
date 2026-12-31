@@ -66,7 +66,6 @@ export default command({
 				sessionToken: ctx.bearer,
 				authConfigPath:
 					ctx.authSource === "oauth" ? getOrganonConfigPath() : undefined,
-				api: ctx.api,
 				port: options.port,
 				daemon: options.daemon ?? false,
 				autoUpdate: options.autoUpdate ?? false,
@@ -75,7 +74,6 @@ export default command({
 			spinner.stop(
 				`Host service running on port ${result.port} (pid ${result.pid})`,
 			);
-			p.log.info("Connected to relay — machine is now accessible.");
 
 			if (options.daemon) {
 				p.outro("Running in background.");

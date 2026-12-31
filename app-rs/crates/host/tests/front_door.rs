@@ -3444,6 +3444,26 @@ async fn health_check_is_not_ok_before_the_migrations_ran() {
     assert_eq!(answer["result"]["data"]["json"]["status"], "ok");
 }
 
+/// `organon start` sets `RELAY_URL`; the host registers with no cloud and still answers the
+/// CLI's plain health poll once migrated.
+#[tokio::test]
+async fn health_check_answers_with_a_relay_url() {
+    let addr = front_door_with(Some("9.9.9"), |key| {
+        (key == "RELAY_URL").then(|| "http://127.0.0.1:4890".into())
+    })
+    .await;
+    let response = reqwest::Client::new()
+        .get(format!("http://{addr}/trpc/health.check"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    let answer: Value = serde_json::from_str(&response.text().await.unwrap()).unwrap();
+    assert_eq!(answer["result"]["data"]["json"]["status"], "ok");
+    assert_eq!(answer["result"]["data"]["json"]["cloudRegistered"], false);
+}
+
 #[tokio::test]
 async fn health_check_reports_this_hosts_version() {
     let addr = front_door().await;
