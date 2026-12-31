@@ -13,6 +13,8 @@ Progress: 3-0, the bridge, done 2026-11-26 in [#151](https://github.com/viko-nex
 PR runtime portion of wave 5 remain. `panes.newTab` moves here with the pane bridge
 ([D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13)). Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
 Wave 6 started on 2026-12-18 with four reads that need no Node state ([#385](https://github.com/viko-nexus/organon/pull/385)).
+**Done 2026-12-31:** host-service is retired. The retirement package R0 to R6 is merged ([#682](https://github.com/viko-nexus/organon/pull/682) to [#688](https://github.com/viko-nexus/organon/pull/688), E2E fixes [#690](https://github.com/viko-nexus/organon/pull/690)) and installed as install-688; the Rust host runs alone. The next-phase follow-ups are listed under the retirement package.
+
 **Checkpoint 2026-12-30:** phase 20 is done (install-680), and host-service retirement is one package, steps R0 to R6 in the [retirement package](#retirement-package-d-129-survey-2026-12-30). Milestone B is dropped (D-130). [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
 records legacy Channels/Devs and Tasks removal ([#250](https://github.com/viko-nexus/organon/pull/250),
 [#251](https://github.com/viko-nexus/organon/pull/251)). The earlier wave estimates are historical.
@@ -463,13 +465,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           ([#455](https://github.com/viko-nexus/organon/pull/455),
           [results](../app-rs/host-port-plan.md#6-4f-c-results)); installed 2026-12-23 23:20
           (install-455).
-      - [ ] 6-5: the last `/trpc/` calls that reach Node, before Milestone B (survey 2026-12-25 at
+      - [x] 6-5: the last `/trpc/` calls that reach Node, before Milestone B (survey 2026-12-25 at
         [`04f035c370`](https://github.com/viko-nexus/organon/tree/04f035c370)). On the installed
         app, `/next/stats` showed 18 of 567 calls (3.2%) going to Node about an hour after a restart:
         `sessions.installedAgents` 8, `git.getStatus` 2, `health.check` 2, `host.info` 2,
         `agentTooling.listMcpServers` 1, `promptSuggestions.next` 1, `sessions.closedMidTurn` 1 and
         `system.updateStatus` 1. b to e are built behind one flag, `ORGANON_NEXT_HOST_REST=1`, off
         until f.
+        Closed 2026-12-31: R1, R2 and R4 answer or refuse every call; `/next/stats` after install-688 shows 0 Node calls (no Node runs).
         - [x] 6-5a, 2026-12-25 ([#507](https://github.com/viko-nexus/organon/pull/507)): `/next/stats` counts the desktop's plain `health.check` probes apart, as `probeCalls`, left out of `fallbackRate`. A plain
           `health.check` goes to Node by design
           ([front_door.rs L1539-L1540](https://github.com/viko-nexus/organon/blob/04f035c370/app-rs/crates/host/src/front_door.rs#L1539-L1540))
@@ -563,7 +566,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             starts pass the cap check at once. Merged 2026-12-25
             ([#563](https://github.com/viko-nexus/organon/pull/563), merge
             [4654e3938e](https://github.com/viko-nexus/organon/commit/4654e3938e)), in install-554.
-          - [ ] Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
+          - [ ] (moved) Follow-up: fork and import evict at the cap too. Today they take a slot but stop no
             chat, so an import at the cap has nowhere to go after retirement. A fork must never
             stop its own source chat, whose agent it needs ([branch.rs L55](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/native_chat/branch.rs#L55)).
             Behind a new flag `ORGANON_NEXT_FORK_IMPORT_EVICT=1`, off until its switch, because
@@ -571,6 +574,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             import at the cap stops a resting chat as a new chat does, and a fork never picks its
             own source. Without a resting chat a fork is still refused and an import still goes to
             Node. Rewind and move are unchanged. PR: [#552](https://github.com/viko-nexus/organon/pull/552).
+            Moved 2026-12-31 to the next phase's follow-ups (D-129 rule 2).
         - [x] 7-5: Rust chats start side by side, behind a new flag `ORGANON_NEXT_PARALLEL_START=1`,
           off until its switch. The `creates` lock is held only for the receipt, a slot of the cap
           and the pool pick, not while the agent starts; a resume takes a slot the same way, which
@@ -616,18 +620,22 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             both hosts mark only "not a git repository" as a calm state; other git failures stay
             red. Dev-app E2E PASS on main `9ca6a003eb`; installed as install-583 (21:02 WITA,
             123 Rust calls, 1 original call). Rollback: `~/.organon/install-583/Organon-prev.app`.
-          - [ ] O3: on a fresh data directory, the first chat started from the new-workspace form
+          - [x] O3: on a fresh data directory, the first chat started from the new-workspace form
             makes the workspace but starts no chat and shows no error; the front door logged
             "could not open …/chat.db for writing" before `chat.db` existed. Seen twice in dev-app
             E2E (2026-12-25); the second create works. Cause found 2026-12-26 (7-8c-5 N3): in
             normal mode only host-service made `chat.db`, on its first chat, so the Rust host's
             first create had no journal to own it in. Fixed with N3 ([#626](https://github.com/viko-nexus/organon/pull/626)).
-          - [ ] O4: after a reload the Right pane comes back on its Terminal tab, not the last
+            Closed 2026-12-31: fixed in [#626](https://github.com/viko-nexus/organon/pull/626) (the Rust host makes `chat.db` at start); retirement E2E run 1 check 1 passed on a fresh data folder.
+          - [ ] (moved) O4: after a reload the Right pane comes back on its Terminal tab, not the last
             selected chat tab. Not compared with older builds.
-          - [ ] O5: after a reload, a workspace with no chat and an unused Claude pane shows a red
+            Moved 2026-12-31 to the next phase's follow-ups (renderer nits O4 to O6).
+          - [ ] (moved) O5: after a reload, a workspace with no chat and an unused Claude pane shows a red
             dot in the sidebar. Cause unknown.
-          - [ ] O6: right after a create opens the workspace, focus is on the page body, not the
+            Moved 2026-12-31 to the next phase's follow-ups (renderer nits O4 to O6).
+          - [ ] (moved) O6: right after a create opens the workspace, focus is on the page body, not the
             composer. Not compared with older builds.
+            Moved 2026-12-31 to the next phase's follow-ups (renderer nits O4 to O6).
           - The first `workspaces.create` on a fresh database goes to Node (no `host_settings` row
             yet); nit, left as is.
         - [x] 7-6: the browser. Survey 2026-12-25 at 57c67672e2: the 13 `browser.*` procedures
@@ -705,7 +713,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           - The terminal lifecycle listeners have no listener outside tests
             ([event-bus.ts L299](https://github.com/viko-nexus/organon/blob/7004b63de7/app/packages/host-service/src/events/event-bus.ts#L299) is the
             only `onTerminalLifecycle` outside `*.test.ts`): nothing to port; they go with 7-7d.
-        - [ ] 7-7d: delete Node's `EventBus` and the relay, with 7-8d.
+        - [x] 7-7d: delete Node's `EventBus` and the relay, with 7-8d.
+          Closed 2026-12-31: `EventBus` and the relay left every build in R5 and R6 ([#686](https://github.com/viko-nexus/organon/pull/686), [#688](https://github.com/viko-nexus/organon/pull/688)).
         - [x] 7-8a: Rust stops waiting for Node, behind `ORGANON_NEXT_SELF_START=1`. The PR runtime
           Closed 2026-12-30: built; it becomes the only mode with host-only in R3 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           ([front_door.rs L151](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L151)), the terminals ([front_door.rs L166](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L166)), account provisioning, the project purge and
@@ -779,7 +788,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             the desktop's own read fails too (local mode signs in again at start). Installed and
             verified as install-614 (signature, bundle hash, local API, chat sessions and profile
             migration PASS; installed UI not checked; `/next/stats` 115 Rust, 1 original).
-        - [ ] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
+        - [x] 7-8c: the desktop starts Rust only, behind an off-by-default `next-host-only` file. It
           skips the host-service spawn ([host-service-coordinator.ts L1044](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1044)) and its health poll ([host-service-coordinator.ts L1105](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/host-service-coordinator.ts#L1105)); without an
           upstream Rust's `fallback` ([front_door.rs L1772](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L1772)) answers 503. First list the calls still sent to
           Node with `/next/stats` ([front_door.rs L291](https://github.com/viko-nexus/organon/blob/57c67672e2/app-rs/crates/host/src/front_door.rs#L291)) on the installed app. Full dev-app E2E. Size M; risk
@@ -788,6 +797,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           `next-terminals-off` ([next-front-door.ts L7](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L7), [next-front-door.ts L10](https://github.com/viko-nexus/organon/blob/57c67672e2/app/apps/desktop/src/main/lib/next-front-door/next-front-door.ts#L10)) have no Node to fall back to; the proposed
           rollback is installing the previous bundle.
           Decided 2026-12-26 (D-124): rollback after retirement is installing the previous bundle.
+          Closed 2026-12-31: host-only is the only mode since R3 ([#684](https://github.com/viko-nexus/organon/pull/684)); the file is no longer read.
           - [x] 7-8c-0 (2026-12-26; [#620](https://github.com/viko-nexus/organon/pull/620), [#621](https://github.com/viko-nexus/organon/pull/621); precondition for `next-host-only` outside E2E): what only Node runs for
             a bridge message must be run by this host itself. Under `ORGANON_NEXT_HOST_ONLY=1`
             the bridge fails such a message by its kind (`original_only` in `bridge.rs`) instead
@@ -894,13 +904,17 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             chat-v3. The E2E also runs a create from the new-workspace screen with the default
             flags (host only off) and sees the pending create settle at once, since
             `workspace:create-settled` is now told by the Rust host (#617).
-          - [ ] 7-8c-5: what QA1's 7-8c-4 E2E left open. The `next-host-only` file stays for E2E
+          - [x] 7-8c-5: what QA1's 7-8c-4 E2E left open. The `next-host-only` file stays for E2E
             only until this item and phase 20 (Antigravity's chats) are done.
-            - [ ] E2E check 2: chats a restart cut off are offered again with host only (7-8c-3).
-            - [ ] E2E check 7: an Antigravity chat with host only fails visibly instead of
+            Closed 2026-12-31: overtaken by the retirement package; the `next-host-only` file is gone.
+            - [x] E2E check 2: chats a restart cut off are offered again with host only (7-8c-3).
+              Closed 2026-12-31: retirement E2E run 1 check 2 (host only is the only mode).
+            - [x] E2E check 7: an Antigravity chat with host only fails visibly instead of
               hanging (it has no runner until phase 20).
-            - [ ] E2E check 8: back to normal mode on the `chat.db` this host made; host-service
+              Closed 2026-12-31: overtaken; Antigravity chats run in Rust since phase 20 (retirement E2E check 3).
+            - [x] E2E check 8: back to normal mode on the `chat.db` this host made; host-service
               opens it and its migrations are already applied.
+              Closed 2026-12-31: overtaken; there is no normal mode to go back to. Retirement E2E check 4 ran install-680 on databases Rust wrote.
             - [x] N1 (found in check 1): with host only, a create this host does not start (its
               Closed 2026-12-30: fixed in #622, and 7-r8a deleted the Node create hand-off ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
               native start leaves it to Node: a gateway agent, the resume of a Node chat, a
@@ -924,13 +938,14 @@ calendar time. The estimate is redone after wave 3 with its real duration.
               pane once per harness and agent session to resume; after a failure it waits for
               the user (Start new) or a new agent session. Not host-only; ships in the next
               install after its E2E.
-            - [ ] N2 (found in the 7-8c-5 rerun, check 7): a workspace create with an
+            - [ ] (moved) N2 (found in the 7-8c-5 rerun, check 7): a workspace create with an
               Antigravity chat and a prompt opened no pane and showed no error. With host only,
               the chat launch this host does not start went to `launchAgents` on no original and
               came back `{ ok: false, error: "Could not confirm that the agent started" }`; the
               renderer drops every failed launch, in any mode
               ([appendLaunchesToPaneLayout.ts L63](https://github.com/viko-nexus/organon/blob/95258d7442/app/apps/desktop/src/renderer/stores/workspace-creates/appendLaunchesToPaneLayout.ts#L63)).
               Fix ([#624](https://github.com/viko-nexus/organon/pull/624)):
+              Moved 2026-12-31 to the next phase's follow-ups: workspace-create launches run in Rust since R2 ([#685](https://github.com/viko-nexus/organon/pull/685)), but an Antigravity create with a prompt was not rerun.
               - With host only, the bridge posts no call, and a launch this host does not start
                 answers `{ ok: false, error, notStarted: true }`.
               - The new optional `notStarted` marks a failure that surely started nothing. Rust
@@ -1008,7 +1023,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             - today the endpoint written is `HOST_SERVICE_PUBLIC_ENDPOINT`, the front door,
               next to Node's pid
               ([index.ts L146-L153](https://github.com/viko-nexus/organon/blob/bdd106cb80/app/apps/desktop/src/main/host-service/index.ts#L146-L153)).
-        - [ ] 7-8d: switch on, then retire: host-service leaves the bundle with the off files'
+        - [x] 7-8d: switch on, then retire: host-service leaves the bundle with the off files'
           fallbacks, the `EventBus` and the relay (7-7d); a failed migration stops the host and
           shows the error, where today it is only logged. Size L, mostly deletion; risk high. The
           Milestone B gate.
@@ -1016,6 +1031,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           cap with no resting chat to stop still goes to Node, past the cap
           ([import.rs L57-L59](https://github.com/viko-nexus/organon/blob/a0ea780536/app-rs/crates/host/src/native_chat/import.rs#L57-L59));
           once Node is gone it needs a refusal of its own.
+          Closed 2026-12-31: done as the retirement package R3 to R6 ([#684](https://github.com/viko-nexus/organon/pull/684) to [#688](https://github.com/viko-nexus/organon/pull/688)), installed as install-688.
         - [x] 7-9: chat checkpoints of Rust chats (capture, turn start, turn end) run in Node's
           Closed 2026-12-30: nothing was ported; Rust sends no checkpoint since 7-r8a, and the no-op case goes with the bridge in R5 ([retirement package](#retirement-package-d-129-survey-2026-12-30)).
           `applyCheckpoint` ([front-door-bridge.ts L446](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L446), [front-door-bridge.ts L555](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/front-door-bridge/front-door-bridge.ts#L555)).
@@ -1271,8 +1287,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
             Unauthorized, because the local identity token was quarantined too. Recovery likely
             needs an app restart (not verified). Still better than the old endless "no config
             available" loop. Found in switch 4's E2E.
-          - [ ] 7-16b: a SIGTERM to host-service also ended the pty daemon's terminals. A graceful
+          - [x] 7-16b: a SIGTERM to host-service also ended the pty daemon's terminals. A graceful
             stop, not a crash; not compared with the old behaviour yet. Found in switch 4's E2E.
+            Closed 2026-12-31: retirement E2E run 1 check 7: a terminal survives a SIGTERM to the Rust host and two app restarts.
         - Antigravity's chats still run in Node's chat-v3 (`/chat-v3/*`, `/front-door/chat-live`,
           `chat-release`, [app.ts L438](https://github.com/viko-nexus/organon/blob/57c67672e2/app/packages/host-service/src/app.ts#L438)): their move is [phase 20](phase-20-rust-agent-runtime.md)'s
           (D-117), and 7-8d waits for it.
@@ -1297,15 +1314,18 @@ installed once, at the end. Rollback is the previous bundle (install-680).
 Measured before the steps: the installed app (install-680) answered 2,220 calls in Rust and 1 in
 Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, read 2026-12-30).
 
-- [ ] R0 (docs): tick or close what the survey found done or overtaken. This PR.
-- [ ] R1 (Rust): the last procedures that reach Node.
+- [x] R0 (docs): tick or close what the survey found done or overtaken. This PR.
+  Done 2026-12-30: [#682](https://github.com/viko-nexus/organon/pull/682).
+- [x] R1 (Rust): the last procedures that reach Node.
+  Done 2026-12-31: [#683](https://github.com/viko-nexus/organon/pull/683).
   - `sessions.closedMidTurn` and its two answers without the host-only gate.
   - Drop the `close_chats` call on workspace delete (Node closes only Rust chats; with host-only
     every delete logs "Failed to stop chat sessions").
   - Port `project.setTagSetting` and `project.deleteTagSetting`, `sessions.capabilities`,
     `notifications.show`, and the provision-account case of a profile with its own `skills/`.
   - Delete `ports.subscribe` (no caller).
-- [ ] R2 (Rust): the rest of chat create.
+- [x] R2 (Rust): the rest of chat create.
+  Done 2026-12-31: [#685](https://github.com/viko-nexus/organon/pull/685).
   - `sessions.create` with attachments, a mode, continue or resume, a session workspace (folder
     trust), or an empty agent table; `agents.run` with `chat: true` or a session workspace; the
     launches of a workspace create. `/front-door/workspace-create` `launchAgents` goes.
@@ -1415,8 +1435,9 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
     Mach-O file, `organon start` returns in about 4 s with the Rust `organon-host serve`,
     `health.check` 200 (`cloudRegistered: false`), `organon status` and `organon stop` work.
     Evidence: `~/.organon/evidence/phase13-retirement/run2/C12-dist.txt`.
-- [ ] Install: one install. The installer asserts no host-service process and no `host-service.js`
+- [x] Install: one install. The installer asserts no host-service process and no `host-service.js`
   in the bundle. Rollback: install-680's bundle.
+  Done 2026-12-31 16:40: install-688 from main 202e4a6af6 (R1 to R6 [#683](https://github.com/viko-nexus/organon/pull/683) to [#688](https://github.com/viko-nexus/organon/pull/688), E2E fixes [#690](https://github.com/viko-nexus/organon/pull/690)), verified: signature, bundle hashes, no `host-service.js` in the bundle, no host-service process, no retired flag on the Rust host, the pty daemon started by the Rust host, local API, chat sessions. `/next/stats`: 128 Rust calls, 1 refused (`health.check` before migration, as designed). Installed UI not checked.
 
 Order: R0, then R1 and R2 in parallel (R1 merges first; both touch the lookup in
 `procedures/mod.rs` and `sessions.rs`), then R3, then R4 and R5 in parallel (Rust and TypeScript,
@@ -1446,7 +1467,7 @@ restarts; `HOST_MIGRATIONS_FOLDER` cannot be overridden in a dev app (`buildEnv`
 spreading `process.env`); the host start alerts have no parent window, so macOS runs them as an
 app-modal `runModal` that holds the whole main process (timers, IPC, CDP) until clicked; a later same-run start failure after a recovery shows no
 alert (`shownStartFailures` is never cleared); the desktop's `exposeHostServiceViaRelay` setting
-does nothing since the Rust host ignores `RELAY_URL`.
+does nothing since the Rust host ignores `RELAY_URL`; fork and import do not evict at the chat cap; an Antigravity workspace create with a prompt is not rerun since R2 (old N2).
 
 ## Risks
 
@@ -1492,5 +1513,6 @@ does nothing since the Rust host ignores `RELAY_URL`.
   and the Rust runner finds nothing to do. host-service now makes the same backup before it
   migrates ([#262](https://github.com/viko-nexus/organon/pull/262)); the Rust runner takes over
   when host-service retires.
-- [ ] New tables go through the same drizzle folder until host-service retires; then the folder
+- [x] New tables go through the same drizzle folder until host-service retires; then the folder
   and its authoring move to `app-rs`.
+  Closed 2026-12-31: the folder moved to `app-rs/crates/host/host-migrations` in R6 ([#688](https://github.com/viko-nexus/organon/pull/688)); drizzle-kit writes there.

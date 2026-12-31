@@ -8,15 +8,17 @@ for our own use only and is never sold or distributed. The source repository is 
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Current status (2026-12-30).** The installed Organon app runs the Rust front door in place.
+**Current status (2026-12-31).** The installed Organon app runs the Rust front door in place.
 [Phase 20](docs/plan/phase-20-rust-agent-runtime.md): every chat runs in the Rust host. Node's chat
 runtime (`chat-runtime`, host-service `chat-v3`) was deleted in step 7-r7 and installed as
 install-674 (D-128): Rust opens the chats Node made when their pane opens them and never hands a
 chat back to Node. Pi and Gemini CLI run only in a terminal (D-107). [Phase 22](docs/plan/phase-22-overlay-pages-layout.md) is done: sidebar pages open
 as a layer (D-115). [Phase 23](docs/plan/phase-23-shared-chat-module.md) is done: one shared chat
 module with the VS Code look on every screen, installed as install-603. Step 7-r8 (install-680) removed
-the Node hand-off code and the chat flags; `rust-chat-on` is no longer read. Next: phase 13's
-retirement of host-service. Phases are done as one package (D-129).
+the Node hand-off code and the chat flags; `rust-chat-on` is no longer read. Phase 13 is done
+(install-688, D-130): host-service is retired and the Rust host runs alone; `organon start` runs it
+too. Next: a new phase from phase 13's follow-up list, survey first. Phases are done as one package
+(D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
