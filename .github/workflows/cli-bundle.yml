@@ -5,6 +5,7 @@ on:
     paths:
       - 'app/**'
       - 'app-rs/crates/host/chat-migrations/**'
+      - 'app-rs/crates/host/host-migrations/**'
       - 'app-rs/scripts/agent-launch.ts'
       - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'app/**'
       - 'app-rs/crates/host/chat-migrations/**'
+      - 'app-rs/crates/host/host-migrations/**'
       - 'app-rs/scripts/agent-launch.ts'
       - 'app-rs/crates/host/src/terminal_agents/agent_launch_*.json'
       - '.github/workflows/cli-bundle.yml'

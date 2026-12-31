@@ -2,6 +2,13 @@
 
 How we ship `organon` as a standalone, downloadable bundle.
 
+> **Since phase 13 R6 (D-130):** `bin/organon-host` is the Rust host (`app-rs`, built by
+> `apps/desktop/scripts/build-next-host.ts` for macOS targets only), run as `organon-host serve`.
+> `lib/node` runs only its pty daemon (`lib/pty-daemon.js`) and the Claude ACP translator; the
+> host-service bundle, its wrapper and `better-sqlite3` are gone. The host.db migrations come from
+> `app-rs/crates/host/host-migrations`. `scripts/build-dist.ts` is the source of truth; the layout
+> and steps below describe the retired host-service bundle.
+
 ## Goals
 
 1. User downloads a single tarball for their platform

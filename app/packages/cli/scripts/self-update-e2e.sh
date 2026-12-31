@@ -77,6 +77,11 @@ boot_host() {
     PORT="$port" HOST_SERVICE_PORT="$port" HOST_SERVICE_SECRET="$SECRET" \
     HOST_DB_PATH="$state/host.db" \
     HOST_MIGRATIONS_FOLDER="$root/share/migrations" \
+    ORGANON_CHAT_V3_MIGRATIONS="$root/lib/chat-migrations" \
+    ORGANON_NEXT_HOST_PORT="$port" \
+    ORGANON_NEXT_NODE="$root/lib/node" \
+    ORGANON_NEXT_NODE_MODULES="$root/lib/node_modules" \
+    ORGANON_PTY_DAEMON_SCRIPT_PATH="$root/lib/pty-daemon.js" \
     ORGANON_HOST_INSTALL_SOURCE=cli \
     ORGANON_HOME_DIR="$TEST_HOME/.organon" \
     "$root/bin/organon-host" >"$logfile" 2>&1 &

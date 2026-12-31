@@ -197,6 +197,39 @@ describe("spawnHostService", () => {
 	});
 });
 
+test("runs the Rust host with the environment the desktop gives it (R6)", async () => {
+	globalThis.fetch = mock(
+		async () => new Response("ok"),
+	) as unknown as typeof fetch;
+	await spawnHost({
+		organizationId: "00000000-0000-0000-0000-000000000001",
+		sessionToken: "session-token",
+		api: createApi(),
+		port: 54879,
+		daemon: true,
+	});
+	const call = spawnCalls[0];
+	expect(call?.command).toBe(hostBin);
+	expect(call?.args).toEqual(["serve"]);
+	const env = call?.options.env ?? {};
+	// The dist layout around the CLI binary: <bundle>/bin/organon.
+	const bundle = dirname(dirname(process.execPath));
+	expect(env.ORGANON_NEXT_HOST_PORT).toBe("54879");
+	expect(env.HOST_SERVICE_SECRET).toMatch(/^[0-9a-f]{64}$/);
+	expect(env.ORGANON_NEXT_NODE).toBe(join(bundle, "lib", "node"));
+	expect(env.ORGANON_NEXT_NODE_MODULES).toBe(
+		join(bundle, "lib", "node_modules"),
+	);
+	expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toBe(
+		join(bundle, "lib", "pty-daemon.js"),
+	);
+	expect(env.HOST_MIGRATIONS_FOLDER).toBe(join(bundle, "share", "migrations"));
+	expect(env.ORGANON_CHAT_V3_MIGRATIONS).toBe(
+		join(bundle, "lib", "chat-migrations"),
+	);
+	expect(env.HOST_DB_PATH).toContain("00000000-0000-0000-0000-000000000001");
+});
+
 test("passes the auto-update opt-in to the host", async () => {
 	globalThis.fetch = mock(
 		async () => new Response("ok"),
