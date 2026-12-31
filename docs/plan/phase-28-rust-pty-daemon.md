@@ -37,20 +37,29 @@ process is still Node.
 The wire protocol v2, the manifest, the socket path and the snapshot format stay as they are, so
 the Rust client and supervisor barely change.
 
-- [ ] 28-1 Rust daemon core: an `organon-next-host pty-daemon` subcommand with hello, open, input,
+- [x] 28-1 Rust daemon core: an `organon-next-host pty-daemon` subcommand with hello, open, input,
   resize, close, list, subscribe with replay, unsubscribe and exit; byte-exact output (no UTF-8
-  decoding); raised open-file limit; setsid and controlling TTY for the shell.
-- [ ] 28-2 Test harness: the Node protocol suites (`control-plane`, `byte-fidelity`, `flow-control`,
+  decoding); raised open-file limit; setsid and controlling TTY for the shell. Done 2027-01-01, [#705](https://github.com/viko-nexus/organon/pull/705): the Node
+  protocol suites against the Rust binary gave 35 pass, 1 fail (tree kill, moved to 28-3), 18 skip.
+- [x] 28-2 Test harness: the Node protocol suites (`control-plane`, `byte-fidelity`, `flow-control`,
   `kill-tree`, `signal-recovery`, `fd-lifecycle`) run against any daemon command given by an env
-  variable, so the same tests pin the Rust daemon.
-- [ ] 28-3 Parity: terminal mode snapshots, colour queries, tree kill, flow control, the trustd
-  field in hello-ack.
-- [ ] 28-4 Handoff: Rust to Rust (snapshot, fds from 4, ack on fd 3) and Node to Rust: the bundle's
+  variable, so the same tests pin the Rust daemon. Done 2027-01-01, [#704](https://github.com/viko-nexus/organon/pull/704):
+  `PTY_DAEMON_TEST_COMMAND`; in-process tests that need a fake PTY or node-pty are marked `nodeOnly`.
+- [x] 28-3 Parity: terminal mode snapshots, colour queries, tree kill, flow control, the trustd
+  field in hello-ack. Done 2027-01-01, [#707](https://github.com/viko-nexus/organon/pull/707): the same flow-control flags in both daemons;
+  colour and mode behaviour checked against 523 cases recorded from the Node code. The Node suites
+  against the Rust binary on main `b34371451f`: 54 tests, 39 pass, 0 fail, 15 skip (all 15 are
+  in-process only: fake PTY, node-pty fds, Node-to-Node handoff).
+- [x] 28-4 Handoff: Rust to Rust (snapshot, fds from 4, ack on fd 3) and Node to Rust: the bundle's
   `pty-daemon.js` becomes a shim that, on `--handoff`, hands the fds and the IPC channel to the Rust
-  daemon, so the first install keeps live shells.
-- [ ] 28-5 Switch: the supervisor starts the Rust daemon (no Node, no `ELECTRON_RUN_AS_NODE`), the
+  daemon, so the first install keeps live shells. Dropped 2027-01-01 (D-133): the installer
+  waits for zero terminals and stops the idle daemon, so no live shell crosses an install. The Rust
+  daemon refuses `prepare-upgrade`; the supervisor keeps an adopted old daemon when an update fails.
+- [x] 28-5 Switch: the supervisor starts the Rust daemon (no Node, no `ELECTRON_RUN_AS_NODE`), the
   CLI's `spawn.ts` and `build-dist.ts` follow, the version is raised so `update_pending` fires, and
-  the installer's `daemons()` and the bundle check match the new command line.
+  the installer's `daemons()` and the bundle check match the new command line. Done 2027-01-01, [#706](https://github.com/viko-nexus/organon/pull/706): the host starts
+  the daemon from its own binary (`current_exe()`), version 0.4.0, `pty-daemon.js` removed from the
+  desktop and CLI bundles. The installer's process checks are updated in the install bundle.
 - [ ] E2E in the dev app (QA): several terminals, typing, resize, a full-screen TUI, colours; host
   restart keeps terminals; an install over the old build keeps shell PIDs and scrollback; SIGKILL of
   the daemon recovers; quit stops terminals; `gh auth status` works in a new terminal.
@@ -63,5 +72,14 @@ the Rust client and supervisor barely change.
 
 ## Follow-ups
 
-- Remove the Node daemon code once no installed build can hand off from it.
+- Remove the Node daemon code (`app/packages/pty-daemon/src`) once the Rust daemon has run for a
+  while; its tests stay the harness. `stop-pty-daemons.ts` and the desktop `terminal-host` still
+  import `@organon/pty-daemon/process-tree`.
+- One `ps` table per shutdown instead of one per session (kill.rs; Node does the same).
+- Neither daemon validates the close signal name at runtime; an unknown name closes with SIGKILL
+  escalation.
+- `cargo fmt --check` fails on the 28-5 files (`pty_daemon/supervisor.rs`, `pty_daemon/tests.rs`,
+  `procedures/terminals/tests.rs`, `tests/pty_daemon_supervisor.rs`).
+- `byte-fidelity` "live stream" failed once in-process (Node daemon), not reproduced.
+- `pty_daemon::tests::host_binary()` uses the built binary as is; a stale build tests old code.
 - The desktop's v1 terminal host still uses `node-pty`.
