@@ -22,6 +22,10 @@ import {
 	HostServiceCoordinator,
 } from "./host-service-coordinator";
 import { HOST_SERVICE_RESPAWN_MAX_ATTEMPTS } from "./host-service-respawn";
+import {
+	HOST_START_TIMEOUT_MS,
+	HostBinaryMissingError,
+} from "./next-front-door";
 
 let killedPids: Array<{ pid: number; signal: NodeJS.Signals | number }> = [];
 let killProcessError: NodeJS.ErrnoException | null = null;
@@ -59,6 +63,8 @@ const showAlertMock = mock(async () => ({
 	checkboxChecked: false,
 }));
 
+const RUST = "/bin/organon-next-host";
+
 const createCoordinator = () =>
 	new HostServiceCoordinator({
 		readManifest: readManifestMock,
@@ -71,6 +77,7 @@ const createCoordinator = () =>
 		pollHealthCheck: pollHealthCheckMock,
 		getHostId: () => "host-1",
 		showMessageBox: showAlertMock,
+		hostBinary: () => RUST,
 	});
 
 let logSpies: { mockRestore: () => void }[] = [];
@@ -100,7 +107,7 @@ const spawnConfig = { authToken: "token", cloudApiUrl: "https://api.example" };
 test.each([
 	"ENOENT",
 	"EACCES",
-])("a failed launcher handles its asynchronous %s after startup rejects", async (code) => {
+])("a failed launch handles its asynchronous %s after startup rejects", async (code) => {
 	resetMocks();
 	testManifestRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hsc-spawn-test-"));
 	const coordinator = createCoordinator();
@@ -118,7 +125,7 @@ test.each([
 	const spawn = spyOn(childProcess, "spawn").mockReturnValue(child);
 	try {
 		await expect(internals.spawn("org-1", spawnConfig)).rejects.toThrow(
-			"Failed to spawn host service process",
+			"Failed to spawn the Rust host",
 		);
 		expect(internals.instances.has("org-1")).toBe(false);
 		expect(pollHealthCheckMock).not.toHaveBeenCalled();
@@ -136,54 +143,12 @@ test.each([
 	}
 });
 
-test.each([
-	["starts again after it held", 60_000, false],
-	["stays off when it exits soon after its start", 59_999, true],
-])("a front door that exits %s", async (_name, heldMs, failed) => {
-	resetMocks();
-	const coordinator = createCoordinator();
-	const internals = coordinator as unknown as {
-		startFrontDoor: (
-			org: string,
-			instance: unknown,
-			options: unknown,
-		) => Promise<boolean>;
-		instances: Map<string, unknown>;
-		frontDoorFailed: Set<string>;
-	};
-	const door = Object.assign(new EventEmitter(), {
-		pid: 501,
-		unref: () => {},
-	}) as unknown as ReturnType<typeof childProcess.spawn>;
-	const spawn = spyOn(childProcess, "spawn").mockReturnValue(door);
-	const now = spyOn(Date, "now").mockReturnValue(1_000_000);
-	try {
-		const instance = { pid: 500, port: 40000, status: "running" };
-		internals.instances.set("org-1", instance);
-		await internals.startFrontDoor("org-1", instance, {
-			binary: "/bin/door",
-			env: {},
-			secret: "s",
-			isStartAllowed: () => true,
-		});
-		now.mockReturnValue(1_000_000 + heldMs);
-		door.emit("exit", null, "SIGKILL");
-		expect(killedPids).toEqual([{ pid: 500, signal: "SIGTERM" }]);
-		expect(internals.frontDoorFailed.has("org-1")).toBe(failed);
-	} finally {
-		now.mockRestore();
-		spawn.mockRestore();
-		internals.instances.clear();
-		coordinator.stopAll();
-	}
-});
-
-describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
-	const RUST = "/bin/organon-next-host";
+describe("HostServiceCoordinator starts the Rust host alone (R5)", () => {
 	const run = async (
 		healthy: boolean[],
 		manifestPid?: number,
 		exitCode?: number,
+		hostBinary: () => string = () => RUST,
 	) => {
 		resetMocks();
 		if (manifestPid) manifestStore.current = baseManifest(manifestPid);
@@ -194,25 +159,25 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
 			isProcessAlive: isProcessAliveMock,
 			killProcess: killProcessMock,
 			manifestDir: (orgId) => path.join(testManifestRoot, orgId),
-			findFreePort: (() => {
-				let next = 40000;
-				return async () => next++;
-			})(),
+			findFreePort: async () => 40000,
 			openRotatingLogFd: () => -1,
 			pollHealthCheck: pollHealthCheckMock,
 			getHostId: () => "host-1",
 			showMessageBox: showAlertMock,
-			frontDoorBinary: () => RUST,
+			hostBinary,
 		});
 		const internals = coordinator as unknown as {
 			buildEnv: () => Promise<Record<string, string>>;
 			spawn: (org: string, config: typeof spawnConfig) => Promise<unknown>;
 			instances: Map<string, { pid: number; status: string }>;
-			hostOnlyFailed: Set<string>;
 		};
+		// What the owner's shell rc can leave in the merged env.
 		internals.buildEnv = async () => ({
-			ORGANON_NEXT_HOST_ONLY: "inherited",
-			ORGANON_NEXT_SELF_START: "inherited",
+			HOST_SERVICE_SECRET: "s",
+			HOST_SERVICE_PUBLIC_ENDPOINT: "http://127.0.0.1:1",
+			ORGANON_NEXT_TERMINALS: "0",
+			ORGANON_NEXT_UPSTREAM: "http://127.0.0.1:2",
+			ORGANON_NEXT_HOST_PORT: "1",
 		});
 		const started: Array<{
 			command: string;
@@ -248,7 +213,7 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
 				(e: unknown) => e,
 			);
 			const instance = { ...internals.instances.get("org-1") };
-			return { started, internals, instance, error };
+			return { started, instance, error };
 		} finally {
 			spawn.mockRestore();
 			coordinator.stopAll();
@@ -257,70 +222,102 @@ describe("HostServiceCoordinator with the Rust host only (7-8c-4, R3)", () => {
 		}
 	};
 
-	it("starts only the Rust host, with no file asking for it, no upstream, as the instance's pid", async () => {
+	it("starts only the Rust host, as the instance's pid, with no inherited next flags", async () => {
 		const { started, instance } = await run([true]);
 		expect(instance).toMatchObject({ pid: 700, status: "running" });
 		expect(started.map((s) => s.command)).toEqual([RUST]);
-		expect(started[0]?.env.ORGANON_NEXT_HOST_ONLY).toBe("1");
-		expect(started[0]?.env.ORGANON_NEXT_HOST_MANIFEST).toBe("1");
-		expect(started[0]?.env.ORGANON_NEXT_SELF_START).toBe("1");
-		expect(started[0]?.env.ORGANON_NEXT_UPSTREAM).toBeUndefined();
-		expect(started[0]?.env.ORGANON_NEXT_HOST_PORT).toBe("40000");
+		const env = started[0]?.env ?? {};
+		expect(
+			Object.keys(env).filter((k) => k.startsWith("ORGANON_NEXT_")),
+		).toEqual([
+			"ORGANON_NEXT_HOST_PORT",
+			"ORGANON_NEXT_NODE",
+			"ORGANON_NEXT_NODE_MODULES",
+		]);
+		expect(env.ORGANON_NEXT_HOST_PORT).toBe("40000");
+		expect(env.ORGANON_PTY_DAEMON_SCRIPT_PATH).toEndWith("/pty-daemon.js");
+		expect(env.HOST_SERVICE_PUBLIC_ENDPOINT).toBeUndefined();
 	});
 
-	it("falls back to host-service with the front door when it does not answer, once", async () => {
-		const { started, internals, instance } = await run([false], 700);
-		// Rust killed and its manifest removed before host-service and the front door start.
+	it("waits for a long migration while the host runs, and stops waiting once it exits (QA2 L-2)", async () => {
+		await run([true]);
+		const [, , timeoutMs, shouldAbort] = pollHealthCheckMock.mock
+			.calls[0] as unknown as [string, string, number, () => boolean];
+		expect(timeoutMs).toBe(HOST_START_TIMEOUT_MS);
+		expect(timeoutMs).toBeGreaterThanOrEqual(10 * 60_000);
+		expect(shouldAbort()).toBe(false);
+
+		const { error } = await run([false], undefined, 1);
+		const [, , , abortAfterExit] = pollHealthCheckMock.mock
+			.calls[0] as unknown as [string, string, number, () => boolean];
+		expect(abortAfterExit()).toBe(true);
+		expect((error as Error).message).toContain("exited during startup");
+	});
+
+	it("fails the start when it does not answer, with no other host", async () => {
+		const { started, instance, error } = await run([false], 700);
+		expect(error).toBeInstanceOf(Error);
+		expect(started.map((s) => s.command)).toEqual([RUST]);
 		expect(killedPids[0]).toEqual({ pid: 700, signal: "SIGTERM" });
 		expect(removeManifestMock).toHaveBeenCalled();
-		// Rust alone, then host-service and the front door in front of it.
-		expect(started.map((s) => s.command === RUST)).toEqual([true, false, true]);
-		expect(started[1]?.env.ORGANON_NEXT_HOST_ONLY).toBeUndefined();
-		expect(started[1]?.env.ORGANON_NEXT_SELF_START).toBeUndefined();
-		expect(started[2]?.env.ORGANON_NEXT_HOST_ONLY).toBeUndefined();
-		expect(started[2]?.env.ORGANON_NEXT_UPSTREAM).toMatch(
-			/^http:\/\/127\.0\.0\.1:\d+$/,
-		);
-		expect(internals.hostOnlyFailed.has("org-1")).toBe(true);
-		expect(instance).toMatchObject({ pid: 701, status: "running" });
-	});
-
-	it("stops with the migration error instead of starting host-service", async () => {
-		const { started, internals, instance, error } = await run([false], 700, 78);
-		expect(error).toBeInstanceOf(HostMigrationFailedError);
-		expect(started.map((s) => s.command)).toEqual([RUST]);
-		expect(removeManifestMock).toHaveBeenCalled();
-		expect(internals.hostOnlyFailed.has("org-1")).toBe(false);
 		expect(instance).toEqual({});
 	});
 
-	it("leaves a migration that may pass to the respawn, without host-service", async () => {
-		const { started, internals, error } = await run([false], 700, 75);
+	it("stops with the migration error", async () => {
+		const { started, instance, error } = await run([false], 700, 78);
+		expect(error).toBeInstanceOf(HostMigrationFailedError);
+		expect(started.map((s) => s.command)).toEqual([RUST]);
+		expect(removeManifestMock).toHaveBeenCalled();
+		expect(instance).toEqual({});
+	});
+
+	it("leaves a migration that may pass to the respawn", async () => {
+		const { started, error } = await run([false], 700, 75);
 		expect(error).toBeInstanceOf(Error);
 		expect(error).not.toBeInstanceOf(HostMigrationFailedError);
 		expect(started.map((s) => s.command)).toEqual([RUST]);
-		expect(internals.hostOnlyFailed.has("org-1")).toBe(false);
 	});
 
-	it("shows a failed migration at once and does not respawn", () => {
+	it("starts nothing without the binary", async () => {
+		const { started, instance, error } = await run(
+			[],
+			undefined,
+			undefined,
+			() => {
+				throw new HostBinaryMissingError("/missing/organon-next-host");
+			},
+		);
+		expect(error).toBeInstanceOf(HostBinaryMissingError);
+		expect(started).toEqual([]);
+		expect(instance).toEqual({});
+	});
+
+	it.each([
+		[
+			"a failed migration",
+			new HostMigrationFailedError("/logs/front-door.log"),
+			"/logs/front-door.log",
+		],
+		[
+			"a missing binary",
+			new HostBinaryMissingError("/missing/organon-next-host"),
+			"/missing/organon-next-host",
+		],
+	])("shows %s at once and does not respawn", (_name, error, shownPath) => {
 		resetMocks();
 		const coordinator = createCoordinator();
 		const internals = coordinator as unknown as {
 			scheduleRespawn: (org: string, cause: string, error?: unknown) => void;
 			respawns: Map<string, unknown>;
 		};
-		internals.scheduleRespawn(
-			"org-1",
-			"initial start failed",
-			new HostMigrationFailedError("/logs/front-door.log"),
-		);
+		internals.scheduleRespawn("org-1", "initial start failed", error);
 		expect(internals.respawns.has("org-1")).toBe(false);
 		expect(showAlertMock).toHaveBeenCalledTimes(1);
 		const [options] = showAlertMock.mock.calls[0] as unknown as [
 			Electron.MessageBoxOptions,
 		];
 		expect(options.type).toBe("error");
-		expect(options.detail).toContain("/logs/front-door.log");
+		expect(`${options.message} ${options.detail}`).toContain(shownPath);
 		coordinator.stopAll();
 	});
 
@@ -837,12 +834,12 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		expect(conn.port).toBe(60000);
 	});
 
-	/** A live process that looks like the host-service that wrote the manifest. */
+	/** A live process that looks like the Rust host that wrote the manifest. */
 	function stubHolderIdentity(
 		identity: { elapsedMs: number; command: string } | null = {
 			elapsedMs: 30_000,
 			command:
-				"/Applications/Organon.app/Contents/MacOS/Organon /app/host-service.js",
+				"/Applications/Organon.app/Contents/Resources/resources/bin/organon-next-host serve",
 		},
 	): void {
 		(
@@ -918,7 +915,7 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		stubHolderIdentity({
 			elapsedMs: 10_000,
 			command:
-				"/Applications/Organon.app/Contents/MacOS/Organon /app/host-service.js",
+				"/Applications/Organon.app/Contents/Resources/resources/bin/organon-next-host serve",
 		});
 
 		await coordinator.start("org-1", spawnConfig);
@@ -1132,8 +1129,6 @@ describe("HostServiceCoordinator respawn after a crash", () => {
 			secret: "secret",
 			status: "running",
 			spawnedAt: Date.now(),
-			outputTail: "",
-			redactions: ["secret"],
 			owned: true,
 		});
 	}
@@ -1499,8 +1494,6 @@ describe("HostServiceCoordinator.stop manifest ownership", () => {
 			secret: "secret",
 			status,
 			spawnedAt: Date.now(),
-			outputTail: "",
-			redactions: ["secret"],
 			owned: true,
 		});
 	}
@@ -1610,8 +1603,6 @@ describe("HostServiceCoordinator.stop SIGKILL escalation", () => {
 			secret: "secret",
 			status: "running",
 			spawnedAt: Date.now(),
-			outputTail: "",
-			redactions: ["secret"],
 			owned: true,
 		});
 	}

@@ -32,12 +32,14 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   an already verified candidate or make a rollback copy. Do not use it for the gated rollout below.
 - Use a separate `ORGANON_RELEASE_DIR` to build while the installed app runs. The build replaces
   that output directory, so do not reuse a directory containing a candidate you still need.
-- `compile:app` also builds the Rust front door (`organon-next-host`, D-60) from `app-rs/` in
+- `compile:app` also builds the Rust host (`organon-next-host`, D-60) from `app-rs/` in
   release mode, with two jobs, and ships it in `Resources/resources/bin`
-  ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). Without
-  `cargo` the build goes on and Organon runs host-service alone, with no chats. Since phase 20
-  step 7-r7 `~/.organon/next-front-door-off` also leaves the app with no chats, so the installer
-  refuses while it exists; the undo for a bad build is the previous bundle.
+  ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). It is the
+  app's only host since phase 13 R5: the build stops without `cargo` (or `CARGO`) or a Cargo
+  workspace, and on any target but macOS. The bundle has no `host-service.js`, and
+  `~/.organon/next-front-door-off` and `next-terminals-off` are no longer read; the undo for a bad
+  build is the previous bundle. A packaged app without the binary shows "Organon could not start
+  its host" and does not retry.
 - Chats always run in the Rust host (phase 20 step 7-r8). `~/.organon/rust-chat-on`
   ([D-102](../product/decisions.md#d-102--2026-12-16--rust-chats-go-live-per-agent-behind-a-file))
   is no longer read; it stays on disk only for a rollback to an older build.

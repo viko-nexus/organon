@@ -1,11 +1,9 @@
 /**
  * pty-daemon — Desktop bundle target
  *
- * The supervisor (in @organon/host-service) spawns this script as the
- * daemon process. We need a desktop-side entry so electron-vite emits
- * `apps/desktop/dist/main/pty-daemon.js` alongside `host-service.js` —
- * the supervisor's `sideBySide` script-path resolution looks for the
- * daemon binary right next to its own bundle.
+ * The Rust host's supervisor spawns this script as the daemon process, at
+ * the `ORGANON_PTY_DAEMON_SCRIPT_PATH` the desktop gives it:
+ * `apps/desktop/dist/main/pty-daemon.js`.
  *
  * Two entry paths share this bundle:
  *   1. fresh-spawn: `pty-daemon --socket=...` (supervisor invokes this

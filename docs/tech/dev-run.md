@@ -20,6 +20,9 @@ env -u ELECTRON_RUN_AS_NODE \
 - The local API listens on the `NEXT_PUBLIC_API_URL` port from `.env`. Two Organon instances need
   two ports.
 - For UI checks over the Chrome DevTools Protocol, add `RENDERER_REMOTE_DEBUG_PORT=<port>`.
-- To run the Rust host in the dev app, build it in `app-rs/` (`cargo build`) and add
-  `ORGANON_DEV_FRONT_DOOR=<path to organon-next-host>` with `--env-mode=loose`. Every agent's chats
-  run there; `rust-chat-on` is no longer read.
+- The dev app runs the Rust host, its only host (phase 13 R5). Build it first in `app-rs/`
+  (`cargo build -p organon-next-host`); the dev app starts `app-rs/target/debug/organon-next-host`.
+  For a build elsewhere (another `CARGO_TARGET_DIR`), set
+  `ORGANON_DEV_FRONT_DOOR=<path to organon-next-host>` with `--env-mode=loose`. Without the binary
+  the dev app shows "Organon could not start its host". A change to the Rust host needs a new
+  `cargo build` and a host restart (tray > Host Service > Restart).

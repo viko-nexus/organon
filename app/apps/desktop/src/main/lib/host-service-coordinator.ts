@@ -41,13 +41,13 @@ import {
 } from "./host-service-utils";
 import { localDb } from "./local-db";
 import {
-	FRONT_DOOR_HEALTH_TIMEOUT_MS,
-	frontDoorEnv,
+	FRONT_DOOR_BINARY,
 	HOST_MIGRATION_FAILED_EXIT_CODE,
 	HOST_MIGRATION_RETRY_EXIT_CODE,
-	hostOnlyEnv,
-	nextTerminalsEnv,
-	resolveFrontDoor,
+	HOST_START_TIMEOUT_MS,
+	HostBinaryMissingError,
+	hostEnv,
+	resolveHostBinary,
 } from "./next-front-door";
 
 /** The Rust host stopped because it could not migrate its database (R3): shown, not retried. */
@@ -93,14 +93,6 @@ interface HostServiceProcess {
 	secret: string;
 	status: HostServiceStatus;
 	spawnedAt: number;
-	/** Rolling tail of the child's stdout/stderr, attached to crash reports. */
-	outputTail: string;
-	/**
-	 * Every secret handed to this child. `outputTail` is raw child output, so
-	 * anything the child logs (a request header, an env dump in a stack trace)
-	 * can land in a crash report — strip these before it reaches telemetry.
-	 */
-	redactions: string[];
 	/**
 	 * True when this instance spawned the child and owns its lifecycle (may
 	 * SIGTERM it and remove its manifest). False when the entry was *adopted*
@@ -108,12 +100,6 @@ interface HostServiceProcess {
 	 * never kill it or delete its manifest.
 	 */
 	owned: boolean;
-	/**
-	 * The Rust front door in front of this child (D-60): it owns `port` and
-	 * hands what it does not answer to the child on its own port. It lives and
-	 * dies with the child.
-	 */
-	frontDoorPid?: number;
 }
 
 interface PendingStart {
@@ -133,10 +119,7 @@ const ADOPT_HEALTH_TIMEOUT_MS = 2_500;
  * wedged and steals it. A legitimate spawn holds the lock for the full health
  * poll window, so allow that plus margin.
  */
-// A spawn can wait for host-service, then the front door, then host-service
-// again alone when the front door does not answer.
-const SPAWN_LOCK_STALE_MS =
-	2 * HEALTH_POLL_TIMEOUT_MS + FRONT_DOOR_HEALTH_TIMEOUT_MS + 5_000;
+const SPAWN_LOCK_STALE_MS = HOST_START_TIMEOUT_MS + 5_000;
 
 /** Overall budget for startOrAdopt to wait out a peer's in-flight spawn. */
 const START_OR_ADOPT_DEADLINE_MS = SPAWN_LOCK_STALE_MS + HEALTH_POLL_TIMEOUT_MS;
@@ -144,12 +127,7 @@ const START_OR_ADOPT_DEADLINE_MS = SPAWN_LOCK_STALE_MS + HEALTH_POLL_TIMEOUT_MS;
 /** Poll interval while waiting for a peer instance's spawn to go healthy. */
 const ADOPT_WAIT_INTERVAL_MS = 250;
 
-/**
- * How long a SIGTERMed child gets to exit on its own before SIGKILL. The
- * child's own shutdown budget (grace + dispose deadline in
- * `host-service/shutdown.ts`) is ~5s, so this only fires for a child whose
- * signal handler never ran at all.
- */
+/** How long a SIGTERMed Rust host gets to stop its chats and exit before SIGKILL. */
 const STOP_KILL_ESCALATION_MS = 5_000;
 
 /**
@@ -170,12 +148,6 @@ interface ProcessIdentity {
 	elapsedMs: number;
 	command: string;
 }
-
-/**
- * A Node abort dumps ~5KB of native + JS backtrace on the way down, so a
- * smaller window would evict the assertion line and every app log before it.
- */
-const MAX_OUTPUT_TAIL_BYTES = 16_384;
 
 // High, uncommon user-space range: above usual web/dev server ports and below
 // macOS's default ephemeral range, while still falling back if occupied.
@@ -242,48 +214,6 @@ export function parseEtime(etime: string): number | null {
 	);
 }
 
-/**
- * macOS inherits the task's Mach exception ports across fork and exec, so a
- * plain spawn hands host-service, and every git, hook, login shell and agent
- * CLI it launches, the port Crashpad registered in this process: their crashes
- * upload as Organon minidumps carrying an unrelated program's memory. node-pty's
- * spawn-helper (patched, see patches/README.md) clears those ports before exec,
- * and launching host-service through it detaches the whole subtree. host-service's
- * own crashes are reported by handleChildExit with the exit signal and output
- * tail; pty-daemon's are not reported at all after this. The helper is built
- * by the native rebuild alongside pty.node, so it is resolved the way node-pty
- * resolves it and the plain spawn is kept for a tree without the build.
- *
- * Two properties of the helper this relies on, both checked on macOS:
- * - Before exec it runs `close(open(ttyname(STDIN_FILENO), O_RDWR))` to attach
- *   a pty's controlling terminal. The spawn below gives it /dev/null as stdin,
- *   for which ttyname() returns NULL (ENOTTY), and open(NULL) fails with
- *   EFAULT instead of faulting, so the step is inert. It could only act if
- *   stdin were a terminal, and even then this spawn creates no new session,
- *   so the terminal would not be acquired.
- * - A failed execvp exits 1, so a helper that cannot run electron surfaces
- *   through handleChildExit as a nonzero exit rather than silently; the plain
- *   spawn fallback only needs to cover the helper not being built.
- */
-function crashPortClearingLauncher(): string | null {
-	if (process.platform !== "darwin") return null;
-	let helper: string;
-	try {
-		helper = path
-			.join(
-				path.dirname(require.resolve("node-pty")),
-				"..",
-				"build",
-				"Release",
-				"spawn-helper",
-			)
-			.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
-	} catch {
-		return null;
-	}
-	return fs.existsSync(helper) ? helper : null;
-}
-
 function isValidPort(port: number | null | undefined): port is number {
 	return (
 		typeof port === "number" &&
@@ -306,8 +236,8 @@ export interface HostServiceCoordinatorDeps {
 	showMessageBox: (
 		options: Electron.MessageBoxOptions,
 	) => Promise<Electron.MessageBoxReturnValue>;
-	/** The Rust host binary, which runs alone (R3), or null for host-service alone. */
-	frontDoorBinary: () => string | null;
+	/** The Rust host binary; throws `HostBinaryMissingError` when the build has none. */
+	hostBinary: () => string;
 }
 
 const defaultDeps: HostServiceCoordinatorDeps = {
@@ -321,40 +251,27 @@ const defaultDeps: HostServiceCoordinatorDeps = {
 	pollHealthCheck,
 	getHostId,
 	showMessageBox: (options) => dialog.showMessageBox(options),
-	frontDoorBinary: () =>
-		resolveFrontDoor({
+	hostBinary: () =>
+		resolveHostBinary({
 			isPackaged: app.isPackaged,
 			resourcesPath: process.resourcesPath,
-			homeDir: ORGANON_HOME_DIR,
+			appPath: app.getAppPath(),
 			exists: fs.existsSync,
 		}),
 };
 
 /**
- * Coupled to Electron: each child is spawned attached and SIGTERMed on
- * before-quit. PTYs survive across Electron restarts via the pty-daemon
- * layer host-service supervises, not via host-service itself. Manifests
- * are still written by the child for the CLI's benefit.
+ * Coupled to Electron: each organization's Rust host is spawned attached and
+ * SIGTERMed on before-quit. PTYs survive across restarts in the pty daemon the
+ * host supervises. The host writes its manifest for the CLI.
  */
 export class HostServiceCoordinator extends EventEmitter {
 	private instances = new Map<string, HostServiceProcess>();
 	private pendingStarts = new Map<string, PendingStart>();
 	private lastKnownPorts = new Map<string, number>();
 	private stableSecrets = new Map<string, string>();
-	private scriptPath = path.join(__dirname, "host-service.js");
 	private machineId: string;
-	private devReloadWatcher: fs.FSWatcher | null = null;
 	private respawns = new Map<string, RespawnState>();
-	/**
-	 * Organizations whose front door failed to start or exited soon after:
-	 * host-service runs alone for them until the app restarts, so a broken
-	 * front door cannot spend the respawn budget or restart host-service
-	 * forever. One that held for a while starts again, because only it can open
-	 * the chats it runs.
-	 */
-	private frontDoorFailed = new Set<string>();
-	/** Orgs whose Rust host failed to start alone: host-service runs for the session. */
-	private hostOnlyFailed = new Set<string>();
 	private desiredOrganizationIds = new Set<string>();
 	/**
 	 * SIGKILL escalations pending for SIGTERMed children, by pid. Cancelled by
@@ -562,7 +479,6 @@ export class HostServiceCoordinator extends EventEmitter {
 					this.scheduleKillEscalation(organizationId, instance.pid);
 				}
 			} catch {}
-			this.stopFrontDoor(organizationId, instance);
 			this.removeManifestIfHeldBy(organizationId, instance.pid);
 		}
 
@@ -769,92 +685,6 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 	}
 
-	/**
-	 * Dev-only: watch the built host-service bundle and restart running
-	 * instances when it changes. Gives a fast edit→reload loop for code
-	 * under packages/host-service and src/main/host-service without
-	 * restarting Electron. In-memory host-service state (PTYs, watchers,
-	 * chat streams) is torn down on each reload — this is not true HMR.
-	 */
-	enableDevReload(
-		configProvider: () => Promise<SpawnConfig | null>,
-	): () => void {
-		if (this.devReloadWatcher) return () => {};
-
-		const scriptDir = path.dirname(this.scriptPath);
-		const scriptFile = path.basename(this.scriptPath);
-		let debounce: ReturnType<typeof setTimeout> | null = null;
-		let reloading = false;
-
-		const waitForStableBundle = async (): Promise<boolean> => {
-			const deadline = Date.now() + 5_000;
-			let lastSize = -1;
-			let stableSince = 0;
-			while (Date.now() < deadline) {
-				try {
-					const stat = fs.statSync(this.scriptPath);
-					if (stat.size > 0 && stat.size === lastSize) {
-						if (Date.now() - stableSince >= 150) return true;
-					} else {
-						lastSize = stat.size;
-						stableSince = Date.now();
-					}
-				} catch {
-					lastSize = -1;
-					stableSince = 0;
-				}
-				await new Promise((r) => setTimeout(r, 50));
-			}
-			return false;
-		};
-
-		const trigger = () => {
-			if (debounce) clearTimeout(debounce);
-			debounce = setTimeout(() => {
-				void (async () => {
-					if (reloading) return;
-					if (this.getActiveOrganizationIds().length === 0) return;
-					reloading = true;
-					try {
-						const ready = await waitForStableBundle();
-						if (!ready) {
-							log.warn(
-								"[host-service] bundle did not stabilize, skipping reload",
-							);
-							return;
-						}
-						const config = await configProvider();
-						if (!config) return;
-						log.info(
-							"[host-service] bundle changed, restarting running instances",
-						);
-						await this.restartAll(config);
-					} catch (error) {
-						log.error("[host-service] dev reload failed:", error);
-					} finally {
-						reloading = false;
-					}
-				})();
-			}, 250);
-		};
-
-		try {
-			this.devReloadWatcher = fs.watch(scriptDir, (_event, filename) => {
-				if (filename && filename !== scriptFile) return;
-				trigger();
-			});
-		} catch (error) {
-			log.error("[host-service] failed to enable dev reload:", error);
-			return () => {};
-		}
-
-		return () => {
-			if (debounce) clearTimeout(debounce);
-			this.devReloadWatcher?.close();
-			this.devReloadWatcher = null;
-		};
-	}
-
 	// ── Adopt + single-flight spawn ────────────────────────────────────
 
 	/**
@@ -954,10 +784,6 @@ export class HostServiceCoordinator extends EventEmitter {
 			secret: manifest.authToken,
 			status: "running",
 			spawnedAt: manifest.startedAt,
-			outputTail: "",
-			// Adopted children are owned by another app instance: we never see
-			// their stdio, so outputTail stays empty and this is belt-and-braces.
-			redactions: [manifest.authToken],
 			owned: false,
 		});
 		this.rememberPort(organizationId, port);
@@ -979,20 +805,13 @@ export class HostServiceCoordinator extends EventEmitter {
 		config: SpawnConfig,
 		preferredPorts: Iterable<number> = this.getPreferredPorts(organizationId),
 		isStartAllowed: () => boolean = () => true,
-		allowFrontDoor = true,
 	): Promise<Connection> {
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
+		const binary = this.deps.hostBinary();
 		const port = await this.deps.findFreePort(preferredPorts);
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		this.rememberPort(organizationId, port);
 		const secret = this.getOrCreateSecret(organizationId);
-		// With the front door, `port` is its port and host-service gets one of
-		// its own behind it.
-		const frontDoor =
-			allowFrontDoor && !this.frontDoorFailed.has(organizationId)
-				? this.deps.frontDoorBinary()
-				: null;
-		const hostPort = frontDoor ? await this.findOtherFreePort(port) : port;
 
 		const instance: HostServiceProcess = {
 			pid: 0,
@@ -1000,277 +819,44 @@ export class HostServiceCoordinator extends EventEmitter {
 			secret,
 			status: "starting",
 			spawnedAt: Date.now(),
-			outputTail: "",
-			// Redact every live credential in the child env from crash tails
-			// shipped to Sentry — incl. the browser-bridge secret.
-			redactions: [
-				secret,
-				config.authToken,
-				getBrowserBridgeInfo()?.secret,
-			].filter((value): value is string => Boolean(value)),
 			owned: true,
 		};
 		this.instances.set(organizationId, instance);
 		this.emitStatus(organizationId, "starting", null);
 
-		const childEnv = await this.buildEnv(
-			organizationId,
-			hostPort,
-			secret,
-			config,
-		);
-		// Set only here: a value inherited from the shell must not reach the
-		// manifest of a host-service that runs alone.
-		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
-		delete childEnv.ORGANON_NEXT_TERMINALS;
-		delete childEnv.ORGANON_NEXT_PANES;
-		delete childEnv.ORGANON_NEXT_AGENTS_RUN;
-		delete childEnv.ORGANON_NEXT_AGENT_RESUME;
-		delete childEnv.ORGANON_NEXT_WORKSPACE_CLEANUP;
-		delete childEnv.ORGANON_NEXT_EVENTS;
-		delete childEnv.ORGANON_NEXT_WORKSPACE_CREATE;
-		delete childEnv.ORGANON_NEXT_FILE_EVENTS;
-		delete childEnv.ORGANON_NEXT_WORKSPACE_SESSION;
-		delete childEnv.ORGANON_NEXT_WORKSPACE_RESTORE;
-		delete childEnv.ORGANON_NEXT_USAGE;
-		delete childEnv.ORGANON_NEXT_HOST_REST;
-		delete childEnv.ORGANON_NEXT_HOST_REST_2;
-		// No longer set (7-r8c); still cleared so a stale shell copy cannot reach either host.
-		delete childEnv.ORGANON_NEXT_PANES_CHAT;
-		delete childEnv.ORGANON_NEXT_CHAT_DIRECT;
-		delete childEnv.ORGANON_NEXT_PARALLEL_START;
-		delete childEnv.ORGANON_NEXT_CHAT_EVICT;
-		delete childEnv.ORGANON_NEXT_FORK_IMPORT_EVICT;
-		delete childEnv.ORGANON_NEXT_NO_NODE_FALLBACK;
-		delete childEnv.ORGANON_NEXT_NODE_CHATLESS;
-		delete childEnv.ORGANON_NEXT_LIVE_LAUNCH_OPTIONS;
-		delete childEnv.ORGANON_NEXT_BROWSER;
-		delete childEnv.ORGANON_NEXT_AUTH_QUARANTINE;
-		delete childEnv.ORGANON_NEXT_EVENTS_DIRECT;
-		delete childEnv.ORGANON_NEXT_PR_CREATED;
-		delete childEnv.ORGANON_NEXT_ATTACHMENT_SWEEP;
-		delete childEnv.ORGANON_NEXT_FIRST_AGENTS;
-		delete childEnv.ORGANON_NEXT_DESTROY_LOCK;
-		delete childEnv.ORGANON_NEXT_ACTIVITY;
-		delete childEnv.ORGANON_NEXT_CHAT_BINDINGS;
-		delete childEnv.ORGANON_NEXT_NAMING;
-		delete childEnv.ORGANON_NEXT_SESSION_ACCOUNT;
-		delete childEnv.ORGANON_NEXT_BOOT_BACKFILL;
-		delete childEnv.ORGANON_NEXT_AUTH_UNDECIDED;
-		delete childEnv.ORGANON_NEXT_HOST_ONLY;
-		delete childEnv.ORGANON_NEXT_HOST_MANIFEST;
-		delete childEnv.ORGANON_NEXT_SELF_START;
-		if (frontDoor) {
-			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
+		const childEnv = await this.buildEnv(organizationId, port, secret, config);
+		// The shell env merged into it can carry stale switches and endpoints.
+		for (const key of Object.keys(childEnv)) {
+			if (key.startsWith("ORGANON_NEXT_")) delete childEnv[key];
 		}
-		Object.assign(
-			childEnv,
-			nextTerminalsEnv({
-				frontDoor: Boolean(frontDoor),
-				homeDir: ORGANON_HOME_DIR,
-				hostScript: this.scriptPath,
-				exists: fs.existsSync,
-			}),
-		);
+		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
 		if (!isStartAllowed()) {
 			if (this.instances.get(organizationId) === instance) {
 				this.instances.delete(organizationId);
 			}
 			throw new Error("Host service start cancelled");
 		}
-		if (frontDoor && !this.hostOnlyFailed.has(organizationId)) {
-			const started = await this.startHostOnly(organizationId, instance, {
-				binary: frontDoor,
-				env: hostOnlyEnv(childEnv, {
-					publicPort: port,
-					nodePath: process.execPath,
-					appPath: app.getAppPath(),
-				}),
-				secret,
-				isStartAllowed,
-			});
-			if (started) return { port, secret, machineId: this.machineId };
-			if (
-				!isStartAllowed() ||
-				this.instances.get(organizationId) !== instance ||
-				instance.status === "stopped"
-			) {
-				throw new Error("Host service start cancelled");
-			}
-			this.instances.delete(organizationId);
-			this.hostOnlyFailed.add(organizationId);
-			return this.spawn(organizationId, config, [port], isStartAllowed);
-		}
-		const logFd = this.deps.openRotatingLogFd(
-			path.join(this.deps.manifestDir(organizationId), "host-service.log"),
-			MAX_HOST_LOG_BYTES,
-		);
-		// Output is piped rather than handing the log fd straight to the child so
-		// the coordinator can keep a tail of it for crash reports; it is written
-		// through to the same rotating log file (and, in dev, to this process's
-		// stdout/stderr) so logging is unchanged.
-		const isDev = !app.isPackaged;
-		const logStream =
-			logFd >= 0 ? fs.createWriteStream("", { fd: logFd }) : null;
-		// An unhandled stream error would take down the main process; losing log
-		// lines must not.
-		logStream?.on("error", () => {});
-
-		const launcher = crashPortClearingLauncher();
-		if (process.platform === "darwin" && !launcher) {
-			log.warn(
-				`[host-service:${organizationId}] node-pty spawn-helper not built; the child will inherit this process's crash handler`,
-			);
-		}
-		// spawn-helper's first argument is a cwd to chdir into; empty keeps ours.
-		const [command, args] = launcher
-			? [launcher, ["", process.execPath, this.scriptPath]]
-			: [process.execPath, [this.scriptPath]];
-		let child: ReturnType<typeof childProcess.spawn>;
-		try {
-			child = childProcess.spawn(command, args, {
-				detached: false,
-				stdio: ["ignore", "pipe", "pipe"],
-				env: childEnv,
-				// Avoid a flashing CMD window on Windows.
-				windowsHide: true,
-			});
-			// ENOENT/EACCES arrive on the child asynchronously, even when the
-			// missing-pid check below has already rejected and cleaned up startup.
-			// Keep a listener attached so a failed launcher cannot crash Electron.
-			child.on("error", (error) => {
-				log.error(
-					`[host-service:${organizationId}] failed to launch host service`,
-					error,
-				);
-			});
-		} catch (error) {
-			logStream?.end();
-			throw error;
-		}
-
-		for (const source of [child.stdout, child.stderr]) {
-			source?.on("error", () => {});
-			source?.on("data", (chunk: Buffer) => {
-				instance.outputTail = (
-					instance.outputTail + chunk.toString("utf8")
-				).slice(-MAX_OUTPUT_TAIL_BYTES);
-				logStream?.write(chunk);
-			});
-		}
-		child.once("close", () => logStream?.end());
-
-		// In dev, fan child output through to parent stdout/stderr with a
-		// prefix so it's identifiable in `bun dev`.
-		if (isDev && child.stdout && child.stderr) {
-			const tag = `[hs:${organizationId.slice(0, 8)}]`;
-			pipeWithPrefix(child.stdout, process.stdout, tag);
-			pipeWithPrefix(child.stderr, process.stderr, tag);
-		}
-
-		const childPid = child.pid;
-		if (!childPid) {
-			logStream?.end();
-			this.instances.delete(organizationId);
-			throw new Error("Failed to spawn host service process");
-		}
-
-		instance.pid = childPid;
-		let childExited = false;
-		child.on("exit", (code, signal) => {
-			childExited = true;
-			this.handleChildExit(organizationId, childPid, code, signal);
-		});
-		// Don't let the child block Electron's exit — stopAll() handles teardown.
-		child.unref();
-
-		const endpoint = `http://127.0.0.1:${hostPort}`;
-		const healthy = await this.deps.pollHealthCheck(
-			endpoint,
+		await this.startHost(organizationId, instance, {
+			binary,
+			env: hostEnv(childEnv, {
+				port,
+				nodePath: process.execPath,
+				appPath: app.getAppPath(),
+				ptyDaemonScript: path.join(__dirname, "pty-daemon.js"),
+			}),
 			secret,
-			HEALTH_POLL_TIMEOUT_MS,
-			() => childExited || !isStartAllowed(),
-		);
-		if (!healthy || !isStartAllowed()) {
-			if (!childExited) child.kill("SIGTERM");
-			if (this.instances.get(organizationId) === instance) {
-				this.instances.delete(organizationId);
-			}
-			// Whether cancelled or failed-to-start, the dying child must not
-			// leave a manifest naming its dead pid (the CLI would report
-			// "manifest is stale" instead of the clean no-manifest path).
-			if (childPid != null) {
-				this.removeManifestIfHeldBy(organizationId, childPid);
-			}
-			throw new Error(
-				!isStartAllowed()
-					? "Host service start cancelled"
-					: childExited
-						? "Host service process exited during startup"
-						: `Host service failed to start within ${HEALTH_POLL_TIMEOUT_MS}ms`,
-			);
-		}
-
-		if (frontDoor) {
-			const started = await this.startFrontDoor(organizationId, instance, {
-				binary: frontDoor,
-				env: frontDoorEnv(childEnv, {
-					publicPort: port,
-					hostPort,
-					nodePath: process.execPath,
-					appPath: app.getAppPath(),
-				}),
-				secret,
-				isStartAllowed,
-			});
-			if (!started) {
-				// Stopped or replaced meanwhile (a restart, a reset): not the front
-				// door's failure, and host-service was already signalled.
-				const superseded =
-					this.instances.get(organizationId) !== instance ||
-					instance.status === "stopped";
-				if (superseded || !isStartAllowed()) {
-					throw new Error("Host service start cancelled");
-				}
-				if (childExited) {
-					this.instances.delete(organizationId);
-					this.removeManifestIfHeldBy(organizationId, childPid);
-					throw new Error("Host service process exited during startup");
-				}
-				// The front door itself failed: host-service alone on the public
-				// port, as before it, for the rest of this session.
-				this.frontDoorFailed.add(organizationId);
-				child.kill("SIGTERM");
-				this.instances.delete(organizationId);
-				this.removeManifestIfHeldBy(organizationId, childPid);
-				return this.spawn(
-					organizationId,
-					config,
-					[port],
-					isStartAllowed,
-					false,
-				);
-			}
-		}
-
-		instance.status = "running";
-
-		log.info(
-			`[host-service:${organizationId}] listening on port ${port}${frontDoor ? ` (front door; host-service on ${hostPort})` : ""}`,
-		);
-		this.emitStatus(organizationId, "running", "starting");
+			isStartAllowed,
+		});
 		return { port, secret, machineId: this.machineId };
 	}
 
 	/**
-	 * Starts the Rust host alone on the public port (7-8c-4) and waits for it
-	 * to answer. Its pid is the instance's, so a crash respawns it and stop and
-	 * reset signal it. False when it does not answer: it is killed and its
-	 * manifest removed, and the caller starts host-service with the front door.
-	 * Throws when it stopped on its migration: `HostMigrationFailedError` when
-	 * the database refused it, a plain error for the respawn when it may pass.
+	 * Starts the Rust host on the public port and waits for it to answer, for as long as it runs
+	 * up to `HOST_START_TIMEOUT_MS`. Its pid is the instance's, so a crash respawns it and stop and
+	 * reset signal it. Throws when it does not answer: `HostMigrationFailedError` when its
+	 * database refused a migration, a plain error for the respawn otherwise.
 	 */
-	private async startHostOnly(
+	private async startHost(
 		organizationId: string,
 		instance: HostServiceProcess,
 		{
@@ -1284,11 +870,16 @@ export class HostServiceCoordinator extends EventEmitter {
 			secret: string;
 			isStartAllowed: () => boolean;
 		},
-	): Promise<boolean> {
+	): Promise<void> {
 		const logPath = path.join(
 			this.deps.manifestDir(organizationId),
 			"front-door.log",
 		);
+		const forget = () => {
+			if (this.instances.get(organizationId) === instance) {
+				this.instances.delete(organizationId);
+			}
+		};
 		const logFd = this.deps.openRotatingLogFd(logPath, MAX_HOST_LOG_BYTES);
 		let host: ReturnType<typeof childProcess.spawn>;
 		try {
@@ -1301,6 +892,8 @@ export class HostServiceCoordinator extends EventEmitter {
 				],
 				env,
 			});
+			// ENOENT/EACCES arrive asynchronously, after startup has already failed on the
+			// missing pid; without a listener they would crash Electron.
 			host.on("error", (error) => {
 				log.error(
 					`[host-service:${organizationId}] failed to launch the Rust host`,
@@ -1308,11 +901,8 @@ export class HostServiceCoordinator extends EventEmitter {
 				);
 			});
 		} catch (error) {
-			log.error(
-				`[host-service:${organizationId}] failed to launch the Rust host`,
-				error,
-			);
-			return false;
+			forget();
+			throw error;
 		} finally {
 			if (logFd >= 0) {
 				try {
@@ -1321,7 +911,10 @@ export class HostServiceCoordinator extends EventEmitter {
 			}
 		}
 		const hostPid = host.pid;
-		if (!hostPid) return false;
+		if (!hostPid) {
+			forget();
+			throw new Error("Failed to spawn the Rust host");
+		}
 		instance.pid = hostPid;
 		let exited = false;
 		let exitCode: number | null = null;
@@ -1329,7 +922,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		host.on("exit", (code, signal) => {
 			exited = true;
 			exitCode = code;
-			// Before it answered, the caller cleans up and falls back.
+			// Before it answered, the failed start below cleans up.
 			if (running) this.handleChildExit(organizationId, hostPid, code, signal);
 			else this.cancelKillEscalation(hostPid);
 		});
@@ -1338,17 +931,17 @@ export class HostServiceCoordinator extends EventEmitter {
 		const healthy = await this.deps.pollHealthCheck(
 			`http://127.0.0.1:${instance.port}`,
 			secret,
-			FRONT_DOOR_HEALTH_TIMEOUT_MS,
+			HOST_START_TIMEOUT_MS,
 			() => exited || !isStartAllowed(),
 		);
 		if (healthy && isStartAllowed()) {
 			running = true;
 			instance.status = "running";
 			log.info(
-				`[host-service:${organizationId}] listening on port ${instance.port} (Rust host only, pid=${hostPid})`,
+				`[host-service:${organizationId}] listening on port ${instance.port} (Rust host, pid=${hostPid})`,
 			);
 			this.emitStatus(organizationId, "running", "starting");
-			return true;
+			return;
 		}
 		if (!exited) {
 			try {
@@ -1356,148 +949,27 @@ export class HostServiceCoordinator extends EventEmitter {
 				this.scheduleKillEscalation(organizationId, hostPid);
 			} catch {}
 		}
+		forget();
 		this.removeManifestIfHeldBy(organizationId, hostPid);
-		const refused = exitCode === HOST_MIGRATION_FAILED_EXIT_CODE;
+		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		if (
-			(refused || exitCode === HOST_MIGRATION_RETRY_EXIT_CODE) &&
-			isStartAllowed()
+			exitCode === HOST_MIGRATION_FAILED_EXIT_CODE ||
+			exitCode === HOST_MIGRATION_RETRY_EXIT_CODE
 		) {
-			if (this.instances.get(organizationId) === instance) {
-				this.instances.delete(organizationId);
-			}
 			log.error(
 				`[host-service:${organizationId}] the Rust host could not migrate its database; see ${logPath}`,
 			);
-			throw refused
+			throw exitCode === HOST_MIGRATION_FAILED_EXIT_CODE
 				? new HostMigrationFailedError(logPath)
 				: new Error(
 						`The Rust host could not migrate its database for now; see ${logPath}`,
 					);
 		}
-		if (isStartAllowed()) {
-			log.error(
-				`[host-service:${organizationId}] Rust host only did not answer${exited ? " (it exited)" : ""}; host-service with the front door runs for this session`,
-			);
-		}
-		return false;
-	}
-
-	/** A free port that is not `taken`: host-service's own, behind the front door. */
-	private async findOtherFreePort(taken: number): Promise<number> {
-		for (let attempt = 0; attempt < 5; attempt++) {
-			const port = await this.deps.findFreePort();
-			if (port !== taken) return port;
-		}
-		throw new Error("No second free port for host-service");
-	}
-
-	/**
-	 * Starts the Rust front door on the public port in front of a healthy
-	 * host-service, and waits for it to answer. False when it does not: the
-	 * caller then runs host-service alone. Once running, its exit stops
-	 * host-service too, so the respawn starts both again.
-	 */
-	private async startFrontDoor(
-		organizationId: string,
-		instance: HostServiceProcess,
-		{
-			binary,
-			env,
-			secret,
-			isStartAllowed,
-		}: {
-			binary: string;
-			env: Record<string, string>;
-			secret: string;
-			isStartAllowed: () => boolean;
-		},
-	): Promise<boolean> {
-		const logFd = this.deps.openRotatingLogFd(
-			path.join(this.deps.manifestDir(organizationId), "front-door.log"),
-			MAX_HOST_LOG_BYTES,
+		throw new Error(
+			exited
+				? `The Rust host exited during startup (code ${exitCode}); see ${logPath}`
+				: `The Rust host did not answer within ${HOST_START_TIMEOUT_MS}ms; see ${logPath}`,
 		);
-		let door: ReturnType<typeof childProcess.spawn>;
-		try {
-			door = childProcess.spawn(binary, ["serve"], {
-				detached: false,
-				stdio: [
-					"ignore",
-					logFd >= 0 ? logFd : "ignore",
-					logFd >= 0 ? logFd : "ignore",
-				],
-				env,
-			});
-			door.on("error", (error) => {
-				log.error(
-					`[host-service:${organizationId}] failed to launch the front door`,
-					error,
-				);
-			});
-		} catch (error) {
-			log.error(
-				`[host-service:${organizationId}] failed to launch the front door`,
-				error,
-			);
-			return false;
-		} finally {
-			if (logFd >= 0) {
-				try {
-					fs.closeSync(logFd);
-				} catch {}
-			}
-		}
-		const doorPid = door.pid;
-		if (!doorPid) return false;
-		const startedAt = Date.now();
-		let doorExited = false;
-		door.on("exit", (code, signal) => {
-			doorExited = true;
-			this.cancelKillEscalation(doorPid);
-			const current = this.instances.get(organizationId);
-			const wasRunning =
-				current?.frontDoorPid === doorPid && current.status === "running";
-			// Gone: never signal this pid again, it may be reused.
-			if (instance.frontDoorPid === doorPid) instance.frontDoorPid = undefined;
-			if (!current || !wasRunning) return;
-			const held = Date.now() - startedAt >= HOST_SERVICE_RESPAWN_STABLE_MS;
-			if (!held) this.frontDoorFailed.add(organizationId);
-			log.error(
-				`[host-service:${organizationId}] front door pid=${doorPid} exited (code ${code} signal ${signal}); ${held ? "both restart" : "host-service restarts alone for this session"}`,
-			);
-			try {
-				this.deps.killProcess(current.pid, "SIGTERM");
-				this.scheduleKillEscalation(organizationId, current.pid);
-			} catch {}
-		});
-		door.unref();
-		instance.frontDoorPid = doorPid;
-
-		const healthy = await this.deps.pollHealthCheck(
-			`http://127.0.0.1:${instance.port}`,
-			secret,
-			FRONT_DOOR_HEALTH_TIMEOUT_MS,
-			() => doorExited || !isStartAllowed(),
-		);
-		if (healthy && isStartAllowed()) return true;
-		log.warn(
-			`[host-service:${organizationId}] front door did not answer${doorExited ? " (it exited)" : ""}; running host-service alone`,
-		);
-		this.stopFrontDoor(organizationId, instance);
-		return false;
-	}
-
-	/** Stops the front door in front of `instance`, if there is one. */
-	private stopFrontDoor(
-		organizationId: string,
-		instance: HostServiceProcess,
-	): void {
-		const pid = instance.frontDoorPid;
-		instance.frontDoorPid = undefined;
-		if (!pid || !this.deps.isProcessAlive(pid)) return;
-		try {
-			this.deps.killProcess(pid, "SIGTERM");
-			this.scheduleKillEscalation(organizationId, pid);
-		} catch {}
 	}
 
 	private async buildEnv(
@@ -1513,7 +985,6 @@ export class HostServiceCoordinator extends EventEmitter {
 
 		const childEnv = await getProcessEnvWithShellPath({
 			...(process.env as Record<string, string>),
-			ELECTRON_RUN_AS_NODE: "1",
 			NODE_ENV: app.isPackaged
 				? "production"
 				: (process.env.NODE_ENV ?? "development"),
@@ -1523,17 +994,13 @@ export class HostServiceCoordinator extends EventEmitter {
 			HOST_SERVICE_SECRET: secret,
 			HOST_SERVICE_PORT: String(port),
 			HOST_MANIFEST_DIR: organizationDir,
-			// This host-service lives inside the app bundle and only the app's
-			// auto-updater can replace it; the host-service reports that so a
-			// remote client never offers an in-place update for it.
+			// The host lives inside the app bundle and only the app's auto-updater
+			// can replace it, so a remote client never offers an in-place update.
 			[HOST_INSTALL_SOURCE_ENV]: "desktop",
 			HOST_DB_PATH: path.join(organizationDir, "host.db"),
 			HOST_MIGRATIONS_FOLDER: app.isPackaged
 				? path.join(process.resourcesPath, "resources/host-migrations")
 				: path.join(app.getAppPath(), "../../packages/host-service/drizzle"),
-			// chat.db's migrations ship the same way host.db's do: the bundled
-			// host-service can't resolve them from its own module path, so the
-			// folder travels as a resource and the path comes in as env.
 			ORGANON_CHAT_V3_MIGRATIONS: app.isPackaged
 				? path.join(process.resourcesPath, "resources/chat-migrations")
 				: path.join(
@@ -1620,7 +1087,6 @@ export class HostServiceCoordinator extends EventEmitter {
 
 		const previousStatus = current.status;
 		this.rememberPort(organizationId, current.port);
-		this.stopFrontDoor(organizationId, current);
 		this.instances.delete(organizationId);
 		this.removeManifestIfHeldBy(organizationId, childPid);
 		this.emitStatus(organizationId, "stopped", previousStatus);
@@ -1648,6 +1114,11 @@ export class HostServiceCoordinator extends EventEmitter {
 			// The same migration fails again on every start.
 			this.clearRespawnState(organizationId);
 			this.alertMigrationFailed(organizationId, error.logPath);
+			return;
+		}
+		if (error instanceof HostBinaryMissingError) {
+			this.clearRespawnState(organizationId);
+			this.alertHostMissing(error.binaryPath);
 			return;
 		}
 		const state = this.respawns.get(organizationId) ?? {
@@ -1814,9 +1285,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	}
 
 	/**
-	 * SIGTERM is a request the child can fail to honour: a host-worker wedged
-	 * in native code leaves `process.exit()` blocked joining it, and the child
-	 * then ignores every later SIGTERM. Follow up with SIGKILL after a grace.
+	 * SIGTERM is a request the child can fail to honour, so follow up with
+	 * SIGKILL after a grace.
 	 * Unref'd on purpose: on quit the parent must not wait around for this,
 	 * and the startup reap in `reapWedgedManifestHolder` covers a child that
 	 * outlives us.
@@ -1865,7 +1335,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	 *
 	 * Pids recycle within a boot too, and `kill(pid, 0)` only proves *a*
 	 * process exists. So before SIGKILL the live process must look like the
-	 * host-service that wrote the manifest: our script on its command line and
+	 * Rust host that wrote the manifest: its binary on its command line and
 	 * an age consistent with `startedAt`. Anything else, including a pid `ps`
 	 * cannot inspect, is left alone.
 	 */
@@ -1890,7 +1360,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		const looksLikeHolder =
 			identity != null &&
 			processStartedAt != null &&
-			identity.command.includes(path.basename(this.scriptPath)) &&
+			identity.command.includes(FRONT_DOOR_BINARY) &&
 			processStartedAt >= manifest.startedAt - REAP_IDENTITY_MAX_OLDER_MS &&
 			processStartedAt <= manifest.startedAt + REAP_IDENTITY_MAX_YOUNGER_MS;
 		if (!looksLikeHolder) {
@@ -2000,6 +1470,29 @@ export class HostServiceCoordinator extends EventEmitter {
 		});
 	}
 
+	/** Async like `alertChildCrashed`. */
+	private alertHostMissing(binaryPath: string): void {
+		void this.deps.showMessageBox({
+			type: "error",
+			title: i18n._(msg({ message: "Organon could not start its host" })),
+			message: i18n._({
+				...msg({
+					message: "This Organon build has no host program at {binaryPath}.",
+				}),
+				values: { binaryPath },
+			}),
+			// A dev app's fix is a `cargo build`, which the path in the message names.
+			detail: app.isPackaged
+				? i18n._(
+						msg({
+							message:
+								"Workspaces, terminals and chats are unavailable. Install Organon again.",
+						}),
+					)
+				: undefined,
+		});
+	}
+
 	private getOrganizationName(organizationId: string): string | null {
 		try {
 			const row = localDb
@@ -2012,33 +1505,6 @@ export class HostServiceCoordinator extends EventEmitter {
 			return null;
 		}
 	}
-}
-
-/**
- * Forward child stdout/stderr to a parent stream with a per-line prefix.
- * Plain `chunk => parent.write(`${tag} ${chunk}`)` only prefixes the first
- * line in a chunk and breaks visual scanning when child output bursts.
- */
-function pipeWithPrefix(
-	source: NodeJS.ReadableStream,
-	target: NodeJS.WritableStream,
-	tag: string,
-): void {
-	let pending = "";
-	source.on("data", (chunk: Buffer) => {
-		const text = pending + chunk.toString("utf8");
-		const lines = text.split("\n");
-		// Last element is a partial line if input doesn't end with \n;
-		// stash it for the next chunk.
-		pending = lines.pop() ?? "";
-		for (const line of lines) {
-			target.write(`${tag} ${line}\n`);
-		}
-	});
-	source.on("end", () => {
-		if (pending) target.write(`${tag} ${pending}\n`);
-		pending = "";
-	});
 }
 
 let coordinator: HostServiceCoordinator | null = null;

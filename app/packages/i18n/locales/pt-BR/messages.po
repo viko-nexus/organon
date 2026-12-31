@@ -12880,6 +12880,9 @@ msgstr "Este modelo não está disponível"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Esta movimentação parou. O chat ainda está na área de trabalho anterior."
 
+msgid "This Organon build has no host program at {binaryPath}."
+msgstr "Esta versão do Organon não tem o programa do host em {binaryPath}."
+
 msgid "This pane can't be shown"
 msgstr "Este painel não pode ser exibido"
 
@@ -14089,6 +14092,9 @@ msgstr "Áreas de trabalho"
 
 msgid "Workspaces you can open will show up here."
 msgstr "As áreas de trabalho que você pode abrir aparecem aqui."
+
+msgid "Workspaces, terminals and chats are unavailable. Install Organon again."
+msgstr "Workspaces, terminais e chats estão indisponíveis. Instale o Organon novamente."
 
 msgid "worktree"
 msgstr "worktree"

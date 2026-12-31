@@ -12874,6 +12874,9 @@ msgstr "Ця модель недоступна"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Це перенесення зупинено. Чат досі в попередньому робочому просторі."
 
+msgid "This Organon build has no host program at {binaryPath}."
+msgstr "У цій збірці Organon немає програми хоста за шляхом {binaryPath}."
+
 msgid "This pane can't be shown"
 msgstr "Цю панель неможливо показати"
 
@@ -14083,6 +14086,9 @@ msgstr "Робочі простори"
 
 msgid "Workspaces you can open will show up here."
 msgstr "Тут з'являться робочі простори, які ви можете відкрити."
+
+msgid "Workspaces, terminals and chats are unavailable. Install Organon again."
+msgstr "Робочі простори, термінали й чати недоступні. Установіть Organon знову."
 
 msgid "worktree"
 msgstr "worktree"

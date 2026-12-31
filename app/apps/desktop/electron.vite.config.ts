@@ -101,14 +101,9 @@ export default defineConfig(({ command }) => ({
 					"terminal-host": resolve("src/main/terminal-host/index.ts"),
 					// PTY subprocess - spawned by terminal-host for each terminal
 					"pty-subprocess": resolve("src/main/terminal-host/pty-subprocess.ts"),
-					// Workspace service - local HTTP/tRPC server per org
-					"host-service": resolve("src/main/host-service/index.ts"),
 					// pty-daemon - long-lived per-org Unix-socket server that owns PTYs.
-					// Spawned by PtyDaemonCoordinator; survives host-service restarts.
+					// The Rust host runs it; it survives host restarts.
 					"pty-daemon": resolve("src/main/pty-daemon/index.ts"),
-					// host-service worker thread — emitted side-by-side with
-					// host-service.js so the pool's script resolution finds it.
-					"host-worker": resolve("src/main/host-worker/index.ts"),
 				},
 				output: {
 					dir: resolve(devPath, "main"),

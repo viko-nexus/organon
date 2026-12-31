@@ -3,8 +3,8 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
-// The Rust front door (D-60), built from app-rs and shipped beside the transcriber. Without
-// it the desktop runs host-service alone, so a machine with no Rust toolchain still builds.
+// The Rust host (D-60), built from app-rs and shipped beside the transcriber. The desktop
+// has no other host since phase 13 R5, so a build without it fails.
 const desktopDir = resolve(import.meta.dirname, "..");
 const workspaceDir = resolve(desktopDir, "../../../app-rs");
 const binary = "organon-next-host";
@@ -31,22 +31,21 @@ function cargo(): string | null {
 }
 
 function main() {
-	// A skipped build must not ship the binary an earlier build left here.
+	// A failed build must not ship the binary an earlier build left here.
 	rmSync(outfile, { force: true });
 	if (TARGET_PLATFORM !== "darwin") {
-		console.log("[next-host] skipped: macOS only");
-		return;
+		throw new Error(`[next-host] macOS only, not ${TARGET_PLATFORM}`);
 	}
 	const target = RUST_TARGETS[TARGET_ARCH];
 	if (!target) throw new Error(`[next-host] unsupported arch ${TARGET_ARCH}`);
 	if (!existsSync(join(workspaceDir, "Cargo.toml"))) {
-		console.warn(`[next-host] skipped: no Cargo workspace at ${workspaceDir}`);
-		return;
+		throw new Error(`[next-host] no Cargo workspace at ${workspaceDir}`);
 	}
 	const command = cargo();
 	if (!command) {
-		console.warn("[next-host] skipped: cargo not found");
-		return;
+		throw new Error(
+			"[next-host] cargo not found: install Rust or set CARGO (docs/tech/build.md)",
+		);
 	}
 	const home = homedir();
 	// No build-machine paths in the app: panic locations and C sources name the
@@ -71,8 +70,6 @@ function main() {
 		["build", "--release", "-j", "2", "--target", target, "-p", binary],
 		{ cwd: workspaceDir, env, stdio: "inherit" },
 	);
-	// With cargo present a failed build stops the app build: shipping without
-	// the front door would turn it off unnoticed.
 	if (result.status !== 0) {
 		throw new Error(
 			`[next-host] ${result.error?.message ?? `cargo exited with ${result.status}`}`,
