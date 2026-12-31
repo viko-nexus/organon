@@ -22,6 +22,8 @@ Phases are done as one package (D-129).
 - [ ] 27 · [Repo cleanup: remove dead code and stale docs](phase-27-repo-cleanup.md) — approved
       2026-12-31 after its survey: upstream docs and plans, host-service down to a types package,
       the hidden cloud-only settings, and the third-party plugins. One install at the end.
+      2026-12-31: 27-1 to 27-4 merged ([#698](https://github.com/viko-nexus/organon/pull/698), [#697](https://github.com/viko-nexus/organon/pull/697), [#699](https://github.com/viko-nexus/organon/pull/699), [#700](https://github.com/viko-nexus/organon/pull/700)); dev-app E2E 8 of 9 pass (the Organon
+      Anywhere button never renders, predates the phase, follow-up). Install next.
       After it: replace the cloud packages, then move the pty daemon, Electron main logic, CLI and
       Codex to Rust (D-131).
 
