@@ -17,12 +17,18 @@ pub fn serve(daemon: &Arc<Daemon>, stream: UnixStream) {
     let mut state = daemon.lock();
     let id = state.next();
     let sent = queued.clone();
+    let drains = Arc::downgrade(daemon);
     let writer = tokio::spawn(async move {
         while let Some(frame) = queue.recv().await {
             if write.write_all(&frame).await.is_err() {
                 return;
             }
-            sent.fetch_sub(frame.len(), Ordering::Relaxed);
+            // Node resumes on 'drain': everything queued reached the kernel.
+            if sent.fetch_sub(frame.len(), Ordering::Relaxed) == frame.len()
+                && let Some(daemon) = drains.upgrade()
+            {
+                daemon.lock().drained(id);
+            }
         }
     });
     let daemon_ = daemon.clone();
@@ -61,6 +67,8 @@ pub fn serve(daemon: &Arc<Daemon>, stream: UnixStream) {
             out,
             queued,
             subscriptions: Default::default(),
+            paused: Default::default(),
+            pause_timer: None,
             reader: reader.abort_handle(),
             writer: writer.abort_handle(),
         },

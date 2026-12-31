@@ -2,10 +2,11 @@
 //! codes and messages.
 
 use super::Daemon;
+use super::colors::{Colors, Palette};
+use super::kill::TreeKiller;
 use super::session::{self, Session};
 use super::spawn::{self, Meta};
 use crate::pty_daemon::PROTOCOL;
-use crate::pty_daemon::process_tree::signal_pid;
 use rustix::process::Signal;
 use rustix::termios::{Winsize, tcsetwinsize};
 use serde_json::{Value, json};
@@ -42,8 +43,16 @@ pub fn dispatch(
         "hello" => Some(error(None, "duplicate hello", "EPROTO")),
         "open" => Some(daemon.open(id, &message["meta"])),
         "input" => daemon.input(conn, id, payload.unwrap_or_default()),
-        // shortcut: colour queries are not answered yet; 28-3 adds them.
-        "colors" => None,
+        "colors" => {
+            if let Some(palette) = Palette::parse(&message["colors"])
+                && let Some(session) = daemon.lock().sessions.get_mut(id)
+            {
+                session
+                    .colors
+                    .configure(&palette, message["resetOverrides"] == true);
+            }
+            None
+        }
         "resize" => daemon.resize(id, &message["cols"], &message["rows"]),
         "close" => Some(daemon.close(id, message["signal"].as_str())),
         "list" => Some(daemon.list()),
@@ -86,15 +95,20 @@ fn hello(daemon: &Daemon, kind: &str, message: &Value) -> Value {
         let text = format!("no compatible protocol; daemon supports {PROTOCOL}");
         return error(None, &text, "EVERSION");
     }
-    // No trustdHealthy until the probe lands (28-3): absent means unknown, false would respawn.
-    json!({
+    let mut ack = json!({
         "type": "hello-ack",
         "protocol": PROTOCOL,
         "daemonVersion": daemon.version,
         "daemonPid": std::process::id(),
-        "supportsModeSnapshots": false,
-        "supportsColorQueries": false,
-    })
+    });
+    // Left out until the probe answered: absent is unknown, while false makes a supervisor
+    // replace this daemon.
+    if let Some(healthy) = daemon.lock().trustd_healthy {
+        ack["trustdHealthy"] = healthy.into();
+    }
+    ack["supportsModeSnapshots"] = true.into();
+    ack["supportsColorQueries"] = true.into();
+    ack
 }
 
 fn signal(name: Option<&str>) -> Option<Signal> {
@@ -129,10 +143,11 @@ impl Daemon {
         };
         let pid = spawned.pid;
         let serial = state.next();
-        let pty = match session::start(self, id, serial, spawned) {
+        let killer = TreeKiller::new(pid);
+        let pty = match session::start(self, id, serial, spawned, &killer) {
             Ok(pty) => pty,
             Err(problem) => {
-                signal_pid(pid, Signal::KILL);
+                killer.kill(Some(Signal::KILL));
                 return error(Some(id), &format!("{problem:#}"), "ESPAWN");
             }
         };
@@ -145,6 +160,9 @@ impl Daemon {
                 rows: meta.rows,
                 exited: false,
                 ring: Default::default(),
+                colors: Colors::new(meta.colors.as_ref(), meta.light()),
+                modes: Default::default(),
+                killer,
                 pty: Some(pty),
             },
         );
@@ -196,24 +214,21 @@ impl Daemon {
         }
     }
 
-    /// The shell gets the signal (SIGHUP by default) and the PTY is released at once; its exit
-    /// still reaches the subscribers.
+    /// The shell's tree gets the signal (SIGHUP by default, as a closing terminal sends), then
+    /// SIGKILL rounds for what is left, and the PTY is released at once; the shell's exit still
+    /// reaches the subscribers. An unknown signal name sends nothing but still escalates, as
+    /// node-pty swallows it.
     fn close(&self, id: &str, name: Option<&str>) -> Value {
-        let mut state = self.lock();
+        let mut guard = self.lock();
+        let state = &mut *guard;
         let Some(session) = state.sessions.get_mut(id) else {
             return error(Some(id), &format!("unknown session: {id}"), "ENOENT");
         };
-        let sent = signal(name);
-        // shortcut: only the shell is signalled, not its process tree; 28-3 adds the tree kill.
-        if let Some(sig) = sent {
-            signal_pid(session.pid, sig);
-        }
+        let chain = session.killer.kill(signal(name));
         session.pty = None;
         session.exited = true;
-        match (sent, name) {
-            (None, Some(name)) => error(Some(id), &format!("Unknown signal: {name}"), "EKILL"),
-            _ => json!({"type": "closed", "id": id}),
-        }
+        state.keep_kill(chain);
+        json!({"type": "closed", "id": id})
     }
 
     fn list(&self) -> Value {
@@ -247,23 +262,39 @@ impl Daemon {
             state.send(conn, &json!({"type": "output", "id": id}), &buffered);
         }
         if modes {
-            // shortcut: no mode tracking yet (28-3); hello-ack says so, so clients do not ask.
-            state.send(
-                conn,
-                &json!({"type": "replay-complete", "id": id, "modes": null}),
-                &[],
-            );
+            let snapshot = state.sessions.get(id).map(|s| s.modes.snapshot());
+            let done = json!({"type": "replay-complete", "id": id, "modes": snapshot});
+            state.send(conn, &done, &[]);
         }
     }
 
-    pub(super) fn output(&self, id: &str, serial: u64, chunk: Vec<u8>) {
+    /// Colour queries are answered to the PTY and cut out; then the output goes out, and with
+    /// it any disarm for modes a killed TUI leaked into the prompt.
+    pub(super) fn output(self: &Arc<Self>, id: &str, serial: u64, chunk: Vec<u8>) {
         let mut state = self.lock();
-        if !state.sessions.get(id).is_some_and(|s| s.serial == serial) {
+        let Some(session) = state.sessions.get_mut(id).filter(|s| s.serial == serial) else {
             return;
+        };
+        let mut replies = Vec::new();
+        let output = session
+            .colors
+            .feed(&chunk, &mut |reply| replies.push(reply));
+        if let Some(pty) = &session.pty {
+            for reply in replies {
+                // From no connection: a failed write has nobody to tell.
+                let _ = pty.input.send((0, reply));
+            }
         }
-        state.broadcast(id, &json!({"type": "output", "id": id}), &chunk, false);
-        if let Some(session) = state.sessions.get_mut(id) {
-            session.ring.push(chunk, self.buffer_cap);
+        if !output.is_empty() {
+            state.deliver(self, id, output);
+        }
+        let disarm = state
+            .sessions
+            .get_mut(id)
+            .map(|s| s.modes.collect_disarm())
+            .unwrap_or_default();
+        if !disarm.is_empty() {
+            state.deliver(self, id, disarm);
         }
     }
 
@@ -274,7 +305,7 @@ impl Daemon {
             return;
         }
         let exit = json!({"type": "exit", "id": id, "code": code, "signal": signal});
-        state.broadcast(id, &exit, &[], true);
+        state.broadcast_exit(id, &exit);
         state.sessions.remove(id);
     }
 }

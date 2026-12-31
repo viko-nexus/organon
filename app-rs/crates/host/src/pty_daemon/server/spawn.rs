@@ -16,13 +16,18 @@ use std::io::ErrorKind;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 pub const EXEC_COMMAND: &str = "pty-daemon-exec";
 
 /// macOS cannot open a PTY with close-on-exec set, so no child may start between the open and
 /// the flag, or it would keep another session's PTY open.
 static SPAWN: Mutex<()> = Mutex::new(());
+
+/// Held by every child start in the daemon (shells and `ps`).
+pub fn spawn_lock() -> MutexGuard<'static, ()> {
+    SPAWN.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// node-pty's `UnixTerminal._sanitizeEnv`: dropped from the daemon's own environment.
 const SANITIZED: [&str; 8] = [
@@ -44,6 +49,21 @@ pub struct Meta {
     pub env: Option<Vec<(String, String)>>,
     pub cols: u16,
     pub rows: u16,
+    pub colors: Option<Value>,
+}
+
+impl Meta {
+    /// `SessionStore.add`: the renderer runs a light theme.
+    pub fn light(&self) -> bool {
+        let env = |key: &str| {
+            self.env
+                .iter()
+                .flatten()
+                .find(|(k, _)| k == key)
+                .map(|(_, v)| v.as_str())
+        };
+        env("TERM_THEME") == Some("light") || env("COLORFGBG") == Some("0;15")
+    }
 }
 
 /// `validateDims`: a positive integer, with the Node daemon's message otherwise.
@@ -83,6 +103,7 @@ impl Meta {
             env,
             cols,
             rows,
+            colors: meta.get("colors").cloned(),
         })
     }
 }
@@ -163,7 +184,7 @@ pub fn spawn(meta: &Meta) -> Result<Spawned> {
     };
     let helper = std::env::current_exe()
         .context("spawn: cannot find the daemon's own binary to start the shell helper")?;
-    let _spawning = SPAWN.lock().unwrap_or_else(PoisonError::into_inner);
+    let _spawning = spawn_lock();
     let master = openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY)?;
     rustix::io::fcntl_setfd(&master, FdFlags::CLOEXEC)?;
     rustix::fs::fcntl_setfl(&master, OFlags::NONBLOCK)?;

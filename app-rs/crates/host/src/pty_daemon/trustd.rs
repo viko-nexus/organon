@@ -37,14 +37,22 @@ pub async fn healthy() -> bool {
     if let Err(error) = std::fs::write(&cert, format!("{}\n", &bundle[begin..end])) {
         return inconclusive(&error.to_string());
     }
-    let run = tokio::process::Command::new("security")
-        .args(["verify-cert", "-c"])
-        .arg(&cert)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .kill_on_drop(true)
-        .status();
-    match tokio::time::timeout(TIMEOUT, run).await {
+    // Under the daemon's spawn lock, so the child cannot inherit a PTY master opened meanwhile.
+    let child = {
+        let _spawn = super::server::spawn_lock();
+        tokio::process::Command::new("security")
+            .args(["verify-cert", "-c"])
+            .arg(&cert)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+    };
+    let mut child = match child {
+        Ok(child) => child,
+        Err(error) => return inconclusive(&format!("security did not run cleanly: {error}")),
+    };
+    match tokio::time::timeout(TIMEOUT, child.wait()).await {
         Ok(Ok(status)) => match status.code() {
             Some(code) => code == 0,
             None => inconclusive("security was killed by a signal"),

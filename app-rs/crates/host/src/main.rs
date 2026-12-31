@@ -5,8 +5,9 @@ use organon_next_host::pty_daemon::server as pty_daemon;
 use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures};
 use serde_json::json;
 
-const USAGE: &str =
-    "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH [--buffer-bytes=N]]";
+const USAGE: &str = "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH \
+[--buffer-bytes=N] [--outbound-buffer-cap=N] [--outbound-pause-threshold=N] \
+[--paused-conn-timeout-ms=N]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())

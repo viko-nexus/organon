@@ -28,6 +28,28 @@ const DAEMON_VERSION: string = packageJson.version;
 interface CliArgs {
 	socket: string;
 	bufferBytes?: number;
+	outboundBufferCap?: number;
+	outboundPauseThreshold?: number;
+	pausedConnTimeoutMs?: number;
+}
+
+// The flow-control limits as flags, so tests can make them small for any daemon; the Rust
+// daemon takes the same names.
+const LIMIT_FLAGS = {
+	"--outbound-buffer-cap=": "outboundBufferCap",
+	"--outbound-pause-threshold=": "outboundPauseThreshold",
+	"--paused-conn-timeout-ms=": "pausedConnTimeoutMs",
+} as const;
+
+function positiveInteger(flag: string, raw: string): number {
+	// Digits only, like the Rust daemon: Number alone would take "1e3" and "0x10".
+	const parsed = /^\+?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+	if (!Number.isInteger(parsed) || parsed <= 0) {
+		throw new Error(
+			`${flag.slice(0, -1)} must be a positive integer, got: ${raw}`,
+		);
+	}
+	return parsed;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -44,6 +66,11 @@ function parseArgs(argv: string[]): CliArgs {
 				);
 			}
 			args.bufferBytes = parsed;
+		} else {
+			for (const [flag, key] of Object.entries(LIMIT_FLAGS)) {
+				if (arg.startsWith(flag))
+					args[key] = positiveInteger(flag, arg.slice(flag.length));
+			}
 		}
 	}
 	if (!args.socket) {
@@ -78,6 +105,9 @@ async function runFresh(): Promise<void> {
 		socketPath: args.socket,
 		daemonVersion,
 		bufferCap: args.bufferBytes,
+		outboundBufferCap: args.outboundBufferCap,
+		outboundPauseThreshold: args.outboundPauseThreshold,
+		pausedConnTimeoutMs: args.pausedConnTimeoutMs,
 	});
 	await server.listen();
 	// Signal handlers first: a SIGTERM landing during the (bounded) probe
