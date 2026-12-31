@@ -5,33 +5,11 @@ function url(config: unknown): string {
 	return (config as { url: string }).url;
 }
 
+// No first-party manifest is published since the third-party plugins were
+// removed (phase 27-4), so the proxy is reached only by organization plugins.
 describe("pluginProxyMcpServers", () => {
-	test("is one entry under the plugin's plain name", () => {
-		const servers = pluginProxyMcpServers("linear", "organon");
-
-		expect(Object.keys(servers ?? {})).toEqual(["linear"]);
-		expect(url(servers?.linear)).toBe(
-			"http://127.0.0.1:4890/mcp/plugins/organon/linear",
-		);
-	});
-
-	test("pins no account in the url", () => {
-		expect(
-			url(pluginProxyMcpServers("linear", "organon")?.linear),
-		).not.toContain("connection=");
-	});
-
-	test("carries the headers helper, so the entry needs no OAuth of its own", () => {
-		const servers = pluginProxyMcpServers("linear", "organon", {
-			headersHelper: "/bin/organon auth mcp-headers",
-		});
-
-		expect((servers?.linear as { headersHelper?: string }).headersHelper).toBe(
-			"/bin/organon auth mcp-headers",
-		);
-	});
-
-	test("a plugin that names no connector exposes no proxy entry", () => {
+	test("a first-party plugin without a published connector exposes no proxy entry", () => {
+		expect(pluginProxyMcpServers("organon", "organon")).toBeUndefined();
 		expect(pluginProxyMcpServers("chrome-devtools", "organon")).toBeUndefined();
 	});
 });
@@ -39,34 +17,43 @@ describe("pluginProxyMcpServers", () => {
 describe("desiredPluginMcpServers", () => {
 	test("is one entry per installed plugin", () => {
 		const desired = desiredPluginMcpServers([
-			{ name: "linear" },
-			{ name: "gmail" },
+			{ name: "organon" },
+			{ name: "playwright" },
 		]);
 
-		expect(Object.keys(desired).sort()).toEqual(["gmail", "linear"]);
+		expect(Object.keys(desired).sort()).toEqual(["organon", "playwright"]);
 	});
 
 	test("a disabled install contributes nothing, which is what reaps it", () => {
 		expect(
-			desiredPluginMcpServers([{ name: "linear", enabled: false }]),
+			desiredPluginMcpServers([{ name: "organon", enabled: false }]),
 		).toEqual({});
 	});
 
 	test("an absent marketplace is the first-party one", () => {
-		const desired = desiredPluginMcpServers([{ name: "linear" }]);
-		expect(Object.keys(desired)).toEqual(["linear"]);
-		expect((desired.linear as { url: string }).url).toContain(
-			"/mcp/plugins/organon/linear",
-		);
+		const desired = desiredPluginMcpServers([{ name: "organon" }]);
+		expect(Object.keys(desired)).toEqual(["organon"]);
+		expect(url(desired.organon)).toBe("http://127.0.0.1:4890/mcp");
 	});
 
 	test("an organization's plugin is served through the proxy under its own marketplace", () => {
 		const desired = desiredPluginMcpServers([
 			{ name: "team-tools", marketplace: "organization-org-1" },
 		]);
-		expect((desired["team-tools"] as { url: string }).url).toBe(
+		expect(url(desired["team-tools"])).toBe(
 			"http://127.0.0.1:4890/mcp/plugins/organization-org-1/team-tools",
 		);
+		expect(url(desired["team-tools"])).not.toContain("connection=");
+	});
+
+	test("a proxied entry carries the headers helper, so it needs no OAuth of its own", () => {
+		const desired = desiredPluginMcpServers(
+			[{ name: "team-tools", marketplace: "organization-org-1" }],
+			{ headersHelper: "/bin/organon auth mcp-headers" },
+		);
+		expect(
+			(desired["team-tools"] as { headersHelper?: string }).headersHelper,
+		).toBe("/bin/organon auth mcp-headers");
 	});
 
 	test("two organizations' same-named plugins get an entry each", () => {
@@ -97,7 +84,7 @@ describe("desiredPluginMcpServers", () => {
 
 	test("another marketplace's same-named plugin is not served Organon's", () => {
 		const desired = desiredPluginMcpServers([
-			{ name: "linear", marketplace: "acme" },
+			{ name: "organon", marketplace: "acme" },
 		]);
 		expect(desired).toEqual({});
 	});

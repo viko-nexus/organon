@@ -16,8 +16,11 @@ describe("PLUGIN_CATALOG", () => {
 
 	test("agrees with each manifest on display name", () => {
 		for (const [name, manifest] of Object.entries(FIRST_PARTY_MANIFESTS)) {
+			const { extensions } = manifest as {
+				extensions: { organon: { interface: { displayName: string } } };
+			};
 			expect(getPluginByName(name)?.interface.displayName).toBe(
-				manifest.extensions.organon.interface.displayName,
+				extensions.organon.interface.displayName,
 			);
 		}
 	});
