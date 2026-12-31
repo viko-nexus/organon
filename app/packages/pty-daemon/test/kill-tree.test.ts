@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { after, describe, test } from "node:test";
 import { spawn } from "../src/Pty/index.ts";
 import type { SessionMeta } from "../src/protocol/index.ts";
+import { nodeOnly } from "./helpers/daemon.ts";
 
 interface PsRow {
 	pid: number;
@@ -124,100 +125,106 @@ after(() => {
 	}
 });
 
-describe("PTY tree kill", () => {
-	test("kills an orphan that reparented to pid 1 but kept the root pgid", async () => {
-		// The orphan ignores SIGHUP (SIG_IGN survives exec): the kernel's
-		// foreground-group HUP on session-leader death does NOT reap it, so
-		// only the escalation's pid-level SIGKILL via the recorded root pgid
-		// can. A default-disposition orphan would die to the kernel HUP and
-		// prove nothing.
-		const { pty, waitForMarker } = spawnScript(
-			"( bash -c 'trap \"\" HUP; exec sleep 300' & ); echo READY; exec sleep 344",
-		);
-		await waitForMarker("READY");
-		const orphan = await waitFor(
-			"orphan in root pgid",
-			() =>
-				ps().find(
-					(r) =>
-						r.command === "sleep 300" && r.pgid === pty.pid && r.ppid === 1,
-				),
-			8000,
-		);
+describe(
+	"PTY tree kill",
+	{
+		skip: nodeOnly("drives node-pty in this process, not through a daemon"),
+	},
+	() => {
+		test("kills an orphan that reparented to pid 1 but kept the root pgid", async () => {
+			// The orphan ignores SIGHUP (SIG_IGN survives exec): the kernel's
+			// foreground-group HUP on session-leader death does NOT reap it, so
+			// only the escalation's pid-level SIGKILL via the recorded root pgid
+			// can. A default-disposition orphan would die to the kernel HUP and
+			// prove nothing.
+			const { pty, waitForMarker } = spawnScript(
+				"( bash -c 'trap \"\" HUP; exec sleep 300' & ); echo READY; exec sleep 344",
+			);
+			await waitForMarker("READY");
+			const orphan = await waitFor(
+				"orphan in root pgid",
+				() =>
+					ps().find(
+						(r) =>
+							r.command === "sleep 300" && r.pgid === pty.pid && r.ppid === 1,
+					),
+				8000,
+			);
 
-		pty.kill();
+			pty.kill();
 
-		await waitFor(
-			"orphan killed",
-			() => (isPidAlive(orphan.pid) ? undefined : true),
-			8000,
-		);
-	});
+			await waitFor(
+				"orphan killed",
+				() => (isPidAlive(orphan.pid) ? undefined : true),
+				8000,
+			);
+		});
 
-	test("kills a new-pgid child forked after the first volley (re-snapshot)", async () => {
-		// The HUP trap itself forks the escaper and echoes its pid, so it is
-		// born after the first volley's snapshot by construction (the trap
-		// runs on the volley's own SIGHUP) — only an escalation re-snapshot
-		// can find it, through the still-alive shell's ppid link. bash blocks
-		// in the `wait` builtin so the trap runs the instant the signal
-		// lands, and the wait loop keeps bash alive afterwards: if the shell
-		// exited, the session tty would dissolve and the new-pgid escaper
-		// would join the untraceable daemonizer class no kill path can see.
-		const { pty, waitForMarker, getOutput } = spawnScript(
-			"set -m; trap 'sleep 333 & echo SPAWNED:$!' HUP; echo READY; sleep 500 & while :; do wait; done",
-		);
-		await waitForMarker("READY");
+		test("kills a new-pgid child forked after the first volley (re-snapshot)", async () => {
+			// The HUP trap itself forks the escaper and echoes its pid, so it is
+			// born after the first volley's snapshot by construction (the trap
+			// runs on the volley's own SIGHUP) — only an escalation re-snapshot
+			// can find it, through the still-alive shell's ppid link. bash blocks
+			// in the `wait` builtin so the trap runs the instant the signal
+			// lands, and the wait loop keeps bash alive afterwards: if the shell
+			// exited, the session tty would dissolve and the new-pgid escaper
+			// would join the untraceable daemonizer class no kill path can see.
+			const { pty, waitForMarker, getOutput } = spawnScript(
+				"set -m; trap 'sleep 333 & echo SPAWNED:$!' HUP; echo READY; sleep 500 & while :; do wait; done",
+			);
+			await waitForMarker("READY");
 
-		pty.kill(); // the volley's own SIGHUP triggers the trap
+			pty.kill(); // the volley's own SIGHUP triggers the trap
 
-		await waitForMarker("SPAWNED:", 5000);
-		const match = /SPAWNED:(\d+)/.exec(getOutput());
-		assert.ok(match?.[1], "setup: trap should echo the escaper pid");
-		const escaperPid = Number(match[1]);
+			await waitForMarker("SPAWNED:", 5000);
+			const match = /SPAWNED:(\d+)/.exec(getOutput());
+			assert.ok(match?.[1], "setup: trap should echo the escaper pid");
+			const escaperPid = Number(match[1]);
 
-		// Escalation fires at ~1s and must re-snapshot to see this process.
-		await waitFor(
-			"escaper killed",
-			() => (isPidAlive(escaperPid) ? undefined : true),
-			8000,
-		);
-		await waitFor(
-			"trapped shell killed",
-			() => (isPidAlive(pty.pid) ? undefined : true),
-			4000,
-		);
-	});
+			// Escalation fires at ~1s and must re-snapshot to see this process.
+			await waitFor(
+				"escaper killed",
+				() => (isPidAlive(escaperPid) ? undefined : true),
+				8000,
+			);
+			await waitFor(
+				"trapped shell killed",
+				() => (isPidAlive(pty.pid) ? undefined : true),
+				4000,
+			);
+		});
 
-	test("kills a straggler findable only by controlling tty", async () => {
-		const { pty, waitForMarker } = spawnScript(
-			"set -m; ( sleep 300 & ); echo READY; exec sleep 344",
-		);
-		await waitForMarker("READY");
-		const rootRow = await waitFor(
-			"root row",
-			() => ps().find((r) => r.pid === pty.pid),
-			5000,
-		);
-		const straggler = await waitFor(
-			"tty straggler",
-			() =>
-				ps().find(
-					(r) =>
-						r.command === "sleep 300" &&
-						r.tty === rootRow.tty &&
-						r.ppid === 1 &&
-						r.pgid !== pty.pid,
-				),
-			8000,
-		);
-		trackedPgids.add(straggler.pgid);
+		test("kills a straggler findable only by controlling tty", async () => {
+			const { pty, waitForMarker } = spawnScript(
+				"set -m; ( sleep 300 & ); echo READY; exec sleep 344",
+			);
+			await waitForMarker("READY");
+			const rootRow = await waitFor(
+				"root row",
+				() => ps().find((r) => r.pid === pty.pid),
+				5000,
+			);
+			const straggler = await waitFor(
+				"tty straggler",
+				() =>
+					ps().find(
+						(r) =>
+							r.command === "sleep 300" &&
+							r.tty === rootRow.tty &&
+							r.ppid === 1 &&
+							r.pgid !== pty.pid,
+					),
+				8000,
+			);
+			trackedPgids.add(straggler.pgid);
 
-		pty.kill();
+			pty.kill();
 
-		await waitFor(
-			"straggler killed",
-			() => (isPidAlive(straggler.pid) ? undefined : true),
-			8000,
-		);
-	});
-});
+			await waitFor(
+				"straggler killed",
+				() => (isPidAlive(straggler.pid) ? undefined : true),
+				8000,
+			);
+		});
+	},
+);
