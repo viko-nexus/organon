@@ -8,6 +8,7 @@ import { strict as assert } from "node:assert";
 import { after, test } from "node:test";
 import { type Pty, spawn as spawnPty } from "../src/Pty/Pty.ts";
 import { hasRunningForegroundProcess } from "../src/process-tree.ts";
+import { nodeOnly } from "./helpers/daemon.ts";
 
 const ptys: Pty[] = [];
 
@@ -35,38 +36,47 @@ async function waitFor(
 	return predicate();
 }
 
-test("idle prompt -> running command -> idle again", async () => {
-	const pty = spawnPty({
-		meta: {
-			shell: "/bin/bash",
-			argv: ["--norc", "--noprofile", "-i"],
-			cols: 80,
-			rows: 24,
-		},
-	});
-	ptys.push(pty);
-	// Sink output so the pty isn't backpressured.
-	pty.onData(() => {});
+test(
+	"idle prompt -> running command -> idle again",
+	{
+		skip: nodeOnly("drives node-pty and process-tree in this process"),
+	},
+	async () => {
+		const pty = spawnPty({
+			meta: {
+				shell: "/bin/bash",
+				argv: ["--norc", "--noprofile", "-i"],
+				cols: 80,
+				rows: 24,
+			},
+		});
+		ptys.push(pty);
+		// Sink output so the pty isn't backpressured.
+		pty.onData(() => {});
 
-	// Shell needs a moment to take the foreground process group.
-	const idle = await waitFor(() => !hasRunningForegroundProcess(pty.pid), 4000);
-	assert.equal(idle, true, "idle shell should report no running process");
+		// Shell needs a moment to take the foreground process group.
+		const idle = await waitFor(
+			() => !hasRunningForegroundProcess(pty.pid),
+			4000,
+		);
+		assert.equal(idle, true, "idle shell should report no running process");
 
-	pty.write(Buffer.from("sleep 3\n", "utf8"));
-	const running = await waitFor(
-		() => hasRunningForegroundProcess(pty.pid),
-		4000,
-	);
-	assert.equal(running, true, "foreground command should report running");
+		pty.write(Buffer.from("sleep 3\n", "utf8"));
+		const running = await waitFor(
+			() => hasRunningForegroundProcess(pty.pid),
+			4000,
+		);
+		assert.equal(running, true, "foreground command should report running");
 
-	// `sleep 3` finishes; the shell reclaims the foreground group.
-	const backToIdle = await waitFor(
-		() => !hasRunningForegroundProcess(pty.pid),
-		6000,
-	);
-	assert.equal(
-		backToIdle,
-		true,
-		"after the command exits the shell should report not running",
-	);
-});
+		// `sleep 3` finishes; the shell reclaims the foreground group.
+		const backToIdle = await waitFor(
+			() => !hasRunningForegroundProcess(pty.pid),
+			6000,
+		);
+		assert.equal(
+			backToIdle,
+			true,
+			"after the command exits the shell should report not running",
+		);
+	},
+);

@@ -10,8 +10,8 @@ import { Server, type ServerOptions } from "../../src/Server/index.ts";
 
 // shortcut: split on whitespace without a shell, so no quoting; wrap a
 // command whose path has spaces in a script.
-const externalArgv =
-	process.env.PTY_DAEMON_TEST_COMMAND?.trim().split(/\s+/) ?? null;
+const externalCommand = process.env.PTY_DAEMON_TEST_COMMAND?.trim();
+const externalArgv = externalCommand ? externalCommand.split(/\s+/) : null;
 
 export const EXTERNAL_DAEMON = externalArgv !== null;
 
@@ -48,10 +48,8 @@ export async function startDaemon(opts: ServerOptions): Promise<TestDaemon> {
 	return {
 		socketPath: opts.socketPath,
 		close: async () => {
-			if (child.exitCode === null && child.signalCode === null) {
-				const exited = new Promise((r) => child.once("exit", r));
-				child.kill("SIGTERM");
-				await exited;
+			if (!(await stopChild(child, "SIGTERM"))) {
+				await stopChild(child, "SIGKILL");
 			}
 			fs.rmSync(opts.socketPath, { force: true });
 		},
@@ -91,10 +89,32 @@ export async function spawnDaemonProcess(
 		}
 		await new Promise((r) => setTimeout(r, 50));
 	}
-	child.kill("SIGKILL");
+	const status = exited
+		? `exited with code ${child.exitCode}, signal ${child.signalCode}`
+		: "still running, killed";
+	await stopChild(child, "SIGKILL");
+	fs.rmSync(socketPath, { force: true });
 	throw new Error(
-		`daemon ${command} did not accept connections on ${socketPath}`,
+		`daemon ${command} did not accept connections on ${socketPath} (${status})`,
 	);
+}
+
+/** Sends `signal` and resolves whether the child exited within 2 s. */
+function stopChild(
+	child: childProcess.ChildProcess,
+	signal: NodeJS.Signals,
+): Promise<boolean> {
+	if (child.exitCode !== null || child.signalCode !== null) {
+		return Promise.resolve(true);
+	}
+	return new Promise((resolve) => {
+		const timer = setTimeout(() => resolve(false), 2000);
+		child.once("exit", () => {
+			clearTimeout(timer);
+			resolve(true);
+		});
+		child.kill(signal);
+	});
 }
 
 function canConnect(socketPath: string): Promise<boolean> {
