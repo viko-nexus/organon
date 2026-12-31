@@ -19,8 +19,13 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- None. Next: replace the cloud packages, then move the pty daemon, Electron main logic, CLI and
-  Codex to Rust (D-131), survey first.
+- [ ] 28 · [The pty daemon in Rust](phase-28-rust-pty-daemon.md) — approved 2027-01-01 (D-132)
+      after its survey: a Rust daemon with the same protocol, Node-to-Rust handoff that keeps live
+      shells, the switch. One install at the end.
+- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — planned (D-132).
+- [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
+- [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
+      Codex quota returns on 2027-01-21.
 
 ### Built, live checks open
 
