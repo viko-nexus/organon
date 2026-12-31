@@ -60,9 +60,14 @@ the Rust client and supervisor barely change.
   the installer's `daemons()` and the bundle check match the new command line. Done 2027-01-01, [#706](https://github.com/viko-nexus/organon/pull/706): the host starts
   the daemon from its own binary (`current_exe()`), version 0.4.0, `pty-daemon.js` removed from the
   desktop and CLI bundles. The installer's process checks are updated in the install bundle.
-- [ ] E2E in the dev app (QA): several terminals, typing, resize, a full-screen TUI, colours; host
-  restart keeps terminals; an install over the old build keeps shell PIDs and scrollback; SIGKILL of
-  the daemon recovers; quit stops terminals; `gh auth status` works in a new terminal.
+- [x] E2E in the dev app (QA), 2027-01-01 on main `b34371451f`: 10 of 10 PASS. The daemon runs as
+  `organon-next-host pty-daemon` under the host; three terminals; resize; vim; OSC 11 colour reply
+  and colours; host restart adopts the same daemon and keeps the shells; SIGKILL of the daemon
+  respawns one new daemon with no loop; closing a terminal kills its background and double-forked
+  jobs within 2 s; `gh api` gives HTTP 401 with no x509 error; Quit Completely stops the daemon and
+  shells within 1 s. A plain Quit keeps them by design (unchanged from before), and the next start
+  adopts them. "An install over the old build keeps shell PIDs" is N/A (28-4 dropped, D-133).
+  Evidence: `~/.organon/evidence/phase-28-e2e/summary.md` (local, not in git).
 - [ ] Install: one build and install at the end. Rollback: install-700.
 
 ## Risks
@@ -81,5 +86,8 @@ the Rust client and supervisor barely change.
 - `cargo fmt --check` fails on the 28-5 files (`pty_daemon/supervisor.rs`, `pty_daemon/tests.rs`,
   `procedures/terminals/tests.rs`, `tests/pty_daemon_supervisor.rs`).
 - `byte-fidelity` "live stream" failed once in-process (Node daemon), not reproduced.
+- The OSC 10/11/12 colour reply always ends with ST, as in the Node daemon; xterm uses the query's
+  terminator, so a tool that waits for BEL hangs.
+- New Workspace: the "You're all set" toast covers the Send button.
 - `pty_daemon::tests::host_binary()` uses the built binary as is; a stale build tests old code.
 - The desktop's v1 terminal host still uses `node-pty`.
