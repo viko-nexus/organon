@@ -19,8 +19,11 @@ Phases are done as one package (D-129).
 
 ### Active
 
-None. Next: a new phase from phase 13's [follow-up list](phase-13-rust-host-cleanup.md#retirement-package-d-129-survey-2026-12-30),
-started with a code survey (D-129).
+- [ ] 27 · [Repo cleanup: remove dead code and stale docs](phase-27-repo-cleanup.md) — approved
+      2026-12-31 after its survey: upstream docs and plans, host-service down to a types package,
+      the hidden cloud-only settings, and the third-party plugins. One install at the end.
+      After it: replace the cloud packages, then move the pty daemon, Electron main logic, CLI and
+      Codex to Rust (D-131).
 
 ### Built, live checks open
 
