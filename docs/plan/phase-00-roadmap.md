@@ -16,15 +16,16 @@ as indicated. It does not certify implementation or live acceptance for a moved 
 
 ### Active
 
-- [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
-      **Next (2026-12-31):** retirement as one package, steps R0 to R6 and one install, no trial
+- [x] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
+      **Done 2026-12-31:** retirement as one package, steps R0 to R6 and one install, no trial
       ([retirement package](phase-13-rust-host-cleanup.md#retirement-package-d-129-survey-2026-12-30), D-130).
       R0 to R5 are merged ([#683](https://github.com/viko-nexus/organon/pull/683) to [#687](https://github.com/viko-nexus/organon/pull/687));
       R6 (migrations move, CLI dist ships the Rust host, host-service leaves every build) is merged ([#688](https://github.com/viko-nexus/organon/pull/688)).
       E2E run 1 (2026-12-31): 10 of 12 checks pass; check 9 (the migration alert closes by itself)
       and check 12 (`organon start` hangs on health.check; the dist's `bin/organon` is a self-symlink)
       fail. Fixed in [#690](https://github.com/viko-nexus/organon/pull/690); run 2 passes both (2026-12-31).
-      Next: the one install (install-688), rollback install-680.
+      Installed and verified 2026-12-31 16:40 as install-688 (no host-service process or file; rollback install-680).
+      Follow-ups go to the next phase ([list](phase-13-rust-host-cleanup.md#retirement-package-d-129-survey-2026-12-30)).
       (waves 3, 5 and 6 shipped: the PR runtime, terminals, panes, agent runs and resume,
       workspace create, restore and delete, the event bus, file watching and `usage` run in Rust,
       the last installed 2026-12-24 ([#474](https://github.com/viko-nexus/organon/pull/474)).
