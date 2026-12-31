@@ -25,7 +25,19 @@ export interface TestDaemon {
 	close(): Promise<void>;
 }
 
-const EXTERNAL_OPTIONS = new Set(["socketPath", "daemonVersion", "bufferCap"]);
+// The flow-control limits ride as flags (`main.ts`'s `LIMIT_FLAGS`).
+const LIMIT_FLAGS = {
+	outboundBufferCap: "--outbound-buffer-cap",
+	outboundPauseThreshold: "--outbound-pause-threshold",
+	pausedConnTimeoutMs: "--paused-conn-timeout-ms",
+} as const;
+
+const EXTERNAL_OPTIONS = new Set([
+	"socketPath",
+	"daemonVersion",
+	"bufferCap",
+	...Object.keys(LIMIT_FLAGS),
+]);
 
 export async function startDaemon(opts: ServerOptions): Promise<TestDaemon> {
 	if (!externalArgv) {
@@ -39,11 +51,16 @@ export async function startDaemon(opts: ServerOptions): Promise<TestDaemon> {
 			`external daemon cannot take ${unsupported.join(", ")}; skip this test with nodeOnly()`,
 		);
 	}
+	const limits = Object.entries(LIMIT_FLAGS).flatMap(([key, flag]) => {
+		const value = opts[key as keyof typeof LIMIT_FLAGS];
+		return value === undefined ? [] : [`${flag}=${value}`];
+	});
 	const child = await spawnDaemonProcess(
 		externalArgv,
 		opts.socketPath,
 		opts.bufferCap,
 		{ ORGANON_PTY_DAEMON_VERSION: opts.daemonVersion },
+		limits,
 	);
 	return {
 		socketPath: opts.socketPath,
@@ -65,11 +82,13 @@ export async function spawnDaemonProcess(
 	socketPath: string,
 	bufferBytes?: number,
 	env: NodeJS.ProcessEnv = {},
+	extraArgs: string[] = [],
 ): Promise<childProcess.ChildProcess> {
 	const [command, ...args] = externalArgv ?? argv;
 	if (!command) throw new Error("empty daemon command");
 	args.push(`--socket=${socketPath}`);
 	if (bufferBytes !== undefined) args.push(`--buffer-bytes=${bufferBytes}`);
+	args.push(...extraArgs);
 	const child = childProcess.spawn(command, args, {
 		stdio: ["ignore", "pipe", "pipe"],
 		env: { ...process.env, NODE_ENV: "test", ...env },

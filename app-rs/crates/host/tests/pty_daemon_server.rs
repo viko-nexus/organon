@@ -25,12 +25,17 @@ struct Daemon {
 
 impl Daemon {
     async fn start() -> Self {
+        Self::start_with(&[]).await
+    }
+
+    async fn start_with(flags: &[&str]) -> Self {
         let dir = tempfile::Builder::new().prefix("ptyd").tempdir().unwrap();
         let socket = dir.path().join("d.sock");
         let child = Command::new(env!("CARGO_BIN_EXE_organon-next-host"))
             .arg("pty-daemon")
             .arg(format!("--socket={}", socket.display()))
             .arg("--buffer-bytes=65536")
+            .args(flags)
             .env_remove("ORGANON_PTY_DAEMON_VERSION")
             .spawn()
             .unwrap();
@@ -125,10 +130,20 @@ async fn hello_ack_matches_the_node_daemon_and_the_socket_is_private() {
         .unwrap();
     assert_eq!(hello.version, expected_version());
     assert_eq!(hello.pid, Some(daemon.child.id() as i32));
-    assert_eq!(hello.trustd_healthy, None);
+    // The trustd probe answers after the socket is up; until then the field is left out.
+    let deadline = Instant::now() + WAIT;
+    let mut probed = hello.trustd_healthy;
+    while probed.is_none() && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        probed = probe::hello(&daemon.socket, WAIT, &mut probe::Attempt::default())
+            .await
+            .unwrap()
+            .trustd_healthy;
+    }
+    assert!(probed.is_some(), "the trustd probe never answered");
     let client = daemon.client().await;
     assert_eq!(client.protocol, 2);
-    assert!(!client.mode_snapshots && !client.color_queries);
+    assert!(client.mode_snapshots && client.color_queries);
 
     let raw = |frames: Vec<Value>| {
         let socket = daemon.socket.clone();
@@ -292,4 +307,138 @@ async fn the_shell_leads_its_session_with_a_controlling_tty_and_no_leaked_fds() 
         .collect();
     assert_eq!(fds, [0, 1, 2], "{text}");
     client.close("other", "SIGKILL").await.unwrap();
+}
+
+fn alive(pid: i32) -> bool {
+    rustix::process::Pid::from_raw(pid)
+        .is_some_and(|p| rustix::process::test_kill_process(p).is_ok())
+}
+
+#[tokio::test]
+async fn close_kills_a_detached_background_group_that_ignores_sighup() {
+    let daemon = Daemon::start().await;
+    let client = daemon.client().await;
+    let dir = tempfile::tempdir().unwrap();
+    let pid_file = dir.path().join("helper.pid");
+    let script = format!(
+        r#"set -m; /bin/sh -c 'trap "" HUP TERM; while :; do sleep 1; done' >/dev/null 2>&1 & echo $! > {}; sleep 60"#,
+        pid_file.display()
+    );
+    let meta = json!({
+        "shell": "/bin/bash",
+        "argv": ["-c", script],
+        "env": {"PATH": "/usr/bin:/bin"},
+        "cols": 80,
+        "rows": 24,
+    });
+    client.open("tree", meta).await.unwrap();
+    let mut sub = client.subscribe("tree", false, false).unwrap();
+    let deadline = Instant::now() + WAIT;
+    let helper = loop {
+        let read = std::fs::read_to_string(&pid_file).unwrap_or_default();
+        if let Ok(pid) = read.trim().parse::<i32>() {
+            break pid;
+        }
+        assert!(Instant::now() < deadline, "the helper never started");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    };
+    assert!(alive(helper));
+    client.close("tree", "SIGHUP").await.unwrap();
+    exit_of(&mut sub).await;
+    // SIGHUP is ignored, so only the SIGKILL round after a second ends it.
+    let deadline = Instant::now() + WAIT;
+    while alive(helper) && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let survived = alive(helper);
+    if survived {
+        let _ = rustix::process::kill_process_group(
+            rustix::process::Pid::from_raw(helper).unwrap(),
+            rustix::process::Signal::KILL,
+        );
+    }
+    assert!(!survived, "the detached group outlived the close");
+}
+
+#[tokio::test]
+async fn modes_come_with_the_replay_and_colour_queries_are_answered_and_cut() {
+    let daemon = Daemon::start().await;
+    let client = daemon.client().await;
+    // The reply is 25 bytes: ESC ] 11;rgb:1515/1111/1010 ESC \
+    let script = r#"stty raw -echo; printf 'Q\033]11;?\007\033[?2004h\033[?1049h'; r=$(dd bs=1 count=25 2>/dev/null); printf 'GOT:%s:END' "$r"; read x"#;
+    let mut meta = sh(script);
+    meta["colors"] = json!({"foreground": "#eeeeee", "background": "#151110", "cursor": "#ffffff"});
+    client.open("tui", meta).await.unwrap();
+    let mut sub = client.subscribe("tui", true, true).unwrap();
+    let mut seen = Vec::new();
+    read_until(&mut sub, &mut seen, b":END").await;
+    let answer = b"GOT:\x1b]11;rgb:1515/1111/1010\x1b\\:END";
+    assert!(
+        find(&seen, answer).is_some(),
+        "{:?}",
+        String::from_utf8_lossy(&seen)
+    );
+    let query = find(&seen, b"Q").unwrap();
+    assert_eq!(
+        &seen[query..query + 4],
+        b"Q\x1b]\x07",
+        "the query is cut to an empty OSC"
+    );
+
+    let late = daemon.client().await;
+    let mut replay = late.subscribe("tui", true, true).unwrap();
+    let modes = timeout(WAIT, async {
+        loop {
+            match replay.events.recv().await {
+                Some(Event::ReplayComplete(modes)) => return modes,
+                Some(_) => {}
+                None => panic!("the replay ended"),
+            }
+        }
+    })
+    .await
+    .expect("no replay-complete");
+    assert_eq!(modes["version"], 1);
+    assert_eq!(modes["alternate"], true);
+    assert!(modes["decModes"].as_array().unwrap().contains(&json!(2004)));
+    client.close("tui", "SIGKILL").await.unwrap();
+}
+
+#[tokio::test]
+async fn a_subscriber_that_never_reads_is_dropped_and_the_flood_goes_on() {
+    let daemon = Daemon::start_with(&[
+        "--outbound-pause-threshold=65536",
+        "--outbound-buffer-cap=4194304",
+        "--paused-conn-timeout-ms=300",
+    ])
+    .await;
+    let live = daemon.client().await;
+    live.open("flood", sh("yes flood-line-0123456789abcdefghij"))
+        .await
+        .unwrap();
+    let mut flow = live.subscribe("flood", false, false).unwrap();
+
+    let mut stuck = UnixStream::connect(&daemon.socket).await.unwrap();
+    let hello = json!({"type": "hello", "protocols": [2]});
+    let subscribe = json!({"type": "subscribe", "id": "flood", "replay": false});
+    stuck.write_all(&encode(&hello, &[])).await.unwrap();
+    stuck.write_all(&encode(&subscribe, &[])).await.unwrap();
+
+    // A pause without the timeout would hold the shell for good after a few hundred KB.
+    let mut received = 0;
+    timeout(WAIT, async {
+        while received < 4 * 1024 * 1024 {
+            if let Some(Event::Output(bytes)) = flow.events.recv().await {
+                received += bytes.len();
+            }
+        }
+    })
+    .await
+    .expect("the flood stalled behind the stuck subscriber");
+    let mut rest = Vec::new();
+    timeout(WAIT, stuck.read_to_end(&mut rest))
+        .await
+        .expect("the stuck subscriber was never disconnected")
+        .unwrap();
+    live.close("flood", "SIGKILL").await.unwrap();
 }

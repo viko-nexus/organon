@@ -2,7 +2,10 @@
 //! Bytes stay bytes: output is never decoded.
 
 use super::Daemon;
+use super::colors::Colors;
 use super::handlers::error;
+use super::kill::TreeKiller;
+use super::modes::Modes;
 use super::spawn::Spawned;
 use anyhow::Result;
 use rustix::fd::OwnedFd;
@@ -11,9 +14,10 @@ use std::collections::VecDeque;
 use std::io::{self, ErrorKind};
 use std::os::unix::process::ExitStatusExt;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tokio::io::unix::AsyncFd;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::AbortHandle;
 
 /// node-pty's `DESTROY_SOCKET_TIMEOUT_MS`: how long an exit waits for the last output.
@@ -57,6 +61,9 @@ pub struct Session {
     pub rows: u16,
     pub exited: bool,
     pub ring: Ring,
+    pub colors: Colors,
+    pub modes: Modes,
+    pub killer: TreeKiller,
     /// None once closed or exited: the PTY is released.
     pub pty: Option<Pty>,
 }
@@ -68,7 +75,19 @@ pub type Input = (u64, Vec<u8>);
 pub struct Pty {
     pub master: Arc<AsyncFd<OwnedFd>>,
     pub input: mpsc::UnboundedSender<Input>,
+    paused: watch::Sender<bool>,
     tasks: [AbortHandle; 2],
+}
+
+impl Pty {
+    /// Stops reading the PTY (flow control): its buffer fills and the program blocks.
+    pub fn pause(&self) {
+        self.paused.send_replace(true);
+    }
+
+    pub fn resume(&self) {
+        self.paused.send_replace(false);
+    }
 }
 
 impl Drop for Pty {
@@ -85,22 +104,31 @@ impl Drop for Pty {
     deprecated,
     reason = "AsyncFd::register is unsafe and this crate forbids unsafe code"
 )]
-pub fn start(daemon: &Arc<Daemon>, id: &str, serial: u64, spawned: Spawned) -> Result<Pty> {
+pub fn start(
+    daemon: &Arc<Daemon>,
+    id: &str,
+    serial: u64,
+    spawned: Spawned,
+    killer: &TreeKiller,
+) -> Result<Pty> {
     let master = Arc::new(AsyncFd::new(spawned.master)?);
     let (ended, read_end) = oneshot::channel();
+    let (paused, unpaused) = watch::channel(false);
     let reader = tokio::spawn(read(
         daemon.clone(),
         id.to_owned(),
         serial,
         master.clone(),
-        ended,
+        (ended, unpaused),
     ));
     let (input, queue) = mpsc::unbounded_channel();
     let writer = tokio::spawn(write(daemon.clone(), id.to_owned(), master.clone(), queue));
     let (daemon, id) = (daemon.clone(), id.to_owned());
     let mut child = spawned.child;
+    let alive = killer.alive.clone();
     tokio::spawn(async move {
         let status = child.wait().await;
+        alive.store(false, Ordering::Relaxed);
         let _ = tokio::time::timeout(DRAIN_AFTER_EXIT, read_end).await;
         // node-pty: the exit code is 0 when a signal ended the shell, and the signal 0 otherwise.
         let (code, signal) = match status {
@@ -115,6 +143,7 @@ pub fn start(daemon: &Arc<Daemon>, id: &str, serial: u64, spawned: Spawned) -> R
     Ok(Pty {
         master,
         input,
+        paused,
         tasks: [reader.abort_handle(), writer.abort_handle()],
     })
 }
@@ -124,10 +153,13 @@ async fn read(
     id: String,
     serial: u64,
     master: Arc<AsyncFd<OwnedFd>>,
-    _ended: oneshot::Sender<()>,
+    (_ended, mut unpaused): (oneshot::Sender<()>, watch::Receiver<bool>),
 ) {
     let mut chunk = vec![0; READ_CHUNK];
     loop {
+        if unpaused.wait_for(|paused| !*paused).await.is_err() {
+            return;
+        }
         let Ok(mut ready) = master.readable().await else {
             return;
         };
