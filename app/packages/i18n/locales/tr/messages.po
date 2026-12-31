@@ -5472,6 +5472,9 @@ msgstr "Gizli"
 msgid "Hidden folders"
 msgstr "Gizli klasörler"
 
+msgid "Hidden from the sidebar"
+msgstr "Kenar çubuğunda gizlendi"
+
 msgid "Hide"
 msgstr "Gizle"
 
@@ -9793,6 +9796,9 @@ msgstr "issue'ları çalışma alanlarında çalıştırma"
 msgid "Run now"
 msgstr "Şimdi çalıştır"
 
+msgid "Run on any machine"
+msgstr "Herhangi bir makinede çalışır"
+
 msgid "Run script"
 msgstr "Betiği çalıştır"
 
@@ -10114,6 +10120,9 @@ msgstr "Aranıyor"
 msgid "Sections"
 msgstr "Bölümler"
 
+msgid "See what it can do"
+msgstr "Neler yapabildiğini görün"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "{0} öğesini seç"
@@ -10222,6 +10231,9 @@ msgstr "Seçili çalışma alanı eylemleri"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Terminalde metin seçmek, sondaki boşluklar kırpılmış olarak panoya hemen kopyalar"
+
+msgid "Self-hosted"
+msgstr "Kendi sunucunuzda"
 
 msgid "Send"
 msgstr "Gönder"
@@ -10499,6 +10511,9 @@ msgstr "Bağlantı menüsünü göster"
 msgid "Show Mail in the sidebar"
 msgstr "Posta'yı kenar çubuğunda göster"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Organon CLI’ın neler yapabildiğini göster. Komutlarını görmek için `organon --help` ve `organon schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `organon workspaces list`, `organon tasks list`, `organon automations list` ve `organon hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
+
 msgid "Show Messages in the sidebar"
 msgstr "Mesajlar'ı kenar çubuğunda göster"
 
@@ -10549,6 +10564,9 @@ msgstr "Odağı taşımadan sağ kenar çubuğunda sonraki sekmeyi göster"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Odağı taşımadan sağ kenar çubuğunda önceki sekmeyi göster"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Mobil, Bulut, CLI ve Kendi sunucunuzda bağlantılarını içeren kenar çubuğu düğmesini gösterir."
 
 msgid "Show the triggering payload"
 msgstr "Tetikleyen yükü göster"
@@ -12204,6 +12222,9 @@ msgstr "Tünel kuruldu"
 msgid "Turn Fast mode on or off"
 msgstr "Hızlı modu aç veya kapat"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Ayarlar → Genel bölümünden yeniden açabilirsiniz."
+
 msgid "Turn on Servers"
 msgstr "Sunucuları aç"
 
@@ -12572,6 +12593,12 @@ msgstr "Küçük harf, rakam, tire ve alt çizgi kullanın"
 
 msgid "Use more browser features: {features}"
 msgstr "Daha fazla tarayıcı özelliği kullanma: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Organon’i her yerde kullanın"
+
+msgid "Use Organon anywhere button"
+msgstr "\"Organon’i her yerde kullanın\" düğmesi"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu kullanın, sonra yeniden deneyin."

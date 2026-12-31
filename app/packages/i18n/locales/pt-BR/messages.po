@@ -5472,6 +5472,9 @@ msgstr "Ocultos"
 msgid "Hidden folders"
 msgstr "Pastas ocultas"
 
+msgid "Hidden from the sidebar"
+msgstr "Oculto da barra lateral"
+
 msgid "Hide"
 msgstr "Ocultar"
 
@@ -9793,6 +9796,9 @@ msgstr "executar issues em áreas de trabalho"
 msgid "Run now"
 msgstr "Executar agora"
 
+msgid "Run on any machine"
+msgstr "Em qualquer máquina"
+
 msgid "Run script"
 msgstr "Executar script"
 
@@ -10114,6 +10120,9 @@ msgstr "Buscando"
 msgid "Sections"
 msgstr "Seções"
 
+msgid "See what it can do"
+msgstr "Veja o que ele pode fazer"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Selecionar {0}"
@@ -10222,6 +10231,9 @@ msgstr "Ações das áreas de trabalho selecionadas"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Selecionar texto em um terminal copia na hora para a área de transferência, sem os espaços do final"
+
+msgid "Self-hosted"
+msgstr "Auto-hospedado"
 
 msgid "Send"
 msgstr "Enviar"
@@ -10499,6 +10511,9 @@ msgstr "Mostrar menu do link"
 msgid "Show Mail in the sidebar"
 msgstr "Mostrar E-mail na barra lateral"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Mostre o que a CLI do Organon pode fazer. Execute `organon --help` e `organon schema` para ver os comandos e depois teste alguns somente leitura na minha conta: `organon workspaces list`, `organon tasks list`, `organon automations list` e `organon hosts list`. Resuma o que encontrou e sugira três formas de usar ou automatizar a CLI no meu fluxo de trabalho. Não crie, altere nem exclua nada."
+
 msgid "Show Messages in the sidebar"
 msgstr "Mostrar Mensagens na barra lateral"
 
@@ -10549,6 +10564,9 @@ msgstr "Mostrar a próxima aba da barra lateral direita sem mover o foco"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Mostrar a aba anterior da barra lateral direita sem mover o foco"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Mostra o botão da barra lateral com links para Celular, Nuvem, a CLI e Auto-hospedado."
 
 msgid "Show the triggering payload"
 msgstr "Mostrar a carga útil que disparou"
@@ -12204,6 +12222,9 @@ msgstr "Túnel estabelecido"
 msgid "Turn Fast mode on or off"
 msgstr "Ativar ou desativar o modo rápido"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Você pode ativá-lo novamente em Configurações → Geral."
+
 msgid "Turn on Servers"
 msgstr "Ativar Servidores"
 
@@ -12572,6 +12593,12 @@ msgstr "Use letras minúsculas, números, hífens e sublinhados"
 
 msgid "Use more browser features: {features}"
 msgstr "Usar mais recursos do navegador: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Use o Organon em qualquer lugar"
+
+msgid "Use Organon anywhere button"
+msgstr "Botão \"Use o Organon em qualquer lugar\""
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Use o menu da bandeja do Organon > Serviço do host > Reiniciar e tente de novo."

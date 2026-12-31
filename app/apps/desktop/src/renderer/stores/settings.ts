@@ -11,6 +11,7 @@ interface Settings {
 	 * split the current tab, or focus/create a dedicated tab. */
 	changesOpenTarget: ChangesOpenTarget;
 	dictationEnabled: boolean;
+	showOrganonAnywhereButton: boolean;
 	showQuotaRings: boolean;
 	/** Costs on the Usage pages: dollars, or rupiah at the owner's own rate. */
 	usageCurrency: "USD" | "IDR";
@@ -34,6 +35,7 @@ export const useSettings = create<SettingsStore>()(
 			expandUnchanged: false,
 			changesOpenTarget: "pane",
 			dictationEnabled: true,
+			showOrganonAnywhereButton: true,
 			showQuotaRings: true,
 			usageCurrency: "USD",
 			usdToIdr: null,

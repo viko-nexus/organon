@@ -5466,6 +5466,9 @@ msgstr "Приховані"
 msgid "Hidden folders"
 msgstr "Приховані папки"
 
+msgid "Hidden from the sidebar"
+msgstr "Приховано з бічної панелі"
+
 msgid "Hide"
 msgstr "Приховати"
 
@@ -9787,6 +9790,9 @@ msgstr "запускати issues у робочих просторах"
 msgid "Run now"
 msgstr "Запустити зараз"
 
+msgid "Run on any machine"
+msgstr "На будь-якій машині"
+
 msgid "Run script"
 msgstr "Запустити скрипт"
 
@@ -10108,6 +10114,9 @@ msgstr "Пошук"
 msgid "Sections"
 msgstr "Розділи"
 
+msgid "See what it can do"
+msgstr "Подивіться, що він уміє"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Вибрати {0}"
@@ -10216,6 +10225,9 @@ msgstr "Дії з вибраними робочими просторами"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Виділений у терміналі текст одразу копіюється в буфер обміну, без пробілів у кінці"
+
+msgid "Self-hosted"
+msgstr "Власний хостинг"
 
 msgid "Send"
 msgstr "Надіслати"
@@ -10493,6 +10505,9 @@ msgstr "Показати меню посилання"
 msgid "Show Mail in the sidebar"
 msgstr "Показувати «Пошту» на бічній панелі"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Покажи, що вміє Organon CLI. Запусти `organon --help` і `organon schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `organon workspaces list`, `organon tasks list`, `organon automations list` і `organon hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
+
 msgid "Show Messages in the sidebar"
 msgstr "Показувати «Повідомлення» на бічній панелі"
 
@@ -10543,6 +10558,9 @@ msgstr "Показати наступну вкладку правої бічно
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Показати попередню вкладку правої бічної панелі, не переміщуючи фокус"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Показувати на бічній панелі кнопку з посиланнями на «Мобільні», «Хмара», CLI і «Власний хостинг»."
 
 msgid "Show the triggering payload"
 msgstr "Показати payload тригера"
@@ -12198,6 +12216,9 @@ msgstr "Тунель встановлено"
 msgid "Turn Fast mode on or off"
 msgstr "Увімкнути або вимкнути швидкий режим"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Його можна знову ввімкнути в розділі «Налаштування → Загальні»."
+
 msgid "Turn on Servers"
 msgstr "Увімкнути Сервери"
 
@@ -12566,6 +12587,12 @@ msgstr "Використовуйте малі літери, цифри, дефі
 
 msgid "Use more browser features: {features}"
 msgstr "Використовувати більше можливостей браузера: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Використовуйте Organon будь-де"
+
+msgid "Use Organon anywhere button"
+msgstr "Кнопка «Використовуйте Organon будь-де»"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Виберіть у меню Organon у системному треї «Служба хоста» > «Перезапустити», а потім повторіть спробу."

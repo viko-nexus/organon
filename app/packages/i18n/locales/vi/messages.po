@@ -5472,6 +5472,9 @@ msgstr "Đã ẩn"
 msgid "Hidden folders"
 msgstr "Thư mục đã ẩn"
 
+msgid "Hidden from the sidebar"
+msgstr "Đã ẩn khỏi thanh bên"
+
 msgid "Hide"
 msgstr "Ẩn"
 
@@ -9793,6 +9796,9 @@ msgstr "chạy issue trong workspace"
 msgid "Run now"
 msgstr "Chạy ngay"
 
+msgid "Run on any machine"
+msgstr "Chạy trên mọi máy"
+
 msgid "Run script"
 msgstr "Chạy script"
 
@@ -10114,6 +10120,9 @@ msgstr "Đang tìm"
 msgid "Sections"
 msgstr "Các mục"
 
+msgid "See what it can do"
+msgstr "Xem nó làm được gì"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Chọn {0}"
@@ -10222,6 +10231,9 @@ msgstr "Hành động cho workspace đã chọn"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Chọn văn bản trong terminal sẽ sao chép ngay vào clipboard, đã cắt khoảng trắng ở cuối"
+
+msgid "Self-hosted"
+msgstr "Tự lưu trữ"
 
 msgid "Send"
 msgstr "Gửi"
@@ -10499,6 +10511,9 @@ msgstr "Hiện menu liên kết"
 msgid "Show Mail in the sidebar"
 msgstr "Hiện Thư trên thanh bên"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Cho tôi xem Organon CLI làm được gì. Chạy `organon --help` và `organon schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `organon workspaces list`, `organon tasks list`, `organon automations list` và `organon hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
+
 msgid "Show Messages in the sidebar"
 msgstr "Hiện Tin nhắn trên thanh bên"
 
@@ -10549,6 +10564,9 @@ msgstr "Hiển thị tab kế tiếp trong thanh bên phải mà không di chuy�
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Hiển thị tab trước trong thanh bên phải mà không di chuyển tiêu điểm"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Hiện nút trên thanh bên dẫn đến Di động, Cloud, CLI và Tự lưu trữ."
 
 msgid "Show the triggering payload"
 msgstr "Hiển thị payload kích hoạt"
@@ -12204,6 +12222,9 @@ msgstr "Đã thiết lập tunnel"
 msgid "Turn Fast mode on or off"
 msgstr "Bật hoặc tắt chế độ nhanh"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
+
 msgid "Turn on Servers"
 msgstr "Bật Máy chủ"
 
@@ -12572,6 +12593,12 @@ msgstr "Dùng chữ thường, số, dấu gạch ngang và gạch dưới"
 
 msgid "Use more browser features: {features}"
 msgstr "Dùng thêm tính năng trình duyệt: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Dùng Organon ở mọi nơi"
+
+msgid "Use Organon anywhere button"
+msgstr "Nút \"Dùng Organon ở mọi nơi\""
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Dùng menu khay Organon > Host Service > Restart, rồi thử lại."

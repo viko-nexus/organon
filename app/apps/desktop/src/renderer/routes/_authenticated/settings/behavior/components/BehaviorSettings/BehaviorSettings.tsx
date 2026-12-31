@@ -54,6 +54,10 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 		SETTING_ITEM_ID.BEHAVIOR_DICTATION,
 		visibleItems,
 	);
+	const showOrganonAnywhere = isItemVisible(
+		SETTING_ITEM_ID.BEHAVIOR_ORGANON_ANYWHERE,
+		visibleItems,
+	);
 	const showStarGithub = isItemVisible(
 		SETTING_ITEM_ID.BEHAVIOR_STAR_GITHUB,
 		visibleItems,
@@ -62,6 +66,7 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 	const utils = electronTrpc.useUtils();
 	const changesOpenTarget = useSettings((s) => s.changesOpenTarget);
 	const dictationEnabled = useSettings((s) => s.dictationEnabled);
+	const organonAnywhereShown = useSettings((s) => s.showOrganonAnywhereButton);
 	const updateSetting = useSettings((s) => s.update);
 
 	const { data: confirmOnQuit, isLoading: isConfirmLoading } =
@@ -297,6 +302,32 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 							checked={dictationEnabled}
 							onCheckedChange={(enabled) =>
 								updateSetting("dictationEnabled", enabled)
+							}
+						/>
+					</div>
+				)}
+
+				{showOrganonAnywhere && (
+					<div className="flex items-center justify-between">
+						<div className="space-y-0.5">
+							<Label htmlFor="organon-anywhere" className="text-sm font-medium">
+								<HighlightText
+									text={t({ message: "Use Organon anywhere button" })}
+									query={searchQuery}
+								/>
+							</Label>
+							<p className="text-xs text-muted-foreground">
+								<Trans>
+									Show the sidebar button that links to Mobile, Cloud, the CLI
+									and Self-hosted.
+								</Trans>
+							</p>
+						</div>
+						<Switch
+							id="organon-anywhere"
+							checked={organonAnywhereShown}
+							onCheckedChange={(shown) =>
+								updateSetting("showOrganonAnywhereButton", shown)
 							}
 						/>
 					</div>

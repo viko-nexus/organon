@@ -5472,6 +5472,9 @@ msgstr "已隐藏"
 msgid "Hidden folders"
 msgstr "已隐藏的文件夹"
 
+msgid "Hidden from the sidebar"
+msgstr "已从侧边栏隐藏"
+
 msgid "Hide"
 msgstr "隐藏"
 
@@ -9793,6 +9796,9 @@ msgstr "在工作区中运行议题"
 msgid "Run now"
 msgstr "立即运行"
 
+msgid "Run on any machine"
+msgstr "在任意机器上运行"
+
 msgid "Run script"
 msgstr "运行脚本"
 
@@ -10114,6 +10120,9 @@ msgstr "搜索中"
 msgid "Sections"
 msgstr "分区"
 
+msgid "See what it can do"
+msgstr "看看它能做什么"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "选择 {0}"
@@ -10222,6 +10231,9 @@ msgstr "选中工作区的操作"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "在终端中选中文本后立即复制到剪贴板，并去除行尾空白"
+
+msgid "Self-hosted"
+msgstr "自托管"
 
 msgid "Send"
 msgstr "发送"
@@ -10499,6 +10511,9 @@ msgstr "显示链接菜单"
 msgid "Show Mail in the sidebar"
 msgstr "在侧边栏显示邮件"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "向我展示 Organon CLI 能做什么。运行 `organon --help` 和 `organon schema` 查看它的命令，然后在我的账号上试几个只读命令：`organon workspaces list`、`organon tasks list`、`organon automations list` 和 `organon hosts list`。总结你的发现，并建议三种在我的工作流中使用 CLI 或用它编写脚本的方式。不要创建、修改或删除任何内容。"
+
 msgid "Show Messages in the sidebar"
 msgstr "在侧边栏显示消息"
 
@@ -10549,6 +10564,9 @@ msgstr "显示右侧边栏中的下一个标签页，不移动焦点"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "显示右侧边栏中的上一个标签页，不移动焦点"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "在侧边栏显示链接到移动端、云端、CLI 和自托管的按钮。"
 
 msgid "Show the triggering payload"
 msgstr "显示触发负载"
@@ -12204,6 +12222,9 @@ msgstr "隧道已建立"
 msgid "Turn Fast mode on or off"
 msgstr "开启或关闭快速模式"
 
+msgid "Turn it back on in Settings → General."
+msgstr "可在“设置 → 通用”中重新打开。"
+
 msgid "Turn on Servers"
 msgstr "开启服务器"
 
@@ -12572,6 +12593,12 @@ msgstr "请使用小写字母、数字、连字符和下划线"
 
 msgid "Use more browser features: {features}"
 msgstr "使用更多浏览器功能：{features}"
+
+msgid "Use Organon anywhere"
+msgstr "随处使用 Organon"
+
+msgid "Use Organon anywhere button"
+msgstr "“随处使用 Organon”按钮"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "请使用Organon托盘菜单 > 主机服务 > 重启，然后重试。"

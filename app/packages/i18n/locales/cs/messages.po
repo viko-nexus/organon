@@ -5472,6 +5472,9 @@ msgstr "Skryté"
 msgid "Hidden folders"
 msgstr "Skryté složky"
 
+msgid "Hidden from the sidebar"
+msgstr "Skryto z postranního panelu"
+
 msgid "Hide"
 msgstr "Skrýt"
 
@@ -9793,6 +9796,9 @@ msgstr "spustit issues v pracovních prostorech"
 msgid "Run now"
 msgstr "Spustit teď"
 
+msgid "Run on any machine"
+msgstr "Na jakémkoli počítači"
+
 msgid "Run script"
 msgstr "Spustit skript"
 
@@ -10114,6 +10120,9 @@ msgstr "Hledání"
 msgid "Sections"
 msgstr "Sekce"
 
+msgid "See what it can do"
+msgstr "Podívejte se, co umí"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Vybrat {0}"
@@ -10222,6 +10231,9 @@ msgstr "Akce pro vybrané pracovní prostory"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Výběr textu v terminálu ho hned zkopíruje do schránky, bez koncových mezer"
+
+msgid "Self-hosted"
+msgstr "Vlastní hosting"
 
 msgid "Send"
 msgstr "Odeslat"
@@ -10499,6 +10511,9 @@ msgstr "Zobrazit nabídku odkazu"
 msgid "Show Mail in the sidebar"
 msgstr "Zobrazit Poštu v postranním panelu"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Ukaž mi, co umí Organon CLI. Spusť `organon --help` a `organon schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `organon workspaces list`, `organon tasks list`, `organon automations list` a `organon hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
+
 msgid "Show Messages in the sidebar"
 msgstr "Zobrazit Zprávy v postranním panelu"
 
@@ -10549,6 +10564,9 @@ msgstr "Zobrazit další kartu v pravém postranním panelu bez přesunu fokusu"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Zobrazit předchozí kartu v pravém postranním panelu bez přesunu fokusu"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Zobrazit v postranním panelu tlačítko s odkazy na Mobil, Cloud, CLI a Vlastní hosting."
 
 msgid "Show the triggering payload"
 msgstr "Zobrazit spouštěcí data"
@@ -12204,6 +12222,9 @@ msgstr "Tunel navázán"
 msgid "Turn Fast mode on or off"
 msgstr "Zapnout nebo vypnout rychlý režim"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Znovu ho můžete zapnout v Nastavení → Obecné."
+
 msgid "Turn on Servers"
 msgstr "Zapnout servery"
 
@@ -12572,6 +12593,12 @@ msgstr "Použijte malá písmena, číslice, pomlčky a podtržítka"
 
 msgid "Use more browser features: {features}"
 msgstr "Používat další funkce prohlížeče: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Používejte Organon kdekoli"
+
+msgid "Use Organon anywhere button"
+msgstr "Tlačítko „Používejte Organon kdekoli“"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Použijte nabídku Organon na liště > Host Service > Restart a zkuste to znovu."

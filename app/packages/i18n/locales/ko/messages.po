@@ -5472,6 +5472,9 @@ msgstr "숨김"
 msgid "Hidden folders"
 msgstr "숨긴 폴더"
 
+msgid "Hidden from the sidebar"
+msgstr "사이드바에서 숨겼습니다"
+
 msgid "Hide"
 msgstr "숨기기"
 
@@ -9793,6 +9796,9 @@ msgstr "워크스페이스에서 이슈를 실행할"
 msgid "Run now"
 msgstr "지금 실행"
 
+msgid "Run on any machine"
+msgstr "어떤 머신에서든 실행"
+
 msgid "Run script"
 msgstr "스크립트 실행"
 
@@ -10114,6 +10120,9 @@ msgstr "검색 중"
 msgid "Sections"
 msgstr "섹션"
 
+msgid "See what it can do"
+msgstr "무엇을 할 수 있는지 보기"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "{0} 선택"
@@ -10222,6 +10231,9 @@ msgstr "선택한 워크스페이스 작업"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "터미널에서 텍스트를 선택하면 끝의 공백이 제거된 상태로 즉시 클립보드에 복사됩니다"
+
+msgid "Self-hosted"
+msgstr "셀프 호스팅"
 
 msgid "Send"
 msgstr "보내기"
@@ -10499,6 +10511,9 @@ msgstr "링크 메뉴 표시"
 msgid "Show Mail in the sidebar"
 msgstr "사이드바에 메일 표시"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Organon CLI로 무엇을 할 수 있는지 보여 주세요. `organon --help`와 `organon schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `organon workspaces list`, `organon tasks list`, `organon automations list`, `organon hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
+
 msgid "Show Messages in the sidebar"
 msgstr "사이드바에 메시지 표시"
 
@@ -10549,6 +10564,9 @@ msgstr "포커스를 옮기지 않고 오른쪽 사이드바의 다음 탭 표�
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "포커스를 옮기지 않고 오른쪽 사이드바의 이전 탭 표시"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "모바일, 클라우드, CLI, 셀프 호스팅으로 연결되는 사이드바 버튼을 표시합니다."
 
 msgid "Show the triggering payload"
 msgstr "트리거 페이로드 표시"
@@ -12204,6 +12222,9 @@ msgstr "터널 연결됨"
 msgid "Turn Fast mode on or off"
 msgstr "빠른 모드 켜기 또는 끄기"
 
+msgid "Turn it back on in Settings → General."
+msgstr "설정 → 일반에서 다시 켤 수 있습니다."
+
 msgid "Turn on Servers"
 msgstr "서버 켜기"
 
@@ -12572,6 +12593,12 @@ msgstr "소문자, 숫자, 하이픈, 밑줄을 사용하세요"
 
 msgid "Use more browser features: {features}"
 msgstr "추가 브라우저 기능 사용: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "어디서나 Organon 사용하기"
+
+msgid "Use Organon anywhere button"
+msgstr "\"어디서나 Organon 사용하기\" 버튼"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Organon 트레이 메뉴 > Host Service > Restart를 사용한 뒤 다시 시도하세요."

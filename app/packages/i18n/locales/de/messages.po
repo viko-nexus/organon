@@ -5472,6 +5472,9 @@ msgstr "Ausgeblendet"
 msgid "Hidden folders"
 msgstr "Ausgeblendete Ordner"
 
+msgid "Hidden from the sidebar"
+msgstr "In der Seitenleiste ausgeblendet"
+
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -9793,6 +9796,9 @@ msgstr "Issues in Arbeitsbereichen ausführen"
 msgid "Run now"
 msgstr "Jetzt ausführen"
 
+msgid "Run on any machine"
+msgstr "Auf jedem Rechner"
+
 msgid "Run script"
 msgstr "Skript ausführen"
 
@@ -10114,6 +10120,9 @@ msgstr "Suchen"
 msgid "Sections"
 msgstr "Abschnitte"
 
+msgid "See what it can do"
+msgstr "Sieh, was es kann"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "{0} auswählen"
@@ -10222,6 +10231,9 @@ msgstr "Aktionen für ausgewählte Arbeitsbereiche"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Markierter Text im Terminal wird sofort in die Zwischenablage kopiert, ohne Leerzeichen am Ende"
+
+msgid "Self-hosted"
+msgstr "Selbst gehostet"
 
 msgid "Send"
 msgstr "Senden"
@@ -10499,6 +10511,9 @@ msgstr "Linkmenü anzeigen"
 msgid "Show Mail in the sidebar"
 msgstr "Mail in der Seitenleiste anzeigen"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Zeig mir, was die Organon CLI kann. Führe `organon --help` und `organon schema` aus, um ihre Befehle zu sehen, und probiere dann ein paar Befehle ohne Schreibzugriff mit meinem Konto aus: `organon workspaces list`, `organon tasks list`, `organon automations list` und `organon hosts list`. Fasse zusammen, was du gefunden hast, und schlage drei Wege vor, wie ich die CLI in meinem Workflow nutzen oder skripten kann. Erstelle, ändere oder lösche nichts."
+
 msgid "Show Messages in the sidebar"
 msgstr "Nachrichten in der Seitenleiste anzeigen"
 
@@ -10549,6 +10564,9 @@ msgstr "Nächsten Tab in der rechten Seitenleiste anzeigen, ohne den Fokus zu ve
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Vorherigen Tab in der rechten Seitenleiste anzeigen, ohne den Fokus zu verschieben"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Zeigt in der Seitenleiste die Schaltfläche mit Links zu Mobil, Cloud, CLI und Selbst gehostet."
 
 msgid "Show the triggering payload"
 msgstr "Auslösende Nutzlast anzeigen"
@@ -12204,6 +12222,9 @@ msgstr "Tunnel aufgebaut"
 msgid "Turn Fast mode on or off"
 msgstr "Schnellmodus ein- oder ausschalten"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Du kannst es unter Einstellungen → Allgemein wieder einschalten."
+
 msgid "Turn on Servers"
 msgstr "Server einschalten"
 
@@ -12572,6 +12593,12 @@ msgstr "Verwende Kleinbuchstaben, Zahlen, Bindestriche und Unterstriche"
 
 msgid "Use more browser features: {features}"
 msgstr "Weitere Browserfunktionen nutzen: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Organon überall nutzen"
+
+msgid "Use Organon anywhere button"
+msgstr "Schaltfläche „Organon überall nutzen“"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Nutze das Organon-Menü in der Menüleiste > Host Service > Restart und versuche es dann erneut."

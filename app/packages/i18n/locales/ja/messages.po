@@ -5472,6 +5472,9 @@ msgstr "非表示"
 msgid "Hidden folders"
 msgstr "非表示のフォルダ"
 
+msgid "Hidden from the sidebar"
+msgstr "サイドバーから非表示にしました"
+
 msgid "Hide"
 msgstr "隠す"
 
@@ -9793,6 +9796,9 @@ msgstr "issueをワークスペースで実行する"
 msgid "Run now"
 msgstr "今すぐ実行"
 
+msgid "Run on any machine"
+msgstr "どのマシンでも実行"
+
 msgid "Run script"
 msgstr "スクリプトを実行"
 
@@ -10114,6 +10120,9 @@ msgstr "検索中"
 msgid "Sections"
 msgstr "セクション"
 
+msgid "See what it can do"
+msgstr "できることを見る"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "{0} を選択"
@@ -10222,6 +10231,9 @@ msgstr "選択したワークスペースの操作"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "ターミナルでテキストを選択すると、行末の空白を取り除いてすぐにクリップボードへコピーします"
+
+msgid "Self-hosted"
+msgstr "セルフホスト"
 
 msgid "Send"
 msgstr "送信"
@@ -10499,6 +10511,9 @@ msgstr "リンクメニューを表示"
 msgid "Show Mail in the sidebar"
 msgstr "サイドバーにメールを表示"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Organon CLI で何ができるか見せてください。`organon --help` と `organon schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `organon workspaces list`、`organon tasks list`、`organon automations list`、`organon hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
+
 msgid "Show Messages in the sidebar"
 msgstr "サイドバーにメッセージを表示"
 
@@ -10549,6 +10564,9 @@ msgstr "フォーカスを移動せずに右サイドバーの次のタブを表
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "フォーカスを移動せずに右サイドバーの前のタブを表示"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "モバイル、クラウド、CLI、セルフホストへのリンクがあるサイドバーのボタンを表示します。"
 
 msgid "Show the triggering payload"
 msgstr "トリガーのペイロードを表示"
@@ -12204,6 +12222,9 @@ msgstr "トンネル確立"
 msgid "Turn Fast mode on or off"
 msgstr "高速モードのオン/オフを切り替え"
 
+msgid "Turn it back on in Settings → General."
+msgstr "「設定 → 全般」から再び表示できます。"
+
 msgid "Turn on Servers"
 msgstr "サーバーをオンにする"
 
@@ -12572,6 +12593,12 @@ msgstr "小文字、数字、ハイフン、アンダースコアを使用して
 
 msgid "Use more browser features: {features}"
 msgstr "ブラウザの追加機能を使用: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "どこでもOrganonを使う"
+
+msgid "Use Organon anywhere button"
+msgstr "「どこでもOrganonを使う」ボタン"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Organonのトレイメニューから「ホストサービス」>「再起動」を実行してから、再試行してください。"

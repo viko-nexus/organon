@@ -5472,6 +5472,9 @@ msgstr "Tersembunyi"
 msgid "Hidden folders"
 msgstr "Folder tersembunyi"
 
+msgid "Hidden from the sidebar"
+msgstr "Disembunyikan dari sidebar"
+
 msgid "Hide"
 msgstr "Sembunyikan"
 
@@ -9793,6 +9796,9 @@ msgstr "menjalankan issue di workspace"
 msgid "Run now"
 msgstr "Jalankan sekarang"
 
+msgid "Run on any machine"
+msgstr "Di mesin mana pun"
+
 msgid "Run script"
 msgstr "Jalankan skrip"
 
@@ -10114,6 +10120,9 @@ msgstr "Mencari"
 msgid "Sections"
 msgstr "Bagian"
 
+msgid "See what it can do"
+msgstr "Lihat apa yang bisa dilakukannya"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Pilih {0}"
@@ -10222,6 +10231,9 @@ msgstr "Aksi workspace terpilih"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Memilih teks di terminal langsung menyalinnya ke clipboard, tanpa spasi di akhir"
+
+msgid "Self-hosted"
+msgstr "Hosting mandiri"
 
 msgid "Send"
 msgstr "Kirim"
@@ -10499,6 +10511,9 @@ msgstr "Tampilkan menu tautan"
 msgid "Show Mail in the sidebar"
 msgstr "Tampilkan Mail di sidebar"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Tunjukkan apa yang bisa dilakukan CLI Organon. Jalankan `organon --help` dan `organon schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `organon workspaces list`, `organon tasks list`, `organon automations list`, dan `organon hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
+
 msgid "Show Messages in the sidebar"
 msgstr "Tampilkan Pesan di sidebar"
 
@@ -10549,6 +10564,9 @@ msgstr "Tampilkan tab berikutnya di sidebar kanan tanpa memindahkan fokus"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Tampilkan tab sebelumnya di sidebar kanan tanpa memindahkan fokus"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Tampilkan tombol sidebar yang menautkan ke Mobile, Cloud, CLI, dan Hosting mandiri."
 
 msgid "Show the triggering payload"
 msgstr "Tampilkan payload pemicu"
@@ -12204,6 +12222,9 @@ msgstr "Tunnel tersambung"
 msgid "Turn Fast mode on or off"
 msgstr "Aktifkan atau nonaktifkan mode cepat"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Anda dapat mengaktifkannya lagi di Pengaturan → Umum."
+
 msgid "Turn on Servers"
 msgstr "Nyalakan Server"
 
@@ -12572,6 +12593,12 @@ msgstr "Gunakan huruf kecil, angka, tanda hubung, dan garis bawah"
 
 msgid "Use more browser features: {features}"
 msgstr "Memakai fitur browser lainnya: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Gunakan Organon di mana saja"
+
+msgid "Use Organon anywhere button"
+msgstr "Tombol \"Gunakan Organon di mana saja\""
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Pakai menu tray Organon > Host Service > Restart, lalu coba lagi."

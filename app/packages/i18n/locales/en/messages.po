@@ -5472,6 +5472,9 @@ msgstr "Hidden"
 msgid "Hidden folders"
 msgstr "Hidden folders"
 
+msgid "Hidden from the sidebar"
+msgstr "Hidden from the sidebar"
+
 msgid "Hide"
 msgstr "Hide"
 
@@ -9793,6 +9796,9 @@ msgstr "run issues in workspaces"
 msgid "Run now"
 msgstr "Run now"
 
+msgid "Run on any machine"
+msgstr "Run on any machine"
+
 msgid "Run script"
 msgstr "Run script"
 
@@ -10114,6 +10120,9 @@ msgstr "Searching"
 msgid "Sections"
 msgstr "Sections"
 
+msgid "See what it can do"
+msgstr "See what it can do"
+
 #. placeholder {0}: automation.name
 msgid "Select {0}"
 msgstr "Select {0}"
@@ -10222,6 +10231,9 @@ msgstr "Selected workspace actions"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
+
+msgid "Self-hosted"
+msgstr "Self-hosted"
 
 msgid "Send"
 msgstr "Send"
@@ -10499,6 +10511,9 @@ msgstr "Show link menu"
 msgid "Show Mail in the sidebar"
 msgstr "Show Mail in the sidebar"
 
+msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+
 msgid "Show Messages in the sidebar"
 msgstr "Show Messages in the sidebar"
 
@@ -10549,6 +10564,9 @@ msgstr "Show the next tab in the right sidebar without moving focus"
 
 msgid "Show the previous tab in the right sidebar without moving focus"
 msgstr "Show the previous tab in the right sidebar without moving focus"
+
+msgid "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
+msgstr "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted."
 
 msgid "Show the triggering payload"
 msgstr "Show the triggering payload"
@@ -12204,6 +12222,9 @@ msgstr "Tunnel established"
 msgid "Turn Fast mode on or off"
 msgstr "Turn Fast mode on or off"
 
+msgid "Turn it back on in Settings → General."
+msgstr "Turn it back on in Settings → General."
+
 msgid "Turn on Servers"
 msgstr "Turn on Servers"
 
@@ -12572,6 +12593,12 @@ msgstr "Use lowercase letters, numbers, dashes and underscores"
 
 msgid "Use more browser features: {features}"
 msgstr "Use more browser features: {features}"
+
+msgid "Use Organon anywhere"
+msgstr "Use Organon anywhere"
+
+msgid "Use Organon anywhere button"
+msgstr "Use Organon anywhere button"
 
 msgid "Use the Organon tray menu > Host Service > Restart, then retry."
 msgstr "Use the Organon tray menu > Host Service > Restart, then retry."

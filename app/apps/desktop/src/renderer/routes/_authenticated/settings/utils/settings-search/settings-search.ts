@@ -42,6 +42,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
+	BEHAVIOR_ORGANON_ANYWHERE: "behavior-organon-anywhere",
 	USAGE_IN_SIDEBAR: "usage-in-sidebar",
 	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
@@ -805,6 +806,25 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"transcribe",
 			"chat",
 			"composer",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_ORGANON_ANYWHERE,
+		section: "behavior",
+		title: "Use Organon anywhere button",
+		description:
+			"Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted",
+		keywords: [
+			"use organon anywhere",
+			"sidebar",
+			"button",
+			"hide",
+			"show",
+			"mobile",
+			"cloud",
+			"cli",
+			"self-hosted",
+			"devices",
 		],
 	},
 	{
