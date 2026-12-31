@@ -1896,8 +1896,10 @@ async fn take_back_branch(env: &Env, repo: &str, branch: &str, head: &str, made:
     }
 }
 
+mod adopt;
 mod session;
 
+pub(in crate::procedures) use adopt::adopt;
 pub(in crate::procedures) use session::create_session;
 
 #[cfg(test)]

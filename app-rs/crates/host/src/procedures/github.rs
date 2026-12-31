@@ -25,13 +25,13 @@ const SUMMARY_UNITS: usize = 280;
 const CACHE_TTL: Duration = Duration::from_secs(2 * 60);
 const CACHE_LIMIT: usize = 200;
 /// What `url-template` leaves as it is in a path value: the unreserved characters.
-const PATH_VALUE: &AsciiSet = &NON_ALPHANUMERIC
+pub(super) const PATH_VALUE: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
     .remove(b'_')
     .remove(b'.')
     .remove(b'~');
 
-static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+pub(super) static CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
     // Node's `fetch` reads no proxy settings.
     reqwest::Client::builder()
         .user_agent("organon-next-host")
@@ -327,7 +327,7 @@ const JSON_TYPES: [&str; 4] = [
 ];
 
 /// `createTokenAuth`: a leading `token ` or `bearer ` dropped, then `bearer` for a JWT.
-fn bare_token(token: &str) -> &str {
+pub(super) fn bare_token(token: &str) -> &str {
     let lower = token.to_ascii_lowercase();
     for prefix in ["token", "bearer"] {
         if lower.starts_with(prefix) && token[prefix.len()..].starts_with(' ') {
@@ -337,7 +337,7 @@ fn bare_token(token: &str) -> &str {
     token
 }
 
-fn authorization(token: &str) -> String {
+pub(super) fn authorization(token: &str) -> String {
     if token.split('.').count() == 3 {
         format!("bearer {token}")
     } else {

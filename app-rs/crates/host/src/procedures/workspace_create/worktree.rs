@@ -388,7 +388,11 @@ pub(in crate::procedures) async fn worktree_of_branch(
 }
 
 /// `getWorktreeBranchAtPath`: the branch of the worktree registered at `path`.
-async fn branch_at_path(env: &Env, repo: &str, path: &str) -> Option<String> {
+pub(in crate::procedures) async fn branch_at_path(
+    env: &Env,
+    repo: &str,
+    path: &str,
+) -> Option<String> {
     let target = normalize(path);
     let list = worktrees(env, repo).await;
     let found = list.into_iter().find(|wt| normalize(&wt.path) == target)?;

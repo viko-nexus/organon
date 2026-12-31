@@ -1516,3 +1516,49 @@ async fn a_create_with_live_picks_refused_before_it_makes_anything_says_why() {
     }
     assert!(host.seen().is_empty(), "{:?}", host.seen());
 }
+
+/// `workspaceCreation.adopt`: a worktree on disk gets one row, found again by its path or its
+/// branch; what is not a worktree of the project is refused as the original words it.
+#[tokio::test]
+async fn adopt_registers_a_worktree_once() {
+    let h = host().await;
+    let tree = h.root.join("trees/old");
+    git(&h.repo, &["branch", "old"]);
+    git(
+        &h.repo,
+        &["worktree", "add", "-q", tree.to_str().unwrap(), "old"],
+    );
+    let tree = tree.to_str().unwrap().to_owned();
+    let adopt = |input: Value| h.call("workspaceCreation.adopt", input);
+    let input = json!({"projectId": PROJECT, "workspaceName": "Old", "branch": "stale-name",
+        "baseBranch": "main", "worktreePath": tree});
+
+    let (first, _) = value(adopt(input.clone()).await);
+    assert_eq!(
+        (&first["workspace"]["branch"], &first["workspace"]["name"]),
+        (&json!("old"), &json!("Old"))
+    );
+    assert_eq!(
+        (&first["terminals"], &first["warnings"]),
+        (&json!([]), &json!([]))
+    );
+    assert_eq!(h.config("branch.old.base"), "main");
+    let (again, _) =
+        value(adopt(json!({"projectId": PROJECT, "workspaceName": "x", "branch": "old"})).await);
+    assert_eq!(again["workspace"]["id"], first["workspace"]["id"]);
+    assert_eq!(h.rows().len(), 1);
+
+    let missing = json!({"projectId": PROJECT, "workspaceName": "x", "branch": "nope"});
+    assert_eq!(
+        error_of(adopt(missing).await)["message"],
+        "No existing worktree for branch \"nope\""
+    );
+    let shared = json!({"projectId": PROJECT, "workspaceName": "x", "branch": "main",
+        "worktreePath": h.repo.to_str().unwrap()});
+    assert_eq!(error_of(adopt(shared).await)["data"]["code"], "CONFLICT");
+    let empty = json!({"projectId": PROJECT, "workspaceName": "x", "branch": "  "});
+    assert_eq!(
+        error_of(adopt(empty).await)["message"],
+        "Branch name is empty"
+    );
+}

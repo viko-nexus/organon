@@ -658,7 +658,7 @@ pub async fn get_commit_files(ctx: Ctx, call: Call) -> Answer {
 }
 
 /// `getDefaultBranchName` (git-helpers.ts): `origin/HEAD`'s branch, `None` when unset.
-async fn default_branch(cwd: &str) -> Option<String> {
+pub(super) async fn default_branch(cwd: &str) -> Option<String> {
     let out = git(
         cwd,
         &["symbolic-ref", "refs/remotes/origin/HEAD", "--short"],

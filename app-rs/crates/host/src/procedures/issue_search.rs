@@ -383,7 +383,7 @@ impl Unresolved {
 }
 
 /// `resolveGithubRepo`: `Err` where it throws, `None` where Rust cannot tell.
-async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolved>> {
+pub(super) async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Result<Target, Unresolved>> {
     let Some((path, remote)) =
         super::pull_requests::live_project(ctx, project_id.to_owned()).await?
     else {

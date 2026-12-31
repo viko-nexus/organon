@@ -40,6 +40,7 @@ mod project_settings;
 mod prompt_suggestions;
 pub(crate) mod provider_keys;
 pub(crate) mod providers;
+mod pull_request_create;
 pub(crate) mod pull_request_rows;
 mod pull_requests;
 pub mod role_agents;
@@ -525,6 +526,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "tagFolders.delete"
                 | "workspace.update"
                 | "workspaces.create"
+                | "workspaceCreation.adopt"
+                | "pullRequests.createForWorkspace"
                 | "workspaces.createLocal"
                 | "workspaces.createEnqueued"
                 | "workspaces.createLocalEnqueued"
@@ -1489,6 +1492,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             run: |ctx, call, _| Box::pin(workspace_restore::restore(ctx, call)),
         }),
         // A create runs for minutes (fetch, worktree add, agents): no time limit, as a write.
+        "workspaceCreation.adopt" if with_db && ctx.bridge.is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(workspace_create::saga::adopt(ctx, call, caller)),
+        }),
+        "pullRequests.createForWorkspace" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pull_request_create::create_for_workspace(ctx, call)),
+        }),
         "workspaces.create" | "workspaces.createLocal" if with_db && ctx.bridge.is_some() => {
             Some(Procedure {
                 protected: true,
