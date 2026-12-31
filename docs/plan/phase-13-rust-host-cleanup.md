@@ -1331,7 +1331,7 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
   upstream proxy, `track_original_version`, the fallback, and the `/next/terminals`,
   `/next/pull-requests`, `/next/workspace-lock` and `/next/events` endpoints Node called.
   `Answer::Original` becomes one tRPC refusal with data, not a 503.
-- [ ] R5 (desktop and build): delete the Node spawn, both fallbacks, the off files
+- [x] R5 (desktop and build; 2026-12-31, [#686](https://github.com/viko-nexus/organon/pull/686), merges after R4): delete the Node spawn, both fallbacks, the off files
   (`next-front-door-off`, `next-terminals-off`, `next-host-only`) and `nextTerminalsEnv`. Remove
   the `host-service` entry and its worker from electron-vite and the bundle; keep
   `pty-daemon.js` at its path. `build-next-host.ts` fails without cargo instead of skipping. The
@@ -1339,6 +1339,12 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
   `next-terminals-off`". The desktop's 30 s health timeout for the Rust host alone
   (`FRONT_DOOR_HEALTH_TIMEOUT_MS`) also covers its host database backup and migration, which run
   before `health.check` answers: size it for a large database or a slow disk (QA2 L-2 on #684).
+  - Done: the desktop starts only the Rust host and sets no `ORGANON_NEXT_*` flag. A missing
+    binary shows "Organon could not start its host" once, with no respawn. The start waits up to
+    10 minutes while the host runs (`HOST_START_TIMEOUT_MS`); an exit ends the wait at once. The
+    dev app starts `app-rs/target/debug/organon-next-host` unless `ORGANON_DEV_FRONT_DOOR` names
+    another build. `next-host-only` was already not read since R3.
+  - Not verified on the dev app; E2E checks 1, 7, 9 and 10 cover it.
 - [ ] R6 (packages and CLI):
   - Move `app/packages/host-service/drizzle` to `app-rs/crates/host/host-migrations` byte for
     byte, as 7-r6 did for chat migrations; drizzle-kit writes there.
