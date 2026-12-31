@@ -2,6 +2,7 @@
 //! Bytes stay bytes: output is never decoded.
 
 use super::Daemon;
+use super::handlers::error;
 use super::spawn::Spawned;
 use anyhow::Result;
 use rustix::fd::OwnedFd;
@@ -60,10 +61,13 @@ pub struct Session {
     pub pty: Option<Pty>,
 }
 
+/// Bytes for the PTY, and the connection that sent them.
+pub type Input = (u64, Vec<u8>);
+
 /// The PTY master and its tasks. Dropping it stops them, which closes the master.
 pub struct Pty {
     pub master: Arc<AsyncFd<OwnedFd>>,
-    pub input: mpsc::UnboundedSender<Vec<u8>>,
+    pub input: mpsc::UnboundedSender<Input>,
     tasks: [AbortHandle; 2],
 }
 
@@ -92,7 +96,7 @@ pub fn start(daemon: &Arc<Daemon>, id: &str, serial: u64, spawned: Spawned) -> R
         ended,
     ));
     let (input, queue) = mpsc::unbounded_channel();
-    let writer = tokio::spawn(write(master.clone(), queue));
+    let writer = tokio::spawn(write(daemon.clone(), id.to_owned(), master.clone(), queue));
     let (daemon, id) = (daemon.clone(), id.to_owned());
     let mut child = spawned.child;
     tokio::spawn(async move {
@@ -140,8 +144,15 @@ async fn read(
     }
 }
 
-async fn write(master: Arc<AsyncFd<OwnedFd>>, mut queue: mpsc::UnboundedReceiver<Vec<u8>>) {
-    while let Some(bytes) = queue.recv().await {
+/// A failed write is answered with EWRITE to the connection that sent the input, as
+/// `handleInput` does; the rest of that input is dropped.
+async fn write(
+    daemon: Arc<Daemon>,
+    id: String,
+    master: Arc<AsyncFd<OwnedFd>>,
+    mut queue: mpsc::UnboundedReceiver<Input>,
+) {
+    while let Some((conn, bytes)) = queue.recv().await {
         let mut rest = &bytes[..];
         while !rest.is_empty() {
             let Ok(mut ready) = master.writable().await else {
@@ -151,7 +162,11 @@ async fn write(master: Arc<AsyncFd<OwnedFd>>, mut queue: mpsc::UnboundedReceiver
             {
                 Ok(Ok(n)) => rest = &rest[n..],
                 Ok(Err(error)) if error.kind() == ErrorKind::Interrupted => {}
-                Ok(Err(_)) => return,
+                Ok(Err(problem)) => {
+                    let reply = error(Some(&id), &problem.to_string(), "EWRITE");
+                    daemon.lock().send(conn, &reply, &[]);
+                    break;
+                }
                 Err(_would_block) => {}
             }
         }

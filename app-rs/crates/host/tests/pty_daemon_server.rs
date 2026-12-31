@@ -277,7 +277,7 @@ async fn the_shell_leads_its_session_with_a_controlling_tty_and_no_leaked_fds() 
     assert!(text.contains("CTTY_OK"), "{text}");
     assert!(
         !text.contains("Broken pipe"),
-        "SIGPIPE is ignored in the shell: {text}"
+        "the shell must start with SIGPIPE at its default, not ignored: {text}"
     );
     let fds = text
         .split("FDS:")

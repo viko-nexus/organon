@@ -41,7 +41,7 @@ pub fn dispatch(
     let reply = match kind {
         "hello" => Some(error(None, "duplicate hello", "EPROTO")),
         "open" => Some(daemon.open(id, &message["meta"])),
-        "input" => daemon.input(id, payload.unwrap_or_default()),
+        "input" => daemon.input(conn, id, payload.unwrap_or_default()),
         // shortcut: colour queries are not answered yet; 28-3 adds them.
         "colors" => None,
         "resize" => daemon.resize(id, &message["cols"], &message["rows"]),
@@ -151,7 +151,7 @@ impl Daemon {
         json!({"type": "open-ok", "id": id, "pid": pid})
     }
 
-    fn input(&self, id: &str, bytes: Vec<u8>) -> Option<Value> {
+    fn input(&self, conn: u64, id: &str, bytes: Vec<u8>) -> Option<Value> {
         let state = self.lock();
         let Some(session) = state.sessions.get(id) else {
             return Some(error(Some(id), &format!("unknown session: {id}"), "ENOENT"));
@@ -159,7 +159,7 @@ impl Daemon {
         match &session.pty {
             Some(pty) if !session.exited => {
                 if !bytes.is_empty() {
-                    let _ = pty.input.send(bytes);
+                    let _ = pty.input.send((conn, bytes));
                 }
                 None
             }

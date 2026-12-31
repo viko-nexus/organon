@@ -29,6 +29,8 @@ use tokio::task::AbortHandle;
 const DEFAULT_BUFFER_BYTES: usize = 64 * 1024;
 /// `DEFAULT_OUTBOUND_BUFFER_CAP_BYTES`: a peer this far behind is cut off.
 const OUTBOUND_CAP: usize = 8 * 1024 * 1024;
+/// How long a refused peer has to read its error before its socket is dropped.
+const FLUSH: std::time::Duration = std::time::Duration::from_secs(1);
 
 #[derive(Debug, PartialEq)]
 pub struct Options {
@@ -85,11 +87,16 @@ impl State {
         self.next
     }
 
-    /// `flush`: the peer still gets what was queued, then the socket closes.
+    /// `flush`: the peer gets what was queued if it reads within `FLUSH`, then the socket closes.
     fn drop_conn(&mut self, id: u64, flush: bool) {
         if let Some(conn) = self.conns.remove(&id) {
             conn.reader.abort();
-            if !flush {
+            if flush {
+                tokio::spawn(async move {
+                    tokio::time::sleep(FLUSH).await;
+                    conn.writer.abort();
+                });
+            } else {
                 conn.writer.abort();
             }
         }

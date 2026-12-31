@@ -161,7 +161,8 @@ pub fn spawn(meta: &Meta) -> Result<Spawned> {
         Some(cwd) => PathBuf::from(cwd),
         None => std::env::current_dir()?,
     };
-    let helper = std::env::current_exe().context("spawn: no path to the daemon binary")?;
+    let helper = std::env::current_exe()
+        .context("spawn: cannot find the daemon's own binary to start the shell helper")?;
     let _spawning = SPAWN.lock().unwrap_or_else(PoisonError::into_inner);
     let master = openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY)?;
     rustix::io::fcntl_setfd(&master, FdFlags::CLOEXEC)?;
@@ -188,7 +189,7 @@ pub fn spawn(meta: &Meta) -> Result<Spawned> {
             ws_ypixel: 0,
         },
     )?;
-    let mut command = tokio::process::Command::new(helper);
+    let mut command = tokio::process::Command::new(&helper);
     command
         .arg(EXEC_COMMAND)
         .arg(&meta.shell)
@@ -208,9 +209,14 @@ pub fn spawn(meta: &Meta) -> Result<Spawned> {
         }
     }
     command.env("PWD", &cwd).env("TERM", "xterm-256color");
-    let child = command
-        .spawn()
-        .with_context(|| format!("spawn failed (shell={} cwd={})", meta.shell, cwd.display()))?;
+    let child = command.spawn().with_context(|| {
+        format!(
+            "spawn failed (shell={} cwd={} helper={})",
+            meta.shell,
+            cwd.display(),
+            helper.display()
+        )
+    })?;
     // The command holds the parent's copies of the terminal side; the shell must hold the last.
     drop(command);
     let pid = child
@@ -221,7 +227,8 @@ pub fn spawn(meta: &Meta) -> Result<Spawned> {
 }
 
 /// The helper: `pty-daemon-exec <shell> [args…]`, started with the PTY as stdin, stdout and
-/// stderr. Returns only when the exec failed.
+/// stderr. Returns only when the exec failed. This argv is frozen: a running daemon starts the
+/// binary now at its path, which after an install is a newer build that must still accept it.
 pub fn exec_child(args: &[String]) -> Result<()> {
     let (shell, argv) = args
         .split_first()

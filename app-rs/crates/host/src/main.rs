@@ -20,6 +20,18 @@ fn main() -> Result<()> {
     {
         return pty_daemon::exec_child(rest);
     }
+    // One thread, so no socket is accepted while a shell forks: macOS sets close-on-exec on an
+    // accepted socket only after the accept, and the shell would keep it.
+    if let Some((command, rest)) = args.split_first()
+        && command == "pty-daemon"
+    {
+        allow_many_watches();
+        let options = pty_daemon::parse_args(rest)?;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        return runtime.block_on(pty_daemon::run(options));
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -31,10 +43,6 @@ async fn run(args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
-        Some("pty-daemon") => {
-            allow_many_watches();
-            pty_daemon::run(pty_daemon::parse_args(&args[1..])?).await
-        }
         Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
 }
