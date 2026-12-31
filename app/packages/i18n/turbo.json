@@ -11,7 +11,7 @@
 			"outputs": ["locales/*/messages.ts"]
 		},
 		"typecheck": {
-			"dependsOn": ["^build", "^build:types", "build"]
+			"dependsOn": ["^build", "build"]
 		},
 		"test": {
 			"dependsOn": ["^build", "build"]
