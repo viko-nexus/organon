@@ -8950,6 +8950,9 @@ msgstr "Organon не удалось перенести некоторые ваш
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon не смог завершить вход. Попробуйте ещё раз."
 
+msgid "Organon could not start its host"
+msgstr "Organon не смог запустить свой хост"
+
 msgid "Organon CPU"
 msgstr "CPU Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Текущий промпт будет заменён выбранной
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Демону не удалось передать живые сессии новому бинарнику. Причина:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "База данных осталась без изменений. Ошибка записана в {logPath}. Чтобы продолжить работу, установите предыдущую версию Organon."
+
 msgid "The Dev can't post there."
 msgstr "Dev не может публиковать там."
 
@@ -12558,11 +12564,17 @@ msgstr "Сетевое соединение изменилось"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Число на боковой панели и в Dock. Если новые сообщения есть только в группах, вместо числа появится точка. WhatsApp считает чаты без звука группами, без точки."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Хост Organon для {organization} остановился, потому что не смог обновить свою базу данных."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Organon для {organization} неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Organon неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Хост Organon остановился, потому что не смог обновить свою базу данных."
 
 msgid "The owner's account no longer exists."
 msgstr "Аккаунта владельца больше не существует."

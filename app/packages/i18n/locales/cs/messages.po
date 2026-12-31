@@ -8950,6 +8950,9 @@ msgstr "Organon nemohl přenést některé vaše projekty nebo pracovní prostor
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon nedokázal dokončit přihlášení. Zkuste to prosím znovu."
 
+msgid "Organon could not start its host"
+msgstr "Organon nemohl spustit svého hostitele"
+
 msgid "Organon CPU"
 msgstr "CPU Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Současný prompt bude nahrazen vybranou verzí. Do historie přibude no
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Démon nedokázal předat vaše živé relace nové binárce. Důvod:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Databáze zůstala beze změny. Chyba je v {logPath}. Chcete-li pokračovat v práci, nainstalujte předchozí verzi Organonu."
+
 msgid "The Dev can't post there."
 msgstr "Dev tam nemůže psát."
 
@@ -12558,11 +12564,17 @@ msgstr "Síťové připojení se změnilo"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Číslo v postranním panelu a v Docku. Když jsou nové zprávy jen ve skupinách, zobrazí se místo něj tečka. WhatsApp počítá ztlumené chaty jako skupiny, bez tečky."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Hostitel Organonu pro {organization} se zastavil, protože nemohl aktualizovat svou databázi."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Organon pro {organization} se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Organon se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Hostitel Organonu se zastavil, protože nemohl aktualizovat svou databázi."
 
 msgid "The owner's account no longer exists."
 msgstr "Účet vlastníka už neexistuje."

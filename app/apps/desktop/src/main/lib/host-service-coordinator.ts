@@ -43,11 +43,19 @@ import { localDb } from "./local-db";
 import {
 	FRONT_DOOR_HEALTH_TIMEOUT_MS,
 	frontDoorEnv,
+	HOST_MIGRATION_FAILED_EXIT_CODE,
+	HOST_MIGRATION_RETRY_EXIT_CODE,
 	hostOnlyEnv,
-	hostOnlyOn,
 	nextTerminalsEnv,
 	resolveFrontDoor,
 } from "./next-front-door";
+
+/** The Rust host stopped because it could not migrate its database (R3): shown, not retried. */
+export class HostMigrationFailedError extends Error {
+	constructor(readonly logPath: string) {
+		super(`The Rust host could not migrate its database; see ${logPath}`);
+	}
+}
 
 export type HostServiceStatus = "starting" | "running" | "stopped";
 
@@ -298,10 +306,8 @@ export interface HostServiceCoordinatorDeps {
 	showMessageBox: (
 		options: Electron.MessageBoxOptions,
 	) => Promise<Electron.MessageBoxReturnValue>;
-	/** The front door binary to start in front of host-service, or null for none. */
+	/** The Rust host binary, which runs alone (R3), or null for host-service alone. */
 	frontDoorBinary: () => string | null;
-	/** Whether the front door binary runs alone, with no host-service (7-8c-4). */
-	hostOnly: () => boolean;
 }
 
 const defaultDeps: HostServiceCoordinatorDeps = {
@@ -322,8 +328,6 @@ const defaultDeps: HostServiceCoordinatorDeps = {
 			homeDir: ORGANON_HOME_DIR,
 			exists: fs.existsSync,
 		}),
-	hostOnly: () =>
-		hostOnlyOn({ homeDir: ORGANON_HOME_DIR, exists: fs.existsSync }),
 };
 
 /**
@@ -740,7 +744,7 @@ export class HostServiceCoordinator extends EventEmitter {
 						error,
 					);
 					if (!this.respawns.has(organizationId)) {
-						this.scheduleRespawn(organizationId, "initial start failed");
+						this.scheduleRespawn(organizationId, "initial start failed", error);
 					}
 				}
 			}),
@@ -1074,11 +1078,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			}
 			throw new Error("Host service start cancelled");
 		}
-		if (
-			frontDoor &&
-			!this.hostOnlyFailed.has(organizationId) &&
-			this.deps.hostOnly()
-		) {
+		if (frontDoor && !this.hostOnlyFailed.has(organizationId)) {
 			const started = await this.startHostOnly(organizationId, instance, {
 				binary: frontDoor,
 				env: hostOnlyEnv(childEnv, {
@@ -1267,6 +1267,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * to answer. Its pid is the instance's, so a crash respawns it and stop and
 	 * reset signal it. False when it does not answer: it is killed and its
 	 * manifest removed, and the caller starts host-service with the front door.
+	 * Throws when it stopped on its migration: `HostMigrationFailedError` when
+	 * the database refused it, a plain error for the respawn when it may pass.
 	 */
 	private async startHostOnly(
 		organizationId: string,
@@ -1283,10 +1285,11 @@ export class HostServiceCoordinator extends EventEmitter {
 			isStartAllowed: () => boolean;
 		},
 	): Promise<boolean> {
-		const logFd = this.deps.openRotatingLogFd(
-			path.join(this.deps.manifestDir(organizationId), "front-door.log"),
-			MAX_HOST_LOG_BYTES,
+		const logPath = path.join(
+			this.deps.manifestDir(organizationId),
+			"front-door.log",
 		);
+		const logFd = this.deps.openRotatingLogFd(logPath, MAX_HOST_LOG_BYTES);
 		let host: ReturnType<typeof childProcess.spawn>;
 		try {
 			host = childProcess.spawn(binary, ["serve"], {
@@ -1321,9 +1324,11 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (!hostPid) return false;
 		instance.pid = hostPid;
 		let exited = false;
+		let exitCode: number | null = null;
 		let running = false;
 		host.on("exit", (code, signal) => {
 			exited = true;
+			exitCode = code;
 			// Before it answered, the caller cleans up and falls back.
 			if (running) this.handleChildExit(organizationId, hostPid, code, signal);
 			else this.cancelKillEscalation(hostPid);
@@ -1352,6 +1357,23 @@ export class HostServiceCoordinator extends EventEmitter {
 			} catch {}
 		}
 		this.removeManifestIfHeldBy(organizationId, hostPid);
+		const refused = exitCode === HOST_MIGRATION_FAILED_EXIT_CODE;
+		if (
+			(refused || exitCode === HOST_MIGRATION_RETRY_EXIT_CODE) &&
+			isStartAllowed()
+		) {
+			if (this.instances.get(organizationId) === instance) {
+				this.instances.delete(organizationId);
+			}
+			log.error(
+				`[host-service:${organizationId}] the Rust host could not migrate its database; see ${logPath}`,
+			);
+			throw refused
+				? new HostMigrationFailedError(logPath)
+				: new Error(
+						`The Rust host could not migrate its database for now; see ${logPath}`,
+					);
+		}
 		if (isStartAllowed()) {
 			log.error(
 				`[host-service:${organizationId}] Rust host only did not answer${exited ? " (it exited)" : ""}; host-service with the front door runs for this session`,
@@ -1617,7 +1639,17 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * heals itself should be a log line, not a modal that blocks the main
 	 * process.
 	 */
-	private scheduleRespawn(organizationId: string, cause: string): void {
+	private scheduleRespawn(
+		organizationId: string,
+		cause: string,
+		error?: unknown,
+	): void {
+		if (error instanceof HostMigrationFailedError) {
+			// The same migration fails again on every start.
+			this.clearRespawnState(organizationId);
+			this.alertMigrationFailed(organizationId, error.logPath);
+			return;
+		}
 		const state = this.respawns.get(organizationId) ?? {
 			attempts: 0,
 			timer: null,
@@ -1738,7 +1770,11 @@ export class HostServiceCoordinator extends EventEmitter {
 				`[host-service:${organizationId}] respawn attempt ${attempt} failed:`,
 				error,
 			);
-			this.scheduleRespawn(organizationId, `respawn attempt ${attempt} failed`);
+			this.scheduleRespawn(
+				organizationId,
+				`respawn attempt ${attempt} failed`,
+				error,
+			);
 		}
 	}
 
@@ -1931,6 +1967,36 @@ export class HostServiceCoordinator extends EventEmitter {
 						"Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart.",
 				}),
 			),
+		});
+	}
+
+	/** Async like `alertChildCrashed`. */
+	private alertMigrationFailed(organizationId: string, logPath: string): void {
+		const orgName = this.getOrganizationName(organizationId);
+		void this.deps.showMessageBox({
+			type: "error",
+			title: i18n._(msg({ message: "Organon could not start its host" })),
+			message: orgName
+				? i18n._({
+						...msg({
+							message:
+								"The Organon host for {organization} stopped because it could not update its database.",
+						}),
+						values: { organization: orgName },
+					})
+				: i18n._(
+						msg({
+							message:
+								"The Organon host stopped because it could not update its database.",
+						}),
+					),
+			detail: i18n._({
+				...msg({
+					message:
+						"The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working.",
+				}),
+				values: { logPath },
+			}),
 		});
 	}
 

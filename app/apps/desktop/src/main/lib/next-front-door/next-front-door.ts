@@ -9,12 +9,11 @@ export const FRONT_DOOR_OFF_FILE = "next-front-door-off";
 /** Creating this file in the app home keeps terminals on host-service at the next start. */
 export const NEXT_TERMINALS_OFF_FILE = "next-terminals-off";
 
-/**
- * Creating this file in the app home starts the Rust host alone, with no
- * host-service behind it, at the next start (phase 13 7-8c-4). For E2E only
- * until 7-8c-0 is done.
- */
-export const NEXT_HOST_ONLY_FILE = "next-host-only";
+/** The Rust host alone exits with this code when its database refuses a migration (R3). */
+export const HOST_MIGRATION_FAILED_EXIT_CODE = 78;
+
+/** Its exit code when it could not migrate for a reason that may pass (busy, disk full). */
+export const HOST_MIGRATION_RETRY_EXIT_CODE = 75;
 
 /**
  * What host-service and the front door get so the Rust host runs the
@@ -169,20 +168,6 @@ export function frontDoorEnv(
 	};
 	delete env.ELECTRON_RUN_AS_NODE;
 	return env;
-}
-
-/**
- * Whether the Rust host is to run alone (7-8c-4). The coordinator does so
- * only when it has a front door binary to run.
- */
-export function hostOnlyOn({
-	homeDir,
-	exists,
-}: {
-	homeDir: string;
-	exists: (file: string) => boolean;
-}): boolean {
-	return exists(path.join(homeDir, NEXT_HOST_ONLY_FILE));
 }
 
 /**

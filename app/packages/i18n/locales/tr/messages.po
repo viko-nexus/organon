@@ -8950,6 +8950,9 @@ msgstr "Organon bazı v1 projelerinizi veya çalışma alanlarınızı aktaramad
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon oturum açmayı tamamlayamadı. Lütfen yeniden deneyin."
 
+msgid "Organon could not start its host"
+msgstr "Organon ana bilgisayar hizmetini başlatamadı"
+
 msgid "Organon CPU"
 msgstr "Organon CPU"
 
@@ -12461,6 +12464,9 @@ msgstr "Geçerli istem, seçilen sürümle değiştirilecek. Bunu geri alabilmen
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon, canlı oturumlarınızı yeni ikili dosyaya devredemedi. Nedeni:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Veritabanı olduğu gibi bırakıldı. Hata {logPath} içinde. Çalışmaya devam etmek için Organon’un önceki sürümünü yükleyin."
+
 msgid "The Dev can't post there."
 msgstr "Dev oraya gönderi yapamaz."
 
@@ -12558,11 +12564,17 @@ msgstr "Ağ bağlantısı değişti"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Kenar çubuğundaki ve Dock'taki sayı. Yeni mesajlar yalnızca gruplardaysa onun yerine bir nokta görünür. WhatsApp, sessize alınan sohbetleri nokta olmadan grup olarak sayar."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "{organization} için Organon ana bilgisayar hizmeti, veritabanını güncelleyemediği için durdu."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Organon host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Organon host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Organon ana bilgisayar hizmeti, veritabanını güncelleyemediği için durdu."
 
 msgid "The owner's account no longer exists."
 msgstr "Sahibin hesabı artık mevcut değil."

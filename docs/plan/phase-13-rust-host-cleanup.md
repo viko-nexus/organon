@@ -1313,9 +1313,20 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
     row open; `getTurnChanges` without `workspaceId` answers 404; the wording of a retried `node`
     receipt; a non-`rust:` session id answers "This chat stopped"; tests for a move closed
     mid-open and a move to Codex.
-- [ ] R3 (desktop and Rust): host-only is the only mode. No `next-host-only-off` file (D-130).
+- [x] R3 (desktop and Rust; 2026-12-31, [#684](https://github.com/viko-nexus/organon/pull/684)): host-only is the only mode. No `next-host-only-off` file (D-130).
   A failed Rust migration stops the host with a visible error; today `host_version()` waits for
   a Node version that never comes.
+  - The desktop starts the Rust host alone whenever it has the binary; `next-host-only` is no
+    longer read. With `ORGANON_NEXT_SELF_START`, a failed host database migration exits the host
+    with code 78 when the database refused it (a failed statement or a new foreign key
+    violation), and the desktop shows that once ("Organon could not start its host"), with no
+    host-service fallback and no respawn. Any other failure (busy, full disk, a failed backup,
+    unset paths, a panic) exits 75 and takes the normal respawn path (QA2 L-1).
+  - Kept until R5: any other host-only start failure still falls back to host-service with the
+    front door for the session (install-680's mode). Node also still starts with no Rust binary
+    (a dev app without `ORGANON_DEV_FRONT_DOOR`, a build without cargo, `next-front-door-off`).
+    R4 and R5 must both land before the install.
+  - Not verified on the dev app; E2E check 9 covers it.
 - [ ] R4 (Rust): every `ORGANON_NEXT_*` flag in `Ctx` becomes the only behaviour. Delete the
   upstream proxy, `track_original_version`, the fallback, and the `/next/terminals`,
   `/next/pull-requests`, `/next/workspace-lock` and `/next/events` endpoints Node called.
@@ -1325,7 +1336,9 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
   the `host-service` entry and its worker from electron-vite and the bundle; keep
   `pty-daemon.js` at its path. `build-next-host.ts` fails without cargo instead of skipping. The
   EventBus and relay go (7-7d). This also ends the phase 20 follow-up "the window stays blank with
-  `next-terminals-off`".
+  `next-terminals-off`". The desktop's 30 s health timeout for the Rust host alone
+  (`FRONT_DOOR_HEALTH_TIMEOUT_MS`) also covers its host database backup and migration, which run
+  before `health.check` answers: size it for a large database or a slow disk (QA2 L-2 on #684).
 - [ ] R6 (packages and CLI):
   - Move `app/packages/host-service/drizzle` to `app-rs/crates/host/host-migrations` byte for
     byte, as 7-r6 did for chat migrations; drizzle-kit writes there.

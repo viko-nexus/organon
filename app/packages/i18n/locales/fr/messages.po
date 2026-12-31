@@ -8950,6 +8950,9 @@ msgstr "Organon n’a pas pu transférer certains de vos projets ou espaces de t
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon n'a pas pu terminer la connexion. Veuillez réessayer."
 
+msgid "Organon could not start its host"
+msgstr "Organon n’a pas pu démarrer son hôte"
+
 msgid "Organon CPU"
 msgstr "CPU de Organon"
 
@@ -12461,6 +12464,9 @@ msgstr "Le prompt actuel sera remplacé par la version sélectionnée. Une nouve
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Le démon n'a pas pu transférer vos sessions actives vers le nouveau binaire. Raison :"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "La base de données est restée telle quelle. L’erreur se trouve dans {logPath}. Installez la version précédente d’Organon pour continuer à travailler."
+
 msgid "The Dev can't post there."
 msgstr "Le Dev ne peut pas publier ici."
 
@@ -12558,11 +12564,17 @@ msgstr "La connexion réseau a changé"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Le nombre affiché dans la barre latérale et le Dock. Si seuls des groupes ont de nouveaux messages, un point s'affiche à la place. WhatsApp compte les discussions en sourdine comme des groupes, sans point."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "L’hôte Organon de {organization} s’est arrêté, car il n’a pas pu mettre à jour sa base de données."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Le service hôte Organon pour {organization} s'est arrêté de façon inattendue ({cause}) et n'a pas pu être redémarré automatiquement."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Le service hôte Organon s'est arrêté de façon inattendue ({cause}) et n'a pas pu être redémarré automatiquement."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "L’hôte Organon s’est arrêté, car il n’a pas pu mettre à jour sa base de données."
 
 msgid "The owner's account no longer exists."
 msgstr "Le compte du propriétaire n'existe plus."

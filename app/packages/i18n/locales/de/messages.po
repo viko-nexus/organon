@@ -8950,6 +8950,9 @@ msgstr "Organon konnte einige deiner v1-Projekte oder -Workspaces nicht überneh
 msgid "Organon could not complete sign-in. Please try again."
 msgstr "Organon konnte die Anmeldung nicht abschließen. Bitte versuche es erneut."
 
+msgid "Organon could not start its host"
+msgstr "Organon konnte seinen Host nicht starten"
+
 msgid "Organon CPU"
 msgstr "Organon-CPU"
 
@@ -12461,6 +12464,9 @@ msgstr "Der aktuelle Prompt wird durch die ausgewählte Version ersetzt. Im Verl
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Der Daemon konnte deine laufenden Sitzungen nicht an das neue Binary übergeben. Grund:"
 
+msgid "The database was left as it was. The error is in {logPath}. Install the previous Organon version to keep working."
+msgstr "Die Datenbank wurde nicht verändert. Der Fehler steht in {logPath}. Installiere die vorherige Organon-Version, um weiterzuarbeiten."
+
 msgid "The Dev can't post there."
 msgstr "Der Dev kann dort nicht posten."
 
@@ -12558,11 +12564,17 @@ msgstr "Die Netzwerkverbindung hat sich geändert"
 msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
 msgstr "Die Zahl in Seitenleiste und Dock. Wenn nur Gruppen neue Nachrichten haben, erscheint stattdessen ein Punkt. WhatsApp zählt stummgeschaltete Chats als Gruppen, ohne Punkt."
 
+msgid "The Organon host for {organization} stopped because it could not update its database."
+msgstr "Der Organon-Host für {organization} wurde beendet, weil er seine Datenbank nicht aktualisieren konnte."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Der Organon-Host-Dienst für {organization} wurde unerwartet beendet ({cause}) und konnte nicht automatisch neu gestartet werden."
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Der Organon-Host-Dienst wurde unerwartet beendet ({cause}) und konnte nicht automatisch neu gestartet werden."
+
+msgid "The Organon host stopped because it could not update its database."
+msgstr "Der Organon-Host wurde beendet, weil er seine Datenbank nicht aktualisieren konnte."
 
 msgid "The owner's account no longer exists."
 msgstr "Das Konto des Eigentümers existiert nicht mehr."
