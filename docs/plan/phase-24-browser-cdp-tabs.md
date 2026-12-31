@@ -1,6 +1,6 @@
 # Phase 24 · Browser tabs over CDP
 
-**Status: approved 2026-12-26 by the owner (D-125). In progress: 24-1 to 24-3 done, 24-4 (switch) in review.**
+**Status: done 2026-12-26 ([D-125](../product/decisions.md#d-125--2026-12-26--browser-panes-give-cdp-clients-real-tabs)). Steps 24-1 to 24-4 in [#629](https://github.com/viko-nexus/organon/pull/629) and [#630](https://github.com/viko-nexus/organon/pull/630), installed and verified as install-630. F7 was fixed in [phase 26](phase-26-follow-up-bugs.md) ([#641](https://github.com/viko-nexus/organon/pull/641)).**
 
 ## Request
 
@@ -137,8 +137,9 @@ workspace).
   `Target.attachToBrowserTarget` answers without a session id, which breaks the connection.
   Recorded in the browser skill.
 
-- **F7, an open incognito tab is lost when the window switches workspace and back (open
-  follow-up, likely older than this phase, not checked on main).** The tab leaves the UI, but its
+- **F7, an open incognito tab is lost when the window switches workspace and back (older than
+  this phase).** Closed 2026-12-27: fixed in phase 26 step 26-4
+  ([#641](https://github.com/viko-nexus/organon/pull/641)). The tab leaves the UI, but its
   pane stays registered and its page stays live until a restart. An incognito pane is left out of
   the saved layout, and the workspace view is rebuilt from that layout; the 500 ms destroy from
   F6 does not cover this case.

@@ -1,21 +1,17 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
 The [phase 20 plan](phase-20-rust-agent-runtime.md) is authoritative for chat and agent execution
-(D-95). By 2026-12-17 the Rust host runs Claude, 9Router and OpenCode chats, and answers the CLI's
-`sessions.*` reads and resume; Node still runs Antigravity and Codex chats. The port map tracks what can still reach Node.
+(D-95). Since phase 20 (install-680) every chat runs in the Rust host, and since this phase
+(install-688) the Rust host runs alone.
 
 Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
 as recommended ([D-78](../product/decisions.md)). Wave 3 survey done, and the owner
 answered its two questions the same day ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
 Progress: 3-0, the bridge, done 2026-11-26 in [#151](https://github.com/viko-nexus/organon/pull/151); 3a, first part (project reads), done 2026-11-26 in [#152](https://github.com/viko-nexus/organon/pull/152). 3a, second part (worktree and branch reads), done 2026-11-26 in [#153](https://github.com/viko-nexus/organon/pull/153). 3a, third part (find by path, other tools' worktrees), done 2026-11-26 in [#154](https://github.com/viko-nexus/organon/pull/154). 3b (project settings), done 2026-11-27 in [#155](https://github.com/viko-nexus/organon/pull/155). 3c, first part (git index writes), done 2026-11-27 in [#156](https://github.com/viko-nexus/organon/pull/156). 3c, second part (commit), done 2026-11-27 in [#157](https://github.com/viko-nexus/organon/pull/157). 3d, first part (git's environment, push, fetch), done 2026-11-27 in [#158](https://github.com/viko-nexus/organon/pull/158). 3d, second part (branch checkout and rename), done 2026-11-27 in [#159](https://github.com/viko-nexus/organon/pull/159). 3e, first part (projects from a folder, git started in one), done 2026-11-27 in [#160](https://github.com/viko-nexus/organon/pull/160); `project.remove` moves after wave 4. 3e, second part (projects cloned or made from a template, and set up from another host), done 2026-11-27 in [#161](https://github.com/viko-nexus/organon/pull/161). 3e, third part (projects restored), done 2026-11-27 in [#169](https://github.com/viko-nexus/organon/pull/169); `project.purge` moves to wave 4c and `workspaceCreation.adopt` goes with the v1 migration.
 
-**Current checkpoint (2026-12-17):** wave 3 is shipped; wave 4 live host paths and the
-PR runtime portion of wave 5 remain. `panes.newTab` moves here with the pane bridge
-([D-108](../product/decisions.md#d-108--2026-12-17--panesnewtab-moves-to-rust-in-phase-13)). Agent runtime work is tracked in [phase 20](phase-20-rust-agent-runtime.md).
-Wave 6 started on 2026-12-18 with four reads that need no Node state ([#385](https://github.com/viko-nexus/organon/pull/385)).
 **Done 2026-12-31:** host-service is retired. The retirement package R0 to R6 is merged ([#682](https://github.com/viko-nexus/organon/pull/682) to [#688](https://github.com/viko-nexus/organon/pull/688), E2E fixes [#690](https://github.com/viko-nexus/organon/pull/690)) and installed as install-688; the Rust host runs alone. The next-phase follow-ups are listed under the retirement package.
 
-**Checkpoint 2026-12-30:** phase 20 is done (install-680), and host-service retirement is one package, steps R0 to R6 in the [retirement package](#retirement-package-d-129-survey-2026-12-30). Milestone B is dropped (D-130). [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
+History: on 2026-12-30, after phase 20 (install-680), host-service retirement became one package, steps R0 to R6 in the [retirement package](#retirement-package-d-129-survey-2026-12-30), and Milestone B was dropped ([D-130](../product/decisions.md#d-130--2026-12-30--host-service-retires-in-one-install)). [D-80](../product/decisions.md#d-80--2026-11-27--telemetry-code-is-removed-in-three-steps)
 records legacy Channels/Devs and Tasks removal ([#250](https://github.com/viko-nexus/organon/pull/250),
 [#251](https://github.com/viko-nexus/organon/pull/251)). The earlier wave estimates are historical.
 
@@ -57,6 +53,12 @@ processes.
   files, mostly for the tRPC router's types. The CLI and `workspace-client` depend on it too.
 
 ## Steps
+
+The steps and wave sections below are the record of the port, with dates. Every
+`ORGANON_NEXT_*` flag they name, apart from `HOST_PORT`, `NODE` and `NODE_MODULES`, and every off
+file (`next-front-door-off`, `next-terminals-off`, `next-host-only`) is gone since R4 and R5
+([#687](https://github.com/viko-nexus/organon/pull/687), [#686](https://github.com/viko-nexus/organon/pull/686)). Text there that says "behind a flag", "off" or "still in Node" gives the
+state on its date.
 
 Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
 - record the original, then replay against Rust;
@@ -103,13 +105,15 @@ Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
    [#481](https://github.com/viko-nexus/organon/pull/481) and [#483](https://github.com/viko-nexus/organon/pull/483)).
    After the install, `~/.claude/settings.json` no longer has Organon's `artifact-guard` entry,
    the official app's entry is still there, and `~/.organon/hooks` has no guard script.
-6. **Milestone B: a second trial.** Start after the Rust agent runtime no longer needs the
+6. **Milestone B: a second trial.** Superseded 2026-12-30: dropped by [D-130](../product/decisions.md#d-130--2026-12-30--host-service-retires-in-one-install), replaced by the
+   [retirement package](#retirement-package-d-129-survey-2026-12-30). Start after the Rust agent runtime no longer needs the
    TypeScript chat runtime ([what still needs it](phase-20-rust-agent-runtime.md#what-still-needs-chat-v3)). Three working days, with Milestone A's criteria:
    - no 5xx or panic;
    - no freeze;
    - memory measured;
    - a fallback rate near 0%.
-7. **Retire host-service.**
+7. **Retire host-service.** Done 2026-12-31: retirement package R0 to R6 ([#682](https://github.com/viko-nexus/organon/pull/682) to [#688](https://github.com/viko-nexus/organon/pull/688)),
+   installed as install-688.
    - The desktop starts the Rust host, which owns the agent runtime.
    - The ported TypeScript code is deleted from `app/packages/host-service`.
    - The tRPC router types stay as the contract the UI, the CLI and `workspace-client` compile
@@ -1295,6 +1299,9 @@ calendar time. The estimate is redone after wave 3 with its real duration.
           (D-117), and 7-8d waits for it.
         - Left for Node after f: the plain `health.check` probes and `sessions.closedMidTurn`, which
           moves with Antigravity. Milestone B starts after f and Antigravity on the switch.
+        - Closed 2026-12-31: Antigravity runs in Rust since install-646 (D-116), `chat-v3` was deleted
+          in phase 20 7-r7 ([#673](https://github.com/viko-nexus/organon/pull/673)), `sessions.closedMidTurn` moved in R1 ([#683](https://github.com/viko-nexus/organon/pull/683)), and
+          Milestone B was dropped ([D-130](../product/decisions.md#d-130--2026-12-30--host-service-retires-in-one-install)).
         - Step 7 work found in the same survey, in order: delete the procedures with no caller
           (D-82); `panes.newTab` with a `sessionId` and the chat-ending `panes.close` (D-108);
           Rust-chat calls that still enter host-service; the eight-chat cap (the owner picks the
@@ -1467,7 +1474,7 @@ restarts; `HOST_MIGRATIONS_FOLDER` cannot be overridden in a dev app (`buildEnv`
 spreading `process.env`); the host start alerts have no parent window, so macOS runs them as an
 app-modal `runModal` that holds the whole main process (timers, IPC, CDP) until clicked; a later same-run start failure after a recovery shows no
 alert (`shownStartFailures` is never cleared); the desktop's `exposeHostServiceViaRelay` setting
-does nothing since the Rust host ignores `RELAY_URL`; fork and import do not evict at the chat cap; an Antigravity workspace create with a prompt is not rerun since R2 (old N2).
+does nothing since the Rust host ignores `RELAY_URL`; fork and import do not evict at the chat cap; an Antigravity workspace create with a prompt is not rerun since R2 (old N2); from [phase 20](phase-20-rust-agent-runtime.md) step 7: port hints from a chat's streamed text and an unseen sidebar mark on a chat a restart cut off are not built, and Claude's task-notification text, the "waiting for background work" state and on/off options were not carried over from Node (not rechecked); the resource guard may no longer pause chat agents' tools, since it counts a root process only when its name matches the desktop app ([guard-processes.ts L29-L32](https://github.com/viko-nexus/organon/blob/744c045feb/app/apps/desktop/src/main/lib/resource-guard/guard-processes.ts#L29-L32)) and the host is now `organon-next-host` (not verified live; found by [#693](https://github.com/viko-nexus/organon/pull/693)).
 
 ## Risks
 
@@ -1476,7 +1483,8 @@ does nothing since the Rust host ignores `RELAY_URL`; fork and import do not evi
 - **Wave 4 terminals.** The pty daemon keeps terminals alive across restarts, and a mistake there
   ends running agents and shells. 4b gets its own E2E with long-running terminals.
 - **Agent runtime migration.** Moving `chat-runtime` into Rust changes how chats start and
-  stop. It is tested with every agent the owner uses before Milestone B.
+  stop. It is tested with every agent the owner uses before Milestone B. (Milestone B was
+  dropped; the retirement E2E check 3 ran every agent with fakes.)
 - **The Mac's memory.** The desktop's `tsc` peaks near 5 GB (AGENTS.md), and `cargo` builds are
   heavy too. One heavy build at a time.
 
@@ -1487,6 +1495,8 @@ does nothing since the Rust host ignores `RELAY_URL`; fork and import do not evi
   unchanged. The alternative, types generated from Rust, is a larger change.
 - **B. The off switch.** Recommended: keep `~/.organon/next-front-door-off` and the fallback to
   host-service until Milestone B passes. After step 7 there is nothing to fall back to.
+  Closed 2026-12-31: the off files and the fallback are gone since R5 ([#686](https://github.com/viko-nexus/organon/pull/686)), with no trial
+  ([D-130](../product/decisions.md#d-130--2026-12-30--host-service-retires-in-one-install)).
 - **C. Organon Next.**
   - D-55 and D-57 planned a separate app, "Organon Next". D-58 and D-60 then put the Rust host
     inside Organon itself.
