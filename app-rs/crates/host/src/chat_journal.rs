@@ -1271,20 +1271,16 @@ impl ChatJournal {
         Ok(())
     }
 
-    /// Closes the open chats Node made in `scope`, as the host closes them, not the user.
-    pub fn close_node_scope(&mut self, scope: &str, now: i64) -> Result<()> {
-        let ids: Vec<String> = self
+    /// The open chats Node made in `scope`.
+    pub fn open_node_in_scope(&self, scope: &str) -> Result<Vec<String>> {
+        Ok(self
             .0
             .prepare(
                 "select session_id from chat_sessions_local
                   where scope_id = ?1 and session_id not like 'rust:%' and coalesce(closed_at, 0) = 0",
             )?
             .query_map([scope], |row| row.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
-        for id in ids {
-            self.close_node(&id, now, false)?;
-        }
-        Ok(())
+            .collect::<rusqlite::Result<_>>()?)
     }
 
     pub fn close(&mut self, session: &Session, now: i64, by_user: bool) -> Result<()> {

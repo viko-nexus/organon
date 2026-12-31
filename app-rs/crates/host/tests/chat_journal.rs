@@ -463,10 +463,10 @@ fn retention_deletes_closed_node_chats_past_the_cutoff_when_node_runs_none() {
 
 /// Phase 13 R2: a workspace delete closes the chats Node made there, which no host runs.
 #[test]
-fn a_workspace_close_closes_the_open_chats_node_made_there() {
+fn a_workspace_close_finds_the_open_chats_node_made_there() {
     let (dir, connection) = fixture();
     let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
-    let own = journal.create("w", "agy-acp", 1).unwrap();
+    journal.create("w", "agy-acp", 1).unwrap();
     connection
         .execute_batch(
             "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, closed_at)
@@ -475,22 +475,5 @@ fn a_workspace_close_closes_the_open_chats_node_made_there() {
                     ('node-elsewhere', 'x', 'claude-acp', 'e', 'idle', 1, null)",
         )
         .unwrap();
-    journal.close_node_scope("w", 9).unwrap();
-    let closed = |id: &str| -> (Option<i64>, bool) {
-        connection
-            .query_row(
-                "select closed_at, coalesce(closed_by_user, 0) = 1 from chat_sessions_local where session_id = ?1",
-                [id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .unwrap()
-    };
-    assert_eq!(closed("node-open"), (Some(9), false));
-    assert_eq!(closed("node-closed"), (Some(5), false));
-    assert_eq!(closed("node-elsewhere").0, None);
-    assert_eq!(
-        closed(&own.id).0,
-        None,
-        "a Rust chat closes through its agent"
-    );
+    assert_eq!(journal.open_node_in_scope("w").unwrap(), ["node-open"]);
 }

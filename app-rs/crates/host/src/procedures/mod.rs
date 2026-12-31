@@ -119,6 +119,8 @@ pub struct Ctx {
     organon_home_dir: Option<String>,
     /// `CLAUDE_CONFIG_DIR`, trimmed; `claudeConfigDir()` falls back to `$HOME/.claude`.
     claude_config_dir: Option<String>,
+    /// `CODEX_HOME`, `ORGANON_DEFAULT_CODEX_HOME` and `ORGANON_AMBIENT_CODEX_HOME`, trimmed.
+    codex_homes: [Option<String>; 3],
     /// `HOST_MANIFEST_DIR`, trimmed: the org's host folder, where attachments are kept.
     host_manifest_dir: Option<String>,
     /// `HOST_MANIFEST_DIR`, `ORGANON_HOME_DIR` or `HOME` is not UTF-8: Node reads it with the
@@ -265,6 +267,16 @@ impl Ctx {
             claude_config_dir: get("CLAUDE_CONFIG_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
+            codex_homes: [
+                "CODEX_HOME",
+                "ORGANON_DEFAULT_CODEX_HOME",
+                "ORGANON_AMBIENT_CODEX_HOME",
+            ]
+            .map(|key| {
+                get(key)
+                    .map(|v| v.trim().to_owned())
+                    .filter(|v| !v.is_empty())
+            }),
             host_manifest_dir: get("HOST_MANIFEST_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
@@ -324,6 +336,17 @@ impl Ctx {
     }
 
     /// `claudeConfigDir()` (claude-roles.ts): `CLAUDE_CONFIG_DIR`, else `$HOME/.claude`.
+    /// The Codex folders `ambientCodexHome` reads, from this host's environment.
+    pub(crate) fn ambient(&self) -> crate::default_accounts::Ambient {
+        let [codex_home, organon_codex_home, preserved] = self.codex_homes.clone();
+        crate::default_accounts::Ambient {
+            home: self.home.clone(),
+            codex_home,
+            organon_codex_home,
+            preserved,
+        }
+    }
+
     pub fn claude_config_dir(&self) -> Option<String> {
         self.claude_config_dir.clone().or_else(|| {
             self.home

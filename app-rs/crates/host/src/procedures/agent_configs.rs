@@ -495,9 +495,8 @@ fn error(code: &str, message: &str, path: &str) -> Answer {
     Answer::Error(shape, meta)
 }
 
-/// The original seeds an empty table from several procedures, each reading then inserting.
-/// Seeding here too could interleave with one of those and seed twice, so an empty table is
-/// left to the original, whose single thread cannot race itself.
+/// A procedure the original does not seed from refuses an empty table; the ones it seeds from
+/// seed it here with `seed_if_empty`, in their write transaction.
 fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
     if rows.is_empty() {
         return Err(unheld());

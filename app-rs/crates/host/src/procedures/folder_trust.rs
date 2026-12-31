@@ -44,22 +44,32 @@ pub(super) async fn seed(ctx: &Ctx, folder: &str, config: &AgentConfig) {
     let Some(family) = family(config) else {
         return;
     };
-    let Some(home) = ctx.home.clone() else {
+    if ctx.home.is_none() {
         eprintln!("[agents.run] failed to pre-trust session folder '{folder}': no home folder");
         return;
-    };
-    // `{...resolveDefaultAccountEnv(db, family), ...config.env}`.
+    }
+    // `{...resolveDefaultAccountEnv(db, family), ...config.env}`; a failed read seeds nothing.
     let accounts = match ctx.app_home() {
-        Some(app_home) => read_db(ctx, move |conn| {
-            let ambient = crate::default_accounts::Ambient {
-                home: Some(home.clone()),
-                ..crate::default_accounts::Ambient::of_this_host()
-            };
-            Ok(crate::default_accounts::env(Path::new(&app_home), conn, &ambient).ok())
-        })
-        .await
-        .flatten()
-        .unwrap_or_default(),
+        Some(app_home) => {
+            let ambient = ctx.ambient();
+            let read = read_db(ctx, move |conn| {
+                Ok(
+                    crate::default_accounts::env(Path::new(&app_home), conn, &ambient)
+                        .map_err(|error| format!("{error:#}")),
+                )
+            })
+            .await
+            .unwrap_or_else(|| Err("the host database is not readable".into()));
+            match read {
+                Ok(accounts) => accounts,
+                Err(error) => {
+                    eprintln!(
+                        "[agents.run] failed to pre-trust session folder '{folder}': {error}"
+                    );
+                    return;
+                }
+            }
+        }
         None => Default::default(),
     };
     let env = |key: &str| {

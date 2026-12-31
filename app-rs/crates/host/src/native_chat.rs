@@ -1226,12 +1226,7 @@ impl NativeChat {
     /// is not live is closed too, so a restart does not offer it again, and so are the open chats
     /// Node made there. The first failure is the answer; the other chats are still closed.
     pub(crate) async fn close_workspace(self: &Arc<Self>, workspace: &str) -> Result<()> {
-        let scope = workspace.to_owned();
-        let mut failed = write(self.db.clone(), move |journal| {
-            journal.close_node_scope(&scope, now())
-        })
-        .await
-        .err();
+        let mut failed = None;
         let mut ids = Vec::new();
         for id in self.live_ids().await {
             if self.workspace_of(&id).await.as_deref() == Some(workspace) {
@@ -1256,6 +1251,28 @@ impl NativeChat {
         for id in ids {
             let close = json!({ "sessionId": id });
             if let Err(error) = self.command(&id, "closeSession", &close).await {
+                failed.get_or_insert(error);
+            }
+        }
+        // Last and one write each: settling a big Node journal must not hold back the agents
+        // that still run, nor the chats of other workspaces.
+        let scope = workspace.to_owned();
+        match write(self.db.clone(), move |journal| {
+            journal.open_node_in_scope(&scope)
+        })
+        .await
+        {
+            Ok(node) => {
+                for id in node {
+                    let closed = write(self.db.clone(), move |journal| {
+                        journal.close_node(&id, now(), false)
+                    });
+                    if let Err(error) = closed.await {
+                        failed.get_or_insert(error);
+                    }
+                }
+            }
+            Err(error) => {
                 failed.get_or_insert(error);
             }
         }
@@ -5208,8 +5225,26 @@ mod tests {
         let (gone, kept) = (cut_off_in("gone"), cut_off_in("kept"));
         journal.settle_stranded(10).unwrap();
         assert_eq!(journal.cut_off(0, 11).unwrap().len(), 2);
+        // The chats of this host close first, the open ones Node made there last.
+        chat.execute_batch(
+            "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at)
+               values ('node-open', 'gone', 'claude-acp', 'e', 'idle', 1);
+             create table closed_in_order (session_id text);
+             create trigger closing after update of closed_at on chat_sessions_local
+               when coalesce(old.closed_at, 0) = 0 and new.closed_at > 0
+               begin insert into closed_in_order values (new.session_id); end;",
+        )
+        .unwrap();
         let (native, _leaving) = NativeChat::new(db.clone(), vec![], None, None, None, None, None);
         Arc::new(native).close_workspace("gone").await.unwrap();
+        let order: Vec<String> = chat
+            .prepare("select session_id from closed_in_order order by rowid")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(order, [gone.clone(), "node-open".to_owned()]);
         // Past the window in which a pane that closed its chat opens it again.
         let later = now() + LOAD.as_millis() as i64 + 1;
         let offered: Vec<String> = journal
