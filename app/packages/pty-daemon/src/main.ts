@@ -42,8 +42,9 @@ const LIMIT_FLAGS = {
 } as const;
 
 function positiveInteger(flag: string, raw: string): number {
-	const parsed = Number.parseInt(raw, 10);
-	if (!Number.isFinite(parsed) || parsed <= 0) {
+	// Digits only, like the Rust daemon: Number alone would take "1e3" and "0x10".
+	const parsed = /^\+?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+	if (!Number.isInteger(parsed) || parsed <= 0) {
 		throw new Error(
 			`${flag.slice(0, -1)} must be a positive integer, got: ${raw}`,
 		);

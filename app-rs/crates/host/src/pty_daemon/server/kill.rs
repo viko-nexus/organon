@@ -124,16 +124,15 @@ async fn ps(args: &[&str]) -> Option<String> {
 /// `collectProcessSignalTargets(root, {includeRoot: false, ttyName, knownPgids})`: the root's
 /// descendants, processes on its terminal or in a group it was seen with, and their groups, but
 /// never the root itself, its own group, this process or its ancestors and their groups.
+/// `root` None: the shell was reaped and its pid may be reused, so no descendant walk.
 pub fn targets(
-    root: i32,
+    root: Option<i32>,
     table: &[Row],
     own: i32,
     tty: Option<&str>,
     known: &HashSet<i32>,
 ) -> Vec<Target> {
-    if root <= 0 {
-        return Vec::new();
-    }
+    let root = root.filter(|pid| *pid > 0);
     let row = |pid: i32| table.iter().find(|r| r.pid == pid);
     let (mut protected, mut protected_groups) = (HashSet::new(), HashSet::new());
     let mut cursor = own;
@@ -144,8 +143,8 @@ pub fn targets(
         }
         cursor = r.ppid;
     }
-    let root_group = row(root).map(|r| r.pgid);
-    let mut pids = vec![root];
+    let root_group = root.and_then(row).map(|r| r.pgid);
+    let mut pids: Vec<i32> = root.into_iter().collect();
     let mut at = 0;
     while at < pids.len() {
         let parent = pids[at];
@@ -171,7 +170,7 @@ pub fn targets(
         }
     }
     let mut groups = Vec::new();
-    for pid in pids.iter().filter(|pid| **pid != root) {
+    for pid in pids.iter().filter(|pid| Some(**pid) != root) {
         let Some(r) = row(*pid) else { continue };
         if r.pgid <= 1 || protected_groups.contains(&r.pgid) || Some(r.pgid) == root_group {
             continue;
@@ -183,7 +182,11 @@ pub fn targets(
     groups
         .into_iter()
         .map(Target::Group)
-        .chain(pids.into_iter().filter(|pid| *pid != root).map(Target::Pid))
+        .chain(
+            pids.into_iter()
+                .filter(|pid| Some(*pid) != root)
+                .map(Target::Pid),
+        )
         .collect()
 }
 
@@ -251,6 +254,10 @@ impl TreeKiller {
         }
     }
 
+    fn live_root(&self) -> Option<i32> {
+        self.alive.load(Ordering::Relaxed).then_some(self.root)
+    }
+
     fn signal_root(&self, signal: Signal) {
         if self.alive.load(Ordering::Relaxed)
             && let Some(p) = pid(self.root)
@@ -264,7 +271,8 @@ impl TreeKiller {
         let own = i32::try_from(std::process::id()).unwrap_or(0);
         let hit = {
             let mut identity = self.identity();
-            let root_row = table.iter().find(|r| r.pid == self.root);
+            let root = self.live_root();
+            let root_row = root.and_then(|pid| table.iter().find(|r| r.pid == pid));
             if let Some(r) = root_row {
                 if r.tty.is_some() {
                     identity.tty.clone_from(&r.tty);
@@ -273,7 +281,7 @@ impl TreeKiller {
             }
             // The terminal is recycled once the shell is gone; it then names someone else.
             let tty = root_row.and(identity.tty.as_deref());
-            let hit = targets(self.root, table, own, tty, &identity.known);
+            let hit = targets(root, table, own, tty, &identity.known);
             for target in &hit {
                 if let Target::Group(group) = target {
                     identity.known.insert(*group);
@@ -348,12 +356,12 @@ impl TreeKiller {
         let own = i32::try_from(std::process::id()).unwrap_or(0);
         let left: Vec<i32> = {
             let identity = self.identity();
-            let tty = table
-                .iter()
-                .any(|r| r.pid == self.root)
+            let root = self.live_root();
+            let tty = root
+                .is_some_and(|pid| table.iter().any(|r| r.pid == pid))
                 .then_some(identity.tty.as_deref())
                 .flatten();
-            targets(self.root, &table, own, tty, &identity.known)
+            targets(root, &table, own, tty, &identity.known)
                 .into_iter()
                 .filter_map(|t| match t {
                     Target::Pid(pid) => Some(pid),
@@ -410,7 +418,7 @@ mod tests {
         ];
         let known = HashSet::from([400]);
         assert_eq!(
-            targets(200, &table, 100, Some("ttys009"), &known),
+            targets(Some(200), &table, 100, Some("ttys009"), &known),
             vec![
                 Target::Group(201),
                 Target::Group(300),
@@ -424,8 +432,20 @@ mod tests {
         // The daemon's own group is never a target, even if a straggler shares it.
         let mine = [r(100, 50, 50, None), r(600, 1, 50, Some("ttys009"))];
         assert_eq!(
-            targets(200, &mine, 100, Some("ttys009"), &HashSet::new()),
+            targets(Some(200), &mine, 100, Some("ttys009"), &HashSet::new()),
             vec![]
+        );
+        // A reaped shell's pid now belongs to 200's new owner: its children are left alone, the
+        // groups seen before are still reached.
+        let reused = [
+            r(100, 50, 50, None),
+            r(200, 1, 200, None),
+            r(201, 200, 201, None),
+            r(400, 1, 400, None),
+        ];
+        assert_eq!(
+            targets(None, &reused, 100, None, &HashSet::from([400])),
+            vec![Target::Group(400), Target::Pid(400)]
         );
     }
 }

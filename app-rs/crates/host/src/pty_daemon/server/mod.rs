@@ -11,6 +11,7 @@ mod modes;
 mod session;
 mod spawn;
 
+pub(crate) use spawn::spawn_lock;
 pub use spawn::{EXEC_COMMAND, exec_child};
 
 use super::expected_version;
