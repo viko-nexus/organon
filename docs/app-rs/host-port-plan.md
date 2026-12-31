@@ -1,5 +1,10 @@
 # Porting host-service to Rust
 
+> **Since phase 13 R6:** the `record` and `replay` commands, `app-rs/cases/` and the recording
+> scripts (`replay-waves.sh`, `run-original-host.sh`, `prepare-recording.sh`,
+> `make-git-fixture.sh`, `fake-github-api.py`) are deleted: they compared the Rust host with
+> host-service, which no longer runs. Links to them below point at files that are gone.
+
 Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
 the original's state. Wave 2 (local writes) started: its ground, 2-0, and all of 2a (the settings
 row, the agent configs, the roles and their Claude files), done 2026-11-23. Decision:
