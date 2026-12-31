@@ -6,7 +6,10 @@ native fork (`claude --resume <id> --fork-session`) and never reads a transcript
 
 ## Where the transcript comes from
 
-`transcriptSession` in `packages/host-service/src/terminal/terminal.ts` tries each source in turn:
+The Rust host serves it as `terminal.transcript`
+([terminal/mod.rs](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal/mod.rs), `transcript`) and tries each source in turn. The
+TypeScript names below (`readHarnessTranscript`, `isTrustedTranscriptPath`, …) are those of the
+host-service original; the Rust port keeps them in its comments.
 
 | Order | Source | Used when | Quality |
 |---|---|---|---|
@@ -23,16 +26,13 @@ the stream fallback answered.
 
 ## Code layout
 
-| File (under `packages/host-service/src/terminal-agents/`) | Owns |
+| File (under `app-rs/crates/host/src/`) | Owns |
 |---|---|
-| `harness-sessions/transcript.ts` | `HARNESS_SESSION_FILES`, the lookup order, the reported-path check, `readHarnessTranscript`. Runs on a host worker (`workers/tasks/harness.ts`), so it and everything it imports stay free of native modules; a test walks its import graph |
-| `harness-sessions/read-off-loop.ts` | `readHarnessTranscriptOffLoop`: what callers use. A failure answers null, so the handoff falls back to the terminal stream |
-| `harness-sessions/index.ts` | `HARNESS_SESSION_STORES` and `hasHarnessSession`, for resume and fork, on the event loop (OpenCode's is SQLite) |
-| `harness-sessions/<harness>.ts` | Per harness: `HarnessSessionFiles` (where its files are, how to parse them) and `HarnessSessionStore` (does it still keep a session) |
-| `harness-sessions/tail.ts` | The bounded, widening read of a session file |
-| `harness-session-ref.ts` | `terminalHarnessSession`: a terminal's binding, worktree, reported path and launch env as one `HarnessSessionRef` |
-| `agent-config.ts` | `resolveHostAgentConfig` and `agentLaunchEnv`, the account env an agent launches under. The launch and every session lookup use it |
-| `transcript-path.ts` | `isTrustedTranscriptPath`, shared with the subagent roster |
+| [`terminal/mod.rs`](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal/mod.rs) | `transcript`: harness store first, then the stream, then the screen |
+| [`terminal_layer.rs`](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal_layer.rs) | `harness_transcript`: the store read, off the async runtime (`spawn_blocking`) |
+| [`terminal_agents/harness_sessions.rs`](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal_agents/harness_sessions.rs) | Each harness's session files, the lookup order, `read_transcript`, `has_session` for resume and fork |
+| [`terminal_agents/mod.rs`](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal_agents/mod.rs) | `live_harness_transcript` and `is_trusted_transcript_path` |
+| [`terminal/mirror.rs`](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/terminal/mirror.rs) | `HANDOFF_MAX_CHARS` and the stream replay |
 
 The handoff (`transcriptSession`), the CLI's `agents read`, and resume all build their ref with
 `terminalHarnessSession`, so they agree on which account's store to read. Fork preflight has no

@@ -96,26 +96,6 @@
 		"ui-add": {
 			"cache": false,
 			"interactive": true
-		},
-		"db:gen": {
-			"cache": false,
-			"outputs": []
-		},
-		"db:push": {
-			"cache": false,
-			"outputs": []
-		},
-		"db:migrate": {
-			"cache": false,
-			"outputs": []
-		},
-		"db:seed": {
-			"cache": false,
-			"outputs": []
-		},
-		"db:reset": {
-			"cache": false,
-			"outputs": []
 		}
 	}
 }

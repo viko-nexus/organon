@@ -93,7 +93,6 @@ organon-dev-data/
 
 # Codex workspace config (track only shared config/symlinks; ignore runtime state)
 .codex/*
-!.codex/config.toml
 !.codex/commands
 !.codex/prompts
 .amp/*
@@ -101,9 +100,6 @@ organon-dev-data/
 # MCP config (contains per-user server URLs/tokens)
 .mcp.json
 .cursor/mcp.json
-
-# Local-only plans (not tracked)
-plans/local/
 
 # Plugin build output is committed: a release is the plugin's tree at its
 # `<plugin>@<version>` tag, so the bundle users install has to be in it. The

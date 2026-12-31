@@ -18,10 +18,9 @@ Everything else links to those:
 
 ## Per-tool notes
 
-- **Codex** layers trusted repo settings from `.codex/config.toml`; launch it normally from the repo
-  instead of replacing `CODEX_HOME`. It discovers `.agents/skills/` automatically; invoke one
-  explicitly with `$<skill-name>`.
-- **OpenCode** uses `opencode.json`.
+- **Codex** discovers `.agents/skills/` automatically; invoke one explicitly with `$<skill-name>`.
+  Launch it normally from the repo instead of replacing `CODEX_HOME`.
+- **OpenCode** has no repo config here; configure it per developer.
 - **Mistral Vibe** reads `AGENTS.md` + `.agents/skills/` natively (trust via `--trust`; no
   `.agents/commands` support). Configure via `.vibe/config.toml`; MCP servers are `[[mcp_servers]]`
   TOML entries.
@@ -48,8 +47,10 @@ integrated. These command forms were checked against UFO v0.1.90's `--help`.
 
 The Usage tab can hold several Claude Code / Codex logins and pick which one agents use. A login
 is just a config dir the CLI is pointed at — `CLAUDE_CONFIG_DIR` / `CODEX_HOME`, injected at PTY
-and agent launch by `packages/host-service/src/trpc/router/usage/default-account.ts`, which also
-publishes the selection to `$ORGANON_HOME_DIR/state/default-*` pointer files. The agent wrappers
+and agent launch by the Rust host
+([default_accounts.rs](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/default_accounts.rs)). Selecting an account
+(`usage.setDefaultAccount`, [usage.rs](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/procedures/usage.rs)) also
+publishes it to `$ORGANON_HOME_DIR/state/default-*` pointer files. The agent wrappers
 re-read those at every launch (`buildDefaultAccountResolver` in agent-setup), so a switch reaches
 existing terminals the next time the agent starts; a value the user exported by hand always wins.
 Organon never touches the credential stores; the provider CLIs own every login end to end.
@@ -69,14 +70,14 @@ non-default profile from the default account (`~/.claude`, `~/.codex`):
 - Claude session state (`projects/`, `sessions/`, `history.jsonl`, …) is shared too — by symlink,
   which is safe there because transcripts are append-only — so every account sees one
   conversation history and `--resume` list
-  (`packages/host-service/src/trpc/router/usage/session-share.ts`; existing trees are merged in,
-  live sessions included).
+  ([session_share.rs](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/procedures/usage/session_share.rs); existing
+  trees are merged in, live sessions included).
 - Per-account and never shared: credentials, `oauthAccount`/`userID` identity and per-project
   state in `.claude.json`, auth-related settings keys, and Organon's own lifecycle hooks
   (written per profile).
 
 Provisioning is idempotent and runs when an account is added, when one is selected, and at host
-boot for the selected accounts (`usage/account-provisioning.ts`).
+boot for the selected accounts ([provision.rs](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/app-rs/crates/host/src/procedures/usage/provision.rs)).
 
 ## Discovering Organon CLI commands
 
@@ -172,19 +173,13 @@ Chat runs save their actual chat session ID, plus a terminal-compatible ID for o
 API registers a cloud metadata row before linking the run; the transcript stays in the host journal.
 Run links prefer the chat ID and open or focus a chat pane. Older terminal links still work.
 
-Cloud chat launches remain Claude-only. Fresh cloud runs bind their workspace before provisioning,
-carry the automation run ID through first boot, and report the session back after launch. Reporting
-is scoped to that sandbox, organization, creator, and run. A failed report is kept in the launch
-marker and retried on host-service restart without launching another agent. Sandbox changes reach
-cloud workspaces only through a published host-service/sandbox bundle.
-
 ## Testing the CLI and skills against the dev app
 
-The dev desktop app is local-first: it registers its host service under a
+The dev desktop app is local-first: it registers its host under a
 local-db organization (e.g. `a1b2c3d4-…`), which is unrelated to the org your
 `organon auth login` lands in. So a plain `bun run --cwd packages/cli dev …`
 authenticates as the wrong org and can't find the running dev host — host-scoped
-commands (`browser`, `terminals`, …) fail with "host service isn't running".
+commands (`browser`, `terminals`, …) fail with "The host service isn't running on this machine".
 
 Use the wrapper instead:
 

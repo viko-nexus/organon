@@ -8,32 +8,6 @@ SKIP_ENV_VALIDATION=1 bun run dev
 
 This skips environment variable validation and the sign-in screen. Desktop chat also falls back to local-only session bootstrap in this mode, so you can test chat/streaming without the cloud API as long as you have local model credentials configured.
 
-# Release
+# Building and installing
 
-When building for release, make sure `node-pty` is built for the correct architecture with `bun run install:deps`, then run `bun run release`.
-
-# Linux (AppImage) local build
-
-From `apps/desktop`:
-
-```bash
-bun run clean:dev
-bun run compile:app
-bun run package -- --publish never --config electron-builder.ts
-```
-
-Expected outputs in `apps/desktop/release/`:
-
-- `*.AppImage`
-- `*-linux.yml` (Linux auto-update manifest)
-
-# Linux auto-update verification (local)
-
-From `apps/desktop` after packaging:
-
-```bash
-ls -la release/*.AppImage
-ls -la release/*-linux.yml
-```
-
-If both files exist, packaging produced the Linux artifact + updater metadata that `electron-updater` expects.
+Organon's signed build and install runbook is [docs/tech/build.md](https://github.com/viko-nexus/organon/blob/9b16019a11b78dd9a6316f02f6b8d92b9afc78af/docs/tech/build.md) at the repository root. macOS is the only target.
