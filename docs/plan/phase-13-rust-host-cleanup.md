@@ -1369,7 +1369,7 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
     only types; `app.ts`, `EventBus` and the bridge stay as source only, unbundled, because the
     router's context type and the package's own tests use them.
   - Not verified on the dev app; E2E checks 1 and 12 cover it.
-- [ ] E2E on the dev app, one run at the end, ticked here with evidence:
+- [x] E2E on the dev app, one run at the end, ticked here with evidence (run 1: 10 of 12; run 2: checks 9 and 12 pass):
   1. Fresh data folder: the first chat works, Rust migrates both databases and writes the
      manifest, `organon ws list` works.
   2. Restart: cut-off chats are offered again.
@@ -1401,15 +1401,20 @@ Node, and that one was `sessions.closedMidTurn` (`/next/stats` `originalPaths`, 
   - [x] 7: a terminal survives a host SIGTERM and two app restarts (dev needs
     `ORGANON_PTY_DAEMON_ADOPT_IN_DEV=1`; without it the dev-only stale-daemon kill ends it).
   - [x] 8: a corrupt `auth-token.enc` is quarantined, respawn works, sign-in works after restart.
-  - [ ] 9: exit 78 and no respawn loop work, but the alert closes after about 1.5 s and fires
-    twice per start (bug A). Fix in progress.
+  - [x] 9: exit 78 and no respawn loop work. Run 1 saw the alert close after about 1.5 s and
+    fire twice per start (bug A). Run 2 (2026-12-31, after [#690](https://github.com/viko-nexus/organon/pull/690)):
+    one alert, still open at +5 s, +30 s and +1.6 min until clicked; the second reconcile shows
+    none. Evidence: `~/.organon/evidence/phase13-retirement/run2/C9-*`.
   - [x] 10: `/next/stats` `originalCalls: 0` in normal use; an unknown procedure is refused;
     no host-service process from the dev app.
   - [x] 11: Usage, Pull requests, naming, browser CLI, file watch, git status. Create PR not run
     (no GitHub remote).
-  - [ ] 12: the dist builds, but `organon start` hangs: Rust skips health.check when `RELAY_URL`
-    is set, and the CLI always sets it (bug B); the dist's `bin/organon` is a self-symlink, since
-    D-14 (bug C). Fix in progress.
+  - [x] 12: run 1 failed: `organon start` hung, as Rust skipped health.check when `RELAY_URL`
+    was set (bug B), and the dist's `bin/organon` was a self-symlink since D-14 (bug C). Run 2
+    (2026-12-31, after [#690](https://github.com/viko-nexus/organon/pull/690)): `bin/organon` is a
+    Mach-O file, `organon start` returns in about 4 s with the Rust `organon-host serve`,
+    `health.check` 200 (`cloudRegistered: false`), `organon status` and `organon stop` work.
+    Evidence: `~/.organon/evidence/phase13-retirement/run2/C12-dist.txt`.
 - [ ] Install: one install. The installer asserts no host-service process and no `host-service.js`
   in the bundle. Rollback: install-680's bundle.
 
@@ -1439,7 +1444,9 @@ PATH wrappers); the CLI's `automations create` fails with "No procedure found on
 the dev-only sign-in button answers Unauthorized after an auth-token quarantine until the app
 restarts; `HOST_MIGRATIONS_FOLDER` cannot be overridden in a dev app (`buildEnv` sets it after
 spreading `process.env`); the host start alerts have no parent window, so macOS runs them as an
-app-modal `runModal` that holds the whole main process (timers, IPC, CDP) until clicked.
+app-modal `runModal` that holds the whole main process (timers, IPC, CDP) until clicked; a later same-run start failure after a recovery shows no
+alert (`shownStartFailures` is never cleared); the desktop's `exposeHostServiceViaRelay` setting
+does nothing since the Rust host ignores `RELAY_URL`.
 
 ## Risks
 
