@@ -2662,3 +2662,19 @@ lock for builds.
 - **Evidence:** surveys in [phase 28](../plan/phase-28-rust-pty-daemon.md),
   [29](../plan/phase-29-rust-main-logic.md), [30](../plan/phase-30-rust-cli.md),
   [31](../plan/phase-31-rust-codex.md).
+
+## D-133 · 2027-01-01 · No live handoff from the Node pty daemon to the Rust one
+
+**Accepted 2027-01-01** by the orchestrator, in phase 28.
+
+The first install with the Rust pty daemon does not hand live shells over from the Node daemon. Step
+28-4 is dropped. The Rust daemon answers `prepare-upgrade` with `ok:false`, so when the host adopts
+an old Node daemon its update fails and the supervisor keeps the old daemon running until it exits.
+`pty-daemon.js` is no longer in the bundle, so the old daemon cannot hand off to itself either.
+
+- **Why:** the installer already waits for zero terminals and stops the idle daemon before it swaps
+  the app, so a handoff never runs on this laptop; it would be the riskiest code in the phase for no
+  use.
+- **Evidence:** [phase 28](../plan/phase-28-rust-pty-daemon.md) steps 28-4 and 28-5,
+  [#706](https://github.com/viko-nexus/organon/pull/706) (test
+  `the_supervisor_starts_the_rust_daemon_and_keeps_it_through_a_refused_update`).

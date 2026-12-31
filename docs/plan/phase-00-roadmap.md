@@ -20,8 +20,8 @@ Phases are done as one package (D-129).
 ### Active
 
 - [ ] 28 · [The pty daemon in Rust](phase-28-rust-pty-daemon.md) — approved 2027-01-01 (D-132)
-      after its survey: a Rust daemon with the same protocol, Node-to-Rust handoff that keeps live
-      shells, the switch. One install at the end.
+      after its survey: a Rust daemon with the same protocol, parity and the switch are merged
+      ([#704](https://github.com/viko-nexus/organon/pull/704)-[#707](https://github.com/viko-nexus/organon/pull/707)); the handoff was dropped (D-133). Dev-app E2E 10/10 PASS on 2027-01-01. The install is open.
 - [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — planned (D-132).
 - [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
 - [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
