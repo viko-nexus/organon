@@ -630,7 +630,7 @@ export const ORGANON_API_URL = "http://127.0.0.1:4890";
 
 /**
  * Where an agent reaches a plugin whose tools run on someone's credential.
- * Organon fronts every one of them, so the agent holds a Superset token and
+ * Organon fronts every one of them, so the agent holds an Organon token and
  * never the vendor's — and the endpoint is `/mcp/plugins/<marketplace>/<name>`,
  * which the manifest already determines. Writing it out per plugin would only
  * add somewhere for it to be wrong.
