@@ -11,9 +11,6 @@ import type { HostServiceContext } from "../../../types";
 import { queryProcedure, router } from "../../index";
 import { isMcpServerAgent, listMcpServers } from "./mcp-servers";
 
-// Declaration emit (docs/interim-router-types.md): the procedure's return
-// type must be nameable from dist-types, and shared is runtime-neutral so
-// mobile can resolve it.
 export type { McpServerEntry } from "@organon/shared/mcp-servers";
 
 function findWorkspace(ctx: HostServiceContext, workspaceId: string) {
