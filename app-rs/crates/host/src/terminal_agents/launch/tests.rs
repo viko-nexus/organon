@@ -90,7 +90,7 @@ fn launch_modes_and_presets_match_the_original() {
             "{preset} {mode:?}"
         );
         assert_eq!(
-            validate_mode(preset, "Label", mode),
+            validate_mode(preset, "Label", mode, false),
             refusal(&case["refusal"]),
             "{preset} {mode:?}"
         );
@@ -499,5 +499,27 @@ fn a_gateway_configuration_takes_the_models_it_serves() {
     assert_eq!(
         validate_config_model(&plain, "claude", Some("opus")),
         Ok(())
+    );
+}
+
+#[test]
+fn a_chat_mode_is_checked_against_its_acp_start_modes() {
+    assert_eq!(
+        validate_mode("claude", "Claude", Some("plan"), true),
+        Ok(())
+    );
+    assert_eq!(
+        validate_mode("codex", "Codex", Some("plan"), true),
+        Err("Unsupported launch mode \"plan\" for Codex. Choose one of: read-only, workspace-write, agent, agent-full-access.".into())
+    );
+    // OpenCode has no ACP start modes, and a terminal launch takes none of them.
+    let none = "does not support a launch mode override. Omit mode to use the agent default.";
+    assert_eq!(
+        validate_mode("opencode", "OpenCode", Some("plan"), true),
+        Err(format!("OpenCode {none}"))
+    );
+    assert_eq!(
+        validate_mode("claude", "Claude", Some("plan"), false),
+        Err(format!("Claude {none}"))
     );
 }

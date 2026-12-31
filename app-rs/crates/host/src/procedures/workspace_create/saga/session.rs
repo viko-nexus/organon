@@ -1,13 +1,14 @@
 //! `workspaces.createSession` (workspace-creation/procedures/create-session.ts), behind
 //! `ORGANON_NEXT_WORKSPACE_SESSION=1`: a project-less session workspace, a new git repository on
 //! `main` in its own folder under `<app home>/sessions`, with the row, the naming job, the first
-//! agents and a command terminal in the original's order. The `workspace:changed` event, the
-//! naming job and the agents are the original's, asked for over the bridge, as for `create`.
+//! agents and a command terminal in the original's order. The `workspace:changed` event and the
+//! naming job go over the bridge, as for `create`; the first agents start here, the folder
+//! trusted first.
 //!
-//! Stay the original's, handed back before the folder is made: input zod refuses or this host
-//! does not check, a launch only the original validates, a command with no terminal layer here,
-//! a naming agent the bridge cannot carry, and a folder the session-path guard refuses. A failed
-//! claim of the folder that is not a lost race also goes there: nothing of it is left behind.
+//! Stay the original's, handed back before the folder is made: input zod refuses, a command with
+//! no terminal layer here, a naming agent the bridge cannot carry, and a folder the session-path
+//! guard refuses. A failed claim of the folder that is not a lost race also goes there: nothing
+//! of it is left behind.
 
 use std::collections::BTreeMap;
 
@@ -20,8 +21,8 @@ use super::super::{
     deduplicate_branch_name, generate_friendly_branch_name, sanitize_branch_candidate,
 };
 use super::{
-    BRIDGE_ID_MAX, Launch, NewRow, check_launches, find_workspace, insert, internal, is_uuid,
-    launch_agents, layer, publish, read_launch, shape_of, start_terminal, text,
+    BRIDGE_ID_MAX, Launch, NewRow, chat_launches_here, check_launches, find_workspace, insert,
+    internal, is_uuid, launch_agents, layer, publish, read_launch, shape_of, start_terminal, text,
 };
 use crate::bridge::{Message, WorkspaceChange};
 use crate::trpc::{Call, Output};
@@ -130,8 +131,8 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
         return Answer::Original;
     };
 
-    // A session workspace's chats are the original's (`sessions::created`).
-    if let Err(answer) = check_launches(&ctx, None, &input.agents, path).await {
+    let here = chat_launches_here(&ctx, caller.native.as_ref());
+    if let Err(answer) = check_launches(&ctx, here, &input.agents, path).await {
         return answer;
     }
     // A retry with the same id answers the row it made.
@@ -264,8 +265,7 @@ pub(in crate::procedures) async fn create_session(ctx: Ctx, call: Call, caller: 
     }
 
     let launches: Vec<Value> = input.agents.iter().map(|l| l.raw.clone()).collect();
-    // A session workspace has no project: its chats are the original's.
-    let agents = launch_agents(&ctx, None, &bridge, &new_id, &launches);
+    let agents = launch_agents(&ctx, caller.native.as_ref(), &new_id, &launches);
     let command = async {
         let (Some(command), Some(layer)) = (&input.command, &layer) else {
             return None;

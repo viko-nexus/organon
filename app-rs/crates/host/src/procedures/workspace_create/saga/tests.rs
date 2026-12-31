@@ -14,28 +14,14 @@ use crate::trpc::{Call, Output};
 
 type Seen = Arc<Mutex<Vec<(String, Value)>>>;
 
-/// The original's `/front-door/bridge` and `/front-door/workspace-create`: records every body,
-/// and launches each agent as a chat.
+/// The original's `/front-door/bridge` and its tRPC: records every body.
 async fn original() -> (String, Seen) {
     use axum::{Router, extract::State, routing::post};
     let seen: Seen = Arc::default();
     let record = |route: &'static str| {
         move |State(seen): State<Seen>, headers: axum::http::HeaderMap, body: String| async move {
             let mut value: Value = serde_json::from_str(&body).unwrap_or_default();
-            let answer = if route == "create" {
-                let agents: Vec<Value> = value["launches"]
-                    .as_array()
-                    .map(|l| {
-                        l.iter()
-                            .map(|_| {
-                                json!({ "ok": true, "kind": "terminal", "sessionId": "t-chat",
-                                        "label": "Claude", "chatSessionId": "c1" })
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                json!({ "result": { "data": { "agents": agents } } })
-            } else if route == "trpc" {
+            let answer = if route == "trpc" {
                 json!({ "result": { "data": { "json": { "workspaceId": value["json"]["id"] } } } })
             } else {
                 json!({ "applied": 1, "missing": [] })
@@ -51,7 +37,6 @@ async fn original() -> (String, Seen) {
     };
     let app = Router::new()
         .route("/front-door/bridge", post(record("bridge")))
-        .route("/front-door/workspace-create", post(record("create")))
         .route("/trpc/{*path}", post(record("trpc")))
         .with_state(seen.clone());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
@@ -380,8 +365,9 @@ async fn a_prompt_creates_a_named_branch_in_its_own_worktree() {
                 "createdAt": workspace["createdAt"], "updatedAt": workspace["updatedAt"],
             },
             "terminals": [],
-            "agents": [{ "ok": true, "kind": "terminal", "sessionId": "t-chat",
-                         "label": "Claude", "chatSessionId": "c1" }],
+            // The chat starts here, and this test host runs no chats.
+            "agents": [{ "ok": false, "notStarted": true,
+                         "error": "This agent's chats cannot start in this host" }],
             "alreadyExists": false,
             "txid": null,
         })
@@ -398,9 +384,9 @@ async fn a_prompt_creates_a_named_branch_in_its_own_worktree() {
     );
     assert_eq!(meta, ["workspace.createdAt", "workspace.updatedAt"]);
 
-    // The row is announced, then named, then the agent launched; zod's unknown key is gone.
+    // The row is announced, then named; the agent is not launched by the original.
     let seen = host.seen();
-    assert_eq!(seen.len(), 3, "{seen:?}");
+    assert_eq!(seen.len(), 2, "{seen:?}");
     assert_eq!(
         seen[0],
         (
@@ -412,12 +398,6 @@ async fn a_prompt_creates_a_named_branch_in_its_own_worktree() {
         seen[1].1,
         json!({ "messages": [{ "kind": "startNaming", "workspaceId": ID,
             "prompt": "Fix the login page", "branch": branch, "agent": "claude" }] })
-    );
-    assert_eq!(seen[2].0, "create");
-    assert_eq!(seen[2].1["workspaceId"], ID);
-    assert_eq!(
-        seen[2].1["launches"],
-        json!([{ "agent": "claude", "prompt": "Fix the login page", "surface": "chat" }])
     );
 
     // The same id again is the same workspace.
@@ -570,8 +550,6 @@ async fn what_this_host_does_not_run_goes_to_the_original_untouched() {
         json!({ "projectId": PROJECT, "name": "" }),
         json!({ "projectId": "44444444-4444-4444-8444-444444444444" }),
         json!({ "projectId": PROJECT, "branch": "elsewhere" }),
-        json!({ "projectId": PROJECT, "agents": [{ "agent": "claude", "prompt": "x",
-                "surface": "chat", "mode": "plan" }] }),
     ];
     for input in cases {
         let answer = host.call("workspaces.create", input.clone()).await;
@@ -686,10 +664,10 @@ async fn a_pr_from_the_project_checks_out_its_head_branch() {
         "refs/heads/feature/x"
     );
     assert_eq!(host.config("branch.feature/x.base"), "main");
-    // No naming for a PR: the row is announced, then the agent launched.
+    // No naming for a PR: the row is announced, and the agent is launched here.
     let seen = host.seen();
     let kinds: Vec<&str> = seen.iter().map(|(route, _)| route.as_str()).collect();
-    assert_eq!(kinds, ["bridge", "create"], "{seen:?}");
+    assert_eq!(kinds, ["bridge"], "{seen:?}");
     assert_eq!(seen[0].1["messages"][0]["change"], "created");
 
     // The same PR again finds its workspace.
@@ -1191,23 +1169,17 @@ async fn a_prompt_names_the_session_and_launches_its_agents() {
     assert_eq!(host.session_rows()[0].2, "New session");
     assert_eq!(
         answer["agents"],
-        json!([{ "ok": true, "kind": "terminal", "sessionId": "t-chat",
-                 "label": "Claude", "chatSessionId": "c1" }])
+        json!([{ "ok": false, "notStarted": true,
+                 "error": "This agent's chats cannot start in this host" }])
     );
 
     let seen = host.seen();
-    assert_eq!(seen.len(), 3, "{seen:?}");
+    assert_eq!(seen.len(), 2, "{seen:?}");
     assert_eq!(seen[0].1["messages"][0]["kind"], "workspace");
     assert_eq!(
         seen[1].1,
         json!({ "messages": [{ "kind": "startNaming", "workspaceId": ID,
             "prompt": "Fix the login page", "branch": null, "agent": "claude" }] })
-    );
-    assert_eq!(seen[2].0, "create");
-    assert_eq!(seen[2].1["workspaceId"], ID);
-    assert_eq!(
-        seen[2].1["launches"],
-        json!([{ "agent": "claude", "prompt": " Fix the login page ", "surface": "chat" }])
     );
 
     // Without agents, the naming prompt and agent name it; a fresh id is made.
@@ -1274,8 +1246,6 @@ async fn a_session_it_does_not_reproduce_stays_the_original() {
         json!({ "tags": "a" }),
         // No terminal layer on this host for the command.
         json!({ "name": "x", "command": "ls" }),
-        // A launch option only the original validates.
-        json!({ "agents": [{ "agent": "claude", "prompt": "x", "surface": "chat", "mode": "plan" }] }),
     ];
     for input in cases {
         let answer = host.call("workspaces.createSession", input.clone()).await;
@@ -1284,31 +1254,6 @@ async fn a_session_it_does_not_reproduce_stays_the_original() {
     assert!(host.sessions().is_empty());
     assert!(host.session_rows().is_empty());
     assert!(host.seen().is_empty());
-}
-
-/// 7-13: the launches the original started fill the places this host left, in order.
-#[test]
-fn first_agents_started_here_and_there_keep_their_order() {
-    let here = vec![
-        Some(json!({ "ok": true, "sessionId": "t1" })),
-        None,
-        Some(json!({ "ok": false, "error": "no agent" })),
-        None,
-    ];
-    let there = vec![
-        json!({ "ok": true, "chatSessionId": "c1" }),
-        json!({ "ok": true }),
-    ];
-    assert_eq!(
-        super::in_order(here, there),
-        [
-            json!({ "ok": true, "sessionId": "t1" }),
-            json!({ "ok": true, "chatSessionId": "c1" }),
-            json!({ "ok": false, "error": "no agent" }),
-            json!({ "ok": true }),
-        ]
-    );
-    assert!(super::in_order(Vec::new(), Vec::new()).is_empty());
 }
 
 #[tokio::test]
@@ -1321,27 +1266,21 @@ async fn a_launch_that_panics_fails_only_itself() {
             "error": "Could not confirm that the agent started: the launch stopped",
         }))
     );
-    assert_eq!(super::answered(async { Answer::Original }).await, None);
+    assert_eq!(super::answered(async { None }).await, None);
 }
 
-/// 7-8c-5: with no original, a launch this host does not start surely failed, and says so; the
-/// client may start that chat again. A failure that may have left an agent running does not.
+/// A launch this host does not start surely failed, and says so; the client may start that chat
+/// again. A failure that may have left an agent running does not.
 #[tokio::test]
-async fn with_no_original_a_launch_not_started_here_surely_failed() {
+async fn a_launch_not_started_here_surely_failed() {
     let only = ctx(&[("ORGANON_NEXT_HOST_ONLY", "1")]);
-    let bridge = crate::bridge::Bridge::new(
-        "http://127.0.0.1:9/front-door/bridge",
-        "s".into(),
-        reqwest::Client::new(),
-    )
-    .host_only();
     let launches = [
         json!({ "agent": "agy", "prompt": "hi", "surface": "chat" }),
         json!({ "agent": "aider", "prompt": "hi" }),
     ];
     let workspace = "0c9c4a52-5f0b-4c56-9d55-0d4a3f1b2c3d";
     assert_eq!(
-        super::launch_agents(&only, None, &bridge, workspace, &launches).await,
+        super::launch_agents(&only, None, workspace, &launches).await,
         [
             json!({
                 "ok": false, "notStarted": true,
@@ -1365,8 +1304,8 @@ async fn with_no_original_a_launch_not_started_here_surely_failed() {
     );
 }
 
-/// 7-13b: a chat launch goes to this host's chat create only with its chats; otherwise it is the
-/// original's. Its answer is `launchChatAgent`'s.
+/// 7-13b: a chat launch starts here only with this host's terminals. Its answer is
+/// `launchChatAgent`'s.
 #[tokio::test]
 async fn a_first_chat_starts_here_only_with_this_hosts_chats() {
     let launch = json!({ "agent": "claude", "prompt": "hi", "surface": "chat" });
@@ -1497,6 +1436,19 @@ async fn a_chat_launch_takes_what_its_agent_reported_live() {
             json!({"agent":"agy-cfg","surface":"chat","model":"gemini-live","effort":"high"}),
             "BAD_REQUEST",
         ),
+        // The chat create here takes attachments and a start mode next to live picks.
+        (
+            json!({"surface":"chat","fast":"on","attachmentIds":["00000000-0000-4000-8000-000000000001"]}),
+            "ok",
+        ),
+        (
+            json!({"surface":"chat","effort":"ludicrous","mode":"plan"}),
+            "ok",
+        ),
+        (
+            json!({"surface":"chat","effort":"ludicrous","mode":"bogus"}),
+            "BAD_REQUEST",
+        ),
     ] {
         assert_eq!(
             check(on.clone(), launch.clone()).await,
@@ -1512,22 +1464,6 @@ async fn a_chat_launch_takes_what_its_agent_reported_live() {
             None,
             json!({"surface":"chat","model":"opus[1m]"}),
             "The model opus[1m] cannot start this chat yet. Instead, pick a model and effort from the list and turn Fast mode off.",
-        ),
-        (
-            here.clone(),
-            json!({"surface":"chat","fast":"on","attachmentIds":[attachment]}),
-            "Fast mode cannot start a chat with attachments yet. Remove the attachments, or pick a model and effort from the list and turn Fast mode off.",
-        ),
-        (
-            here.clone(),
-            json!({"surface":"chat","effort":"ludicrous","mode":"plan"}),
-            "The effort ludicrous cannot start a chat with a start mode yet. Clear the mode, or pick a model and effort from the list and turn Fast mode off.",
-        ),
-        // The chat create hands any `mode` key to the original, an empty one too.
-        (
-            here.clone(),
-            json!({"surface":"chat","effort":"ludicrous","mode":""}),
-            "The effort ludicrous cannot start a chat with a start mode yet. Clear the mode, or pick a model and effort from the list and turn Fast mode off.",
         ),
         // The value as sent, not as JSON.
         (

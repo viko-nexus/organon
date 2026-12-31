@@ -126,9 +126,6 @@ impl WorkspaceLock {
 /// `/front-door/workspace-delete` on the original (front-door-bridge.ts).
 const WORKSPACE_DELETE: &str = "/front-door/workspace-delete";
 
-/// `/front-door/workspace-create` on the original (front-door-bridge.ts).
-const WORKSPACE_CREATE: &str = "/front-door/workspace-create";
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind")]
 pub enum Message {
@@ -592,31 +589,6 @@ impl Bridge {
         });
         let answer = self.call(WORKSPACE_DELETE, &input, TIMEOUT).await?;
         Ok(answer["released"] == true)
-    }
-
-    /// The first agents a create asks for, run by the original as its `create` runs them
-    /// (`dispatchSugarAgents`): a chat starts in its chat runtime. One result per launch, in order,
-    /// each `{ ok: true, kind, sessionId, label, ... }` or `{ ok: false, error }`. The caller
-    /// makes `launch_id`, one per create, and may send the same call again when an answer was
-    /// lost: the original answers what it launched the first time.
-    pub(crate) async fn launch_agents(
-        &self,
-        workspace_id: &str,
-        launch_id: &str,
-        launches: &[serde_json::Value],
-        timeout: std::time::Duration,
-    ) -> Result<Vec<serde_json::Value>> {
-        let input = serde_json::json!({
-            "action": "launchAgents",
-            "workspaceId": workspace_id,
-            "launchId": launch_id,
-            "launches": launches,
-        });
-        let mut answer = self.call(WORKSPACE_CREATE, &input, timeout).await?;
-        match answer["agents"].take() {
-            serde_json::Value::Array(agents) if agents.len() == launches.len() => Ok(agents),
-            other => Err(anyhow!("launchAgents gave no answer: {other}")),
-        }
     }
 
     async fn send(
@@ -1923,45 +1895,6 @@ mod tests {
         assert!(bridge.check_destroy("w1", "c1").await.expect("here"));
         assert!(bridge.release_destroy("w1", "c1").await.expect("here"));
         assert!(!bridge.check_destroy("w1", "c1").await.expect("here"));
-    }
-
-    #[tokio::test]
-    async fn asks_the_original_to_launch_a_creates_agents() {
-        let launched = serde_json::json!([
-            { "ok": true, "kind": "terminal", "sessionId": "t1", "label": "Claude", "chatSessionId": "c1" },
-            { "ok": false, "error": "no agent" },
-        ]);
-        let (bridge, seen) =
-            answering(WORKSPACE_CREATE, serde_json::json!({ "agents": launched })).await;
-        let launches = [
-            serde_json::json!({ "agent": "claude", "prompt": "hi", "surface": "chat" }),
-            serde_json::json!({ "agent": "codex", "prompt": "hi" }),
-        ];
-        let agents = bridge
-            .launch_agents("w1", "l1", &launches, std::time::Duration::from_secs(5))
-            .await
-            .expect("launched");
-        assert_eq!(serde_json::Value::Array(agents), launched);
-        assert_eq!(
-            seen.lock().expect("seen")[0].1,
-            serde_json::json!({
-                "action": "launchAgents", "workspaceId": "w1", "launchId": "l1",
-                "launches": launches,
-            })
-        );
-        for odd in [
-            serde_json::json!({}),
-            serde_json::json!({ "agents": [] }),
-            serde_json::json!({ "agents": "x" }),
-        ] {
-            let (bridge, _) = answering(WORKSPACE_CREATE, odd).await;
-            assert!(
-                bridge
-                    .launch_agents("w1", "l1", &launches, std::time::Duration::from_secs(5))
-                    .await
-                    .is_err()
-            );
-        }
     }
 
     #[test]

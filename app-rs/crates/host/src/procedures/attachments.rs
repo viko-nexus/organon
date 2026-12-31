@@ -334,6 +334,55 @@ pub(crate) async fn for_agent(root: String, id: String) -> Option<ForAgent> {
     .await
 }
 
+/// `resolveAttachmentPath` for a chat create (`chatLaunchTarget`): the part its first prompt
+/// carries, `Ok(None)` when the attachment is gone or its metadata unreadable, `Err` with the
+/// original's error.
+pub(crate) fn chat_part(root: &str, id: &str) -> Result<Option<Value>, String> {
+    let metadata = match read_metadata(root, id) {
+        Some(Stored::Found(metadata)) if truthy(&metadata) => metadata,
+        _ => return Ok(None),
+    };
+    let media_type = metadata.get("mediaType");
+    let unsupported = || format!("Unsupported media type: {}", js_string(media_type));
+    let media_type = media_type.and_then(Value::as_str).ok_or_else(unsupported)?;
+    let ext = extension(media_type).flatten().ok_or_else(unsupported)?;
+    if std::fs::metadata(node_path::join(&[root, id, &format!("{id}.{ext}")])).is_err() {
+        return Ok(None);
+    }
+    let mut part = json!({ "type": "attachment", "attachmentId": id });
+    if let Some(file) = metadata.get("fileId").filter(|v| truthy(v)) {
+        part["fileId"] = file.clone();
+    }
+    part["name"] = match metadata.get("originalFilename") {
+        None | Some(Value::Null) => json!(id),
+        Some(name) => name.clone(),
+    };
+    part["mimeType"] = json!(media_type);
+    // `JSON.stringify` drops an undefined `sizeBytes`.
+    if let Some(size) = metadata.get("sizeBytes") {
+        part["sizeBytes"] = size.clone();
+    }
+    Ok(Some(part))
+}
+
+/// JavaScript's `String(value)`, `None` being `undefined`.
+fn js_string(value: Option<&Value>) -> String {
+    match value {
+        None => "undefined".into(),
+        Some(Value::String(text)) => text.clone(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| match item {
+                Value::Null => String::new(),
+                item => js_string(Some(item)),
+            })
+            .collect::<Vec<_>>()
+            .join(","),
+        Some(Value::Object(_)) => "[object Object]".into(),
+        Some(other) => other.to_string(),
+    }
+}
+
 /// An attachment as a terminal agent's prompt names it.
 pub(crate) enum PathHandOut {
     Found {
@@ -635,6 +684,69 @@ mod tests {
         assert!(EXTENSIONS.len() > 1000);
         assert_eq!(extension("image/jpeg"), Some(Some("jpg".to_owned())));
         Ok(())
+    }
+
+    #[test]
+    fn a_chat_part_names_the_attachment_as_chat_launch_target_does() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_string_lossy().into_owned();
+        let id = "a1a1a1a1-0000-4000-8000-000000000002";
+        let folder = dir.path().join(id);
+        std::fs::create_dir(&folder).unwrap();
+        let write = |metadata: Value| {
+            std::fs::write(folder.join("metadata.json"), metadata.to_string()).unwrap();
+        };
+        write(json!({"attachmentId":id,"mediaType":"image/png","sizeBytes":3}));
+        assert_eq!(chat_part(&root, id), Ok(None), "no file");
+        std::fs::write(folder.join(format!("{id}.png")), "png").unwrap();
+        assert_eq!(
+            chat_part(&root, id),
+            Ok(Some(
+                json!({"type":"attachment","attachmentId":id,"name":id,
+                "mimeType":"image/png","sizeBytes":3})
+            ))
+        );
+        write(
+            json!({"mediaType":"image/png","sizeBytes":3,"fileId":"f1","originalFilename":"a.png"}),
+        );
+        assert_eq!(
+            chat_part(&root, id),
+            Ok(Some(
+                json!({"type":"attachment","attachmentId":id,"fileId":"f1","name":"a.png",
+                "mimeType":"image/png","sizeBytes":3})
+            ))
+        );
+        write(json!({"mediaType":"x/none","sizeBytes":3}));
+        assert_eq!(
+            chat_part(&root, id),
+            Err("Unsupported media type: x/none".into())
+        );
+        assert_eq!(
+            chat_part(&root, "a1a1a1a1-0000-4000-8000-000000000009"),
+            Ok(None)
+        );
+        write(json!({"sizeBytes":3}));
+        assert_eq!(
+            chat_part(&root, id),
+            Err("Unsupported media type: undefined".into())
+        );
+        write(json!(["a", null]));
+        assert_eq!(
+            chat_part(&root, id),
+            Err("Unsupported media type: undefined".into())
+        );
+        // Metadata JSON.parse refuses reads as none, as `readAttachmentMetadata` gives `null`.
+        std::fs::write(folder.join("metadata.json"), "{").unwrap();
+        assert_eq!(chat_part(&root, id), Ok(None));
+        write(json!(0));
+        assert_eq!(chat_part(&root, id), Ok(None));
+        write(json!({"mediaType":"image/png"}));
+        assert_eq!(
+            chat_part(&root, id),
+            Ok(Some(
+                json!({"type":"attachment","attachmentId":id,"name":id,"mimeType":"image/png"})
+            ))
+        );
     }
 
     /// Expected values printed by Organon's Electron 44 run as Node.

@@ -460,3 +460,20 @@ fn retention_deletes_closed_node_chats_past_the_cutoff_when_node_runs_none() {
         );
     }
 }
+
+/// Phase 13 R2: a workspace delete closes the chats Node made there, which no host runs.
+#[test]
+fn a_workspace_close_finds_the_open_chats_node_made_there() {
+    let (dir, connection) = fixture();
+    let mut journal = ChatJournal::open(&dir.path().join("host.db")).unwrap();
+    journal.create("w", "agy-acp", 1).unwrap();
+    connection
+        .execute_batch(
+            "insert into chat_sessions_local (session_id, scope_id, harness, epoch, status, updated_at, closed_at)
+             values ('node-open', 'w', 'claude-acp', 'e', 'idle', 1, null),
+                    ('node-closed', 'w', 'claude-acp', 'e', 'idle', 1, 5),
+                    ('node-elsewhere', 'x', 'claude-acp', 'e', 'idle', 1, null)",
+        )
+        .unwrap();
+    assert_eq!(journal.open_node_in_scope("w").unwrap(), ["node-open"]);
+}

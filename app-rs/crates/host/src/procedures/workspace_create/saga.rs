@@ -463,42 +463,29 @@ pub(in crate::procedures) async fn git_env(ctx: &Ctx, repo: &str) -> Env {
     env
 }
 
-/// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once. With
-/// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13) this host's own `agents.run` starts each launch it
-/// answers, and only the rest go to the original. One result per launch, in order.
-/// A chat launch goes to this host's own chat create when it runs that agent (7-13b).
+/// `dispatchSugarAgents`: one `runAgentInWorkspace` (`agents.run`) per launch, at once, with
+/// `ORGANON_NEXT_FIRST_AGENTS=1` (7-13). One result per launch, in order; a launch this host does
+/// not start is surely not started.
 async fn launch_agents(
     ctx: &Ctx,
     native: Option<&Arc<crate::native_chat::NativeChat>>,
-    bridge: &Bridge,
     workspace_id: &str,
     launches: &[Value],
 ) -> Vec<Value> {
-    let here = if ctx.next_first_agents && super::super::agents::answers("agents.run", ctx) {
-        futures_util::future::join_all(
-            launches
-                .iter()
-                .map(|launch| run_here(ctx, native, workspace_id, launch)),
-        )
-        .await
-    } else {
-        vec![None; launches.len()]
-    };
-    let rest: Vec<Value> = launches
+    if !(ctx.next_first_agents && super::super::agents::answers("agents.run", ctx)) {
+        return launches.iter().map(not_started_here).collect();
+    }
+    let ran = launches
         .iter()
-        .zip(&here)
-        .filter(|(_, ran)| ran.is_none())
-        .map(|(launch, _)| launch.clone())
-        .collect();
-    let there = if ctx.next_host_only {
-        rest.iter().map(not_started_here).collect()
-    } else {
-        launch_in_original(bridge, workspace_id, &rest).await
-    };
-    in_order(here, there)
+        .map(|launch| run_here(ctx, native, workspace_id, launch));
+    let ran = futures_util::future::join_all(ran).await;
+    ran.into_iter()
+        .zip(launches)
+        .map(|(ran, launch)| ran.unwrap_or_else(|| not_started_here(launch)))
+        .collect()
 }
 
-/// With no original (7-8c-5), a launch this host does not start: surely not started.
+/// A launch this host does not start: surely not started.
 fn not_started_here(launch: &Value) -> Value {
     let error = if launch["surface"] == "chat" {
         crate::front_door::NO_CHAT_HERE
@@ -508,64 +495,37 @@ fn not_started_here(launch: &Value) -> Value {
     json!({ "ok": false, "error": error, "notStarted": true })
 }
 
-/// The results of the launches started here, with the original's in the places it started.
-fn in_order(here: Vec<Option<Value>>, there: Vec<Value>) -> Vec<Value> {
-    let mut there = there.into_iter();
-    here.into_iter()
-        .map(|ran| ran.unwrap_or_else(|| there.next().unwrap_or(Value::Null)))
-        .collect()
-}
-
 /// `runAgentInWorkspace` here, as `dispatchSugarAgents` reports it: `{ ok: true, ...result }` or
-/// `{ ok: false, error }`. `None` when the original is the one to start it (a chat, a session
-/// workspace, an agent this host cannot launch).
+/// `{ ok: false, error }`. A panic fails only that launch, not the create.
 async fn run_here(
     ctx: &Ctx,
     native: Option<&Arc<crate::native_chat::NativeChat>>,
     workspace_id: &str,
     launch: &Value,
 ) -> Option<Value> {
-    if launch["surface"] == "chat" {
-        // `sessions.create` here (7-3).
-        let native = native?.clone();
-        let chat = super::super::sessions::launch_chat(
-            ctx.clone(),
-            native,
-            workspace_id.to_owned(),
-            launch.as_object()?.clone(),
-        );
-        let ran = match tokio::spawn(chat).await {
-            Ok(Ok(answer)) => result_of(answer, false),
-            Ok(Err(failed)) => result_of(failed.answer, !failed.started),
-            Err(_) => unknown(&[Value::Null], "the launch stopped").pop(),
-        };
-        if ran.is_none() && launch.get("fast").is_some() {
-            eprintln!(
-                "[workspaces.create] warn: the original starts a chat launch, so it drops its Fast mode"
-            );
-        }
-        return ran;
+    let (ctx, native) = (ctx.clone(), native.cloned());
+    let (workspace, launch) = (workspace_id.to_owned(), launch.as_object()?.clone());
+    answered(
+        async move { super::super::agents::run_launch(&ctx, native, &workspace, launch).await },
+    )
+    .await
+}
+
+/// A launch's answer, run as its own task; `None` when this host cannot start it.
+async fn answered(
+    run: impl Future<Output = Option<Result<Answer, super::super::sessions::Failed>>> + Send + 'static,
+) -> Option<Value> {
+    match tokio::spawn(run).await {
+        Ok(Some(Ok(answer))) => result_of(answer, false),
+        Ok(Some(Err(failed))) => result_of(failed.answer, !failed.started),
+        Ok(None) => None,
+        Err(_) => unknown(&[Value::Null], "the launch stopped").pop(),
     }
-    let mut input = launch.as_object()?.clone();
-    input.insert("workspaceId".into(), json!(workspace_id));
-    let call = crate::trpc::Call {
-        path: "agents.run".into(),
-        input: Some(json!({ "json": input })),
-    };
-    answered(super::super::agents::run(ctx.clone(), call)).await
 }
 
 /// A launch's answer as the original's `dispatchSugarAgents` gives it; `None` when handed back.
-/// The launch runs as its own task, so a panic fails only that launch, not the create.
-async fn answered(run: impl Future<Output = Answer> + Send + 'static) -> Option<Value> {
-    let Ok(answer) = tokio::spawn(run).await else {
-        return unknown(&[Value::Null], "the launch stopped").pop();
-    };
-    result_of(answer, false)
-}
-
-/// `answered` for an answer in hand. `not_started` marks a failure that surely started nothing,
-/// which the client may start again; without it a failure may have left an agent running.
+/// `not_started` marks a failure that surely started nothing, which the client may start again;
+/// without it a failure may have left an agent running.
 fn result_of(answer: Answer, not_started: bool) -> Option<Value> {
     match answer {
         Answer::Original => None,
@@ -581,34 +541,6 @@ fn result_of(answer: Answer, not_started: bool) -> Option<Value> {
         Answer::Error(shape, _) => Some(json!({ "ok": false, "error": shape["message"] })),
     }
 }
-
-/// The launches sent to the original once more with the same launch id when the answer is lost:
-/// the original then answers what it launched and starts nothing new.
-async fn launch_in_original(bridge: &Bridge, workspace_id: &str, launches: &[Value]) -> Vec<Value> {
-    if launches.is_empty() {
-        return Vec::new();
-    }
-    let Some(launch_id) = js::random_uuid() else {
-        return unknown(launches, "no launch id");
-    };
-    let mut last = String::new();
-    // The second try only asks what the first one launched.
-    for timeout in [LAUNCH_TIMEOUT, LAUNCH_ASKED_AGAIN] {
-        match bridge
-            .launch_agents(workspace_id, &launch_id, launches, timeout)
-            .await
-        {
-            Ok(agents) => return agents,
-            Err(e) => last = format!("{e:#}"),
-        }
-    }
-    unknown(launches, &last)
-}
-
-/// Starting a chat can take a while. When the first runs out, the original may still be starting
-/// the agents; the same call sent again waits for that launch and starts nothing new.
-const LAUNCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
-const LAUNCH_ASKED_AGAIN: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// The agent may be running: the answer was lost, not refused.
 fn unknown(launches: &[Value], why: &str) -> Vec<Value> {
@@ -809,14 +741,9 @@ pub(in crate::procedures) async fn create(ctx: Ctx, call: Call, caller: Caller) 
 /// The refusal for a create whose live picks were taken but that goes to the original before
 /// anything is made.
 fn handed_back(picks: &[LivePicks], launches: &[Launch], path: &str) -> Answer {
-    let place = Place {
-        attached: false,
-        mode: false,
-        runs_here: false,
-    };
     let message = picks.first().and_then(|picks| {
         let launch = launches.get(picks.launch)?;
-        refusal(picks, &launch.model, &launch.effort, place)
+        refusal(picks, &launch.model, &launch.effort, false)
     });
     error(
         "BAD_REQUEST",
@@ -1000,9 +927,9 @@ fn chat_launches_here(
     native.filter(|_| on).cloned()
 }
 
-/// `validateAgentLaunchOptions` for each launch. A chat launch may also take what its agent last reported live (`live_picks`), but only one that starts on
-/// `here`: the original keeps to the catalog and drops Fast mode, so a launch it would take is
-/// refused here, before anything is made. Answers the launches a live pick changed.
+/// `validateAgentLaunchOptions` for each launch. A chat launch may also take what its agent last
+/// reported live (`live_picks`), but only one that starts on `here`; any other is refused here,
+/// before anything is made. Answers the launches a live pick changed.
 async fn check_launches(
     ctx: &Ctx,
     here: Option<Arc<crate::native_chat::NativeChat>>,
@@ -1025,15 +952,12 @@ async fn check_launches(
                 l.chat,
                 l.fast.clone(),
                 live,
-                !l.attachments.is_empty(),
             )
         })
         .collect();
     let checked = read_db(ctx, move |conn| {
         let mut changed = Vec::new();
-        for (index, (agent, model, effort, mode, chat, fast, live, attached)) in
-            options.iter().enumerate()
-        {
+        for (index, (agent, model, effort, mode, chat, fast, live)) in options.iter().enumerate() {
             let (checked_model, checked_effort) = match live {
                 Some(live) => {
                     let catalog = model
@@ -1053,15 +977,9 @@ async fn check_launches(
                 effort: checked_effort != effort.as_deref(),
                 fast: fast.is_some(),
             };
-            // Before the catalog check, which hands a chat launch with a mode to the original.
             if live.is_some() && (picks.model || picks.effort || picks.fast) {
-                let place = Place {
-                    attached: *attached,
-                    // Any `mode` key, even an empty one, leaves the chat create to the original.
-                    mode: mode.is_some(),
-                    runs_here: starts_here(conn, here.as_deref(), agent)?,
-                };
-                if let Some(message) = refusal(&picks, model, effort, place) {
+                let runs_here = starts_here(conn, here.as_deref(), agent)?;
+                if let Some(message) = refusal(&picks, model, effort, runs_here) {
                     return Ok(Err(Refused::BadRequest(message)));
                 }
                 changed.push(picks);
@@ -1083,16 +1001,8 @@ async fn check_launches(
     }
 }
 
-/// What decides whether a chat launch starts on this host's chat create (`launch_chat`).
-#[derive(Clone, Copy)]
-struct Place {
-    attached: bool,
-    mode: bool,
-    runs_here: bool,
-}
-
-/// Whether `here` runs `agent`'s chats, as `sessions::created` decides it: a seeded agent table,
-/// a known agent, and a harness this host serves.
+/// Whether `here` runs `agent`'s chats, as `sessions::chat_target` decides it: a seeded agent
+/// table, a known agent, and a harness this host serves.
 fn starts_here(
     conn: &rusqlite::Connection,
     here: Option<&crate::native_chat::NativeChat>,
@@ -1119,9 +1029,9 @@ fn refusal(
     picks: &LivePicks,
     model: &Option<String>,
     effort: &Option<String>,
-    place: Place,
+    runs_here: bool,
 ) -> Option<String> {
-    if place.runs_here && !place.attached && !place.mode {
+    if runs_here {
         return None;
     }
     let what = match (picks.model, picks.effort, model, effort) {
@@ -1129,16 +1039,9 @@ fn refusal(
         (_, true, _, Some(effort)) => format!("The effort {effort}"),
         _ => "Fast mode".to_owned(),
     };
-    let fix = "pick a model and effort from the list and turn Fast mode off";
-    Some(if place.attached {
-        format!(
-            "{what} cannot start a chat with attachments yet. Remove the attachments, or {fix}."
-        )
-    } else if place.runs_here {
-        format!("{what} cannot start a chat with a start mode yet. Clear the mode, or {fix}.")
-    } else {
-        format!("{what} cannot start this chat yet. Instead, {fix}.")
-    })
+    Some(format!(
+        "{what} cannot start this chat yet. Instead, pick a model and effort from the list and turn Fast mode off."
+    ))
 }
 
 /// Takes the live `picks` out of a create's tRPC body for the original, which keeps to the
@@ -1489,16 +1392,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
     };
     let chain = chain.filter(|_| !exists);
     let early = if chain.is_none() && !launches.is_empty() {
-        Some(
-            launch_agents(
-                &ctx,
-                caller.native.as_ref(),
-                &bridge,
-                &workspace_id,
-                &launches,
-            )
-            .await,
-        )
+        Some(launch_agents(&ctx, caller.native.as_ref(), &workspace_id, &launches).await)
     } else {
         None
     };
@@ -1543,16 +1437,7 @@ async fn run(ctx: Ctx, mut input: Input, caller: Caller, path: &str) -> Answer {
         match early {
             Some(agents) => agents,
             None if chained.is_some() => Vec::new(),
-            None => {
-                launch_agents(
-                    &ctx,
-                    caller.native.as_ref(),
-                    &bridge,
-                    &workspace_id,
-                    &launches,
-                )
-                .await
-            }
+            None => launch_agents(&ctx, caller.native.as_ref(), &workspace_id, &launches).await,
         }
     };
     let command = async {

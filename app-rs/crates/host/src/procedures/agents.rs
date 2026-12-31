@@ -1,15 +1,15 @@
-//! `agents.run` for terminal agents (phase 13, 6-4e-2b), host-service's `runAgentInWorkspace`
+//! `agents.run` (phase 13, 6-4e-2b and R2), host-service's `runAgentInWorkspace`
 //! (trpc/router/agents/agents.ts), answered only with `ORGANON_NEXT_AGENTS_RUN=1` and the
-//! terminal layer running. The prompt goes into the agent a caller's `continueTerminalId` still
-//! runs, or a new terminal starts the agent with [`crate::terminal_agents::launch`].
-//!
-//! Stay the original's: a chat (`surface: "chat"`, or a continued terminal that holds a chat),
-//! which the chat runtime runs, and a session workspace (no project), whose folder the agent's
-//! own trust store must first trust. Input zod would refuse goes to the original too.
+//! terminal layer running. The prompt goes into the agent or the chat a caller's
+//! `continueTerminalId` still runs; else a session workspace's folder is trusted first, and a
+//! chat starts here (`surface: "chat"`) or a new terminal starts the agent with
+//! [`crate::terminal_agents::launch`]. Input zod would refuse goes to the original.
 //!
 //! [`resume`] holds the `terminalAgents` writes that launch through it (6-4e-2c).
 
 mod resume;
+
+use std::sync::Arc;
 
 use rusqlite::OptionalExtension;
 use serde_json::{Map, Value, json};
@@ -37,19 +37,21 @@ pub(super) fn answers(path: &str, ctx: &Ctx) -> bool {
 
 /// `agents.run`'s input, as zod reads it.
 #[derive(Default)]
-struct Run {
-    workspace: String,
-    colors: Option<Value>,
-    agent: String,
-    prompt: String,
-    attachments: Vec<String>,
-    model: Option<String>,
-    effort: Option<String>,
-    mode: Option<String>,
-    resume: Option<String>,
-    fork: Option<String>,
-    continue_terminal: Option<String>,
-    chat: bool,
+pub(super) struct Run {
+    pub workspace: String,
+    pub colors: Option<Value>,
+    pub agent: String,
+    pub prompt: String,
+    pub attachments: Vec<String>,
+    pub model: Option<String>,
+    pub effort: Option<String>,
+    pub mode: Option<String>,
+    pub resume: Option<String>,
+    pub fork: Option<String>,
+    pub continue_terminal: Option<String>,
+    pub chat: bool,
+    /// Not in the schema, so zod drops it: a create's first launch's checked Fast mode pick.
+    pub fast: Option<String>,
 }
 
 /// `z.string().min(1).optional()`.
@@ -103,10 +105,43 @@ fn read(input: &Map<String, Value>) -> Result<Run, ()> {
         fork: non_empty(input, "forkSessionId")?,
         continue_terminal: non_empty(input, "continueTerminalId")?,
         chat,
+        fast: None,
     })
 }
 
-pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
+/// One of a create's first launches (`dispatchSugarAgents`), with its checked Fast mode pick.
+/// `None` when zod refuses it.
+pub(super) async fn run_launch(
+    ctx: &Ctx,
+    native: Option<Arc<crate::native_chat::NativeChat>>,
+    workspace: &str,
+    mut launch: Map<String, Value>,
+) -> Option<Result<Answer, super::sessions::Failed>> {
+    let layer = layer(ctx)?;
+    let fast = match launch.remove("fast") {
+        None => None,
+        Some(Value::String(fast)) if !fast.is_empty() => Some(fast),
+        Some(_) => return None,
+    };
+    // `agentLaunchSchema` takes an empty model, effort or mode, which the launch then ignores.
+    launch.retain(|key, value| {
+        !(matches!(key.as_str(), "model" | "effort" | "mode") && value.as_str() == Some(""))
+    });
+    launch.insert("workspaceId".into(), json!(workspace));
+    let mut run = read(&launch).ok()?;
+    run.fast = fast;
+    let call = Call {
+        path: "agents.run".into(),
+        input: Some(json!({ "json": launch })),
+    };
+    Some(run_agent(ctx, &layer, native, run, &call, false).await)
+}
+
+pub(super) async fn run(
+    ctx: Ctx,
+    call: Call,
+    native: Option<Arc<crate::native_chat::NativeChat>>,
+) -> Answer {
     let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
         return Answer::Original;
     };
@@ -116,37 +151,91 @@ pub(super) async fn run(ctx: Ctx, call: Call) -> Answer {
     let Ok(run) = read(&input) else {
         return Answer::Original;
     };
-    if run.chat {
-        return Answer::Original;
-    }
+    run_agent(&ctx, &layer, native, run, &call, true)
+        .await
+        .unwrap_or_else(|failed| failed.answer)
+}
+
+/// `runAgentInWorkspace` for `run`. `check_model` is off for a create's first launches, whose
+/// live picks the create checked. `Err` for a chat that failed, and whether it runs.
+pub(super) async fn run_agent(
+    ctx: &Ctx,
+    layer: &Arc<TerminalLayer>,
+    native: Option<Arc<crate::native_chat::NativeChat>>,
+    run: Run,
+    call: &Call,
+    check_model: bool,
+) -> Result<Answer, super::sessions::Failed> {
     let path = call.path.as_str();
-    if let Err(answer) = check_workspace(&ctx, &run.workspace, path).await {
-        return answer;
-    }
+    let session_workspace = match check_workspace(ctx, &run.workspace, path).await {
+        Ok(no_project) => no_project,
+        Err(answer) => return Ok(answer),
+    };
+    // Ahead of the launch: continuing costs no terminal and no trust seeding.
     if let Some(terminal) = run.continue_terminal.clone() {
-        if layer.store.has_chat(&terminal) {
-            return Answer::Original;
-        }
-        // shortcut: a send that fails after typing, followed by a launch only the original can
-        // build (an unreadable account pointer or instructions), types the prompt twice; both
-        // need a failure first.
-        if let Some(answer) = continue_agent(&ctx, &layer, &run, &terminal, path).await {
-            return answer;
+        let chat = match layer.store.has_chat(&terminal) {
+            true => continue_chat(ctx, layer, native.as_ref(), &run, &terminal).await,
+            false => None,
+        };
+        match chat {
+            Some(Some(answer)) => return Ok(answer),
+            Some(None) => {}
+            // shortcut: a send that fails after typing, followed by a launch only the original
+            // can build (an unreadable account pointer or instructions), types the prompt twice;
+            // both need a failure first.
+            None => {
+                if let Some(answer) = continue_agent(ctx, layer, &run, &terminal, path).await {
+                    return Ok(answer);
+                }
+            }
         }
     }
-    match launch_terminal_agent(&ctx, &layer, run, path).await {
+    if session_workspace {
+        let agent = run.agent.clone();
+        let config = read_db(ctx, move |c| persistence::resolve_agent_config(c, &agent)).await;
+        if let Some(Some(config)) = config {
+            super::sessions::trust_session_folder(ctx, &run.workspace, &config).await;
+        }
+    }
+    if run.chat && run.resume.is_none() && run.fork.is_none() {
+        let target = super::sessions::chat_target(
+            ctx,
+            &run.agent,
+            (run.model.as_deref(), run.mode.as_deref()),
+            &run.attachments,
+            check_model,
+            call,
+        )
+        .await?;
+        if let Some(target) = target {
+            let command = crate::js::random_uuid().ok_or_else(|| internal("no random id", path))?;
+            let start = super::sessions::StartChat {
+                workspace: &run.workspace,
+                command: &command,
+                prompt: &run.prompt,
+                model: run.model.as_deref(),
+                effort: run.effort.as_deref(),
+                mode: run.mode.as_deref(),
+                resume: None,
+                fast: run.fast.clone(),
+            };
+            let chat = super::sessions::start_chat(native, &target, start, call).await?;
+            return Ok(value(super::sessions::launched_chat(&chat, target.harness)));
+        }
+    }
+    Ok(match launch_terminal_agent(ctx, layer, run, path).await {
         Ok(launched) => value(json!({
             "kind": "terminal",
             "sessionId": launched.terminal,
             "label": launched.label,
         })),
         Err(answer) => answer,
-    }
+    })
 }
 
-/// The workspace `runAgentInWorkspace` starts with, before anything is typed or launched:
-/// `Err(Answer::Original)` for a session workspace.
-async fn check_workspace(ctx: &Ctx, workspace: &str, path: &str) -> Result<(), Answer> {
+/// The workspace `runAgentInWorkspace` starts with, before anything is typed or launched: whether
+/// it is a session workspace (no project).
+async fn check_workspace(ctx: &Ctx, workspace: &str, path: &str) -> Result<bool, Answer> {
     let id = workspace.to_owned();
     // A tombstoned (archived) row is gone for agent launches.
     let found = read_db(ctx, move |c| {
@@ -165,23 +254,59 @@ async fn check_workspace(ctx: &Ctx, workspace: &str, path: &str) -> Result<(), A
             &format!("Workspace {workspace} not found on this host — it may have been deleted."),
             path,
         )),
-        // Ahead of the continue, so the original never sends a prompt Rust already typed.
-        Some(Some(true)) => Err(Answer::Original),
-        Some(Some(false)) => Ok(()),
+        Some(Some(no_project)) => Ok(no_project),
     }
 }
 
-/// `continueAgent` for a terminal: the prompt delivered into the agent `terminal` still runs,
-/// or `None` to launch as usual. A stale candidate costs nothing.
-async fn continue_agent(
+/// `chatContinuationTarget`: the chat `run.continue_terminal` holds and the label of the agent
+/// it runs, when the prompt may go on in it. A chat this host runs, in this workspace, of this
+/// agent; a launch choice or an empty prompt needs a new start.
+pub(super) async fn chat_continuation(
     ctx: &Ctx,
-    layer: &std::sync::Arc<TerminalLayer>,
+    layer: &Arc<TerminalLayer>,
+    run: &Run,
+) -> Option<(String, String)> {
+    let config = continuation_config(ctx, run).await?;
+    let binding = layer.store.get_chat(run.continue_terminal.as_deref()?)?;
+    let chat = binding.chat_session_id.clone()?;
+    if !crate::chat_journal::rust_owned(&chat) || binding.workspace_id != run.workspace {
+        return None;
+    }
+    binding_runs(ctx, &binding, &config)
+        .await?
+        .then_some((chat, config.label))
+}
+
+/// `continueAgent` for a terminal that holds a chat: the prompt sent to the chat, as
+/// `sendToAgent` sends it. `None` when it is no target, `Some(None)` when the send failed and a
+/// launch goes ahead.
+async fn continue_chat(
+    ctx: &Ctx,
+    layer: &Arc<TerminalLayer>,
+    native: Option<&Arc<crate::native_chat::NativeChat>>,
     run: &Run,
     terminal: &str,
-    path: &str,
-) -> Option<Answer> {
-    // `continuationConfig`: a running agent cannot honour an empty prompt or a launch choice.
-    if crate::js::trim(&sanitize_prompt_for_pty(&run.prompt)).is_empty()
+) -> Option<Option<Answer>> {
+    let (chat, label) = chat_continuation(ctx, layer, run).await?;
+    let Some(native) = native else {
+        return Some(None);
+    };
+    let message = json!({"workspaceId":run.workspace,"sessionId":chat,"prompt":run.prompt});
+    let sent = crate::front_door::native_sessions_command(native, "prompt", &message).await;
+    Some(sent.ok().map(|_| {
+        value(json!({
+            "kind": "terminal",
+            "sessionId": terminal,
+            "label": label,
+            "chatSessionId": chat,
+        }))
+    }))
+}
+
+/// `continuationConfig`: a running agent cannot honour an empty prompt or a launch choice.
+async fn continuation_config(ctx: &Ctx, run: &Run) -> Option<AgentConfig> {
+    if run.continue_terminal.is_none()
+        || crate::js::trim(&sanitize_prompt_for_pty(&run.prompt)).is_empty()
         || run.model.is_some()
         || run.effort.is_some()
         || run.mode.is_some()
@@ -192,9 +317,37 @@ async fn continue_agent(
         return None;
     }
     let agent = run.agent.clone();
-    let config = read_db(ctx, move |c| persistence::resolve_agent_config(c, &agent))
+    read_db(ctx, move |c| persistence::resolve_agent_config(c, &agent))
         .await
-        .flatten()?;
+        .flatten()
+}
+
+/// `bindingRunsConfig`: resolved on both sides, so a preset and the instance it resolved to
+/// match. `None` when the database cannot be read.
+async fn binding_runs(ctx: &Ctx, binding: &Binding, config: &AgentConfig) -> Option<bool> {
+    match binding.definition_id.clone() {
+        // The binding knows which instance it runs.
+        Some(definition) => {
+            let id = config.id.clone();
+            read_db(ctx, move |c| {
+                Ok(persistence::resolve_agent_config(c, &definition)?.map(|d| d.id) == Some(id))
+            })
+            .await
+        }
+        None => Some(binding_runs_binary(binding, config)),
+    }
+}
+
+/// `continueAgent` for a terminal: the prompt delivered into the agent `terminal` still runs,
+/// or `None` to launch as usual. A stale candidate costs nothing.
+async fn continue_agent(
+    ctx: &Ctx,
+    layer: &Arc<TerminalLayer>,
+    run: &Run,
+    terminal: &str,
+    path: &str,
+) -> Option<Answer> {
+    let config = continuation_config(ctx, run).await?;
     let store = layer.store.clone();
     let (workspace, wanted) = (run.workspace.clone(), terminal.to_owned());
     let listed = tokio::task::spawn_blocking(move || {
@@ -208,19 +361,7 @@ async fn continue_agent(
         Ok(Err(e)) => return Some(internal(format!("{e:#}"), path)),
         Err(e) => return Some(internal(e, path)),
     };
-    let definition = binding.definition_id.clone();
-    let runs = match definition {
-        // The binding knows which instance it runs.
-        Some(definition) => {
-            let id = config.id.clone();
-            read_db(ctx, move |c| {
-                Ok(persistence::resolve_agent_config(c, &definition)?.map(|d| d.id) == Some(id))
-            })
-            .await?
-        }
-        None => binding_runs_binary(&binding, &config),
-    };
-    if !runs {
+    if !binding_runs(ctx, &binding, &config).await? {
         return None;
     }
     terminals::send_agent_message(layer, terminal, &run.workspace, &run.prompt, true)
@@ -261,7 +402,7 @@ struct Launched {
 /// id bound to it at once (`bindResumedSession`).
 async fn launch_terminal_agent(
     ctx: &Ctx,
-    layer: &std::sync::Arc<TerminalLayer>,
+    layer: &Arc<TerminalLayer>,
     run: Run,
     path: &str,
 ) -> Result<Launched, Answer> {
