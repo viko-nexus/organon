@@ -3,9 +3,9 @@ import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspace
 import type { AttachmentRoute } from "../../utils/sendAttachmentsToWorkspace";
 
 /**
- * Where this workspace's attachments go. Null until the host is known: an
- * unresolved target must not fall through to storage, since it may be this
- * machine.
+ * Where this workspace's attachments go. Null until the host is known and
+ * ready: an unresolved target must not fall through to storage, since it may
+ * be this machine.
  */
 export function useAttachmentRoute(workspaceId: string): {
 	route: AttachmentRoute | null;
@@ -17,8 +17,6 @@ export function useAttachmentRoute(workspaceId: string): {
 		id: workspaceId,
 	});
 	const worktreePath = workspace?.worktreePath;
-	if (target.status === "local-starting")
-		return { route: "same-machine", hostUrl: null, worktreePath };
 	if (target.status !== "ready")
 		return { route: null, hostUrl: null, worktreePath };
 	return {
