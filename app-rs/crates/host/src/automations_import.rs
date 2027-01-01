@@ -187,14 +187,15 @@ fn copy<'a>(
             let filter = if i == 0 {
                 "WHERE organization_id = ?1"
             } else {
-                orphans += tx.query_row(
+                let left: i64 = tx.query_row(
                     &format!(
                         "SELECT count(*) FROM src.{table} \
                          WHERE automation_id NOT IN (SELECT id FROM src.automations)"
                     ),
                     [],
-                    |r| r.get::<_, usize>(0),
+                    |r| r.get(0),
                 )?;
+                orphans += usize::try_from(left)?;
                 "WHERE automation_id IN \
                  (SELECT id FROM src.automations WHERE organization_id = ?1)"
             };
