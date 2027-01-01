@@ -212,7 +212,17 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
                     moved.counts, moved.orphans
                 ),
                 // Both databases are left as they were; the next start tries again.
-                Err(error) => eprintln!("[front-door] automations not moved: {error:#}"),
+                Err(error) => {
+                    eprintln!("[front-door] automations not moved: {error:#}");
+                    let kept = automations_import::record_failure(
+                        Path::new(&db),
+                        now,
+                        &format!("{error:#}"),
+                    );
+                    if let Err(error) = kept {
+                        eprintln!("[front-door] could not record the failed move: {error:#}");
+                    }
+                }
             }
         }
         anyhow::Ok(count)

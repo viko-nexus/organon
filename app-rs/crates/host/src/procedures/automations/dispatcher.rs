@@ -49,7 +49,12 @@ impl HostCaller for Loopback {
         let secret = self.secret.clone();
         let procedure = procedure.to_owned();
         Box::pin(async move {
-            static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
+            static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+                reqwest::Client::builder()
+                    .no_proxy()
+                    .build()
+                    .unwrap_or_default()
+            });
             let body = json!({ "json": input }).to_string();
             let request = if mutation {
                 CLIENT

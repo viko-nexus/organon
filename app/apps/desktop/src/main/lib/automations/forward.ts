@@ -53,7 +53,10 @@ export function createHostForwarding(
 	host: () => HostCaller | null,
 ): Record<string, LocalProcedure> {
 	const forward =
-		(procedure: string, type: "query" | "mutation"): LocalProcedure["resolve"] =>
+		(
+			procedure: string,
+			type: "query" | "mutation",
+		): LocalProcedure["resolve"] =>
 		async (input) => {
 			const caller = host();
 			if (!caller) {

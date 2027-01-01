@@ -48,6 +48,30 @@ pub(crate) fn next_after(
     timezone: &str,
     after_ms: i64,
 ) -> Result<Option<i64>, String> {
+    after(rrule, dtstart_ms, timezone, after_ms, |at| at.next())
+}
+
+/// `nextOccurrences`: up to `count` occurrences after `after_ms`.
+pub(crate) fn next_n(
+    rrule: &str,
+    dtstart_ms: i64,
+    timezone: &str,
+    after_ms: i64,
+    count: usize,
+) -> Result<Vec<i64>, String> {
+    after(rrule, dtstart_ms, timezone, after_ms, |at| {
+        at.take(count).collect()
+    })
+}
+
+/// Hands `read` the rule's occurrences strictly after `after_ms`, in real UTC ms.
+fn after<T>(
+    rrule: &str,
+    dtstart_ms: i64,
+    timezone: &str,
+    after_ms: i64,
+    read: impl FnOnce(&mut dyn Iterator<Item = i64>) -> T,
+) -> Result<T, String> {
     let zone = zone(timezone).ok_or_else(|| format!("Invalid time zone: {timezone}"))?;
     let start = wall_clock(dtstart_ms, zone)
         .ok_or("Invalid schedule start")?
@@ -59,30 +83,16 @@ pub(crate) fn next_after(
         .ok_or("Invalid date")?;
     let floating = |wall: NaiveDateTime| rrule::Tz::UTC.from_utc_datetime(&wall);
     let rule = rrule::RRule::from_str(rrule).map_err(|e| e.to_string())?;
-    let set = rule.build(floating(start)).map_err(|e| e.to_string())?;
+    let set = rule
+        .build(floating(start))
+        .map_err(|e| e.to_string())?
+        .limit();
     let after = floating(after);
-    let next = set.limit().into_iter().find(|at| *at > after);
-    Ok(next.and_then(|at| wall_to_utc(at.naive_utc(), zone)))
-}
-
-/// `nextOccurrences`: up to `count` occurrences after `after_ms`.
-pub(crate) fn next_n(
-    rrule: &str,
-    dtstart_ms: i64,
-    timezone: &str,
-    after_ms: i64,
-    count: usize,
-) -> Result<Vec<i64>, String> {
-    let mut out = Vec::new();
-    let mut cursor = after_ms;
-    while out.len() < count {
-        let Some(next) = next_after(rrule, dtstart_ms, timezone, cursor)? else {
-            break;
-        };
-        out.push(next);
-        cursor = next;
-    }
-    Ok(out)
+    let mut occurrences = (&set)
+        .into_iter()
+        .skip_while(|at| *at <= after)
+        .filter_map(|at| wall_to_utc(at.naive_utc(), zone));
+    Ok(read(&mut occurrences))
 }
 
 /// `parseRruleParts`: `KEY=value` pairs, keys upper-cased; `None` without a `FREQ`.

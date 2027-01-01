@@ -51,7 +51,7 @@ export function createLocalHostCaller(
 			throw new HostCallError(
 				procedure,
 				0,
-				null,
+				"SERVICE_UNAVAILABLE",
 				error instanceof Error ? error.message : String(error),
 			);
 		}

@@ -99,9 +99,9 @@ describe("automation forwarding", () => {
 
 	test("without a running host the call fails as unavailable", async () => {
 		online = false;
-		expect(
-			(await errorDataOf(api.automation.list.query()))?.code,
-		).toBe("SERVICE_UNAVAILABLE");
+		expect((await errorDataOf(api.automation.list.query()))?.code).toBe(
+			"SERVICE_UNAVAILABLE",
+		);
 		online = true;
 	});
 });

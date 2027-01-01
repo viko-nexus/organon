@@ -1254,3 +1254,64 @@ fn an_automation_branch_name_is_a_git_branch() {
         "a-very-long-automation-name-th-2027-01-01-09-05-07"
     );
 }
+
+#[test]
+fn list_says_so_while_the_move_from_local_db_has_failed() {
+    let db = host_db();
+    let env = env_at(&db, ms(NOW));
+    sql(
+        &db,
+        "insert into host_imports (name, imported_at, counts_json) \
+         values ('automations.failed', 1, '{\"error\":\"could not lock local.db\"}')",
+    );
+    let Err(fail) = call(&env, "automation.list", Value::Null) else {
+        panic!("listed");
+    };
+    assert_eq!(fail.code, "PRECONDITION_FAILED");
+    assert!(
+        fail.message.contains("could not lock local.db"),
+        "{}",
+        fail.message
+    );
+    sql(&db, "delete from host_imports");
+    assert_eq!(json_of(&env, "automation.list", Value::Null), json!([]));
+}
+
+/// rrule.js saves `BYHOUR=25` (it reads no problem in it); the Rust crate refuses it.
+#[test]
+fn schedules_this_host_cannot_read_are_reported() {
+    let db = host_db();
+    let env = env_at(&db, ms(NOW));
+    json_of(
+        &env,
+        "automation.create",
+        json!({ "name": "Readable", "prompt": "p", "agent": "claude",
+                "rrule": "FREQ=DAILY;BYHOUR=9;BYMINUTE=0", "timezone": "UTC" }),
+    );
+    let unreadable = json_of(
+        &env,
+        "automation.create",
+        json!({ "name": "Unreadable", "prompt": "p", "agent": "claude",
+                "rrule": "FREQ=DAILY;BYHOUR=9;BYMINUTE=0", "timezone": "UTC" }),
+    )["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    sql(
+        &db,
+        &format!(
+            "update automation_triggers set config = json_set(config, '$.rrule', \
+             'FREQ=DAILY;BYHOUR=25') where automation_id = '{unreadable}'"
+        ),
+    );
+    let trigger: String = rusqlite::Connection::open(&db.path)
+        .unwrap()
+        .query_row(
+            "select id from automation_triggers where automation_id = ?1",
+            [&unreadable],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let conn = rusqlite::Connection::open(&db.path).unwrap();
+    assert_eq!(store::report_unreadable(&conn, ms(NOW)).unwrap(), [trigger]);
+}

@@ -17,7 +17,7 @@ const MISSED: &str = "skipped_offline";
 pub(crate) enum StoreError {
     NotFound(&'static str),
     BadRequest(String),
-    Precondition(&'static str),
+    Precondition(String),
     Db(String),
 }
 
@@ -245,15 +245,60 @@ fn new_id() -> Result<String> {
 
 /// `nextRunAtFor`: a rule that cannot advance is kept but never fires.
 pub(crate) fn next_run(config: &Value, after: i64) -> Option<i64> {
-    let dtstart = text(config, "dtstart").and_then(crate::js::parse_iso)?;
+    next_run_checked(config, after).ok().flatten()
+}
+
+/// `next_run`, with why a schedule cannot be read; `Ok(None)` when its rule has run out.
+pub(crate) fn next_run_checked(
+    config: &Value,
+    after: i64,
+) -> std::result::Result<Option<i64>, String> {
+    let dtstart = text(config, "dtstart")
+        .and_then(crate::js::parse_iso)
+        .ok_or("no schedule start")?;
     schedule::next_after(
-        text(config, "rrule")?,
+        text(config, "rrule").ok_or("no rule")?,
         dtstart,
-        text(config, "timezone")?,
+        text(config, "timezone").ok_or("no time zone")?,
         after,
     )
-    .ok()
-    .flatten()
+}
+
+/// The schedules that never fire because this host cannot read them: rrule.js, which saved
+/// them, accepts some rules the Rust crate refuses. Each is logged once per host start.
+pub(crate) fn report_unreadable(conn: &Connection, now: i64) -> Result<Vec<String>> {
+    static LOGGED: std::sync::Mutex<std::collections::BTreeSet<String>> =
+        std::sync::Mutex::new(std::collections::BTreeSet::new());
+    let mut select = conn.prepare(
+        "SELECT t.id, t.automation_id, t.config FROM automation_triggers t \
+         INNER JOIN automations a ON a.id = t.automation_id \
+         WHERE t.kind = 'schedule' AND a.archived_at IS NULL",
+    )?;
+    let rows = select
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut logged = LOGGED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut unreadable = Vec::new();
+    for (trigger, automation, config) in rows {
+        let config = serde_json::from_str(&config).unwrap_or(Value::Null);
+        if let Err(error) = next_run_checked(&config, now) {
+            if logged.insert(trigger.clone()) {
+                eprintln!(
+                    "[automations] schedule {trigger} of automation {automation} never runs: {error}"
+                );
+            }
+            unreadable.push(trigger);
+        }
+    }
+    Ok(unreadable)
 }
 
 /// `assertUsableSchedule`.
@@ -653,7 +698,7 @@ pub(crate) fn set_enabled(
     let existing = find_row(conn, id)?;
     if enabled && existing.archived_at.is_some() {
         return Err(StoreError::Precondition(
-            "This automation is archived. Restore it first.",
+            "This automation is archived. Restore it first.".into(),
         ));
     }
     conn.execute(
@@ -696,7 +741,7 @@ pub(crate) fn unarchive(conn: &Connection, id: &str, now: i64) -> Result<()> {
 pub(crate) fn delete_archived(conn: &Connection, id: &str) -> Result<()> {
     if find_row(conn, id)?.archived_at.is_none() {
         return Err(StoreError::Precondition(
-            "Archive this automation before you delete it.",
+            "Archive this automation before you delete it.".into(),
         ));
     }
     for table in [

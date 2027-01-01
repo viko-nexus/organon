@@ -97,4 +97,21 @@ describe("local host caller", () => {
 			automationErrorCode: "workspace_not_found",
 		});
 	});
+
+	test("a host that does not answer is SERVICE_UNAVAILABLE", async () => {
+		const closed = createServer();
+		await new Promise<void>((resolve) =>
+			closed.listen(0, "127.0.0.1", resolve),
+		);
+		const closedPort = (closed.address() as AddressInfo).port;
+		await new Promise((resolve) => closed.close(resolve));
+
+		const failure = await createLocalHostCaller({
+			port: closedPort,
+			secret: "s",
+		})
+			.query("automation.list", null)
+			.catch((error: unknown) => error);
+		expect(failure).toMatchObject({ status: 0, code: "SERVICE_UNAVAILABLE" });
+	});
 });

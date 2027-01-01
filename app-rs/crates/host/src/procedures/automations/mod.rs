@@ -136,7 +136,7 @@ impl From<StoreError> for Fail {
         let (code, message) = match error {
             StoreError::NotFound(m) => ("NOT_FOUND", m.to_owned()),
             StoreError::BadRequest(m) => ("BAD_REQUEST", m),
-            StoreError::Precondition(m) => ("PRECONDITION_FAILED", m.to_owned()),
+            StoreError::Precondition(m) => ("PRECONDITION_FAILED", m),
             StoreError::Db(m) => {
                 eprintln!("[automations] database error: {m}");
                 ("INTERNAL_SERVER_ERROR", "Internal server error".to_owned())
@@ -199,6 +199,8 @@ async fn env(ctx: &Ctx, caller: &Caller, path: &str) -> Result<Env, Fail> {
             automation_error_code: None,
         });
     }
+    // The move from local.db runs before the database is marked ready.
+    ctx.database_ready().await;
     let db = ctx.db_path.clone().ok_or_else(|| bad("No host database"))?;
     let organization_id = ctx.organization_id.clone().unwrap_or_default();
     let mut env = Env {
@@ -704,6 +706,12 @@ pub(crate) async fn handle(env: &Env, path: &str, input: Value) -> Result<Output
                 }
             };
             let rows = db(env, false, move |c| {
+                if let Some(error) = crate::automations_import::failure(c)? {
+                    return Err(StoreError::Precondition(format!(
+                        "Automations could not be moved from local.db: {error}. They are still \
+                         there; Organon tries again at the next start."
+                    )));
+                }
                 store::list(c, name.as_deref(), archived)
             })
             .await?;
