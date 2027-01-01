@@ -54,6 +54,7 @@ mod tag_folders;
 pub(crate) mod terminals;
 mod usage;
 pub(crate) use usage::{Env as UsageEnv, capture_session_account};
+mod viewer_github;
 mod workspace;
 mod workspace_cleanup;
 mod workspace_create;
@@ -468,6 +469,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "project.setTagSetting"
                 | "project.deleteTagSetting"
                 | "providers.saveKey"
+                | "viewerGithub.fetch"
                 | "providers.deleteKey"
                 | "agentProfiles.update"
                 | "agentProfiles.delete"
@@ -1391,6 +1393,22 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(host_info::api_token(ctx, call, caller)),
+        }),
+        // No limit of their own, as main's router had none.
+        "viewerGithub.status" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| Box::pin(viewer_github::status(call, caller)),
+        }),
+        "viewerGithub.getAttachmentUrl" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| Box::pin(viewer_github::get_attachment_url(call, caller)),
+        }),
+        "viewerGithub.fetch" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(viewer_github::fetch(ctx, call, caller)),
         }),
         "system.updateStatus" => Some(Procedure {
             protected: true,

@@ -16,6 +16,7 @@ import {
 	setClientUserId,
 	setHostServiceSecret,
 } from "renderer/lib/host-service-auth";
+import { setLocalHostUrl } from "renderer/lib/host-service-client";
 import type { HostServiceAvailabilityStatus } from "renderer/lib/host-service-unavailable";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { MOCK_ORG_ID } from "shared/constants";
@@ -256,6 +257,7 @@ export function LocalHostServiceProvider({
 				: (processStatus?.status ?? "unknown");
 
 		if (!activeConnection?.port) {
+			setLocalHostUrl(null);
 			return {
 				machineId,
 				activeHostUrl: null,
@@ -270,6 +272,7 @@ export function LocalHostServiceProvider({
 		if (activeConnection.secret) {
 			setHostServiceSecret(activeHostUrl, activeConnection.secret);
 		}
+		setLocalHostUrl(activeHostUrl);
 
 		return {
 			machineId,

@@ -32,6 +32,18 @@ export function getHostServiceClientByUrl(hostUrl: string): HostServiceClient {
 	return client;
 }
 
+let localHostUrl: string | null = null;
+
+/** Set by LocalHostServiceProvider: this window's local host, or null while it is down. */
+export function setLocalHostUrl(hostUrl: string | null): void {
+	localHostUrl = hostUrl;
+}
+
+/** This machine's host, for callers outside React; null while it is down. */
+export function getLocalHostServiceClient(): HostServiceClient | null {
+	return localHostUrl ? getHostServiceClientByUrl(localHostUrl) : null;
+}
+
 const HOST_SERVICE_MAX_RETRIES = 3;
 const HOST_SERVICE_RETRY_DELAY_MS = 700;
 
