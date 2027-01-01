@@ -71,6 +71,17 @@ async fn stub() -> std::io::Result<String> {
                     .into_response(),
                 "/private" => StatusCode::NOT_FOUND.into_response(),
                 "/large" => "x".repeat(4096).into_response(),
+                "/streamed" => {
+                    let chunks = (0..4).map(|_| Ok::<_, std::io::Error>("y".repeat(512)));
+                    axum::body::Body::from_stream(futures_util::stream::iter(chunks))
+                        .into_response()
+                }
+                "/moved" => (StatusCode::MOVED_PERMANENTLY, [("location", "/after-move")])
+                    .into_response(),
+                "/elsewhere" => {
+                    let to = uri.query().and_then(|q| q.strip_prefix("to=")).unwrap_or("/");
+                    (StatusCode::FOUND, [("location", to.to_owned())]).into_response()
+                }
                 _ => axum::Json(json!({
                     "method": method.as_str(),
                     "path": uri.to_string(),
@@ -195,6 +206,9 @@ fn fetch_takes_a_path_on_the_api_and_only_the_headers_it_forwards() {
         json!({ "method": "GET", "path": "/x", "headers": { "accept": 1 } }),
         json!({ "method": "GET", "path": "https://evil.test/x" }),
         json!({ "method": "GET", "path": "/\\evil.test/x" }),
+        json!({ "method": "GET", "path": "/api/v3/../x" }),
+        json!({ "method": "GET", "path": "/api/v3/%2E%2e/x" }),
+        json!({ "method": "GET", "path": "/./x" }),
     ] {
         assert_eq!(input(refused.clone()), None, "{refused}");
     }
@@ -293,5 +307,44 @@ async fn an_answer_past_the_limit_is_refused_not_held() -> std::io::Result<()> {
     large.method = reqwest::Method::GET;
     let (code, _) = code(send(&api, "local-token", large, LIMIT, "viewerGithub.fetch").await);
     assert_eq!(code, "PAYLOAD_TOO_LARGE");
+
+    // No length given: the cap holds while the body streams in.
+    let mut streamed = request("/streamed");
+    streamed.method = reqwest::Method::GET;
+    let (code, _) = code(send(&api, "local-token", streamed, LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(code, "PAYLOAD_TOO_LARGE");
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_redirect_is_followed_only_on_the_same_origin() -> std::io::Result<()> {
+    let api = stub().await?;
+    let moved = value(send(&api, "local-token", request("/moved"), LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(moved["status"], 200);
+    let echoed: Value = serde_json::from_str(moved["body"].as_str().unwrap_or_default())?;
+    assert_eq!(echoed["path"], "/after-move");
+    assert_eq!(echoed["authorization"], "token local-token");
+
+    // Another host: never asked, so it never sees the token; GitHub's 302 goes back as it is.
+    let asked = Arc::new(AtomicUsize::new(0));
+    let other = {
+        let asked = asked.clone();
+        let app = axum::Router::new().fallback(move || {
+            let asked = asked.clone();
+            async move {
+                asked.fetch_add(1, Ordering::SeqCst);
+                "stolen"
+            }
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let port = listener.local_addr()?.port();
+        tokio::spawn(async move { axum::serve(listener, app).await });
+        format!("http://localhost:{port}/steal")
+    };
+    let path = format!("/elsewhere?to={other}");
+    let answer = value(send(&api, "local-token", request(&path), LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(answer["status"], 302);
+    assert_eq!(answer["headers"]["location"], other);
+    assert_eq!(asked.load(Ordering::SeqCst), 0);
     Ok(())
 }

@@ -24,7 +24,8 @@ const RELAYED: &str = "GitHub with this machine's login is only for callers on t
 /// The request headers a caller may set; the host sets the rest, `authorization` included.
 const FORWARDED_HEADERS: [&str; 2] = ["accept", "content-type"];
 /// GitHub's own diff limit is 20,000 lines; an answer past this is refused, not held.
-const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
+const MAX_RESPONSE_BYTES: usize = 20 * 1024 * 1024;
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const GITHUB_API: &str = "https://api.github.com";
 
 static ATTACHMENT_URL: LazyLock<Option<Regex>> = LazyLock::new(|| {
@@ -37,6 +38,25 @@ static NO_REDIRECT_CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| 
         .user_agent("organon-next-host")
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .ok()
+});
+
+/// Follows a redirect only on the same origin (a renamed repository's `301`). Any other is
+/// handed back to Octokit as GitHub's answer, so the token never goes to another host.
+static API_CLIENT: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+    let same_origin = reqwest::redirect::Policy::custom(|attempt| {
+        let first = attempt.previous().first().map(reqwest::Url::origin);
+        if attempt.previous().len() < 10 && first == Some(attempt.url().origin()) {
+            attempt.follow()
+        } else {
+            attempt.stop()
+        }
+    });
+    reqwest::Client::builder()
+        .user_agent("organon-next-host")
+        .no_proxy()
+        .redirect(same_origin)
         .build()
         .ok()
 });
@@ -141,6 +161,15 @@ struct Request {
     body: Option<String>,
 }
 
+/// A `.` or `..` segment, written plain or percent-encoded: URL parsers resolve both, which
+/// would step out of a prefix such as GitHub Enterprise's `/api/v3`.
+fn has_dot_segment(path: &str) -> bool {
+    let path = path.split(['?', '#']).next().unwrap_or_default();
+    path.split('/')
+        .map(|segment| segment.to_ascii_lowercase().replace("%2e", "."))
+        .any(|segment| segment == "." || segment == "..")
+}
+
 fn fetch_input(call: &Call) -> Option<Request> {
     let input = super::input::object_with_records(call, &["headers"])?;
     let method = match input.get("method")?.as_str()? {
@@ -154,7 +183,8 @@ fn fetch_input(call: &Call) -> Option<Request> {
     let path = input.get("path")?.as_str()?;
     // A path only: `https://api.github.com` + `.evil.test/` would be another host, and URL
     // parsers read `\` as `/`.
-    if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') {
+    if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') || has_dot_segment(path)
+    {
         return None;
     }
     let mut headers = Vec::new();
@@ -184,7 +214,7 @@ fn fetch_input(call: &Call) -> Option<Request> {
 }
 
 /// `viewerGithub.fetch`: one request to GitHub's API with this machine's login, answered with
-/// GitHub's status, headers and body as text. No login is `PRECONDITION_FAILED`; GitHub out of
+/// GitHub's status, headers and body as text (UTF-8, lossy: the API answers JSON or diffs). No login is `PRECONDITION_FAILED`; GitHub out of
 /// reach is `SERVICE_UNAVAILABLE`.
 pub async fn fetch(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     if caller.relayed {
@@ -214,13 +244,13 @@ fn target(api: &str, path: &str) -> Option<reqwest::Url> {
 }
 
 async fn send(api: &str, token: &str, request: Request, limit: usize, path: &str) -> Answer {
-    let Some(client) = super::github::CLIENT.as_ref() else {
+    let Some(client) = API_CLIENT.as_ref() else {
         return error("INTERNAL_SERVER_ERROR", "No HTTP client", path);
     };
     let Some(url) = target(api, &request.path) else {
         return error("BAD_REQUEST", "Not a path on GitHub's API", path);
     };
-    let mut builder = client.request(request.method, url).header(
+    let mut builder = client.request(request.method, url).timeout(REQUEST_TIMEOUT).header(
         "authorization",
         super::github::authorization(super::github::bare_token(token)),
     );
