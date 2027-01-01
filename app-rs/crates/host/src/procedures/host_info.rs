@@ -290,6 +290,32 @@ async fn api_query_once(
     input: &Value,
     timeout: Option<Duration>,
 ) -> Result<Value, Fail> {
+    api_call_once(ctx, path, input, timeout, false).await
+}
+
+/// Tells the local API that automation runs changed, so its nudge socket makes open windows
+/// refetch them (phase 29). A failure is logged: the next refetch shows the runs anyway.
+pub(crate) async fn nudge_automation_runs(ctx: &Ctx) {
+    let path = "realtime.automationRunsChanged";
+    let mut sent =
+        api_call_once(ctx, path, &Value::Null, Some(Duration::from_secs(10)), true).await;
+    if matches!(sent, Err(Fail::Unauthorized(_))) {
+        invalidate(ctx);
+        sent = api_call_once(ctx, path, &Value::Null, Some(Duration::from_secs(10)), true).await;
+    }
+    if let Err(fail) = sent {
+        eprintln!("[automations] could not nudge the windows: {fail:?}");
+    }
+}
+
+/// One call to the local API: a query by GET, a mutation by POST, in a batch of one.
+async fn api_call_once(
+    ctx: &Ctx,
+    path: &str,
+    input: &Value,
+    timeout: Option<Duration>,
+    mutation: bool,
+) -> Result<Value, Fail> {
     let (Some(api), Some(organization)) = (ctx.api_url.as_deref(), ctx.organization_id.as_deref())
     else {
         return Err(Fail::Original);
@@ -297,11 +323,18 @@ async fn api_query_once(
     let token = jwt(ctx).await?;
     let client = client().ok_or(Fail::Original)?;
     let mut url = fetchable(&format!("{api}/api/trpc/{path}"))?;
-    url.query_pairs_mut()
-        .append_pair("batch", "1")
-        .append_pair("input", &json!({ "0": { "json": input } }).to_string());
-    let mut request = client
-        .get(url.clone())
+    let batch = json!({ "0": { "json": input } }).to_string();
+    url.query_pairs_mut().append_pair("batch", "1");
+    let request = if mutation {
+        client
+            .post(url.clone())
+            .header("content-type", "application/json")
+            .body(batch)
+    } else {
+        url.query_pairs_mut().append_pair("input", &batch);
+        client.get(url.clone())
+    };
+    let mut request = request
         .bearer_auth(&token)
         .header(ORGANIZATION_HEADER, organization);
     if let Some(timeout) = timeout {

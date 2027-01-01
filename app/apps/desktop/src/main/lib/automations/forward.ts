@@ -78,3 +78,50 @@ export function createHostForwarding(
 		]),
 	]);
 }
+
+/** The host calls this after it records or settles a run, so open windows refetch. */
+export function createRunsChangedProcedure(
+	onRunsChanged: () => void,
+): Record<string, LocalProcedure> {
+	return {
+		"realtime.automationRunsChanged": {
+			type: "mutation",
+			resolve: () => {
+				onRunsChanged();
+				return null;
+			},
+		},
+	};
+}
+
+/**
+ * The host scheduler's hold and wake. A host that restarts has no hold, so the
+ * guard's current state goes again with each wake and when the host comes up.
+ * A failed send is logged: the next tick still runs.
+ */
+export function createSchedulerRelay(host: () => HostCaller | null) {
+	let held = false;
+	const send = (procedure: string, input: unknown) => {
+		const caller = host();
+		if (!caller) return;
+		caller.mutation(procedure, input).catch((error) => {
+			console.warn(`[automations] ${procedure} failed:`, error);
+		});
+	};
+	const sendHold = () => send("automationScheduler.setHeld", { held });
+	return {
+		wake: () => {
+			sendHold();
+			send("automationScheduler.wake", {});
+		},
+		hold: () => {
+			held = true;
+			sendHold();
+		},
+		release: () => {
+			held = false;
+			sendHold();
+		},
+		connected: sendHold,
+	};
+}

@@ -743,12 +743,16 @@ fn superjson_undefined_drops_the_key() {
 fn relayed_callers_are_refused() {
     let db = host_db();
     let ctx = super::super::tests::ctx(&[("HOST_DB_PATH", db.path.to_str().unwrap())]);
-    for path in QUERIES.iter().chain(MUTATIONS.iter()) {
+    for path in QUERIES
+        .iter()
+        .chain(MUTATIONS.iter())
+        .chain(SCHEDULER.iter())
+    {
         let procedure = super::super::lookup(path, &ctx).unwrap_or_else(|| panic!("{path}"));
         assert!(procedure.protected, "{path}");
         assert_eq!(
             super::super::is_mutation(path),
-            MUTATIONS.contains(path),
+            !QUERIES.contains(path),
             "{path}"
         );
         let caller = Caller {
@@ -1314,4 +1318,298 @@ fn schedules_this_host_cannot_read_are_reported() {
         .unwrap();
     let conn = rusqlite::Connection::open(&db.path).unwrap();
     assert_eq!(store::report_unreadable(&conn, ms(NOW)).unwrap(), [trigger]);
+}
+
+mod scheduling {
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    use super::*;
+    use crate::procedures::automations::scheduler::{MISSED_AFTER_MS, Scheduler, Tick};
+
+    struct Clock(Arc<AtomicI64>);
+
+    impl Clock {
+        fn set(&self, iso: &str) {
+            self.0.store(ms(iso), Ordering::SeqCst);
+        }
+        fn at(&self) -> i64 {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    /// An hourly automation due at 01:00 UTC, with a clock the test moves.
+    fn setup(db: &Db) -> (Clock, Arc<FakeHost>, dispatcher::Env, String) {
+        let clock = Clock(Arc::new(AtomicI64::new(ms("2027-01-01T00:30:00.000Z"))));
+        let env = env_at(db, clock.at());
+        let id = json_of(
+            &env,
+            "automation.create",
+            json!({ "name": "Hourly", "prompt": "p", "agent": "claude",
+                    "rrule": "FREQ=HOURLY", "dtstart": "2027-01-01T00:00:00.000Z", "timezone": "UTC" }),
+        )["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let host = Arc::new(FakeHost::default());
+        let mut dispatch = dispatch_env(db, Some(host.clone()), false);
+        let shared = clock.0.clone();
+        dispatch.now = Arc::new(move || shared.load(Ordering::SeqCst));
+        (clock, host, dispatch, id)
+    }
+
+    /// A tick at the fake clock's time, with `env` for the runs it starts.
+    async fn tick_now(scheduler: &Scheduler, env: &dispatcher::Env) -> Tick {
+        scheduler
+            .tick(&env.db, (env.now)(), || async { env.clone() })
+            .await
+    }
+
+    fn runs(db: &Db) -> Vec<(String, i64)> {
+        let conn = rusqlite::Connection::open(&db.path).unwrap();
+        let mut select = conn
+            .prepare("select status, scheduled_for from automation_runs order by created_at, id")
+            .unwrap();
+        select
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    }
+
+    fn next_run(db: &Db) -> Option<i64> {
+        rusqlite::Connection::open(&db.path)
+            .unwrap()
+            .query_row("select next_run_at from automation_triggers", [], |r| {
+                r.get(0)
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn a_due_schedule_runs_once_and_moves_to_its_next_occurrence() {
+        let db = host_db();
+        let (clock, host, env, _) = setup(&db);
+        let scheduler = Scheduler::default();
+        assert_eq!(block(tick_now(&scheduler, &env)).dispatched.len(), 0);
+        clock.set("2027-01-01T01:00:20.000Z");
+        let tick = block(tick_now(&scheduler, &env));
+        assert_eq!(tick.dispatched.len(), 1);
+        assert!(matches!(tick.dispatched[0], Outcome::Dispatched { .. }));
+        assert_eq!(
+            runs(&db),
+            [("dispatched".into(), ms("2027-01-01T01:00:00.000Z"))]
+        );
+        assert_eq!(next_run(&db), Some(ms("2027-01-01T02:00:00.000Z")));
+        // The next tick in the same minute finds nothing due.
+        assert_eq!(block(tick_now(&scheduler, &env)), Tick::default());
+        assert_eq!(
+            host.procedures()
+                .iter()
+                .filter(|p| *p == "agents.run")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn overlapping_ticks_fire_once() {
+        let db = host_db();
+        let (clock, host, env, _) = setup(&db);
+        clock.set("2027-01-01T01:00:20.000Z");
+        let scheduler = Scheduler::default();
+        let (a, b) = block(async {
+            futures_util::join!(tick_now(&scheduler, &env), tick_now(&scheduler, &env))
+        });
+        assert_eq!(a.dispatched.len() + b.dispatched.len(), 1);
+        assert_eq!(runs(&db).len(), 1);
+        assert_eq!(
+            host.procedures()
+                .iter()
+                .filter(|p| *p == "agents.run")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn the_run_index_refuses_a_second_run_for_the_same_time() {
+        let db = host_db();
+        let (clock, _, env, _) = setup(&db);
+        clock.set("2027-01-01T01:00:20.000Z");
+        let scheduler = Scheduler::default();
+        block(tick_now(&scheduler, &env));
+        // The schedule is moved back, as a second host on the same database might see it.
+        sql(
+            &db,
+            &format!(
+                "update automation_triggers set next_run_at = {}",
+                ms("2027-01-01T01:00:00.000Z")
+            ),
+        );
+        let again = block(tick_now(&scheduler, &env));
+        assert_eq!(again.dispatched, [Outcome::Conflict]);
+        assert_eq!(runs(&db).len(), 1);
+    }
+
+    #[test]
+    fn a_run_more_than_ten_minutes_late_is_missed_once_and_not_started() {
+        let db = host_db();
+        let (clock, host, env, _) = setup(&db);
+        // Closed from before 01:00 until 04:30: one missed run, not three.
+        clock.set("2027-01-01T04:30:00.000Z");
+        let scheduler = Scheduler::default();
+        let tick = block(tick_now(&scheduler, &env));
+        assert_eq!((tick.missed, tick.dispatched.len()), (1, 0));
+        assert_eq!(
+            runs(&db),
+            [("skipped_offline".into(), ms("2027-01-01T01:00:00.000Z"))]
+        );
+        assert_eq!(next_run(&db), Some(ms("2027-01-01T05:00:00.000Z")));
+        assert!(host.procedures().is_empty());
+        // Exactly ten minutes late still runs.
+        clock.set("2027-01-01T05:00:00.000Z");
+        clock.0.fetch_add(MISSED_AFTER_MS, Ordering::SeqCst);
+        assert_eq!(block(tick_now(&scheduler, &env)).dispatched.len(), 1);
+    }
+
+    #[test]
+    fn a_tick_with_nothing_due_reads_no_host_settings() {
+        let db = host_db();
+        let (clock, _, _, _) = setup(&db);
+        let scheduler = Scheduler::default();
+        fn unread() -> dispatcher::Env {
+            panic!("the dispatcher's settings were read")
+        }
+        let tick = block(scheduler.tick(&db.path, clock.at(), || async { unread() }));
+        assert_eq!(tick, Tick::default());
+    }
+
+    #[test]
+    fn paused_and_archived_automations_do_not_run() {
+        let db = host_db();
+        let (clock, _, env, id) = setup(&db);
+        clock.set("2027-01-01T01:00:20.000Z");
+        sql(
+            &db,
+            &format!("update automations set enabled = 0 where id = '{id}'"),
+        );
+        let scheduler = Scheduler::default();
+        assert_eq!(block(tick_now(&scheduler, &env)), Tick::default());
+        sql(
+            &db,
+            &format!("update automations set enabled = 1, archived_at = 1 where id = '{id}'"),
+        );
+        assert_eq!(block(tick_now(&scheduler, &env)), Tick::default());
+        assert!(runs(&db).is_empty());
+    }
+
+    #[test]
+    fn a_hold_delays_due_runs_and_its_time_does_not_count_toward_missed() {
+        let db = host_db();
+        let (clock, _, env, _) = setup(&db);
+        let scheduler = Scheduler::default();
+        clock.set("2027-01-01T00:59:00.000Z");
+        scheduler.hold(clock.at());
+        clock.set("2027-01-01T01:20:00.000Z");
+        assert_eq!(block(tick_now(&scheduler, &env)), Tick::default());
+        scheduler.release(clock.at());
+        let tick = block(tick_now(&scheduler, &env));
+        assert_eq!((tick.missed, tick.dispatched.len()), (0, 1));
+    }
+
+    #[test]
+    fn a_run_already_late_before_the_hold_still_counts_as_missed() {
+        let db = host_db();
+        let (clock, _, env, _) = setup(&db);
+        let scheduler = Scheduler::default();
+        clock.set("2027-01-01T01:15:00.000Z");
+        scheduler.hold(clock.at());
+        clock.set("2027-01-01T01:40:00.000Z");
+        scheduler.release(clock.at());
+        let tick = block(tick_now(&scheduler, &env));
+        assert_eq!((tick.missed, tick.dispatched.len()), (1, 0));
+    }
+
+    async fn next_tick(
+        ticks: &mut tokio::sync::mpsc::UnboundedReceiver<tokio::time::Instant>,
+    ) -> tokio::time::Instant {
+        tokio::time::timeout(std::time::Duration::from_secs(300), ticks.recv())
+            .await
+            .expect("no tick")
+            .unwrap()
+    }
+
+    /// Each tick reads the clock, which reports the paused runtime's time: the test waits on
+    /// ticks, not on sleeps, and an idle paused runtime jumps straight to the next timer.
+    /// `setup` blocks on its own runtime, so it runs before the paused one starts.
+    #[test]
+    fn the_loop_ticks_at_once_on_wake_and_after_the_interval() {
+        let db = host_db();
+        let (clock, _, env, _) = setup(&db);
+        clock.set("2027-01-01T01:00:20.000Z");
+        let paused = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .start_paused(true)
+            .build()
+            .unwrap();
+        paused.block_on(async move {
+            let scheduler = Arc::new(Scheduler::default());
+            let (started, mut ticks) = tokio::sync::mpsc::unbounded_channel();
+            let (running, path, at) = (scheduler.clone(), db.path.clone(), clock.0.clone());
+            let task = tokio::spawn(async move {
+                let now = move || {
+                    started.send(tokio::time::Instant::now()).unwrap();
+                    at.load(Ordering::SeqCst)
+                };
+                running
+                    .run(&path, now, || {
+                        let env = env.clone();
+                        async move { env }
+                    })
+                    .await;
+            });
+            let first = next_tick(&mut ticks).await;
+            scheduler.wake();
+            let woken = next_tick(&mut ticks).await;
+            assert!(woken - first < scheduler::INTERVAL);
+            let timed = next_tick(&mut ticks).await;
+            assert!(timed - woken >= scheduler::INTERVAL);
+            task.abort();
+            assert_eq!(runs(&db).len(), 1);
+        });
+    }
+
+    #[test]
+    fn the_desktop_signals_reach_the_scheduler() {
+        let db = host_db();
+        let ctx = crate::procedures::tests::ctx(&[("HOST_DB_PATH", db.path.to_str().unwrap())]);
+        let signal = |path: &str, input: Value| {
+            let procedure = crate::procedures::lookup(path, &ctx).unwrap();
+            assert!(crate::procedures::is_mutation(path));
+            block((procedure.run)(
+                ctx.clone(),
+                Call {
+                    path: path.into(),
+                    input: Some(json!({ "json": input })),
+                },
+                Caller::default(),
+            ))
+        };
+        assert!(matches!(
+            signal("automationScheduler.setHeld", json!({ "held": true })),
+            Answer::Value(_)
+        ));
+        assert!(matches!(
+            signal("automationScheduler.wake", Value::Null),
+            Answer::Value(_)
+        ));
+        assert!(matches!(
+            signal("automationScheduler.setHeld", json!({})),
+            Answer::Error(..)
+        ));
+        assert!(matches!(
+            signal("automationScheduler.setHeld", json!({ "held": false })),
+            Answer::Value(_)
+        ));
+    }
 }

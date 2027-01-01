@@ -216,9 +216,13 @@ impl FrontDoor {
         });
     }
 
-    /// The automations' dispatcher calls this host at `port` (phase 29).
+    /// The automations' dispatcher calls this host at `port`, and their scheduler starts
+    /// (phase 29).
     pub fn start_automations(self: &Arc<Self>, port: u16) {
         self.ctx.automations.serve_at(port, self.secret.clone());
+        tokio::spawn(crate::procedures::automations::run_scheduler(
+            self.ctx.clone(),
+        ));
     }
 
     /// Finishes the deletes the previous run was interrupted in, once, when this host answers

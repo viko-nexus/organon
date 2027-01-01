@@ -17,7 +17,7 @@ permissions:
 jobs:
   front-door:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: app-rs
@@ -26,8 +26,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Rust stable
-        run: rustup toolchain install stable --profile minimal
+        run: rustup toolchain install stable --profile minimal --component clippy
       - name: Test front-door fixtures without a provider account
         run: cargo +stable test --locked -p organon-next-host --test front_door
       - name: Test ACP model selection and credential isolation
         run: cargo +stable test --locked -p organon-next-host --lib 'native_chat::tests::'
+      - name: Test automations, their import and host info
+        run: cargo +stable test --locked -p organon-next-host --lib -- automations host_info
+      - name: Clippy on the host crate and its tests
+        run: cargo +stable clippy --locked -p organon-next-host --tests

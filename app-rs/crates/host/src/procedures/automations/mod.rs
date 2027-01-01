@@ -5,6 +5,7 @@
 
 pub(crate) mod dispatcher;
 pub(crate) mod schedule;
+pub(crate) mod scheduler;
 pub(crate) mod store;
 
 use std::collections::BTreeMap;
@@ -31,6 +32,9 @@ const QUERIES: [&str; 10] = [
     "automation.versions.getContent",
 ];
 
+/// The desktop's signals for the scheduler: the resource guard's hold, and the Mac's wake.
+const SCHEDULER: [&str; 2] = ["automationScheduler.setHeld", "automationScheduler.wake"];
+
 const MUTATIONS: [&str; 12] = [
     "automation.create",
     "automation.update",
@@ -47,17 +51,19 @@ const MUTATIONS: [&str; 12] = [
 ];
 
 pub(super) fn answers(path: &str) -> bool {
-    QUERIES.contains(&path) || MUTATIONS.contains(&path)
+    QUERIES.contains(&path) || is_mutation(path)
 }
 
 pub(super) fn is_mutation(path: &str) -> bool {
-    MUTATIONS.contains(&path)
+    MUTATIONS.contains(&path) || SCHEDULER.contains(&path)
 }
 
-/// What the automations keep for one host run: where this host answers, for the dispatcher.
+/// What the automations keep for one host run: where this host answers, for the dispatcher, and
+/// the scheduler.
 #[derive(Default)]
 pub(crate) struct Shared {
     endpoint: OnceLock<(u16, String)>,
+    scheduler: scheduler::Scheduler,
 }
 
 impl std::fmt::Debug for Shared {
@@ -76,6 +82,36 @@ impl Shared {
         let (port, secret) = self.endpoint.get()?.clone();
         Some(Arc::new(dispatcher::Loopback { port, secret }))
     }
+}
+
+/// The dispatcher's view of this host now: its endpoint, the chat setting, and a nudge to the
+/// desktop's windows after each run change.
+async fn dispatch_env(ctx: &Ctx, db: PathBuf) -> dispatcher::Env {
+    let nudge = ctx.clone();
+    dispatcher::Env {
+        db,
+        host: ctx.automations.host(),
+        host_id: ctx.host_id().to_owned(),
+        chat_enabled: super::host_info::experimental_chat(ctx).await,
+        now: Arc::new(now),
+        runs_changed: Arc::new(move || {
+            let ctx = nudge.clone();
+            tokio::spawn(async move { super::host_info::nudge_automation_runs(&ctx).await });
+        }),
+    }
+}
+
+/// Runs the scheduler for as long as this host runs, once its database is migrated.
+pub(crate) async fn run_scheduler(ctx: Ctx) {
+    let Some(db) = ctx.db_path.clone() else {
+        return;
+    };
+    ctx.database_ready().await;
+    let shared = ctx.automations.clone();
+    shared
+        .scheduler
+        .run(&db, now, || dispatch_env(&ctx, db.clone()))
+        .await;
 }
 
 pub(crate) fn now() -> i64 {
@@ -173,11 +209,31 @@ fn needs_user(path: &str) -> bool {
     )
 }
 
+/// `automationScheduler.*`: only the desktop on this machine sends them.
+fn signal(ctx: &Ctx, path: &str, input: &Value) -> Result<Output, Fail> {
+    let scheduler = &ctx.automations.scheduler;
+    if path == "automationScheduler.wake" {
+        scheduler.wake();
+    } else {
+        match input.get("held").and_then(Value::as_bool) {
+            Some(true) => scheduler.hold(now()),
+            Some(false) => scheduler.release(now()),
+            None => return Err(bad("Invalid input: expected boolean at held")),
+        }
+    }
+    Ok(ok())
+}
+
 pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let path = call.path.clone();
-    let answer = match env(&ctx, &caller, &path).await {
-        Ok(env) => handle(&env, &path, input(&call)).await,
-        Err(fail) => Err(fail),
+    // The desktop's hold and wake do not wait for the database.
+    let answer = if SCHEDULER.contains(&path.as_str()) {
+        local_only(&caller).and_then(|()| signal(&ctx, &path, &input(&call)))
+    } else {
+        match env(&ctx, &caller, &path).await {
+            Ok(env) => handle(&env, &path, input(&call)).await,
+            Err(fail) => Err(fail),
+        }
     };
     match answer {
         Ok(output) => Answer::Value(output),
@@ -191,7 +247,7 @@ pub(super) async fn run(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     }
 }
 
-async fn env(ctx: &Ctx, caller: &Caller, path: &str) -> Result<Env, Fail> {
+fn local_only(caller: &Caller) -> Result<(), Fail> {
     if caller.relayed {
         return Err(Fail {
             code: "FORBIDDEN",
@@ -199,6 +255,11 @@ async fn env(ctx: &Ctx, caller: &Caller, path: &str) -> Result<Env, Fail> {
             automation_error_code: None,
         });
     }
+    Ok(())
+}
+
+async fn env(ctx: &Ctx, caller: &Caller, path: &str) -> Result<Env, Fail> {
+    local_only(caller)?;
     // The move from local.db runs before the database is marked ready.
     ctx.database_ready().await;
     let db = ctx.db_path.clone().ok_or_else(|| bad("No host database"))?;
@@ -225,14 +286,7 @@ async fn env(ctx: &Ctx, caller: &Caller, path: &str) -> Result<Env, Fail> {
         env.user_name = name;
     }
     if path == "automation.runNow" {
-        env.dispatch = Some(dispatcher::Env {
-            db,
-            host: ctx.automations.host(),
-            host_id: ctx.host_id().to_owned(),
-            chat_enabled: super::host_info::experimental_chat(ctx).await,
-            now: Arc::new(now),
-            runs_changed: Arc::new(|| {}),
-        });
+        env.dispatch = Some(dispatch_env(ctx, db).await);
     }
     Ok(env)
 }

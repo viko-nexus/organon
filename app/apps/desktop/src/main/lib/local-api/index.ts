@@ -5,7 +5,7 @@ import {
 	saveOrganizationIds,
 	saveToken,
 } from "lib/trpc/routers/auth/utils/auth-functions";
-import { createLocalAutomations } from "../automations";
+import { createLocalAutomations, relayAutomationSignals } from "../automations";
 import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
 import { attachNudgeSocket } from "./nudges";
 import { createProfileProcedures } from "./profile";
@@ -59,15 +59,17 @@ export async function startLocalApi({
 
 	try {
 		const persist = () => saveLocalIdentity(homeDir, identity);
+		let nudge: ReturnType<typeof attachNudgeSocket>["nudge"] = () => {};
 		const server = await startLocalApiServer(identity, apiUrl, persist, {
-			...createLocalAutomations(identity),
+			...createLocalAutomations(identity, () => nudge(["automation_runs"])),
 			...createProfileProcedures(
 				identity,
 				persist,
 				createAvatarShrinker((image) => nativeImage.createFromBuffer(image)),
 			),
 		});
-		attachNudgeSocket(server, identity);
+		nudge = attachNudgeSocket(server, identity).nudge;
+		relayAutomationSignals(identity);
 		console.log(`[local-api] serving ${url.origin}`);
 		return server;
 	} catch (error) {
