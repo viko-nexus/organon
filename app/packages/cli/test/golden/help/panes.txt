@@ -1,0 +1,23 @@
+Usage: organon panes <command> [options]
+
+Script the pane layout of a workspace in the desktop app
+
+Commands:
+  close     Close a pane and end its terminal, or keep the terminal running in the background
+  equalize  Give the panes in a tab equal space (every tab by default)
+  focus     Make a pane and its tab the active ones
+  list      List the tabs of a workspace, in the main area and the right sidebar, and the split tree of panes in each tab
+  move      Move a pane next to another pane (--to and --direction), into a new tab (--new-tab), or into a new tab in the right sidebar or main area (--sidebar, --main)
+  new-tab   Open a new tab with a terminal or chat pane, in the main area or the right sidebar. Creates a terminal unless --terminal or --session is set
+  open      Open Changes, a file, Files, or a browser in the right sidebar and show it. Reuses its tab if one is open
+  resize    Resize a pane to a share of the split that holds it (0.3 = 30%)
+  sidebar   Show or hide the right sidebar of a workspace
+  split     Split a pane and show a terminal in the new pane. Creates a terminal unless --terminal is set
+  swap      Swap the places of two panes, in the same tab or across tabs
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

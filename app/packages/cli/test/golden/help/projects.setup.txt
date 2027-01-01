@@ -1,0 +1,24 @@
+Usage: organon projects setup [id] [options]
+
+Adopt an existing project on a host (clone its repo or import a folder)
+
+Arguments:
+  id  Project UUID to adopt
+
+Options:
+  --host <string>        Target host machineId (required unless --local)
+  --local                Target this machine (required unless --host)
+  --project <string>     Project UUID to adopt
+  --path <string>        Existing local repo path on the target host (alias for --import)
+  --parent-dir <string>  Parent directory to clone the project's repo into (clone mode)
+  --import <string>      Existing local repo path on the target host (import mode)
+  --allow-relocate       Permit re-importing at a different path if the project is already set up here
+  --repo-url <string>    Repo clone URL, when the target host doesn't know the project yet
+  --name <string>        Project name, when the target host doesn't know it yet
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

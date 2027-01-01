@@ -1,0 +1,2 @@
+SESSION    HARNESS  STATUS  LIVE   TITLE        
+session-1  claude   idle    false  Fix the tests

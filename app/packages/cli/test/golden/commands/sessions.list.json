@@ -1,0 +1,9 @@
+[
+  {
+    "sessionId": "session-1",
+    "harness": "claude",
+    "status": "idle",
+    "live": false,
+    "title": "Fix the tests"
+  }
+]

@@ -1,0 +1,15 @@
+Usage: organon start [options]
+
+Start the host service
+
+Options:
+  --daemon         Run in background
+  --port <number>  Port to listen on
+  --org <string>   Organization to register under (id, slug, or name)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

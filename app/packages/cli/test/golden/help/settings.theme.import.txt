@@ -1,0 +1,13 @@
+Usage: organon settings theme import <file>
+
+Import custom themes from a JSON file (single theme, array, or { themes: [...] })
+
+Arguments:
+  file  Path to a theme JSON file (required)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

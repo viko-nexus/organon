@@ -1,0 +1,14 @@
+Usage: organon organization members list [options]
+
+List members of the active organization
+
+Options:
+  -s, --search <string>  Search by name or email
+  --limit <number>       Max results (default: 50)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

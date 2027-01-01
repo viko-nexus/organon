@@ -1,0 +1,4 @@
+$ bun test
+ 3 pass
+ 0 fail
+$

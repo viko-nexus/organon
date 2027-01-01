@@ -8,6 +8,6 @@
 		"emitDeclarationOnly": false,
 		"noEmit": true
 	},
-	"include": ["src", "cli.config.ts", "cli.config.test.ts"],
+	"include": ["src", "test", "cli.config.ts", "cli.config.test.ts"],
 	"exclude": ["node_modules", "dist"]
 }

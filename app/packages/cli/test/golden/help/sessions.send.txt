@@ -1,0 +1,17 @@
+Usage: organon sessions send [options]
+
+Send a follow-up prompt to a chat session, resuming it first if it is stopped
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --local               The workspace is on this machine
+  --session <string>    Chat session ID
+  --prompt <string>     Prompt to send to the chat session
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

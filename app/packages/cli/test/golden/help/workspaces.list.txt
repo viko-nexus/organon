@@ -1,0 +1,17 @@
+Usage: organon workspaces list [options]
+
+List workspaces on this machine, or on the host --host names
+
+Options:
+  --host <string>        List workspaces on this host (machineId)
+  --local                List workspaces on this machine
+  --project <string>     Filter by project name (case-insensitive) or id
+  -s, --search <string>  Search by workspace name or branch substring
+  --tag <string>         Filter to workspaces carrying this tag
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

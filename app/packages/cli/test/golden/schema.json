@@ -1,0 +1,4364 @@
+{
+  "name": "organon",
+  "version": "2.0.9",
+  "globalOptions": [
+    {
+      "name": "api-key",
+      "aliases": [],
+      "type": "string",
+      "required": false,
+      "description": "Use an Organon API key (sk_live_…)",
+      "env": "ORGANON_API_KEY"
+    },
+    {
+      "name": "json",
+      "aliases": [],
+      "type": "boolean",
+      "required": false,
+      "description": "Output as JSON (auto-on under CI/agent envs)"
+    },
+    {
+      "name": "quiet",
+      "aliases": [],
+      "type": "boolean",
+      "required": false,
+      "description": "Output IDs only"
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "agents"
+      ],
+      "description": "Manage and run agents",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "agents",
+            "create"
+          ],
+          "description": "Create an agent session in an existing workspace",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Agent preset id (e.g. `claude`), HostAgentConfig instance UUID, or `organon` for a Organon session"
+            },
+            {
+              "name": "attachment",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Local file path to upload as an attachment to the host. Repeatable",
+              "variadic": true
+            },
+            {
+              "name": "attachment-id",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Pre-uploaded attachment UUID; pass --attachment-id repeatedly",
+              "variadic": true
+            },
+            {
+              "name": "context-chars",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Cap the handed-over context, 1-36000 characters (default 36000, roughly 9-12k tokens)",
+              "int": true,
+              "min": 1,
+              "max": 36000
+            },
+            {
+              "name": "effort",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort for this launch (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "fork-session",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Session id of a previous run to clone into a new provider session"
+            },
+            {
+              "name": "from-terminal",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Terminal ID whose recent context seeds the new session, so another agent can pick the work up"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "model",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Model for this launch (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "prompt",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Prompt sent to the agent (required unless resuming, forking, or handing off a session)"
+            },
+            {
+              "name": "resume-session",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Session id of a previous run of this agent to restore instead of starting fresh"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "agents",
+            "explain"
+          ],
+          "description": "Explain why an agent shows as starting, working, blocked, idle or exited",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID the agent runs in (the sessionId `agents create` returned)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "agents",
+            "list"
+          ],
+          "description": "List agents configured on a host",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Target host machineId (required unless --local)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Target this machine (required unless --host)"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "agents",
+            "read"
+          ],
+          "description": "Read an agent's own transcript, beyond the screen `terminals read` returns",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID the agent runs in (the sessionId `agents create` returned)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "agents",
+            "wait"
+          ],
+          "description": "Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID the agent runs in (the sessionId `agents create` returned)"
+            },
+            {
+              "name": "timeout",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Seconds before giving up",
+              "default": 600,
+              "min": 1
+            },
+            {
+              "name": "until",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "State to wait for",
+              "default": "settled",
+              "enum": [
+                "settled",
+                "idle",
+                "blocked",
+                "working"
+              ]
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "auth"
+      ],
+      "description": "Manage authentication",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "auth",
+            "logout"
+          ],
+          "description": "Clear stored credentials",
+          "options": [],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "auth",
+            "whoami"
+          ],
+          "description": "Show current user, organization, and auth source",
+          "options": [],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "automations"
+      ],
+      "description": "Manage automations that run on a schedule or on events",
+      "aliases": [
+        "auto"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "automations",
+            "archive"
+          ],
+          "description": "Archive an automation (stops its triggers and hides it; `unarchive` restores it)",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "create"
+          ],
+          "description": "Create an automation that runs on a schedule or on events",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host agent instance id or presetId (claude, codex, ...).",
+              "default": "claude"
+            },
+            {
+              "name": "continue-session",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs"
+            },
+            {
+              "name": "dtstart",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "ISO 8601 start anchor (default: now)"
+            },
+            {
+              "name": "group",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Group the automation is listed under in the automations table"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the target project/workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Run the automation on this machine (the default)"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Human-readable automation name"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "v2 project id for new-workspace-per-run mode. Omit (with no --workspace) to create a project-less session per run"
+            },
+            {
+              "name": "prompt",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Prompt to send to the agent"
+            },
+            {
+              "name": "prompt-file",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Path to a file containing the prompt"
+            },
+            {
+              "name": "rrule",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "RFC 5545 RRULE body, e.g. FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0. Omit when passing --triggers"
+            },
+            {
+              "name": "tag",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Workspace tag applied to each run's created workspace. Repeatable. Each tag files the workspace into a sidebar folder of the same name",
+              "variadic": true
+            },
+            {
+              "name": "timezone",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "IANA timezone (default: host TZ, else UTC)"
+            },
+            {
+              "name": "triggers",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Trigger set as a JSON array, for event triggers (Slack, GitHub, Linear, ...). See --triggers-file"
+            },
+            {
+              "name": "triggers-file",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Path to a JSON file holding the trigger set"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "existing v2 workspace id — reuses it every run"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "delete"
+          ],
+          "description": "Permanently delete an archived automation and its run history (archive it first)",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "get"
+          ],
+          "description": "Show a single automation's configuration",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "list"
+          ],
+          "description": "List automations in the organization",
+          "options": [
+            {
+              "name": "archived",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "List archived automations instead"
+            },
+            {
+              "name": "group",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Only automations in this group (case-insensitive)"
+            },
+            {
+              "name": "name",
+              "aliases": [
+                "n"
+              ],
+              "type": "string",
+              "required": false,
+              "description": "Filter by name (case-insensitive substring match)"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "logs"
+          ],
+          "description": "List recent runs of an automation",
+          "options": [
+            {
+              "name": "limit",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Max runs to return (1-100)",
+              "default": 20,
+              "int": true,
+              "min": 1,
+              "max": 100
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "pause"
+          ],
+          "description": "Pause an automation (stops its schedules and event triggers)",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "prompt"
+          ],
+          "description": "Read or write an automation's prompt",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "automations",
+                "prompt",
+                "get"
+              ],
+              "description": "Print an automation's prompt to stdout",
+              "options": [],
+              "args": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "description": "Automation id"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "automations",
+                "prompt",
+                "set"
+              ],
+              "description": "Replace an automation's prompt from a file or stdin",
+              "options": [
+                {
+                  "name": "from-file",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Path to a markdown file with the new prompt. Use '-' to read from stdin."
+                }
+              ],
+              "args": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "description": "Automation id"
+                }
+              ],
+              "commands": []
+            }
+          ]
+        },
+        {
+          "path": [
+            "automations",
+            "resume"
+          ],
+          "description": "Resume a paused automation",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "run"
+          ],
+          "description": "Trigger an automation to run immediately",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "unarchive"
+          ],
+          "description": "Restore an archived automation, paused (`resume` starts it)",
+          "aliases": [
+            "restore"
+          ],
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "automations",
+            "update"
+          ],
+          "description": "Update an automation (name, schedule, triggers, agent, host)",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New host agent instance id or presetId (e.g. claude, codex, organon)."
+            },
+            {
+              "name": "clear-group",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Remove the automation from its group"
+            },
+            {
+              "name": "clear-tags",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Remove every tag from the automation"
+            },
+            {
+              "name": "continue-session",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Continue the agent session the previous run left (--continue-session) or start a new one each run (--no-continue-session). With no pinned workspace, the next run's workspace is kept for the runs after it"
+            },
+            {
+              "name": "dtstart",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New ISO 8601 start anchor"
+            },
+            {
+              "name": "enabled",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Enable or pause the automation"
+            },
+            {
+              "name": "group",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Move the automation to this group in the automations table"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New target host id"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Retarget the automation to this machine"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New name"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New v2 project id"
+            },
+            {
+              "name": "rrule",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New RRule body (RFC 5545)"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Switch to session mode: no project, each run creates a project-less session workspace"
+            },
+            {
+              "name": "tag",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Replace the tag set applied to each run's created workspace. Repeatable",
+              "variadic": true
+            },
+            {
+              "name": "timezone",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New IANA timezone"
+            },
+            {
+              "name": "triggers",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Replace the whole trigger set with this JSON array. See --triggers-file"
+            },
+            {
+              "name": "triggers-file",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Path to a JSON file holding the replacement trigger set. Fetch the current set with `organon automations get <id>` and resend the entries you want to keep, with their `id`, or they are deleted"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New v2 workspace id"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Automation id"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "browser"
+      ],
+      "description": "Drive the in-app browser panes of a workspace",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "browser",
+            "cdp"
+          ],
+          "description": "Print a raw CDP WebSocket endpoint for a pane (for browser-use / Playwright-class tools)",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "console"
+          ],
+          "description": "Read a browser pane's captured console output",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "max-lines",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Cap returned entries from the bottom",
+              "int": true
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "eval"
+          ],
+          "description": "Evaluate JavaScript in a browser pane and return the result",
+          "options": [
+            {
+              "name": "code",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "JavaScript expression to evaluate"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "extensions"
+          ],
+          "description": "Manage the Chrome extensions in your browser panes. Installs and removals ask you in the app.",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "browser",
+                "extensions",
+                "install"
+              ],
+              "description": "Install a Chrome Web Store extension in your browser panes. The app asks you first.",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host to install on (default: this machine)"
+                }
+              ],
+              "args": [
+                {
+                  "name": "extension",
+                  "required": true,
+                  "description": "Extension ID or Chrome Web Store URL"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "browser",
+                "extensions",
+                "list"
+              ],
+              "description": "List the Chrome extensions installed in your browser panes",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host to ask (default: this machine)"
+                }
+              ],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "browser",
+                "extensions",
+                "pin"
+              ],
+              "description": "Pin an extension to the browser pane toolbar",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host the extension is on (default: this machine)"
+                }
+              ],
+              "args": [
+                {
+                  "name": "extension",
+                  "required": true,
+                  "description": "Extension ID (from `organon browser extensions list`)"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "browser",
+                "extensions",
+                "remove"
+              ],
+              "description": "Remove an extension and its data from your browser panes. The app asks you first.",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host to remove it from (default: this machine)"
+                }
+              ],
+              "args": [
+                {
+                  "name": "extension",
+                  "required": true,
+                  "description": "Extension ID (from `organon browser extensions list`)"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "browser",
+                "extensions",
+                "unpin"
+              ],
+              "description": "Unpin an extension from the browser pane toolbar",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host the extension is on (default: this machine)"
+                }
+              ],
+              "args": [
+                {
+                  "name": "extension",
+                  "required": true,
+                  "description": "Extension ID (from `organon browser extensions list`)"
+                }
+              ],
+              "commands": []
+            }
+          ]
+        },
+        {
+          "path": [
+            "browser",
+            "import-login"
+          ],
+          "description": "Import logins (cookies) from a system browser into a browser pane's session",
+          "options": [
+            {
+              "name": "from",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Source browser to import from, e.g. 'Comet', 'Chrome' (an exact browser name wins, else a partial match)"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "profile",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Profile name to disambiguate when the browser has several"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "list"
+          ],
+          "description": "List the browser panes open in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "navigate"
+          ],
+          "description": "Navigate an existing browser pane to a URL",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "url",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "URL to navigate to"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "open"
+          ],
+          "description": "Open a URL in a workspace browser pane and return its pane id",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "show",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Show the browser to the user by switching to its workspace"
+            },
+            {
+              "name": "target",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "`current-tab` (default) or `new-tab`"
+            },
+            {
+              "name": "url",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "URL to open"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "browser",
+            "screenshot"
+          ],
+          "description": "Capture a PNG screenshot of a browser pane",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "out",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Write PNG to this path instead of printing base64"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID (from `organon browser list`)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "completion"
+      ],
+      "description": "Print a shell completion script; load it with: source <(organon completion zsh)",
+      "options": [],
+      "args": [
+        {
+          "name": "shell",
+          "required": true,
+          "description": "Shell to generate the script for",
+          "enum": [
+            "bash",
+            "zsh"
+          ]
+        }
+      ],
+      "commands": []
+    },
+    {
+      "path": [
+        "config"
+      ],
+      "description": "Inspect the CLI's local config file",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "config",
+            "check"
+          ],
+          "description": "Validate the config file under ~/.organon before a hand edit or a bad restore surfaces as an auth failure; exits 1 on an error",
+          "options": [],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "hosts"
+      ],
+      "description": "Manage hosts",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "hosts",
+            "list"
+          ],
+          "description": "List hosts accessible to you in an organization",
+          "options": [
+            {
+              "name": "org",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Organization (id, slug, or name); defaults to active"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "notifications"
+      ],
+      "description": "Show desktop notifications from scripts and agents",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "notifications",
+            "show"
+          ],
+          "description": "Show a desktop notification; clicking it opens the terminal that sent it",
+          "options": [
+            {
+              "name": "body",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Text under the title"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host whose desktop app shows it (default: this machine)"
+            },
+            {
+              "name": "sound",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Play the notification sound set in the app"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Terminal to open on click (default: the calling terminal)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Workspace to open on click (default: the calling terminal's)"
+            }
+          ],
+          "args": [
+            {
+              "name": "title",
+              "required": true,
+              "description": "Notification title"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "organization"
+      ],
+      "description": "Manage organizations",
+      "aliases": [
+        "org"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "organization",
+            "list"
+          ],
+          "description": "List organizations you belong to",
+          "options": [],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "organization",
+            "members"
+          ],
+          "description": "Manage organization members",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "organization",
+                "members",
+                "list"
+              ],
+              "description": "List members of the active organization",
+              "options": [
+                {
+                  "name": "limit",
+                  "aliases": [],
+                  "type": "number",
+                  "required": false,
+                  "description": "Max results",
+                  "default": 50
+                },
+                {
+                  "name": "search",
+                  "aliases": [
+                    "s"
+                  ],
+                  "type": "string",
+                  "required": false,
+                  "description": "Search by name or email"
+                }
+              ],
+              "args": [],
+              "commands": []
+            }
+          ]
+        },
+        {
+          "path": [
+            "organization",
+            "switch"
+          ],
+          "description": "Switch the active organization for this CLI",
+          "options": [],
+          "args": [
+            {
+              "name": "idOrSlug",
+              "required": true,
+              "description": "Organization id or slug"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "panes"
+      ],
+      "description": "Script the pane layout of a workspace in the desktop app",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "panes",
+            "close"
+          ],
+          "description": "Close a pane and end its terminal, or keep the terminal running in the background",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "keep-terminal",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Keep the terminal running in the background instead of ending it"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "equalize"
+          ],
+          "description": "Give the panes in a tab equal space (every tab by default)",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "tab",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Only equalize this tab"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "focus"
+          ],
+          "description": "Make a pane and its tab the active ones",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane ID"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "list"
+          ],
+          "description": "List the tabs of a workspace, in the main area and the right sidebar, and the split tree of panes in each tab",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "move"
+          ],
+          "description": "Move a pane next to another pane (--to and --direction), into a new tab (--new-tab), or into a new tab in the right sidebar or main area (--sidebar, --main)",
+          "options": [
+            {
+              "name": "direction",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Side to place the pane on: right, left, down, or up",
+              "enum": [
+                "right",
+                "left",
+                "down",
+                "up"
+              ]
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "main",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Move the pane into a new tab in the main area"
+            },
+            {
+              "name": "new-tab",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Move the pane into a new tab of its own"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane to move"
+            },
+            {
+              "name": "sidebar",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Move the pane into a new tab in the right sidebar"
+            },
+            {
+              "name": "to",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Pane to place it next to"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "new-tab"
+          ],
+          "description": "Open a new tab with a terminal or chat pane, in the main area or the right sidebar. Creates a terminal unless --terminal or --session is set",
+          "options": [
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Command to run in the new terminal"
+            },
+            {
+              "name": "focus",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Select the new tab"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Chat session to show in the new tab"
+            },
+            {
+              "name": "sidebar",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Open the tab in the right sidebar"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Existing terminal session to show in the new pane"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "open"
+          ],
+          "description": "Open Changes, a file, Files, or a browser in the right sidebar and show it. Reuses its tab if one is open",
+          "options": [
+            {
+              "name": "background",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Add the tab without showing the sidebar or changing its active tab"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "line",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Line to scroll to in the file",
+              "int": true,
+              "min": 1
+            },
+            {
+              "name": "url",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Address to open in the browser"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [
+            {
+              "name": "what",
+              "required": true,
+              "description": "changes, file, files, or browser",
+              "enum": [
+                "changes",
+                "file",
+                "files",
+                "browser"
+              ]
+            },
+            {
+              "name": "path",
+              "required": false,
+              "description": "File to show: in the editor for `file`, or its diff for `changes`"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "resize"
+          ],
+          "description": "Resize a pane to a share of the split that holds it (0.3 = 30%)",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane to resize"
+            },
+            {
+              "name": "ratio",
+              "aliases": [],
+              "type": "number",
+              "required": true,
+              "description": "Share of the parent split to give the pane, 0.05 to 0.95",
+              "min": 0.05,
+              "max": 0.95
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "sidebar"
+          ],
+          "description": "Show or hide the right sidebar of a workspace",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "panes",
+                "sidebar",
+                "hide"
+              ],
+              "description": "Hide the right sidebar. Its tabs stay open",
+              "options": [
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host the workspace lives on (default: this machine)"
+                },
+                {
+                  "name": "workspace",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Workspace ID"
+                }
+              ],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "panes",
+                "sidebar",
+                "show"
+              ],
+              "description": "Show the right sidebar. Without --full-screen, a full-screen sidebar goes back to its width",
+              "options": [
+                {
+                  "name": "full-screen",
+                  "aliases": [],
+                  "type": "boolean",
+                  "required": false,
+                  "description": "Expand the sidebar to fill the workspace"
+                },
+                {
+                  "name": "host",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Host the workspace lives on (default: this machine)"
+                },
+                {
+                  "name": "workspace",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Workspace ID"
+                }
+              ],
+              "args": [],
+              "commands": []
+            }
+          ]
+        },
+        {
+          "path": [
+            "panes",
+            "split"
+          ],
+          "description": "Split a pane and show a terminal in the new pane. Creates a terminal unless --terminal is set",
+          "options": [
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Command to run in the new terminal"
+            },
+            {
+              "name": "direction",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Side to place the pane on: right, left, down, or up",
+              "enum": [
+                "right",
+                "left",
+                "down",
+                "up"
+              ]
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Pane to split"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Existing terminal session to show in the new pane"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "panes",
+            "swap"
+          ],
+          "description": "Swap the places of two panes, in the same tab or across tabs",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "pane",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "First pane"
+            },
+            {
+              "name": "with",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Second pane"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "plugins"
+      ],
+      "description": "Manage installed plugins, and author them in a marketplace repo",
+      "aliases": [
+        "plugin"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "plugins",
+            "create"
+          ],
+          "description": "Scaffold a new plugin and add it to the marketplace",
+          "options": [
+            {
+              "name": "category",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Category shown in the UI"
+            },
+            {
+              "name": "connector",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Slug of the connector this plugin needs a connection to"
+            },
+            {
+              "name": "description",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "One-line description"
+            },
+            {
+              "name": "display-name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Name shown in the UI (default: derived from name)"
+            },
+            {
+              "name": "kind",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Where tools come from: url (remote MCP server), none (skills only)",
+              "enum": [
+                "url",
+                "none"
+              ]
+            },
+            {
+              "name": "skills",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Scaffold a skills/ folder with a starter skill"
+            },
+            {
+              "name": "url",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "MCP server URL, required when --kind url"
+            }
+          ],
+          "args": [
+            {
+              "name": "name",
+              "required": true,
+              "description": "Plugin name: lowercase letters, digits, dots and hyphens"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "disable"
+          ],
+          "description": "Disable an installed plugin without dropping it",
+          "options": [
+            {
+              "name": "marketplace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Which marketplace's install to change, when several offer this name"
+            }
+          ],
+          "args": [
+            {
+              "name": "plugin",
+              "required": true,
+              "description": "Plugin name, or name@marketplace to disambiguate"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "enable"
+          ],
+          "description": "Enable an installed plugin",
+          "options": [
+            {
+              "name": "marketplace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Which marketplace's install to change, when several offer this name"
+            }
+          ],
+          "args": [
+            {
+              "name": "plugin",
+              "required": true,
+              "description": "Plugin name, or name@marketplace to disambiguate"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "publish"
+          ],
+          "description": "Cut a version of a plugin: build, record it in the marketplace and the generated bundle, and name the tag to publish it at",
+          "options": [
+            {
+              "name": "bump",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Bump the version before publishing: major, minor, or patch"
+            },
+            {
+              "name": "force",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Overwrite an already-published version"
+            }
+          ],
+          "args": [
+            {
+              "name": "names",
+              "required": false,
+              "description": "Plugin names to publish (default: every plugin in the marketplace)",
+              "variadic": true
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "sync"
+          ],
+          "description": "Reconcile installed plugins with the skill directories agents read and the MCP entries Claude and Codex read, adding, refreshing, and reaping both",
+          "options": [],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "uninstall"
+          ],
+          "description": "Uninstall a plugin and drop its skills",
+          "aliases": [
+            "remove"
+          ],
+          "options": [
+            {
+              "name": "marketplace",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Which marketplace's install to remove, when several offer this name"
+            }
+          ],
+          "args": [
+            {
+              "name": "plugin",
+              "required": true,
+              "description": "Plugin name, or name@marketplace to disambiguate"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "plugins",
+            "validate"
+          ],
+          "description": "Validate a plugin or a whole marketplace: manifest, release tag, and whether the built server matches its source",
+          "options": [
+            {
+              "name": "strict",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Also require every plugin's current version to be released"
+            }
+          ],
+          "args": [
+            {
+              "name": "path",
+              "required": false,
+              "description": "A plugin directory or a marketplace checkout (default: search upward from here)"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "projects"
+      ],
+      "description": "Manage projects",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "projects",
+            "create"
+          ],
+          "description": "Create a project on a host",
+          "options": [
+            {
+              "name": "clone",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Git remote URL to clone (requires --parent-dir). Mutually exclusive with --import"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Target host machineId (required unless --local)"
+            },
+            {
+              "name": "import",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Existing local repo path on the target host. Mutually exclusive with --clone"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Target this machine (required unless --host)"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Project name"
+            },
+            {
+              "name": "parent-dir",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Parent directory the cloned repo lands in (required with --clone)"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "projects",
+            "list"
+          ],
+          "description": "List projects on a host (default: this machine)",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "List projects on a specific host machineId"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "List projects on this machine (the default)"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "projects",
+            "setup"
+          ],
+          "description": "Adopt an existing project on a host (clone its repo or import a folder)",
+          "options": [
+            {
+              "name": "allow-relocate",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Permit re-importing at a different path if the project is already set up here"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Target host machineId (required unless --local)"
+            },
+            {
+              "name": "import",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Existing local repo path on the target host (import mode)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Target this machine (required unless --host)"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Project name, when the target host doesn't know it yet"
+            },
+            {
+              "name": "parent-dir",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Parent directory to clone the project's repo into (clone mode)"
+            },
+            {
+              "name": "path",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Existing local repo path on the target host (alias for --import)"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Project UUID to adopt"
+            },
+            {
+              "name": "repo-url",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Repo clone URL, when the target host doesn't know the project yet"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": false,
+              "description": "Project UUID to adopt"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "schema"
+      ],
+      "description": "Print every command, option and argument as JSON, for tooling that must not parse --help",
+      "options": [],
+      "args": [],
+      "commands": []
+    },
+    {
+      "path": [
+        "scripts"
+      ],
+      "description": "Manage terminal scripts",
+      "aliases": [
+        "presets"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "scripts",
+            "add"
+          ],
+          "description": "Add a reusable terminal script",
+          "options": [
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Shell command; repeat to launch multiple commands",
+              "variadic": true
+            },
+            {
+              "name": "cwd",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Working directory relative to the workspace"
+            },
+            {
+              "name": "description",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Optional description"
+            },
+            {
+              "name": "execution-mode",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "How multiple commands open",
+              "enum": [
+                "split-pane",
+                "new-tab",
+                "new-tab-split-pane",
+                "sequential"
+              ]
+            },
+            {
+              "name": "hidden",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Create without showing it in the Scripts bar"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Display name"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Limit to a project UUID; repeat for multiple projects",
+              "variadic": true
+            },
+            {
+              "name": "upsert",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Replace the script with this name instead of adding a duplicate"
+            },
+            {
+              "name": "workspace-run",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Use as the project's Run action"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "scripts",
+            "delete"
+          ],
+          "description": "Delete a terminal script",
+          "options": [],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Script id from `scripts list`"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "scripts",
+            "edit"
+          ],
+          "description": "Edit a terminal script in place",
+          "options": [
+            {
+              "name": "all-projects",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Make the script available in every project"
+            },
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Replace the commands; repeat to launch multiple commands",
+              "variadic": true
+            },
+            {
+              "name": "cwd",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Working directory relative to the workspace"
+            },
+            {
+              "name": "description",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New description (empty string clears it)"
+            },
+            {
+              "name": "execution-mode",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "How multiple commands open",
+              "enum": [
+                "split-pane",
+                "new-tab",
+                "new-tab-split-pane",
+                "sequential"
+              ]
+            },
+            {
+              "name": "hidden",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Hide from the Scripts bar (--no-hidden shows it again)"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "New display name"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Replace the project list with these UUIDs; repeatable",
+              "variadic": true
+            },
+            {
+              "name": "workspace-run",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Use as the project's Run action (--no-workspace-run stops)"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Script id from `scripts list`"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "scripts",
+            "list"
+          ],
+          "description": "List terminal scripts on this machine",
+          "options": [],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "sessions"
+      ],
+      "description": "Manage chat agent sessions in a workspace",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "sessions",
+            "close"
+          ],
+          "description": "Close (stop) a running chat session",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat session ID to close"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "create"
+          ],
+          "description": "Create a chat agent session in an existing workspace",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat-capable agent preset id (e.g. `claude`, `codex`) or HostAgentConfig instance UUID"
+            },
+            {
+              "name": "attachment",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Local file path to upload as an attachment to the host. Repeatable",
+              "variadic": true
+            },
+            {
+              "name": "attachment-id",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Pre-uploaded attachment UUID; pass --attachment-id repeatedly",
+              "variadic": true
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "mode",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Launch mode for this chat session (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "model",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Model for this launch (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "prompt",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Initial prompt sent to the chat session"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "import"
+          ],
+          "description": "Adopt a session the agent started outside Organon into a new chat session",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat-capable agent preset id (e.g. `claude`, `codex`) or HostAgentConfig instance UUID"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "native-session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "The agent's own session ID (e.g. from `claude --resume`)"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "list"
+          ],
+          "description": "List chat sessions in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "limit",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Maximum number of sessions to return (1-200)",
+              "int": true,
+              "min": 1,
+              "max": 200
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "open"
+          ],
+          "description": "Open a chat session in the Organon desktop app",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "print",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Print the deep link URL instead of opening the desktop app"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat session ID to open"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "read"
+          ],
+          "description": "Read structured events from a chat session",
+          "options": [
+            {
+              "name": "before",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Return events older than this cursor: the JSON nextBefore value from a previous read"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "limit",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Maximum number of journal events to return (1-500)",
+              "int": true,
+              "min": 1,
+              "max": 500
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat session ID to read"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "resume"
+          ],
+          "description": "Resume a stopped chat session in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat session ID to resume"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "sessions",
+            "send"
+          ],
+          "description": "Send a follow-up prompt to a chat session, resuming it first if it is stopped",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "prompt",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Prompt to send to the chat session"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Chat session ID"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "settings"
+      ],
+      "description": "Read and update Organon desktop app settings",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "settings",
+            "get"
+          ],
+          "description": "Print the current value of a desktop app setting",
+          "options": [],
+          "args": [
+            {
+              "name": "key",
+              "required": true,
+              "description": "Setting key (see: settings list)"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "settings",
+            "list"
+          ],
+          "description": "List desktop app settings and their current values",
+          "options": [],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "settings",
+            "reset"
+          ],
+          "description": "Reset a desktop app setting to its default",
+          "options": [],
+          "args": [
+            {
+              "name": "key",
+              "required": true,
+              "description": "Setting key (see: settings list)"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "settings",
+            "set"
+          ],
+          "description": "Set a desktop app setting",
+          "options": [],
+          "args": [
+            {
+              "name": "key",
+              "required": true,
+              "description": "Setting key (see: settings list)"
+            },
+            {
+              "name": "value",
+              "required": true,
+              "description": "New value"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "settings",
+            "theme"
+          ],
+          "description": "Manage the desktop app theme",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "settings",
+                "theme",
+                "export"
+              ],
+              "description": "Export a theme (built-in or custom) as JSON — a starting point for custom themes",
+              "options": [
+                {
+                  "name": "out",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Write to a file instead of stdout"
+                }
+              ],
+              "args": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "description": "Theme id (see: settings theme list)"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "settings",
+                "theme",
+                "get"
+              ],
+              "description": "Print the active desktop theme",
+              "options": [],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "settings",
+                "theme",
+                "import"
+              ],
+              "description": "Import custom themes from a JSON file (single theme, array, or { themes: [...] })",
+              "options": [],
+              "args": [
+                {
+                  "name": "file",
+                  "required": true,
+                  "description": "Path to a theme JSON file"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "settings",
+                "theme",
+                "list"
+              ],
+              "description": "List available themes (built-in, custom, and system)",
+              "options": [],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "settings",
+                "theme",
+                "remove"
+              ],
+              "description": "Remove a custom theme",
+              "options": [],
+              "args": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "description": "Custom theme id (built-ins can't be removed)"
+                }
+              ],
+              "commands": []
+            },
+            {
+              "path": [
+                "settings",
+                "theme",
+                "set"
+              ],
+              "description": "Set the active desktop theme",
+              "options": [
+                {
+                  "name": "system-dark",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Theme used for OS dark mode when the active theme is \"system\""
+                },
+                {
+                  "name": "system-light",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Theme used for OS light mode when the active theme is \"system\""
+                }
+              ],
+              "args": [
+                {
+                  "name": "theme",
+                  "required": false,
+                  "description": "Theme id, or \"system\" to follow the OS appearance (see: settings theme list)"
+                }
+              ],
+              "commands": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": [
+        "skills"
+      ],
+      "description": "Skills installed from plugins, and the library of your own",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "skills",
+            "library"
+          ],
+          "description": "Skills kept on this machine for any agent, with every revision",
+          "options": [],
+          "args": [],
+          "commands": [
+            {
+              "path": [
+                "skills",
+                "library",
+                "add"
+              ],
+              "description": "Give an agent a skill of the library, or another revision of it",
+              "options": [
+                {
+                  "name": "agent",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Agent ID (default: the agent this chat runs as)",
+                  "env": "ORGANON_AGENT_PROFILE_ID"
+                },
+                {
+                  "name": "name",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Skill name"
+                },
+                {
+                  "name": "revision",
+                  "aliases": [],
+                  "type": "number",
+                  "required": false,
+                  "description": "Revision (default: the latest)",
+                  "int": true,
+                  "min": 1
+                }
+              ],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "skills",
+                "library",
+                "list"
+              ],
+              "description": "List the skills in the library, with the latest revision of each",
+              "options": [],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "skills",
+                "library",
+                "read"
+              ],
+              "description": "Read a skill of the library: its folder, instructions, files and revisions",
+              "options": [
+                {
+                  "name": "name",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Skill name"
+                },
+                {
+                  "name": "revision",
+                  "aliases": [],
+                  "type": "number",
+                  "required": false,
+                  "description": "Revision (default: the latest)",
+                  "int": true,
+                  "min": 1
+                }
+              ],
+              "args": [],
+              "commands": []
+            },
+            {
+              "path": [
+                "skills",
+                "library",
+                "save"
+              ],
+              "description": "Save a folder with a SKILL.md as a new skill, or as the next revision of one, and give it to the agent",
+              "options": [
+                {
+                  "name": "agent",
+                  "aliases": [],
+                  "type": "string",
+                  "required": false,
+                  "description": "Agent ID (default: the agent this chat runs as)",
+                  "env": "ORGANON_AGENT_PROFILE_ID"
+                },
+                {
+                  "name": "path",
+                  "aliases": [],
+                  "type": "string",
+                  "required": true,
+                  "description": "Folder with the SKILL.md"
+                },
+                {
+                  "name": "revise",
+                  "aliases": [],
+                  "type": "number",
+                  "required": false,
+                  "description": "Revision this one is based on; leave out for a new skill",
+                  "int": true,
+                  "min": 1
+                }
+              ],
+              "args": [],
+              "commands": []
+            }
+          ]
+        },
+        {
+          "path": [
+            "skills",
+            "list"
+          ],
+          "description": "List skills installed from plugins, with the path of each",
+          "options": [
+            {
+              "name": "paths",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Print only the paths, one per line"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "snapshot"
+      ],
+      "description": "One view of a host: every workspace, its terminals, the agent in each and its state, and the pane layout",
+      "options": [
+        {
+          "name": "host",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "description": "Host to read (default: this machine)"
+        },
+        {
+          "name": "workspace",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "description": "Only this workspace"
+        }
+      ],
+      "args": [],
+      "commands": []
+    },
+    {
+      "path": [
+        "start"
+      ],
+      "description": "Start the host service",
+      "options": [
+        {
+          "name": "daemon",
+          "aliases": [],
+          "type": "boolean",
+          "required": false,
+          "description": "Run in background"
+        },
+        {
+          "name": "org",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "description": "Organization to register under (id, slug, or name)"
+        },
+        {
+          "name": "port",
+          "aliases": [],
+          "type": "number",
+          "required": false,
+          "description": "Port to listen on"
+        }
+      ],
+      "args": [],
+      "commands": []
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "description": "Check host service status",
+      "options": [
+        {
+          "name": "org",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "description": "Organization (id, slug, or name); defaults to active"
+        }
+      ],
+      "args": [],
+      "commands": []
+    },
+    {
+      "path": [
+        "stop"
+      ],
+      "description": "Stop the host service daemon",
+      "options": [
+        {
+          "name": "org",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "description": "Organization the host runs under (id, slug, or name); defaults to active. An id needs no network, so it works with a revoked key"
+        },
+        {
+          "name": "terminals",
+          "aliases": [],
+          "type": "boolean",
+          "required": false,
+          "description": "Also stop the terminal daemon, ending every terminal and agent"
+        }
+      ],
+      "args": [],
+      "commands": []
+    },
+    {
+      "path": [
+        "terminals"
+      ],
+      "description": "Manage terminals",
+      "aliases": [
+        "term"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "terminals",
+            "attach"
+          ],
+          "description": "Attach this shell to a running terminal; detach with Ctrl+]",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "ssh",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Attach through SSH on this target (user@machine); runs `organon terminals attach --local` there"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID to attach to"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "close"
+          ],
+          "description": "Close (dispose) a terminal running in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID to close"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "create"
+          ],
+          "description": "Create a terminal session in an existing workspace",
+          "options": [
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Shell command to run in the terminal. Omit to open an interactive shell"
+            },
+            {
+              "name": "cwd",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Working directory for the terminal (defaults to the worktree)"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "list"
+          ],
+          "description": "List the live terminal sessions in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "read"
+          ],
+          "description": "Read a terminal's current screen back as text",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "max-lines",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Cap returned rows from the bottom",
+              "int": true
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID to read"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "send"
+          ],
+          "description": "Send a follow-up message or raw key presses to a terminal already running in a workspace",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "keys",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Comma-separated key presses instead of text: a single character, esc, enter, tab, shift+tab, arrows, f1-f12, ctrl+<letter>, alt+<key>"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "no-submit",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Stage the text without pressing Enter"
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID (the sessionId `agents create` returned)"
+            },
+            {
+              "name": "text",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Text to write into the terminal"
+            },
+            {
+              "name": "timeout",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "With --wait: seconds",
+              "default": 600,
+              "min": 1
+            },
+            {
+              "name": "until",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "With --wait: settled (finished its turn or needs input), idle, blocked, or working",
+              "default": "settled",
+              "enum": [
+                "settled",
+                "idle",
+                "blocked",
+                "working"
+              ]
+            },
+            {
+              "name": "wait",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Block until the agent in the terminal reacts and reaches --until"
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "terminals",
+            "wait"
+          ],
+          "description": "Block until a terminal's screen matches a pattern",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "match",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Regular expression to look for, e.g. 'listening on :\\d+'"
+            },
+            {
+              "name": "max-lines",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Only search this many rows from the bottom",
+              "int": true
+            },
+            {
+              "name": "terminal",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Terminal ID to watch"
+            },
+            {
+              "name": "timeout",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "Seconds before giving up",
+              "default": 600,
+              "min": 1
+            },
+            {
+              "name": "workspace",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "workspaces"
+      ],
+      "description": "Manage workspaces",
+      "aliases": [
+        "ws"
+      ],
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "workspaces",
+            "archive"
+          ],
+          "description": "Archive workspaces by ID, on this machine or the host --host names. A worktree's folder is removed with any uncommitted changes; its branch stays, so a restore brings back only committed work",
+          "aliases": [
+            "delete"
+          ],
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspaces live on"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspaces are on this machine"
+            }
+          ],
+          "args": [
+            {
+              "name": "ids",
+              "required": true,
+              "description": "Workspace IDs",
+              "variadic": true
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "workspaces",
+            "create"
+          ],
+          "description": "Create a workspace on this machine, or on the host --host names",
+          "options": [
+            {
+              "name": "agent",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Agent to spawn after creation. Preset id (`claude`, `codex`, …), HostAgentConfig instance UUID, or `organon`"
+            },
+            {
+              "name": "attachment",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Local file path to give the agent as an attachment. Repeatable. Only used when --agent is set",
+              "variadic": true
+            },
+            {
+              "name": "base-branch",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Branch to start from when --branch does not exist (defaults to the project default)"
+            },
+            {
+              "name": "branch",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Git branch the workspace works on (required unless --pr, --task, or --checkout local is set)"
+            },
+            {
+              "name": "checkout",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Where the files live: `worktree` (default) checks out --branch in its own worktree; `local` uses the project's checkout as it is — no branch switch, files shared with the project's other local workspaces"
+            },
+            {
+              "name": "command",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Shell command to run in the new workspace after creation"
+            },
+            {
+              "name": "effort",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Reasoning effort for the spawned agent (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Create on this host (machineId)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Create on this machine"
+            },
+            {
+              "name": "model",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Model for the spawned agent (agent-specific; omit to use the agent default)"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Workspace name"
+            },
+            {
+              "name": "pr",
+              "aliases": [],
+              "type": "number",
+              "required": false,
+              "description": "PR number — checks out the verified PR head"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Project ID. Required unless --session"
+            },
+            {
+              "name": "prompt",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Initial prompt the agent starts with. Required when --agent is set"
+            },
+            {
+              "name": "session",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Create a project-less session (a managed scratch folder). Cannot be combined with --project"
+            },
+            {
+              "name": "skip-branch-prefix",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Use --branch exactly as given instead of namespacing it under the project branch prefix"
+            },
+            {
+              "name": "tag",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Workspace tag. Repeatable. Each tag files the workspace into a sidebar folder of the same name",
+              "variadic": true
+            },
+            {
+              "name": "task",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Task ID to link. When --branch is omitted, the task's provider branch name (e.g. Linear's) is used verbatim"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "workspaces",
+            "get"
+          ],
+          "description": "Show details for a single workspace by id",
+          "options": [
+            {
+              "name": "field",
+              "aliases": [
+                "f"
+              ],
+              "type": "string",
+              "required": false,
+              "description": "Print a single field's raw value (e.g. name, branch, worktreePath)"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": false,
+              "description": "Workspace ID (defaults to $ORGANON_WORKSPACE_ID)"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "workspaces",
+            "list"
+          ],
+          "description": "List workspaces on this machine, or on the host --host names",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "List workspaces on this host (machineId)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "List workspaces on this machine"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Filter by project name (case-insensitive) or id"
+            },
+            {
+              "name": "search",
+              "aliases": [
+                "s"
+              ],
+              "type": "string",
+              "required": false,
+              "description": "Search by workspace name or branch substring"
+            },
+            {
+              "name": "tag",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Filter to workspaces carrying this tag"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "workspaces",
+            "open"
+          ],
+          "description": "Open a workspace in the Organon desktop app",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "print",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Print the deep link URL instead of opening the desktop app"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Workspace ID"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "path": [
+            "workspaces",
+            "update"
+          ],
+          "description": "Update a workspace on this machine, or on the host --host names",
+          "options": [
+            {
+              "name": "clear-tags",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Remove every tag from the workspace"
+            },
+            {
+              "name": "clear-task",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Unlink the workspace from its task"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the workspace lives on (default: this machine)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The workspace is on this machine"
+            },
+            {
+              "name": "name",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Workspace name"
+            },
+            {
+              "name": "tag",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Replace the workspace's tag set. Repeatable. Each tag files the workspace into a sidebar folder of the same name",
+              "variadic": true
+            },
+            {
+              "name": "task-id",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Link the workspace to a task by id"
+            }
+          ],
+          "args": [
+            {
+              "name": "id",
+              "required": true,
+              "description": "Workspace UUID"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
+      "path": [
+        "worktrees"
+      ],
+      "description": "List and open a project's git worktrees as workspaces",
+      "options": [],
+      "args": [],
+      "commands": [
+        {
+          "path": [
+            "worktrees",
+            "list"
+          ],
+          "description": "List a project's git worktrees on a host (default: this machine). `workspaceId` is null for a worktree no workspace tracks yet",
+          "options": [
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the project is on (machineId)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The project is on this machine (the default)"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Project ID"
+            }
+          ],
+          "args": [],
+          "commands": []
+        },
+        {
+          "path": [
+            "worktrees",
+            "open"
+          ],
+          "description": "Open an existing git worktree of a project as a workspace, on a host (default: this machine). Returns the workspace that already tracks it, if any",
+          "options": [
+            {
+              "name": "all",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Open every worktree that is not the main checkout and has no workspace"
+            },
+            {
+              "name": "branch",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Branch checked out in the worktree"
+            },
+            {
+              "name": "host",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Host the project is on (machineId)"
+            },
+            {
+              "name": "local",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "The project is on this machine (the default)"
+            },
+            {
+              "name": "path",
+              "aliases": [],
+              "type": "string",
+              "required": false,
+              "description": "Worktree path. Specify exactly one of --path, --branch or --all"
+            },
+            {
+              "name": "project",
+              "aliases": [],
+              "type": "string",
+              "required": true,
+              "description": "Project ID"
+            },
+            {
+              "name": "run-setup",
+              "aliases": [],
+              "type": "boolean",
+              "required": false,
+              "description": "Run the project's setup script in a newly opened workspace (off by default; an existing worktree is usually set up)"
+            }
+          ],
+          "args": [],
+          "commands": []
+        }
+      ]
+    }
+  ]
+}

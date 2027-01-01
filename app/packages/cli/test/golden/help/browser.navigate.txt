@@ -1,0 +1,16 @@
+Usage: organon browser navigate [options]
+
+Navigate an existing browser pane to a URL
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --pane <string>       Pane ID (from `organon browser list`)
+  --url <string>        URL to navigate to
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

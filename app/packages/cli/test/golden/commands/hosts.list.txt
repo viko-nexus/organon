@@ -1,0 +1,2 @@
+NAME        ONLINE  ID         
+golden-mac  yes     host-golden

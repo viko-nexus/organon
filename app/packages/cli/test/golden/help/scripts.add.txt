@@ -1,0 +1,21 @@
+Usage: organon scripts add [options]
+
+Add a reusable terminal script
+
+Options:
+  --name <string>                                                      Display name
+  --command <string>                                                   Shell command; repeat to launch multiple commands
+  --description <string>                                               Optional description
+  --cwd <string>                                                       Working directory relative to the workspace
+  --project <string>                                                   Limit to a project UUID; repeat for multiple projects
+  --execution-mode <split-pane|new-tab|new-tab-split-pane|sequential>  How multiple commands open
+  --hidden                                                             Create without showing it in the Scripts bar
+  --workspace-run                                                      Use as the project's Run action
+  --upsert                                                             Replace the script with this name instead of adding a duplicate
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

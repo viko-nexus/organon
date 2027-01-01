@@ -1,0 +1,15 @@
+Usage: organon worktrees list [options]
+
+List a project's git worktrees on a host (default: this machine). `workspaceId` is null for a worktree no workspace tracks yet
+
+Options:
+  --project <string>  Project ID
+  --host <string>     Host the project is on (machineId)
+  --local             The project is on this machine (the default)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

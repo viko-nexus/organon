@@ -1,0 +1,6 @@
+golden / fix-tests  [fix-tests]  00000000-0000-4000-8000-000000000004
+  terminal term-1  "claude"  claude · idle
+  tab tab-1	(active)
+    row 50/50
+      pane-1  terminal  "claude"  claude · idle  terminal term-1  (active)
+      pane-2  browser  "Docs"

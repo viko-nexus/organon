@@ -1,0 +1,30 @@
+Usage: organon workspaces create [options]
+
+Create a workspace on this machine, or on the host --host names
+
+Options:
+  --host <string>         Create on this host (machineId)
+  --local                 Create on this machine
+  --project <string>      Project ID. Required unless --session
+  --session               Create a project-less session (a managed scratch folder). Cannot be combined with --project
+  --name <string>         Workspace name
+  --checkout <string>     Where the files live: `worktree` (default) checks out --branch in its own worktree; `local` uses the project's checkout as it is — no branch switch, files shared with the project's other local workspaces
+  --branch <string>       Git branch the workspace works on (required unless --pr, --task, or --checkout local is set)
+  --pr <number>           PR number — checks out the verified PR head
+  --task <string>         Task ID to link. When --branch is omitted, the task's provider branch name (e.g. Linear's) is used verbatim
+  --base-branch <string>  Branch to start from when --branch does not exist (defaults to the project default)
+  --skip-branch-prefix    Use --branch exactly as given instead of namespacing it under the project branch prefix
+  --agent <string>        Agent to spawn after creation. Preset id (`claude`, `codex`, …), HostAgentConfig instance UUID, or `organon`
+  --prompt <string>       Initial prompt the agent starts with. Required when --agent is set
+  --model <string>        Model for the spawned agent (agent-specific; omit to use the agent default)
+  --effort <string>       Reasoning effort for the spawned agent (agent-specific; omit to use the agent default)
+  --command <string>      Shell command to run in the new workspace after creation
+  --attachment <string>   Local file path to give the agent as an attachment. Repeatable. Only used when --agent is set
+  --tag <string>          Workspace tag. Repeatable. Each tag files the workspace into a sidebar folder of the same name
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

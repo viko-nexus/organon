@@ -1,0 +1,14 @@
+Usage: organon skills <command> [options]
+
+Skills installed from plugins, and the library of your own
+
+Commands:
+  library  Skills kept on this machine for any agent, with every revision
+  list     List skills installed from plugins, with the path of each
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,1680 @@
+{
+	"commands/agents.list.json": {
+		"argv": [
+			"agents",
+			"list",
+			"--local",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/agents.list.txt": {
+		"argv": [
+			"agents",
+			"list",
+			"--local"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/auth.whoami.json": {
+		"argv": [
+			"auth",
+			"whoami",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/auth.whoami.txt": {
+		"argv": [
+			"auth",
+			"whoami"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/automations.list.json": {
+		"argv": [
+			"automations",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/automations.list.txt": {
+		"argv": [
+			"automations",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/browser.list.json": {
+		"argv": [
+			"browser",
+			"list",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/browser.list.txt": {
+		"argv": [
+			"browser",
+			"list",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/completion.bash.txt": {
+		"argv": [
+			"completion",
+			"bash"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/completion.zsh.txt": {
+		"argv": [
+			"completion",
+			"zsh"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/config.check.json": {
+		"argv": [
+			"config",
+			"check",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/config.check.txt": {
+		"argv": [
+			"config",
+			"check"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/error.invalid-shell.txt": {
+		"argv": [
+			"completion",
+			"fish"
+		],
+		"exitCode": 1,
+		"stderr": "Error: <shell>: invalid value \"fish\"\nHint: Valid values: bash, zsh\n"
+	},
+	"commands/error.missing-option.json": {
+		"argv": [
+			"terminals",
+			"list",
+			"--local",
+			"--json"
+		],
+		"exitCode": 1,
+		"stderr": "Error: Missing required option: --workspace\n"
+	},
+	"commands/error.missing-option.txt": {
+		"argv": [
+			"terminals",
+			"list",
+			"--local"
+		],
+		"exitCode": 1,
+		"stderr": "Error: Missing required option: --workspace\n"
+	},
+	"commands/error.unknown-command.txt": {
+		"argv": [
+			"nope"
+		],
+		"exitCode": 1,
+		"stderr": "Error: Unknown command: nope\nHint: Did you mean \"stop\"?\n"
+	},
+	"commands/error.unknown-option.txt": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--nope"
+		],
+		"exitCode": 1,
+		"stderr": "Error: Unknown option: --nope\n"
+	},
+	"commands/hosts.list.json": {
+		"argv": [
+			"hosts",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/hosts.list.txt": {
+		"argv": [
+			"hosts",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/organization.list.json": {
+		"argv": [
+			"organization",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/organization.list.txt": {
+		"argv": [
+			"organization",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/organization.members.list.json": {
+		"argv": [
+			"organization",
+			"members",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/organization.members.list.txt": {
+		"argv": [
+			"organization",
+			"members",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/panes.list.json": {
+		"argv": [
+			"panes",
+			"list",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/panes.list.txt": {
+		"argv": [
+			"panes",
+			"list",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/projects.list.json": {
+		"argv": [
+			"projects",
+			"list",
+			"--local",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/projects.list.txt": {
+		"argv": [
+			"projects",
+			"list",
+			"--local"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/sessions.list.json": {
+		"argv": [
+			"sessions",
+			"list",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/sessions.list.txt": {
+		"argv": [
+			"sessions",
+			"list",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/settings.list.json": {
+		"argv": [
+			"settings",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/settings.list.txt": {
+		"argv": [
+			"settings",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/skills.library.list.json": {
+		"argv": [
+			"skills",
+			"library",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/skills.library.list.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/skills.list.json": {
+		"argv": [
+			"skills",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/snapshot.json": {
+		"argv": [
+			"snapshot",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/snapshot.txt": {
+		"argv": [
+			"snapshot"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/status.json": {
+		"argv": [
+			"status",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/status.txt": {
+		"argv": [
+			"status"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/terminals.list.json": {
+		"argv": [
+			"terminals",
+			"list",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/terminals.list.txt": {
+		"argv": [
+			"terminals",
+			"list",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/terminals.read.json": {
+		"argv": [
+			"terminals",
+			"read",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--terminal",
+			"term-1",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/terminals.read.txt": {
+		"argv": [
+			"terminals",
+			"read",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--terminal",
+			"term-1"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/version.txt": {
+		"argv": [
+			"--version"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.get.json": {
+		"argv": [
+			"workspaces",
+			"get",
+			"00000000-0000-4000-8000-000000000004",
+			"--local",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.get.txt": {
+		"argv": [
+			"workspaces",
+			"get",
+			"00000000-0000-4000-8000-000000000004",
+			"--local"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.default-host.json": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.default-host.txt": {
+		"argv": [
+			"workspaces",
+			"list"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.json": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--local",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.txt": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--local"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/worktrees.list.json": {
+		"argv": [
+			"worktrees",
+			"list",
+			"--local",
+			"--project",
+			"00000000-0000-4000-8000-000000000003",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/worktrees.list.txt": {
+		"argv": [
+			"worktrees",
+			"list",
+			"--local",
+			"--project",
+			"00000000-0000-4000-8000-000000000003"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.create.txt": {
+		"argv": [
+			"agents",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.explain.txt": {
+		"argv": [
+			"agents",
+			"explain",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.list.txt": {
+		"argv": [
+			"agents",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.read.txt": {
+		"argv": [
+			"agents",
+			"read",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.txt": {
+		"argv": [
+			"agents",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/agents.wait.txt": {
+		"argv": [
+			"agents",
+			"wait",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/auth.logout.txt": {
+		"argv": [
+			"auth",
+			"logout",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/auth.txt": {
+		"argv": [
+			"auth",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/auth.whoami.txt": {
+		"argv": [
+			"auth",
+			"whoami",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.archive.txt": {
+		"argv": [
+			"automations",
+			"archive",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.create.txt": {
+		"argv": [
+			"automations",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.delete.txt": {
+		"argv": [
+			"automations",
+			"delete",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.get.txt": {
+		"argv": [
+			"automations",
+			"get",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.list.txt": {
+		"argv": [
+			"automations",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.logs.txt": {
+		"argv": [
+			"automations",
+			"logs",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.pause.txt": {
+		"argv": [
+			"automations",
+			"pause",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.prompt.get.txt": {
+		"argv": [
+			"automations",
+			"prompt",
+			"get",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.prompt.set.txt": {
+		"argv": [
+			"automations",
+			"prompt",
+			"set",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.prompt.txt": {
+		"argv": [
+			"automations",
+			"prompt",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.resume.txt": {
+		"argv": [
+			"automations",
+			"resume",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.run.txt": {
+		"argv": [
+			"automations",
+			"run",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.txt": {
+		"argv": [
+			"automations",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.unarchive.txt": {
+		"argv": [
+			"automations",
+			"unarchive",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/automations.update.txt": {
+		"argv": [
+			"automations",
+			"update",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.cdp.txt": {
+		"argv": [
+			"browser",
+			"cdp",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.console.txt": {
+		"argv": [
+			"browser",
+			"console",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.eval.txt": {
+		"argv": [
+			"browser",
+			"eval",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.install.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"install",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.list.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.pin.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"pin",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.remove.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"remove",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.extensions.unpin.txt": {
+		"argv": [
+			"browser",
+			"extensions",
+			"unpin",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.import-login.txt": {
+		"argv": [
+			"browser",
+			"import-login",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.list.txt": {
+		"argv": [
+			"browser",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.navigate.txt": {
+		"argv": [
+			"browser",
+			"navigate",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.open.txt": {
+		"argv": [
+			"browser",
+			"open",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.screenshot.txt": {
+		"argv": [
+			"browser",
+			"screenshot",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/browser.txt": {
+		"argv": [
+			"browser",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/completion.txt": {
+		"argv": [
+			"completion",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/config.check.txt": {
+		"argv": [
+			"config",
+			"check",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/config.txt": {
+		"argv": [
+			"config",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/hosts.list.txt": {
+		"argv": [
+			"hosts",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/hosts.txt": {
+		"argv": [
+			"hosts",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/notifications.show.txt": {
+		"argv": [
+			"notifications",
+			"show",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/notifications.txt": {
+		"argv": [
+			"notifications",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organization.list.txt": {
+		"argv": [
+			"organization",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organization.members.list.txt": {
+		"argv": [
+			"organization",
+			"members",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organization.members.txt": {
+		"argv": [
+			"organization",
+			"members",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organization.switch.txt": {
+		"argv": [
+			"organization",
+			"switch",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organization.txt": {
+		"argv": [
+			"organization",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/organon.txt": {
+		"argv": [
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.close.txt": {
+		"argv": [
+			"panes",
+			"close",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.equalize.txt": {
+		"argv": [
+			"panes",
+			"equalize",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.focus.txt": {
+		"argv": [
+			"panes",
+			"focus",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.list.txt": {
+		"argv": [
+			"panes",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.move.txt": {
+		"argv": [
+			"panes",
+			"move",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.new-tab.txt": {
+		"argv": [
+			"panes",
+			"new-tab",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.open.txt": {
+		"argv": [
+			"panes",
+			"open",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.resize.txt": {
+		"argv": [
+			"panes",
+			"resize",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.sidebar.hide.txt": {
+		"argv": [
+			"panes",
+			"sidebar",
+			"hide",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.sidebar.show.txt": {
+		"argv": [
+			"panes",
+			"sidebar",
+			"show",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.sidebar.txt": {
+		"argv": [
+			"panes",
+			"sidebar",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.split.txt": {
+		"argv": [
+			"panes",
+			"split",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.swap.txt": {
+		"argv": [
+			"panes",
+			"swap",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/panes.txt": {
+		"argv": [
+			"panes",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.create.txt": {
+		"argv": [
+			"plugins",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.disable.txt": {
+		"argv": [
+			"plugins",
+			"disable",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.enable.txt": {
+		"argv": [
+			"plugins",
+			"enable",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.publish.txt": {
+		"argv": [
+			"plugins",
+			"publish",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.sync.txt": {
+		"argv": [
+			"plugins",
+			"sync",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.txt": {
+		"argv": [
+			"plugins",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.uninstall.txt": {
+		"argv": [
+			"plugins",
+			"uninstall",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/plugins.validate.txt": {
+		"argv": [
+			"plugins",
+			"validate",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/projects.create.txt": {
+		"argv": [
+			"projects",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/projects.list.txt": {
+		"argv": [
+			"projects",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/projects.setup.txt": {
+		"argv": [
+			"projects",
+			"setup",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/projects.txt": {
+		"argv": [
+			"projects",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/schema.txt": {
+		"argv": [
+			"schema",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/scripts.add.txt": {
+		"argv": [
+			"scripts",
+			"add",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/scripts.delete.txt": {
+		"argv": [
+			"scripts",
+			"delete",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/scripts.edit.txt": {
+		"argv": [
+			"scripts",
+			"edit",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/scripts.list.txt": {
+		"argv": [
+			"scripts",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/scripts.txt": {
+		"argv": [
+			"scripts",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.close.txt": {
+		"argv": [
+			"sessions",
+			"close",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.create.txt": {
+		"argv": [
+			"sessions",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.import.txt": {
+		"argv": [
+			"sessions",
+			"import",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.list.txt": {
+		"argv": [
+			"sessions",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.open.txt": {
+		"argv": [
+			"sessions",
+			"open",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.read.txt": {
+		"argv": [
+			"sessions",
+			"read",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.resume.txt": {
+		"argv": [
+			"sessions",
+			"resume",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.send.txt": {
+		"argv": [
+			"sessions",
+			"send",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/sessions.txt": {
+		"argv": [
+			"sessions",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.get.txt": {
+		"argv": [
+			"settings",
+			"get",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.list.txt": {
+		"argv": [
+			"settings",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.reset.txt": {
+		"argv": [
+			"settings",
+			"reset",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.set.txt": {
+		"argv": [
+			"settings",
+			"set",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.export.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"export",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.get.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"get",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.import.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"import",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.list.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.remove.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"remove",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.set.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"set",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.theme.txt": {
+		"argv": [
+			"settings",
+			"theme",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/settings.txt": {
+		"argv": [
+			"settings",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.library.add.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"add",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.library.list.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.library.read.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"read",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.library.save.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"save",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.library.txt": {
+		"argv": [
+			"skills",
+			"library",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.list.txt": {
+		"argv": [
+			"skills",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/skills.txt": {
+		"argv": [
+			"skills",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/snapshot.txt": {
+		"argv": [
+			"snapshot",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/start.txt": {
+		"argv": [
+			"start",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/status.txt": {
+		"argv": [
+			"status",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/stop.txt": {
+		"argv": [
+			"stop",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.attach.txt": {
+		"argv": [
+			"terminals",
+			"attach",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.close.txt": {
+		"argv": [
+			"terminals",
+			"close",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.create.txt": {
+		"argv": [
+			"terminals",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.list.txt": {
+		"argv": [
+			"terminals",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.read.txt": {
+		"argv": [
+			"terminals",
+			"read",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.send.txt": {
+		"argv": [
+			"terminals",
+			"send",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.txt": {
+		"argv": [
+			"terminals",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/terminals.wait.txt": {
+		"argv": [
+			"terminals",
+			"wait",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.archive.txt": {
+		"argv": [
+			"workspaces",
+			"archive",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.create.txt": {
+		"argv": [
+			"workspaces",
+			"create",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.get.txt": {
+		"argv": [
+			"workspaces",
+			"get",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.list.txt": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.open.txt": {
+		"argv": [
+			"workspaces",
+			"open",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.txt": {
+		"argv": [
+			"workspaces",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/workspaces.update.txt": {
+		"argv": [
+			"workspaces",
+			"update",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/worktrees.list.txt": {
+		"argv": [
+			"worktrees",
+			"list",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/worktrees.open.txt": {
+		"argv": [
+			"worktrees",
+			"open",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"help/worktrees.txt": {
+		"argv": [
+			"worktrees",
+			"--help"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	}
+}

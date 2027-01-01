@@ -1,0 +1,20 @@
+Usage: organon panes move [options]
+
+Move a pane next to another pane (--to and --direction), into a new tab (--new-tab), or into a new tab in the right sidebar or main area (--sidebar, --main)
+
+Options:
+  --workspace <string>              Workspace ID
+  --host <string>                   Host the workspace lives on (default: this machine)
+  --pane <string>                   Pane to move
+  --to <string>                     Pane to place it next to
+  --direction <right|left|down|up>  Side to place the pane on: right, left, down, or up
+  --new-tab                         Move the pane into a new tab of its own
+  --sidebar                         Move the pane into a new tab in the right sidebar
+  --main                            Move the pane into a new tab in the main area
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

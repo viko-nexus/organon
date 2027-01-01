@@ -1,0 +1,16 @@
+[
+  {
+    "branch": "main",
+    "path": "/work/golden",
+    "isMain": true,
+    "hasWorkspace": false,
+    "workspaceId": null
+  },
+  {
+    "branch": "fix-tests",
+    "path": "/work/golden/fix-tests",
+    "isMain": false,
+    "hasWorkspace": true,
+    "workspaceId": "00000000-0000-4000-8000-000000000004"
+  }
+]

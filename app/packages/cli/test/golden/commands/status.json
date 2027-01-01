@@ -1,0 +1,12 @@
+{
+  "running": true,
+  "healthy": true,
+  "pid": 4242,
+  "port": 45678,
+  "endpoint": "http://127.0.0.1:45678",
+  "organizationId": "00000000-0000-4000-8000-000000000001",
+  "hostId": "host-golden",
+  "hostName": "golden-mac",
+  "hostServiceVersion": "1.0.0",
+  "uptimeSec": 0
+}

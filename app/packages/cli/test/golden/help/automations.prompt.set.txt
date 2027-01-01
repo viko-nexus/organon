@@ -1,0 +1,16 @@
+Usage: organon automations prompt set <id> [options]
+
+Replace an automation's prompt from a file or stdin
+
+Arguments:
+  id  Automation id (required)
+
+Options:
+  --from-file <string>  Path to a markdown file with the new prompt. Use '-' to read from stdin.
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

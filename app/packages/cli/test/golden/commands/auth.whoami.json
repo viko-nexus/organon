@@ -1,0 +1,8 @@
+{
+  "userId": "00000000-0000-4000-8000-000000000002",
+  "email": "golden@example.test",
+  "name": "Golden User",
+  "organizationId": "00000000-0000-4000-8000-000000000001",
+  "organizationName": "Golden Org",
+  "authSource": "override"
+}

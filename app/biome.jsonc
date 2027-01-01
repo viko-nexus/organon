@@ -14,7 +14,12 @@
 			"!**/*.template.ts",
 			"!**/*.generated.ts",
 			// Lingui catalogs: .po plus compiled messages.ts (lingui compile output).
-			"!packages/i18n/locales"
+			"!packages/i18n/locales",
+			// CLI output, byte for byte: a formatter must not touch it.
+			"!packages/cli/test/golden/commands",
+			"!packages/cli/test/golden/help",
+			"!packages/cli/test/golden/schema.json",
+			"!packages/cli/test/golden/results.json"
 		]
 	},
 	"formatter": {

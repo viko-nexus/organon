@@ -1,0 +1,18 @@
+Usage: organon workspaces open <id> [options]
+
+Open a workspace in the Organon desktop app
+
+Arguments:
+  id  Workspace ID (required)
+
+Options:
+  --host <string>  Host the workspace lives on (default: this machine)
+  --local          The workspace is on this machine
+  --print          Print the deep link URL instead of opening the desktop app
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

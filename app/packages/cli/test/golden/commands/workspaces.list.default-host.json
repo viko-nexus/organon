@@ -1,0 +1,24 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "organizationId": "00000000-0000-4000-8000-000000000001",
+    "projectId": "00000000-0000-4000-8000-000000000003",
+    "hostId": "host-golden",
+    "name": "fix-tests",
+    "branch": "fix-tests",
+    "type": "worktree",
+    "createdByUserId": "00000000-0000-4000-8000-000000000002",
+    "taskId": null,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "tags": "golden",
+    "worktreePath": "/work/golden/fix-tests",
+    "worktreeExists": true,
+    "projectName": "golden",
+    "lastActivityAt": null,
+    "archivedAt": null,
+    "archiveReason": null,
+    "url": "organon://v2-workspace/00000000-0000-4000-8000-000000000004",
+    "webUrl": "http://127.0.0.1:4890/workspaces/00000000-0000-4000-8000-000000000004"
+  }
+]

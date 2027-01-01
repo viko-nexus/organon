@@ -1,0 +1,18 @@
+Usage: organon settings theme <command> [options]
+
+Manage the desktop app theme
+
+Commands:
+  export  Export a theme (built-in or custom) as JSON — a starting point for custom themes
+  get     Print the active desktop theme
+  import  Import custom themes from a JSON file (single theme, array, or { themes: [...] })
+  list    List available themes (built-in, custom, and system)
+  remove  Remove a custom theme
+  set     Set the active desktop theme
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,18 @@
+Usage: organon projects create [options]
+
+Create a project on a host
+
+Options:
+  --host <string>        Target host machineId (required unless --local)
+  --local                Target this machine (required unless --host)
+  --name <string>        Project name
+  --clone <string>       Git remote URL to clone (requires --parent-dir). Mutually exclusive with --import
+  --parent-dir <string>  Parent directory the cloned repo lands in (required with --clone)
+  --import <string>      Existing local repo path on the target host. Mutually exclusive with --clone
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

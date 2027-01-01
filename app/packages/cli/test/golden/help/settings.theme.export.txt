@@ -1,0 +1,16 @@
+Usage: organon settings theme export <id> [options]
+
+Export a theme (built-in or custom) as JSON — a starting point for custom themes
+
+Arguments:
+  id  Theme id (see: settings theme list) (required)
+
+Options:
+  --out <string>  Write to a file instead of stdout
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

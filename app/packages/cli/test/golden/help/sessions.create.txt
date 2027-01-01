@@ -1,0 +1,21 @@
+Usage: organon sessions create [options]
+
+Create a chat agent session in an existing workspace
+
+Options:
+  --workspace <string>      Workspace ID
+  --host <string>           Host the workspace lives on (default: this machine)
+  --local                   The workspace is on this machine
+  --agent <string>          Chat-capable agent preset id (e.g. `claude`, `codex`) or HostAgentConfig instance UUID
+  --prompt <string>         Initial prompt sent to the chat session
+  --model <string>          Model for this launch (agent-specific; omit to use the agent default)
+  --mode <string>           Launch mode for this chat session (agent-specific; omit to use the agent default)
+  --attachment-id <string>  Pre-uploaded attachment UUID; pass --attachment-id repeatedly
+  --attachment <string>     Local file path to upload as an attachment to the host. Repeatable
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

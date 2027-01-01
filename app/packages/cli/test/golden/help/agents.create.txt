@@ -1,0 +1,25 @@
+Usage: organon agents create [options]
+
+Create an agent session in an existing workspace
+
+Options:
+  --workspace <string>       Workspace ID
+  --host <string>            Host the workspace lives on (default: this machine)
+  --local                    The workspace is on this machine
+  --agent <string>           Agent preset id (e.g. `claude`), HostAgentConfig instance UUID, or `organon` for a Organon session
+  --prompt <string>          Prompt sent to the agent (required unless resuming, forking, or handing off a session)
+  --resume-session <string>  Session id of a previous run of this agent to restore instead of starting fresh
+  --fork-session <string>    Session id of a previous run to clone into a new provider session
+  --from-terminal <string>   Terminal ID whose recent context seeds the new session, so another agent can pick the work up
+  --context-chars <number>   Cap the handed-over context, 1-36000 characters (default 36000, roughly 9-12k tokens)
+  --model <string>           Model for this launch (agent-specific; omit to use the agent default)
+  --effort <string>          Reasoning effort for this launch (agent-specific; omit to use the agent default)
+  --attachment-id <string>   Pre-uploaded attachment UUID; pass --attachment-id repeatedly
+  --attachment <string>      Local file path to upload as an attachment to the host. Repeatable
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

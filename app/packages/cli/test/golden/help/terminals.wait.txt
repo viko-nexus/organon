@@ -1,0 +1,19 @@
+Usage: organon terminals wait [options]
+
+Block until a terminal's screen matches a pattern
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --local               The workspace is on this machine
+  --terminal <string>   Terminal ID to watch
+  --match <string>      Regular expression to look for, e.g. 'listening on :\d+'
+  --max-lines <number>  Only search this many rows from the bottom
+  --timeout <number>    Seconds before giving up (default: 600)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

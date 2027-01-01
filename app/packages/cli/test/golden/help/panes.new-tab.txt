@@ -1,0 +1,19 @@
+Usage: organon panes new-tab [options]
+
+Open a new tab with a terminal or chat pane, in the main area or the right sidebar. Creates a terminal unless --terminal or --session is set
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --terminal <string>   Existing terminal session to show in the new pane
+  --command <string>    Command to run in the new terminal
+  --session <string>    Chat session to show in the new tab
+  --focus               Select the new tab
+  --sidebar             Open the tab in the right sidebar
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

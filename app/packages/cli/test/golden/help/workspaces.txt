@@ -1,0 +1,18 @@
+Usage: organon workspaces <command> [options]
+
+Manage workspaces
+
+Commands:
+  archive  Archive workspaces by ID, on this machine or the host --host names. A worktree's folder is removed with any uncommitted changes; its branch stays, so a restore brings back only committed work
+  create   Create a workspace on this machine, or on the host --host names
+  get      Show details for a single workspace by id
+  list     List workspaces on this machine, or on the host --host names
+  open     Open a workspace in the Organon desktop app
+  update   Update a workspace on this machine, or on the host --host names
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

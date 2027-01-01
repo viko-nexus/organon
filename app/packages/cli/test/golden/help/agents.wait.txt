@@ -1,0 +1,18 @@
+Usage: organon agents wait [options]
+
+Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working
+
+Options:
+  --workspace <string>                    Workspace ID
+  --host <string>                         Host the workspace lives on (default: this machine)
+  --local                                 The workspace is on this machine
+  --terminal <string>                     Terminal ID the agent runs in (the sessionId `agents create` returned)
+  --until <settled|idle|blocked|working>  State to wait for (default: settled)
+  --timeout <number>                      Seconds before giving up (default: 600)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,16 @@
+Usage: organon scripts <command> [options]
+
+Manage terminal scripts
+
+Commands:
+  add     Add a reusable terminal script
+  delete  Delete a terminal script
+  edit    Edit a terminal script in place
+  list    List terminal scripts on this machine
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

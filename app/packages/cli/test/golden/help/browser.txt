@@ -1,0 +1,21 @@
+Usage: organon browser <command> [options]
+
+Drive the in-app browser panes of a workspace
+
+Commands:
+  cdp           Print a raw CDP WebSocket endpoint for a pane (for browser-use / Playwright-class tools)
+  console       Read a browser pane's captured console output
+  eval          Evaluate JavaScript in a browser pane and return the result
+  extensions    Manage the Chrome extensions in your browser panes. Installs and removals ask you in the app.
+  import-login  Import logins (cookies) from a system browser into a browser pane's session
+  list          List the browser panes open in a workspace
+  navigate      Navigate an existing browser pane to a URL
+  open          Open a URL in a workspace browser pane and return its pane id
+  screenshot    Capture a PNG screenshot of a browser pane
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

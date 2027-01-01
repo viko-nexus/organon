@@ -1,0 +1,14 @@
+Usage: organon worktrees <command> [options]
+
+List and open a project's git worktrees as workspaces
+
+Commands:
+  list  List a project's git worktrees on a host (default: this machine). `workspaceId` is null for a worktree no workspace tracks yet
+  open  Open an existing git worktree of a project as a workspace, on a host (default: this machine). Returns the workspace that already tracks it, if any
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

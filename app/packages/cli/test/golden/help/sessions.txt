@@ -1,0 +1,20 @@
+Usage: organon sessions <command> [options]
+
+Manage chat agent sessions in a workspace
+
+Commands:
+  close   Close (stop) a running chat session
+  create  Create a chat agent session in an existing workspace
+  import  Adopt a session the agent started outside Organon into a new chat session
+  list    List chat sessions in a workspace
+  open    Open a chat session in the Organon desktop app
+  read    Read structured events from a chat session
+  resume  Resume a stopped chat session in a workspace
+  send    Send a follow-up prompt to a chat session, resuming it first if it is stopped
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

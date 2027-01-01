@@ -1,0 +1,19 @@
+Usage: organon worktrees open [options]
+
+Open an existing git worktree of a project as a workspace, on a host (default: this machine). Returns the workspace that already tracks it, if any
+
+Options:
+  --project <string>  Project ID
+  --path <string>     Worktree path. Specify exactly one of --path, --branch or --all
+  --branch <string>   Branch checked out in the worktree
+  --all               Open every worktree that is not the main checkout and has no workspace
+  --host <string>     Host the project is on (machineId)
+  --local             The project is on this machine (the default)
+  --run-setup         Run the project's setup script in a newly opened workspace (off by default; an existing worktree is usually set up)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

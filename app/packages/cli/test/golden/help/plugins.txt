@@ -1,0 +1,19 @@
+Usage: organon plugins <command> [options]
+
+Manage installed plugins, and author them in a marketplace repo
+
+Commands:
+  create     Scaffold a new plugin and add it to the marketplace
+  disable    Disable an installed plugin without dropping it
+  enable     Enable an installed plugin
+  publish    Cut a version of a plugin: build, record it in the marketplace and the generated bundle, and name the tag to publish it at
+  sync       Reconcile installed plugins with the skill directories agents read and the MCP entries Claude and Codex read, adding, refreshing, and reaping both
+  uninstall  Uninstall a plugin and drop its skills
+  validate   Validate a plugin or a whole marketplace: manifest, release tag, and whether the built server matches its source
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

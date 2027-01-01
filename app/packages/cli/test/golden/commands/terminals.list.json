@@ -1,0 +1,11 @@
+{
+  "sessions": [
+    {
+      "terminalId": "term-1",
+      "workspaceId": "00000000-0000-4000-8000-000000000004",
+      "title": "claude",
+      "attached": true,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

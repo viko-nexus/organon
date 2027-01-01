@@ -1,0 +1,15 @@
+Usage: organon skills library save [options]
+
+Save a folder with a SKILL.md as a new skill, or as the next revision of one, and give it to the agent
+
+Options:
+  --path <string>    Folder with the SKILL.md
+  --revise <number>  Revision this one is based on; leave out for a new skill
+  --agent <string>   Agent ID (default: the agent this chat runs as) [$ORGANON_AGENT_PROFILE_ID]
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

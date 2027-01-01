@@ -1,0 +1,15 @@
+Usage: organon projects <command> [options]
+
+Manage projects
+
+Commands:
+  create  Create a project on a host
+  list    List projects on a host (default: this machine)
+  setup   Adopt an existing project on a host (clone its repo or import a folder)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

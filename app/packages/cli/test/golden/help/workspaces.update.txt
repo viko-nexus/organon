@@ -1,0 +1,22 @@
+Usage: organon workspaces update <id> [options]
+
+Update a workspace on this machine, or on the host --host names
+
+Arguments:
+  id  Workspace UUID (required)
+
+Options:
+  --host <string>     Host the workspace lives on (default: this machine)
+  --local             The workspace is on this machine
+  --name <string>     Workspace name
+  --task-id <string>  Link the workspace to a task by id
+  --clear-task        Unlink the workspace from its task
+  --tag <string>      Replace the workspace's tag set. Repeatable. Each tag files the workspace into a sidebar folder of the same name
+  --clear-tags        Remove every tag from the workspace
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,6 @@
+{
+  "terminalId": "term-1",
+  "cols": 80,
+  "rows": 24,
+  "text": "$ bun test\n 3 pass\n 0 fail\n$"
+}
