@@ -30,6 +30,10 @@ Add `--marketplace <name>`, or write `name@marketplace`, when two marketplaces c
 name. `uninstall` reaps only what the plugin provisioned; hand-written skills in the same
 directory are left alone.
 
+These four commands need the Organon desktop app running: the app makes the change, so it stays
+the only writer of the agents' config files. If the app is closed, the command fails and says so;
+open Organon and run it again. The authoring commands below work without the app.
+
 ## 3. Author a plugin
 
 Run these inside a marketplace repo:

@@ -1,0 +1,622 @@
+{
+  "about": "`organon plugins create|validate|publish` of the TS CLI (app/packages/cli at main 5fde2fe0ce), recorded step by step in a throwaway marketplace checkout; <root> is that directory.",
+  "steps": [
+    {
+      "write": "market/.agent-marketplace.json",
+      "content": "{\n\t\"name\": \"golden-market\",\n\t\"owner\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"plugins\": []\n}\n"
+    },
+    {
+      "git": [
+        "init",
+        "-q",
+        "-b",
+        "main"
+      ]
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "No results.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "--json"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "[]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "Bad--name",
+        "--kind",
+        "none"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: \"Bad--name\" is not a valid plugin name: lowercase letters, digits, dots and hyphens, no leading or trailing punctuation, no \"--\" or \"..\".\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "docs",
+        "--kind",
+        "url"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: A url-based plugin needs --url.\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "docs",
+        "--kind",
+        "none"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: A plugin with no server and no skills would do nothing; pass --skills or choose another kind.\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "docs",
+        "--kind",
+        "bogus"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: --kind: invalid value \"bogus\"\nHint: Valid values: url, none\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "docs",
+        "--kind",
+        "url",
+        "--url",
+        "https://mcp.example.com/mcp",
+        "--connector",
+        "linear",
+        "--skills",
+        "--description",
+        "Docs tools",
+        "--category",
+        "Productivity"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "CREATED                                   \nplugins/docs/plugin.json                  \nplugins/docs/skills/docs-workflow/SKILL.md\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "team.notes",
+        "--kind",
+        "none",
+        "--skills",
+        "--json"
+      ],
+      "cwd": "market/plugins",
+      "expect": {
+        "code": 0,
+        "stdout": "[\n  {\n    \"file\": \"plugins/team.notes/plugin.json\"\n  },\n  {\n    \"file\": \"plugins/team.notes/skills/team.notes-workflow/SKILL.md\"\n  }\n]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "create",
+        "docs",
+        "--kind",
+        "none",
+        "--skills"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: \"docs\" is already in this marketplace.\n"
+      }
+    },
+    {
+      "read": "market/.agent-marketplace.json",
+      "expect": "{\n\t\"name\": \"golden-market\",\n\t\"owner\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"plugins\": [\n\t\t{\n\t\t\t\"name\": \"docs\",\n\t\t\t\"description\": \"Docs tools\",\n\t\t\t\"author\": {\n\t\t\t\t\"name\": \"Golden\"\n\t\t\t},\n\t\t\t\"category\": \"productivity\",\n\t\t\t\"source\": \"./plugins/docs\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"team.notes\",\n\t\t\t\"description\": \"Team Notes plugin.\",\n\t\t\t\"author\": {\n\t\t\t\t\"name\": \"Golden\"\n\t\t\t},\n\t\t\t\"category\": \"development\",\n\t\t\t\"source\": \"./plugins/team.notes\"\n\t\t}\n\t]\n}\n"
+    },
+    {
+      "read": "market/plugins/docs/plugin.json",
+      "expect": "{\n\t\"$schema\": \"https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json\",\n\t\"name\": \"docs\",\n\t\"version\": \"0.1.0\",\n\t\"description\": \"Docs tools\",\n\t\"author\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"license\": \"MIT\",\n\t\"extensions\": {\n\t\t\"organon\": {\n\t\t\t\"interface\": {\n\t\t\t\t\"displayName\": \"Docs\",\n\t\t\t\t\"category\": \"Productivity\",\n\t\t\t\t\"icon\": \"docs\"\n\t\t\t},\n\t\t\t\"connector\": {\n\t\t\t\t\"slug\": \"linear\"\n\t\t\t},\n\t\t\t\"bind\": {\n\t\t\t\t\"headers\": {\n\t\t\t\t\t\"Authorization\": \"Bearer ${config.access_token}\"\n\t\t\t\t}\n\t\t\t},\n\t\t\t\"mcp\": {\n\t\t\t\t\"type\": \"streamable-http\",\n\t\t\t\t\"url\": \"https://mcp.example.com/mcp\"\n\t\t\t}\n\t\t}\n\t}\n}\n"
+    },
+    {
+      "read": "market/plugins/team.notes/plugin.json",
+      "expect": "{\n\t\"$schema\": \"https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json\",\n\t\"name\": \"team.notes\",\n\t\"version\": \"0.1.0\",\n\t\"description\": \"Team Notes plugin.\",\n\t\"author\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"license\": \"MIT\",\n\t\"extensions\": {\n\t\t\"organon\": {\n\t\t\t\"interface\": {\n\t\t\t\t\"displayName\": \"Team Notes\",\n\t\t\t\t\"category\": \"Developer tools\",\n\t\t\t\t\"icon\": \"team.notes\"\n\t\t\t}\n\t\t}\n\t}\n}\n"
+    },
+    {
+      "read": "market/plugins/team.notes/skills/team.notes-workflow/SKILL.md",
+      "expect": "---\nname: team.notes-workflow\ndescription: Describe exactly when an agent should reach for this skill, in the words a user would actually say. Replace this before publishing — the description is the only thing an agent sees when deciding whether to load the skill.\n---\n\n# Team Notes workflow\n\nReplace this with the workflow an agent should follow. A good skill encodes\njudgment the tools do not: what order to do things in, what to check before\nacting, and what to do when the obvious answer is wrong.\n\n## Steps\n\n1. State what to gather first, and why that ordering matters.\n2. State the decision the agent has to make, and the rule for making it.\n3. State how to report the result.\n\n## Anti-patterns\n\n- List what people get wrong here, so the agent can avoid it.\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 2 problems found:\n  docs: marketplace records no version but plugin.json says 0.1.0; publish to reconcile\n  team.notes: marketplace records no version but plugin.json says 0.1.0; publish to reconcile\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "--bump",
+        "pat"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: --bump must be major, minor, or patch (got \"pat\").\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "nope"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Unknown plugin \"nope\". Known: docs, team.notes\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "docs"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "PLUGIN  VERSION  FILES  TAG       \ndocs    0.1.0    2      docs@0.1.0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "--json"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "[\n  {\n    \"name\": \"docs\",\n    \"version\": \"0.1.0\",\n    \"files\": 2,\n    \"tag\": \"docs@0.1.0\"\n  },\n  {\n    \"name\": \"team.notes\",\n    \"version\": \"0.1.0\",\n    \"files\": 2,\n    \"tag\": \"team.notes@0.1.0\"\n  }\n]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "read": "market/.agent-marketplace.json",
+      "expect": "{\n\t\"name\": \"golden-market\",\n\t\"owner\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"plugins\": [\n\t\t{\n\t\t\t\"name\": \"docs\",\n\t\t\t\"description\": \"Docs tools\",\n\t\t\t\"author\": {\n\t\t\t\t\"name\": \"Golden\"\n\t\t\t},\n\t\t\t\"category\": \"productivity\",\n\t\t\t\"source\": \"./plugins/docs\",\n\t\t\t\"version\": \"0.1.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"team.notes\",\n\t\t\t\"description\": \"Team Notes plugin.\",\n\t\t\t\"author\": {\n\t\t\t\t\"name\": \"Golden\"\n\t\t\t},\n\t\t\t\"category\": \"development\",\n\t\t\t\"source\": \"./plugins/team.notes\",\n\t\t\t\"version\": \"0.1.0\"\n\t\t}\n\t]\n}\n"
+    },
+    {
+      "git": [
+        "add",
+        "-A"
+      ]
+    },
+    {
+      "git": [
+        "-c",
+        "user.name=G",
+        "-c",
+        "user.email=g@example.com",
+        "commit",
+        "-q",
+        "-m",
+        "init"
+      ]
+    },
+    {
+      "git": [
+        "tag",
+        "docs@0.1.0"
+      ]
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "plugins/docs"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "No results.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "--strict"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 1 problem found:\n  team.notes: 0.1.0 has no team.notes@0.1.0 tag yet\n"
+      }
+    },
+    {
+      "write": "market/plugins/docs/skills/docs-workflow/SKILL.md",
+      "content": "---\nname: docs-flow\r\ndescription:   Use for docs  \n---\n"
+    },
+    {
+      "write": "market/plugins/docs/skills/extra/SKILL.md",
+      "content": "no front matter\n"
+    },
+    {
+      "write": "market/plugins/docs/skills/.hidden/SKILL.md",
+      "content": "x\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "plugins/docs"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 1 problem found:\n  docs: docs@0.1.0 does not match the working tree (plugins/docs/skills/.hidden/SKILL.md, plugins/docs/skills/docs-workflow/SKILL.md, plugins/docs/skills/extra/SKILL.md); bump the version and publish\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "docs"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Version 0.1.0 of \"docs\" is already tagged as docs@0.1.0. Bump the version (--bump patch) or pass --force to re-stamp it.\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "docs",
+        "--bump",
+        "minor"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "PLUGIN  VERSION  FILES  TAG       \ndocs    0.2.0    3      docs@0.2.0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "read": "market/plugins/docs/plugin.json",
+      "expect": "{\n\t\"$schema\": \"https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json\",\n\t\"name\": \"docs\",\n\t\"version\": \"0.2.0\",\n\t\"description\": \"Docs tools\",\n\t\"author\": {\n\t\t\"name\": \"Golden\"\n\t},\n\t\"license\": \"MIT\",\n\t\"extensions\": {\n\t\t\"organon\": {\n\t\t\t\"interface\": {\n\t\t\t\t\"displayName\": \"Docs\",\n\t\t\t\t\"category\": \"Productivity\",\n\t\t\t\t\"icon\": \"docs\"\n\t\t\t},\n\t\t\t\"connector\": {\n\t\t\t\t\"slug\": \"linear\"\n\t\t\t},\n\t\t\t\"bind\": {\n\t\t\t\t\"headers\": {\n\t\t\t\t\t\"Authorization\": \"Bearer ${config.access_token}\"\n\t\t\t\t}\n\t\t\t},\n\t\t\t\"mcp\": {\n\t\t\t\t\"type\": \"streamable-http\",\n\t\t\t\t\"url\": \"https://mcp.example.com/mcp\"\n\t\t\t}\n\t\t}\n\t}\n}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "publish",
+        "docs",
+        "--force"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "PLUGIN  VERSION  FILES  TAG       \ndocs    0.2.0    3      docs@0.2.0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "write": "market/packages/shared/src/plugins/.keep",
+      "content": ""
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 1 problem found:\n  manifests.generated.ts: bundled manifests are missing; run `organon plugins publish`\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "publish"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "PLUGIN      VERSION  FILES  TAG             \ndocs        0.2.0    3      docs@0.2.0      \nteam.notes  0.1.0    2      team.notes@0.1.0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "read": "market/packages/shared/src/plugins/manifests.generated.ts",
+      "expect": "// Generated by `organon plugins publish`. Do not edit.\n//\n// The first-party marketplace's published manifests, bundled so the API can\n// resolve a plugin without fetching anything. This is deliberately not\n// client-supplied: a manifest drives token_url and the proxy target, so\n// trusting one from a request would be an exfiltration path.\n\nexport const FIRST_PARTY_MANIFESTS = {\n\t\"docs\": {\n\t\t\"$schema\": \"https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json\",\n\t\t\"name\": \"docs\",\n\t\t\"version\": \"0.2.0\",\n\t\t\"description\": \"Docs tools\",\n\t\t\"author\": {\n\t\t\t\"name\": \"Golden\"\n\t\t},\n\t\t\"license\": \"MIT\",\n\t\t\"extensions\": {\n\t\t\t\"organon\": {\n\t\t\t\t\"interface\": {\n\t\t\t\t\t\"displayName\": \"Docs\",\n\t\t\t\t\t\"category\": \"Productivity\",\n\t\t\t\t\t\"icon\": \"docs\"\n\t\t\t\t},\n\t\t\t\t\"connector\": {\n\t\t\t\t\t\"slug\": \"linear\"\n\t\t\t\t},\n\t\t\t\t\"bind\": {\n\t\t\t\t\t\"headers\": {\n\t\t\t\t\t\t\"Authorization\": \"Bearer ${config.access_token}\"\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"mcp\": {\n\t\t\t\t\t\"type\": \"streamable-http\",\n\t\t\t\t\t\"url\": \"https://mcp.example.com/mcp\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"skills\": [\n\t\t\t{\n\t\t\t\t\"name\": \".hidden\",\n\t\t\t\t\"description\": \"\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"name\": \"docs-flow\",\n\t\t\t\t\"description\": \"Use for docs\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"name\": \"extra\",\n\t\t\t\t\"description\": \"\"\n\t\t\t}\n\t\t]\n\t} as const,\n\t\"team.notes\": {\n\t\t\"$schema\": \"https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json\",\n\t\t\"name\": \"team.notes\",\n\t\t\"version\": \"0.1.0\",\n\t\t\"description\": \"Team Notes plugin.\",\n\t\t\"author\": {\n\t\t\t\"name\": \"Golden\"\n\t\t},\n\t\t\"license\": \"MIT\",\n\t\t\"extensions\": {\n\t\t\t\"organon\": {\n\t\t\t\t\"interface\": {\n\t\t\t\t\t\"displayName\": \"Team Notes\",\n\t\t\t\t\t\"category\": \"Developer tools\",\n\t\t\t\t\t\"icon\": \"team.notes\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"skills\": [\n\t\t\t{\n\t\t\t\t\"name\": \"team.notes-workflow\",\n\t\t\t\t\"description\": \"Describe exactly when an agent should reach for this skill, in the words a user would actually say. Replace this before publishing — the description is the only thing an agent sees when deciding whether to load the skill.\"\n\t\t\t}\n\t\t]\n\t} as const,\n} as const;\n\nexport type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;\n\nexport function firstPartyManifest(\n\tname: string,\n): (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName] | null {\n\tif (!Object.hasOwn(FIRST_PARTY_MANIFESTS, name)) return null;\n\treturn (FIRST_PARTY_MANIFESTS as Record<string, unknown>)[\n\t\tname\n\t] as (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName];\n}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 0,
+        "stdout": "No results.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "write": "market/packages/shared/src/plugins/manifests.generated.ts",
+      "content": "stale\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "--json"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 1 problem found:\n  manifests.generated.ts: bundled manifests are stale; run `organon plugins publish` to regenerate\n"
+      }
+    },
+    {
+      "write": "market/loose/plugin.json",
+      "content": "{\"name\": \"loose\", \"version\": \"1.0.0\"}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "loose"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: <root>/market/loose has a plugin.json but is not listed in <root>/market/.agent-marketplace.json.\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "missing"
+      ],
+      "cwd": "market",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: No such path: <root>/market/missing\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": ".",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: No .agent-marketplace.json found in <root> or any parent directory.\n"
+      }
+    },
+    {
+      "write": "market2/plugins/bad-types/plugin.json",
+      "content": "{\"name\": \"bad-types\", \"version\": \"1.0.0\", \"description\": null, \"author\": {\"url\": \"not a url\"}, \"keywords\": [\"a\", 2], \"homepage\": \"https://ok.example.com\"}\n"
+    },
+    {
+      "write": "market2/plugins/bad-ext/plugin.json",
+      "content": "{\"name\": \"bad-ext\", \"version\": \"1.0.0\", \"extensions\": {\"organon\": {\"interface\": {\"category\": \"Games\"}, \"mcp\": {\"type\": \"sse\", \"url\": \"ftp://x\"}, \"bind\": {\"headers\": {\"A\": 1}}}}}\n"
+    },
+    {
+      "write": "market2/plugins/bad-noorganon/plugin.json",
+      "content": "{\"name\": \"bad-noorganon\", \"version\": \"1.0.0\", \"extensions\": {}}\n"
+    },
+    {
+      "write": "market2/plugins/bad-connector/plugin.json",
+      "content": "{\"name\": \"bad-connector\", \"version\": \"1.0.0\", \"extensions\": {\"organon\": {\"connector\": {\"slug\": \"nope\"}, \"mcp\": {\"type\": \"streamable-http\", \"url\": \"https://x.example.com/mcp\"}}}}\n"
+    },
+    {
+      "write": "market2/plugins/bad-noversion/plugin.json",
+      "content": "{\"name\": \"bad-noversion\"}\n"
+    },
+    {
+      "write": "market2/plugins/gmail/plugin.json",
+      "content": "{\"name\": \"gmail\", \"version\": \"1.0.0\"}\n"
+    },
+    {
+      "write": "market2/plugins/bad.url/plugin.json",
+      "content": "{\"name\": \"bad.url\", \"version\": \"1.0.0\", \"homepage\": \"localhost:3000\", \"extensions\": {\"organon\": {\"mcp\": {\"type\": \"streamable-http\", \"url\": \"http://localhost:3000/mcp\"}}}}\n"
+    },
+    {
+      "write": "market2/plugins/mismatch/plugin.json",
+      "content": "{\"name\": \"other\", \"version\": \"1\"}\n"
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\n\t\"name\": \"m2\",\n\t\"plugins\": [\n\t\t{\n\t\t\t\"name\": \"bad-types\",\n\t\t\t\"source\": \"./plugins/bad-types\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-ext\",\n\t\t\t\"source\": \"./plugins/bad-ext\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-noorganon\",\n\t\t\t\"source\": \"./plugins/bad-noorganon\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-connector\",\n\t\t\t\"source\": \"./plugins/bad-connector\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-noversion\",\n\t\t\t\"source\": \"./plugins/bad-noversion\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"gmail\",\n\t\t\t\"source\": \"./plugins/gmail\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad.url\",\n\t\t\t\"source\": \"./plugins/bad.url\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t}\n\t]\n}\n"
+    },
+    {
+      "git": [
+        "init",
+        "-q",
+        "-b",
+        "main"
+      ],
+      "cwd": "market2"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 12 problems found:\n  bad-types: plugin has no skills and no mcp server\n  bad-types: description: Invalid input: expected string, received null\n  bad-types: author.url: Invalid URL\n  bad-types: keywords.1: Invalid input: expected string, received number\n  bad-ext: extensions.organon.interface.displayName: Invalid input: expected string, received undefined\n  bad-ext: extensions.organon.interface.category: Invalid option: expected one of \"Productivity\"|\"Communication\"|\"Developer tools\"|\"Design\"|\"Data & APIs\"\n  bad-ext: extensions.organon.bind.headers.A: Invalid input: expected string, received number\n  bad-ext: extensions.organon.mcp.type: Invalid input: expected \"streamable-http\"\n  bad-noorganon: plugin has no skills and no mcp server\n  bad-noorganon: extensions.organon: Invalid input: expected object, received undefined\n  bad-connector: names connector \"nope\", which is not in the registry (google, linear, linear_mcp, notion, notion_mcp, slack, sentry, autumn_mcp, sentry_mcp, microsoft_teams, github, granola_mcp, circleback_mcp, ynab, stripe, superhuman_mcp, resend_mcp, neon_mcp, posthog_mcp, peec_mcp, sazabi_mcp, vercel_mcp, inngest_mcp, supabase_mcp, firecrawl_mcp, ahrefs_mcp, wispr_mcp)\n  bad-noversion: plugin.json has no version\n"
+      }
+    },
+    {
+      "run": [
+        "plugins",
+        "validate",
+        "plugins/bad-ext"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: 4 problems found:\n  bad-ext: extensions.organon.interface.displayName: Invalid input: expected string, received undefined\n  bad-ext: extensions.organon.interface.category: Invalid option: expected one of \"Productivity\"|\"Communication\"|\"Developer tools\"|\"Design\"|\"Data & APIs\"\n  bad-ext: extensions.organon.bind.headers.A: Invalid input: expected string, received number\n  bad-ext: extensions.organon.mcp.type: Invalid input: expected \"streamable-http\"\n"
+      }
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\n\t\"name\": \"m2\",\n\t\"plugins\": [\n\t\t{\n\t\t\t\"name\": \"bad-types\",\n\t\t\t\"source\": \"./plugins/bad-types\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-ext\",\n\t\t\t\"source\": \"./plugins/bad-ext\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-noorganon\",\n\t\t\t\"source\": \"./plugins/bad-noorganon\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-connector\",\n\t\t\t\"source\": \"./plugins/bad-connector\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad-noversion\",\n\t\t\t\"source\": \"./plugins/bad-noversion\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"gmail\",\n\t\t\t\"source\": \"./plugins/gmail\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"bad.url\",\n\t\t\t\"source\": \"./plugins/bad.url\",\n\t\t\t\"version\": \"1.0.0\"\n\t\t},\n\t\t{\n\t\t\t\"name\": \"mismatch\",\n\t\t\t\"source\": \"./plugins/mismatch\"\n\t\t}\n\t]\n}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Plugin \"mismatch\" declares name \"other\" in plugin.json; they must match.\n"
+      }
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\"name\": \"m2\", \"plugins\": [{\"name\": \"esc\", \"source\": \"../outside\"}]}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Plugin \"esc\" resolves outside the marketplace root.\n"
+      }
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\"name\": \"m2\", \"plugins\": [{\"name\": \"nos\", \"source\": {\"kind\": \"github\"}}]}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "publish"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Plugin \"nos\" uses a non-string source; only \"./path\" sources are supported.\n"
+      }
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\"name\": \"m2\", \"plugins\": [{\"name\": \"gone\", \"source\": \"./plugins/gone\"}]}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "publish"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Plugin \"gone\" has no plugin.json at <root>/market2/plugins/gone.\n"
+      }
+    },
+    {
+      "write": "market2/plugins/num/plugin.json",
+      "content": "{\"name\": \"num\", \"version\": 3}\n"
+    },
+    {
+      "write": "market2/.agent-marketplace.json",
+      "content": "{\"name\": \"m2\", \"plugins\": [{\"name\": \"num\", \"source\": \"./plugins/num\", \"version\": 3}]}\n"
+    },
+    {
+      "run": [
+        "plugins",
+        "validate"
+      ],
+      "cwd": "market2",
+      "expect": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "Error: Refusing to use version \"3\": it must be alphanumeric with dots, dashes, pluses, or underscores, and cannot contain \"..\".\n"
+      }
+    }
+  ]
+}

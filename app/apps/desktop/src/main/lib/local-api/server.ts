@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
+import { PluginError } from "@organon/agent-setup";
 import { type AnyRouter, initTRPC, TRPCError } from "@trpc/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import superjson from "superjson";
@@ -37,13 +38,22 @@ function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {
 	const t = initTRPC.context<Context>().create({
 		transformer: superjson,
 		// The renderer reads a failed run's reason from here, as the cloud sent it.
+		// The CLI builds its hint for a failed plugin change from pluginError.
 		errorFormatter: ({ shape, error }) => {
 			const code = (
 				error.cause as { automationErrorCode?: unknown } | undefined
 			)?.automationErrorCode;
-			return typeof code === "string"
-				? { ...shape, data: { ...shape.data, automationErrorCode: code } }
-				: shape;
+			if (typeof code === "string") {
+				return { ...shape, data: { ...shape.data, automationErrorCode: code } };
+			}
+			if (error.cause instanceof PluginError) {
+				const { code, plugin, suggestion } = error.cause;
+				return {
+					...shape,
+					data: { ...shape.data, pluginError: { code, plugin, suggestion } },
+				};
+			}
+			return shape;
 		},
 	});
 	const authed = t.procedure.use(({ ctx, next }) => {
