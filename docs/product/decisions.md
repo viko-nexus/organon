@@ -2692,3 +2692,19 @@ local-api stay in main.
 - **Why:** one place for the logic; the owner chose to delete the old rows rather than keep them
   read-only. The tables stay empty rather than dropped, so an older build still opens `local.db`.
 - **Evidence:** [phase 29](../plan/phase-29-rust-main-logic.md) survey.
+
+## D-135 · 2027-01-02 · Phase 30 scope: no cloud commands, CLI ships only with the desktop app
+
+**Accepted 2027-01-02** by the owner, after the phase 30 survey.
+
+The Rust CLI does not port the commands that only call a cloud service nothing on this Mac
+answers: connections, environments, tasks, integrations, feedback, mcp, the cloud parts of plugins
+and workspaces, `auth login` and `automations trigger-options`. They are removed from the TS CLI
+first. The CLI ships only inside Organon.app and updates with it: the standalone distribution,
+`organon update` and the GitHub `cli-latest` download are dropped. The orchestrator also chose: clap
+for argument parsing, the agent-env automatic `--json` kept, `organization members list` pointed at
+the served `organization.listMembers`, and the Rust CLI replaces `packages/cli-framework`.
+
+- **Why:** those commands always fail today (local-api answers NOT_FOUND), and the bundled CLI
+  already refuses to self-update; porting them is about 4K lines of dead code.
+- **Evidence:** [phase 30](../plan/phase-30-rust-cli.md) survey.
