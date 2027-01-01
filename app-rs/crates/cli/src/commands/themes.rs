@@ -187,7 +187,8 @@ async fn write_state(
             std::io::Write::write_all(
                 &mut f,
                 crate::output::stringify_pretty(&Value::Object(app)).as_bytes(),
-            )
+            )?;
+            f.sync_all()
         })
         .map_err(io)?;
     if let Err(e) = std::fs::rename(&temp, &target) {

@@ -558,6 +558,37 @@ fn scripts_keep_the_markers_the_desktop_imports_by() {
 }
 
 #[test]
+fn scripts_refuse_a_column_drizzle_could_not_parse() {
+    let rig = Rig::new(json!({}), &[]);
+    let db = local_db(&rig.home().join(".organon"));
+    let env = [("DESKTOP_NOTIFICATIONS_PORT", "9")];
+    let refused = "Error: The terminal scripts in the Organon local database are not a JSON array\nHint: Nothing was written. Fix or clear the settings row's terminal_presets column in local.db.\n";
+    db.execute(
+        "INSERT INTO settings (id, terminal_presets) VALUES (1, 'null')",
+        [],
+    )
+    .unwrap();
+    assert_eq!(rig.run(&["scripts", "list", "--json"], &env).1, "[]\n");
+    for column in ["{nope", r#"{"id":"a"}"#] {
+        db.execute("UPDATE settings SET terminal_presets = ?1", [column])
+            .unwrap();
+        for argv in [
+            &["scripts", "add", "--name", "a", "--command", "b"][..],
+            &["scripts", "delete", "a"],
+            &["scripts", "edit", "a", "--name", "b"],
+            &["scripts", "list"],
+        ] {
+            let (code, _, stderr) = rig.run(argv, &env);
+            assert_eq!((code, stderr.as_str()), (1, refused), "{column} {argv:?}");
+        }
+        let kept: String = db
+            .query_row("SELECT terminal_presets FROM settings", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kept, column);
+    }
+}
+
+#[test]
 fn theme_set_keeps_the_rest_of_the_app_state() {
     let rig = Rig::new(json!({}), &[]);
     let app_home = rig.home().join(".organon");

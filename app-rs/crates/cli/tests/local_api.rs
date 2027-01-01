@@ -310,6 +310,15 @@ fn automation_commands_send_and_print_what_the_ts_cli_does() {
         ),
         ok("Updated prompt for \"Morning\" (11 chars).\n")
     );
+    // Invalid UTF-8 decodes as `readFileSync(path, "utf-8")` decodes it.
+    std::fs::write(&file, b"ok \xff").unwrap();
+    assert_eq!(
+        rig.run(
+            &["automations", "prompt", "set", "a1", "--from-file", path],
+            &[]
+        ),
+        ok("Updated prompt for \"Morning\" (4 chars).\n")
+    );
     assert_eq!(
         rig.run(
             &["automations", "prompt", "set", "a1", "--from-file", "-"],
@@ -339,6 +348,7 @@ fn automation_commands_send_and_print_what_the_ts_cli_does() {
             ["automation.getPrompt", id],
             ["automation.getPrompt", id],
             ["automation.setPrompt", { "id": "a1", "prompt": "Body → text" }],
+            ["automation.setPrompt", { "id": "a1", "prompt": "ok \u{FFFD}" }],
         ]))
     );
     assert_eq!(*rig.unknown.lock().unwrap(), BTreeSet::new());

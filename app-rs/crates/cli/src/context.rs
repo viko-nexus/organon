@@ -103,7 +103,10 @@ pub fn write_config(app_home: &Path, config: &Value) -> Result<(), CliError> {
         .create_new(true)
         .mode(0o600)
         .open(&temp)
-        .and_then(|mut file| std::io::Write::write_all(&mut file, text.as_bytes()))
+        .and_then(|mut file| {
+            std::io::Write::write_all(&mut file, text.as_bytes())?;
+            file.sync_all()
+        })
         .map_err(io)?;
     if let Err(error) = std::fs::rename(&temp, &target) {
         let _ = std::fs::remove_file(&temp);

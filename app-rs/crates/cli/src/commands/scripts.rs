@@ -164,13 +164,27 @@ fn normalize_projects(projects: Option<&[&str]>) -> Value {
     }
 }
 
-/// `row.terminalPresets ?? []`.
-fn scripts_of(row: Option<&Map<String, Value>>) -> Vec<Value> {
-    row.and_then(|r| r.get("terminal_presets"))
-        .and_then(Value::as_str)
-        .and_then(|text| serde_json::from_str::<Value>(text).ok())
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default()
+/// `row.terminalPresets ?? []`: a column drizzle could not parse is refused, never overwritten.
+fn scripts_of(row: Option<&Map<String, Value>>) -> Result<Vec<Value>, CliError> {
+    let text = match row.and_then(|r| r.get("terminal_presets")) {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::String(text)) => text,
+        Some(_) => return Err(unreadable()),
+    };
+    match serde_json::from_str::<Value>(text) {
+        Ok(Value::Null) => Ok(Vec::new()),
+        Ok(Value::Array(scripts)) => Ok(scripts),
+        _ => Err(unreadable()),
+    }
+}
+
+fn unreadable() -> CliError {
+    CliError::new(
+        "The terminal scripts in the Organon local database are not a JSON array",
+        Some(
+            "Nothing was written. Fix or clear the settings row's terminal_presets column in local.db.",
+        ),
+    )
 }
 
 fn patch_of(scripts: &[Value]) -> Vec<(String, Sql)> {
@@ -251,7 +265,7 @@ fn update(env: &Env, organization: &str, id: &str, patch: Patch) -> Result<Value
         .map(|c| normalize_commands(&c.iter().map(String::as_str).collect::<Vec<_>>()))
         .transpose()?;
     settings::update_row(env, |row| {
-        let mut scripts = scripts_of(row);
+        let mut scripts = scripts_of(row)?;
         let (index, script) = require(&scripts, id)?;
         if crate::output::truthy(script.get("cliDeletePending")) {
             return Err(CliError::new(
@@ -384,7 +398,7 @@ pub async fn add(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
     let existing = if invocation.boolean("upsert") == Some(true) {
         // `findTerminalScriptByName`: an ambiguous name is refused, not guessed.
         let target = normalize_name(name)?;
-        let matches: Vec<Value> = live(scripts_of(settings::read_row(env)?.as_ref()))
+        let matches: Vec<Value> = live(scripts_of(settings::read_row(env)?.as_ref())?)
             .into_iter()
             .filter(|s| s.get("name").and_then(Value::as_str) == Some(target.as_str()))
             .collect();
@@ -458,7 +472,7 @@ pub async fn add(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
             script.insert("cliTargetOrganizationId".into(), json!(organization));
             let script = Value::Object(script);
             settings::update_row(env, |row| {
-                let mut scripts = scripts_of(row);
+                let mut scripts = scripts_of(row)?;
                 scripts.push(script.clone());
                 Ok((patch_of(&scripts), script))
             })?
@@ -548,7 +562,7 @@ pub async fn delete(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, F
     let organization = organization(env)?;
     let id = invocation.arg("id").unwrap_or_default();
     let script = settings::update_row(env, |row| {
-        let mut scripts = scripts_of(row);
+        let mut scripts = scripts_of(row)?;
         let (index, script) = require(&scripts, id)?;
         if crate::output::truthy(script.get("cliDeletePending")) {
             let script = script.clone();
@@ -577,7 +591,7 @@ pub async fn delete(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, F
 
 pub fn list(env: &Env) -> Result<Outcome, Failure> {
     let data = Value::Array(
-        scripts_of(settings::read_row(env)?.as_ref())
+        scripts_of(settings::read_row(env)?.as_ref())?
             .iter()
             .map(public)
             .collect(),
