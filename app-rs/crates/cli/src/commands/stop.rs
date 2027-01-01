@@ -42,9 +42,11 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
         None => crate::org::active(&ctx).await?,
     };
     let Some(org) = org else {
-        return Err(
-            CliError::new("No active organization", Some("Run: organon auth login")).into(),
-        );
+        return Err(CliError::new(
+            "No active organization",
+            Some("Run: organon organization switch <id-or-slug>"),
+        )
+        .into());
     };
 
     let dir = manifest::dir(&ctx.app_home, &org.id);

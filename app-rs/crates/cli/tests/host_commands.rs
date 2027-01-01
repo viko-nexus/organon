@@ -10,8 +10,9 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-const ORG: &str = "org-1";
-const HOST_ID: &str = "host-1234567890";
+/// The organization and host of the golden rig (app/packages/cli/test/golden/host.ts).
+const ORG: &str = "00000000-0000-4000-8000-000000000001";
+const HOST_ID: &str = "host-golden";
 
 /// A local API on a thread of its own that serves what these commands ask for, to a bearer of
 /// `test-key` only.
@@ -30,11 +31,11 @@ fn stub_api() -> String {
                     let body = r#"[{"error":{"json":{"message":"UNAUTHORIZED","code":-32001,"data":{"code":"UNAUTHORIZED","httpStatus":401}}}}]"#;
                     return (axum::http::StatusCode::UNAUTHORIZED, json, body.into());
                 }
-                let org = json!({ "id": ORG, "name": "Acme", "slug": "acme" });
+                let org = json!({ "id": ORG, "name": "Golden Org", "slug": "golden" });
                 let data = match path.as_str() {
                     "user.myOrganizations" => json!([org]),
                     "user.myOrganization" => org,
-                    "host.list" => json!([{ "id": HOST_ID, "name": "Studio Mac" }]),
+                    "host.list" => json!([{ "id": HOST_ID, "name": "golden-mac" }]),
                     _ => {
                         let body = r#"[{"error":{"json":{"message":"No such procedure","code":-32004,"data":{"code":"NOT_FOUND","httpStatus":404}}}}]"#;
                         return (axum::http::StatusCode::NOT_FOUND, json, body.into());
@@ -69,7 +70,7 @@ impl Home {
         std::fs::create_dir_all(home.app_home()).unwrap();
         std::fs::write(
             home.app_home().join("config.json"),
-            r#"{"apiKey":"test-key","organizationId":"org-1"}"#,
+            format!(r#"{{"apiKey":"test-key","organizationId":"{ORG}"}}"#),
         )
         .unwrap();
         // The fake host: this test binary, running only `fake_host`, with the host's name on
@@ -128,6 +129,11 @@ impl Home {
     }
 }
 
+fn golden(name: &str) -> String {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden");
+    std::fs::read_to_string(dir.join(name)).unwrap()
+}
+
 fn alive(pid: u64) -> bool {
     Command::new("kill")
         .args(["-0", &pid.to_string()])
@@ -144,7 +150,7 @@ fn wait_for(what: &str, mut done: impl FnMut() -> bool) {
     }
 }
 
-const CLACK_DAEMON: &str = "┌  organon start (Acme)\n\x1b[?25l│\n◇  Host service running on port PORT (pid PID)\n\x1b[?25h│\n└  Running in background.\n\n";
+const CLACK_DAEMON: &str = "┌  organon start (Golden Org)\n\x1b[?25l│\n◇  Host service running on port PORT (pid PID)\n\x1b[?25h│\n└  Running in background.\n\n";
 
 #[test]
 fn status_start_status_stop_as_the_ts_cli_prints_them() {
@@ -152,7 +158,10 @@ fn status_start_status_stop_as_the_ts_cli_prints_them() {
 
     let (code, out, err) = home.run(&["status"], &[]);
     assert_eq!((code, err.as_str()), (0, ""));
-    assert_eq!(out, format!("Not running for Acme (hostId {HOST_ID})\n"));
+    assert_eq!(
+        out,
+        format!("Not running for Golden Org (hostId {HOST_ID})\n")
+    );
     // An agent's env turns --json on.
     let (_, out, _) = home.run(&["status"], &[("CLAUDECODE", "1")]);
     assert_eq!(
@@ -192,7 +201,8 @@ fn status_start_status_stop_as_the_ts_cli_prints_them() {
     assert_eq!(seen["HOST_SERVICE_SECRET"], held["authToken"]);
     assert_eq!(seen["ORGANON_NEXT_HOST_PORT"], port);
     assert_eq!(seen["ORGANON_HOST_INSTALL_SOURCE"], "cli");
-    assert_eq!(seen["ORGANON_HOST_AUTO_UPDATE"], "false");
+    // No self-update since 30-1.
+    assert_eq!(seen["ORGANON_HOST_AUTO_UPDATE"], Value::Null);
     assert_eq!(
         seen["ORGANON_HOME_DIR"],
         home.app_home().display().to_string()
@@ -217,47 +227,35 @@ fn status_start_status_stop_as_the_ts_cli_prints_them() {
     let (code, out, _) = home.run(&["status", "--json"], &[]);
     assert_eq!(code, 0);
     let status: Value = serde_json::from_str(&out).unwrap();
-    let keys: Vec<&str> = status
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    assert_eq!(
-        keys,
-        [
-            "running",
-            "healthy",
-            "pid",
-            "port",
-            "endpoint",
-            "organizationId",
-            "hostId",
-            "hostName",
-            "hostServiceVersion",
-            "cloudRegistered",
-            "uptimeSec"
-        ]
-    );
     assert_eq!(status["healthy"], true);
     assert_eq!(status["pid"], pid);
     assert_eq!(status["port"].to_string(), port);
-    assert_eq!(status["hostName"], "Studio Mac");
-    assert_eq!(status["hostServiceVersion"], "fake-1.0");
+    // The golden of step 30-2, with its run-to-run values normalised as its README says.
+    let mut normalised = status.clone();
+    normalised["pid"] = json!(4242);
+    normalised["port"] = json!(45678);
+    normalised["endpoint"] = json!("http://127.0.0.1:45678");
+    normalised["uptimeSec"] = json!(0);
+    assert_eq!(
+        format!("{}\n", serde_json::to_string_pretty(&normalised).unwrap()),
+        golden("commands/status.json")
+    );
     let (_, out, _) = home.run(&["status"], &[]);
+    let up = out.find(", up ").unwrap();
+    let text =
+        format!("{}, up <uptime>)\n", &out[..up]).replace(&format!("(pid {pid}"), "(pid 4242");
     assert!(
-        out.starts_with(&format!(
-            "Acme: Studio Mac (host-123…) running (pid {pid}, up "
-        )) && (out.ends_with(" seconds)\n") || out.ends_with(" second)\n")),
+        out.ends_with(" seconds)\n") || out.ends_with(" second)\n"),
         "{out}"
     );
+    assert_eq!(text, golden("commands/status.txt"));
 
     let (code, out, _) = home.run(&["start", "--daemon"], &[]);
     assert_eq!(
         (code, out),
         (
             0,
-            format!("Host service already running for Acme (pid {pid})\n")
+            format!("Host service already running for Golden Org (pid {pid})\n")
         )
     );
 
@@ -273,7 +271,7 @@ fn status_start_status_stop_as_the_ts_cli_prints_them() {
     assert!(home.manifest().is_none());
     assert_eq!(
         home.run(&["stop"], &[]).1,
-        "No host service running for Acme\n"
+        "No host service running for Golden Org\n"
     );
 }
 
@@ -286,16 +284,13 @@ fn refusals() {
         (
             1,
             String::new(),
-            "Error: Not logged in\nHint: Run: organon auth login (or set ORGANON_API_KEY)\n".into()
+            "Error: Not logged in\nHint: Run it in an Organon terminal, or set ORGANON_API_KEY\n"
+                .into()
         )
     );
     assert_eq!(
         home.run(&["status"], &[("ORGANON_API_KEY", "wrong")]).2,
-        "Error: Session expired\nHint: Run: organon auth login\n"
-    );
-    assert_eq!(
-        home.run(&["start", "--auto-update"], &[]).2,
-        "Error: --auto-update requires --daemon because updates replace the host process.\nHint: Run organon start --daemon --auto-update.\n"
+        "Error: Session expired\nHint: Run it in an Organon terminal, or pass --api-key\n"
     );
     assert_eq!(
         home.run(
@@ -303,7 +298,7 @@ fn refusals() {
             &[("ORGANON_API_KEY", "test-key")]
         )
         .2,
-        "Error: No organization matches \"nope\"\nHint: Available: Acme (acme)\n"
+        "Error: No organization matches \"nope\"\nHint: Available: Golden Org (golden)\n"
     );
 
     // A manifest whose pid is dead is stale; one whose pid is not a host belongs to another process.
@@ -317,21 +312,24 @@ fn refusals() {
     write(4_000_000);
     assert_eq!(
         home.run(&["status"], &key).1,
-        "Stale manifest for Acme (pid 4000000 is dead)\n"
+        "Stale manifest for Golden Org (pid 4000000 is dead)\n"
     );
     write(std::process::id());
     assert_eq!(
         home.run(&["status"], &key).1,
         format!(
-            "Stale manifest for Acme (pid {} belongs to a different process)\n",
+            "Stale manifest for Golden Org (pid {} belongs to a different process)\n",
             std::process::id()
         )
     );
     write(4_000_000);
     let (_, out, _) = home.run(&["start", "--daemon"], &key);
-    assert!(out.ends_with("Host service started for Acme\n"), "{out}");
+    assert!(
+        out.ends_with("Host service started for Golden Org\n"),
+        "{out}"
+    );
     let pid = home.manifest().unwrap()["pid"].as_u64().unwrap();
-    home.run(&["stop", "--org", "acme"], &key);
+    home.run(&["stop", "--org", "golden"], &key);
     wait_for("the host to exit", || !alive(pid));
 }
 
@@ -390,7 +388,7 @@ fn stop_terminals_signals_the_pid_the_daemon_reports() {
             let mut buffer = [0u8; 4096];
             let _ = stream.read(&mut buffer);
             let ack = json!({ "type": "hello-ack", "protocol": 2, "daemonVersion": "9.9.9", "daemonPid": daemon_pid });
-            let _ = stream.write_all(&organon_next_host::pty_daemon::framing::encode(&ack, &[]));
+            let _ = stream.write_all(&organon_host_client::pty_daemon::framing::encode(&ack, &[]));
         }
     });
     let dir = home.app_home().join("host").join(ORG);
@@ -403,7 +401,7 @@ fn stop_terminals_signals_the_pid_the_daemon_reports() {
 
     let (code, out, err) = home.run(&["stop", "--terminals"], &[]);
     assert_eq!((code, err.as_str()), (0, ""));
-    assert_eq!(out, "Stopped terminal daemon for Acme\n");
+    assert_eq!(out, "Stopped terminal daemon for Golden Org\n");
     wait_for("the daemon to exit", || !alive(u64::from(daemon_pid)));
     assert!(!dir.join("pty-daemon-manifest.json").exists());
 }
@@ -445,7 +443,7 @@ fn fake_host() {
         let read = stream.read(&mut request).unwrap_or(0);
         let request = String::from_utf8_lossy(&request[..read]).to_lowercase();
         let ok = request.contains(&format!("authorization: bearer {secret}"));
-        let body = r#"{"result":{"data":{"json":{"status":"ok","version":"fake-1.0"}}}}"#;
+        let body = r#"{"result":{"data":{"json":{"status":"ok","version":"1.0.0"}}}}"#;
         let answer = if ok {
             format!(
                 "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",

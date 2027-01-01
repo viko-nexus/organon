@@ -15,26 +15,22 @@ pub fn spec() -> Cmd {
         .opt(Opt::string("org").desc("Organization (id, slug, or name); defaults to active"))
 }
 
-/// `fetchHostName`: the host's name from the API's host list; both `None` when the API does not
-/// answer, which is not evidence of a missing registration.
-async fn host_name(
-    ctx: &Context,
-    organization_id: &str,
-    host_id: &str,
-) -> (Option<String>, Option<bool>) {
+/// `fetchHostName`: the host's name from the API's host list; `None` when it is not listed or the
+/// API does not answer.
+async fn host_name(ctx: &Context, organization_id: &str, host_id: &str) -> Option<String> {
     let input = json!({ "organizationId": organization_id });
-    let Ok(hosts) = ctx.api.query("host.list", Some(&input), None).await else {
-        return (None, None);
-    };
-    let row = hosts.as_ref().and_then(Value::as_array).and_then(|rows| {
-        rows.iter()
-            .find(|r| r.get("id").and_then(Value::as_str) == Some(host_id))
-    });
-    let name = row
-        .and_then(|r| r.get("name"))
-        .and_then(Value::as_str)
-        .map(str::to_owned);
-    (name, Some(row.is_some()))
+    let hosts = ctx
+        .api
+        .query("host.list", Some(&input), None)
+        .await
+        .ok()??;
+    hosts
+        .as_array()?
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some(host_id))?
+        .get("name")?
+        .as_str()
+        .map(str::to_owned)
 }
 
 /// `new URL(endpoint).port` as a number: 0 when there is none or it is the scheme's default.
@@ -115,27 +111,12 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
     if !host::owns_manifest(&held).await {
         return Ok(stale("belongs to a different process"));
     }
-    let (health, (name, listed)) = tokio::join!(
+    let (health, name) = tokio::join!(
         host::check_health(&held.endpoint, &held.auth_token),
         host_name(&ctx, &org.id, &local_host_id),
     );
     let now = now_ms();
     let uptime = distance_strict(now - held.started_at);
-    // Trust the host's own registration state when it reports one.
-    let registered = health.cloud_registered.or(listed);
-    let warning = if health.healthy && registered == Some(false) {
-        let why = health
-            .registration_error
-            .as_ref()
-            .map(|e| format!(" ({e})"))
-            .unwrap_or_default();
-        format!(
-            "\nWarning: not registered with the cloud for {}{why} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: organon stop && organon start",
-            org.name
-        )
-    } else {
-        String::new()
-    };
     let mut data = Map::new();
     data.insert("running".into(), json!(true));
     data.insert("healthy".into(), json!(health.healthy));
@@ -147,12 +128,6 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
     data.insert("hostName".into(), json!(name));
     if let Some(version) = &health.version {
         data.insert("hostServiceVersion".into(), json!(version));
-    }
-    if let Some(registered) = registered {
-        data.insert("cloudRegistered".into(), json!(registered));
-    }
-    if let Some(error) = health.registration_error.as_ref().filter(|e| !e.is_empty()) {
-        data.insert("registrationError".into(), json!(error));
     }
     data.insert(
         "uptimeSec".into(),
@@ -171,7 +146,7 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
     Ok(Outcome::Data {
         data: Some(Value::Object(data)),
         message: Some(format!(
-            "{}: {who} running (pid {}, up {uptime}){unhealthy}{warning}",
+            "{}: {who} running (pid {}, up {uptime}){unhealthy}",
             org.name, held.pid
         )),
     })

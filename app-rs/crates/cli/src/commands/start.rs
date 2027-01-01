@@ -7,7 +7,6 @@ use organon_host_client::{CliError, manifest};
 use serde_json::json;
 
 use crate::clack::Clack;
-use crate::context::{AuthSource, config_path};
 use crate::host::{self, SpawnOptions};
 use crate::output::Outcome;
 use crate::parse::Invocation;
@@ -20,10 +19,6 @@ const CHECK_INTERVAL: Duration = Duration::from_secs(10);
 pub fn spec() -> Cmd {
     Cmd::command("start", "Start the host service")
         .opt(Opt::boolean("daemon").desc("Run in background"))
-        .opt(
-            Opt::boolean("auto-update")
-                .desc("Automatically update and restart this host hourly (requires --daemon)"),
-        )
         .opt(Opt::number("port").desc("Port to listen on"))
         .opt(Opt::string("org").desc("Organization to register under (id, slug, or name)"))
 }
@@ -51,14 +46,6 @@ pub async fn run(
     out: &mut dyn Write,
 ) -> Result<Outcome, Failure> {
     let daemon = invocation.boolean("daemon").unwrap_or(false);
-    let auto_update = invocation.boolean("auto-update").unwrap_or(false);
-    if auto_update && !daemon {
-        return Err(CliError::new(
-            "--auto-update requires --daemon because updates replace the host process.",
-            Some("Run organon start --daemon --auto-update."),
-        )
-        .into());
-    }
     // A host this spawns outlives the hour a borrowed host token lasts.
     let ctx = crate::context::resolve(env, invocation.string("api-key"), false).await?;
     let orgs = crate::org::memberships(&ctx).await?;
@@ -97,11 +84,8 @@ pub async fn run(
         SpawnOptions {
             organization_id: &org.id,
             session_token: &ctx.bearer,
-            auth_config_path: (ctx.auth_source == AuthSource::Oauth)
-                .then(|| config_path(&ctx.app_home)),
             port,
             daemon,
-            auto_update,
         },
     )
     .await;

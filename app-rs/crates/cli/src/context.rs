@@ -14,8 +14,6 @@ use crate::Env;
 
 /// `CANONICAL_URLS.API`: the desktop's local API.
 pub const DEFAULT_API_URL: &str = "http://127.0.0.1:4890";
-/// `AUTH_REFRESH_LEEWAY_MS`.
-const AUTH_REFRESH_LEEWAY_MS: i64 = 5 * 60 * 1000;
 /// `HOST_API_TOKEN_TIMEOUT_MS`.
 const HOST_API_TOKEN_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -24,7 +22,6 @@ pub enum AuthSource {
     Override,
     Host,
     Config,
-    Oauth,
     Sandbox,
 }
 
@@ -34,6 +31,8 @@ pub struct Context {
     pub organization_id: Option<String>,
     pub api: Client,
     pub bearer: String,
+    // Which credential won, as the TS context carries it; only the tests read it so far.
+    #[cfg_attr(not(test), expect(dead_code))]
     pub auth_source: AuthSource,
 }
 
@@ -92,7 +91,7 @@ async fn host_api_token(env: &Env, app_home: &Path) -> Option<String> {
 }
 
 /// `resolveAuth`: `--api-key` or `ORGANON_API_KEY`, then the host's token (unless the command
-/// spawns a host of its own), then the stored key, then the stored login.
+/// spawns a host of its own), then the stored key. There is no OAuth login since 30-1 (D-135).
 pub async fn resolve(
     env: &Env,
     api_key: Option<&str>,
@@ -119,18 +118,6 @@ pub async fn resolve(
         (token, AuthSource::Host)
     } else if let Some(key) = stored_key {
         (key.to_owned(), AuthSource::Config)
-    } else if let Some(auth) = config.get("auth").filter(|a| a.is_object()) {
-        let expires_at = auth.get("expiresAt").and_then(Value::as_f64).unwrap_or(0.0);
-        // shortcut: a stale login is not refreshed, as `auth login` is gone (D-135); refresh it
-        // here if a stored OAuth login comes back.
-        if expires_at as i64 - AUTH_REFRESH_LEEWAY_MS <= now_ms() {
-            return Err(CliError::new(
-                "Session expired",
-                Some("Run: organon auth login"),
-            ));
-        }
-        let token = auth.get("accessToken").and_then(Value::as_str);
-        (token.unwrap_or_default().to_owned(), AuthSource::Oauth)
     } else if env
         .get("ORGANON_SANDBOX_WORKSPACE_ID")
         .is_some_and(|v| !v.is_empty())
@@ -139,7 +126,7 @@ pub async fn resolve(
     } else {
         return Err(CliError::new(
             "Not logged in",
-            Some("Run: organon auth login (or set ORGANON_API_KEY)"),
+            Some("Run it in an Organon terminal, or set ORGANON_API_KEY"),
         ));
     };
     let organization_id = env
@@ -231,22 +218,12 @@ mod tests {
             ]
         );
 
+        // A stored OAuth login from before 30-1 is no credential.
         std::fs::write(&config, r#"{"auth":{"accessToken":"old","expiresAt":1}}"#).unwrap();
         let env = Env::from([("HOME", home_dir)]);
         assert_eq!(
             resolve(&env, None, true).await.err().unwrap().message,
-            "Session expired"
-        );
-        let later = now_ms() + 3_600_000;
-        std::fs::write(
-            &config,
-            format!(r#"{{"auth":{{"accessToken":"fresh","expiresAt":{later}}}}}"#),
-        )
-        .unwrap();
-        let ctx = resolve(&env, None, true).await.unwrap();
-        assert_eq!(
-            (ctx.bearer.as_str(), ctx.auth_source),
-            ("fresh", AuthSource::Oauth)
+            "Not logged in"
         );
     }
 }

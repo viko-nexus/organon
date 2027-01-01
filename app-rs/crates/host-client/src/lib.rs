@@ -4,6 +4,7 @@
 
 pub mod host_id;
 pub mod manifest;
+pub mod pty_daemon;
 pub mod target;
 pub mod trpc;
 

@@ -30,8 +30,6 @@ const MAX_DAEMONS_ON_SOCKET: usize = 3;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Health {
     pub healthy: bool,
-    pub cloud_registered: Option<bool>,
-    pub registration_error: Option<String>,
     pub version: Option<String>,
 }
 
@@ -54,10 +52,6 @@ pub async fn check_health(endpoint: &str, token: &str) -> Health {
     let field = |key: &str| payload.and_then(|p| p.get(key));
     Health {
         healthy: true,
-        cloud_registered: field("cloudRegistered").and_then(Value::as_bool),
-        registration_error: field("registrationError")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
         version: field("version").and_then(Value::as_str).map(str::to_owned),
     }
 }
@@ -139,10 +133,8 @@ pub struct Spawned {
 pub struct SpawnOptions<'a> {
     pub organization_id: &'a str,
     pub session_token: &'a str,
-    pub auth_config_path: Option<PathBuf>,
     pub port: Option<u16>,
     pub daemon: bool,
-    pub auto_update: bool,
 }
 
 /// `resolveHostBinary`: `ORGANON_HOST_BIN`, else `organon-host` next to this binary.
@@ -214,9 +206,6 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let host_bin = host_binary(env, &exe);
     if !host_bin.exists() {
-        if option_env!("ORGANON_CLI_CHANNEL") == Some("desktop-bundled") {
-            return Err("`organon start` is not available in the CLI bundled with the Organon desktop app; the app runs the host service itself. For headless use, install the standalone CLI: curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh".into());
-        }
         return Err(format!(
             "organon-host binary not found at {}. Set ORGANON_HOST_BIN to override.",
             host_bin.display()
@@ -251,9 +240,6 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
     command
         .env("ORGANIZATION_ID", options.organization_id)
         .env("AUTH_TOKEN", options.session_token);
-    if let Some(path) = &options.auth_config_path {
-        command.env("ORGANON_AUTH_CONFIG_PATH", path);
-    }
     command
         .env("ORGANON_API_URL", crate::context::api_url(env))
         .env("PORT", &port_text)
@@ -277,8 +263,8 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
             "ORGANON_CHAT_V3_MIGRATIONS",
             bundle("ORGANON_CHAT_V3_MIGRATIONS", &["lib", "chat-migrations"]),
         )
+        // A host the CLI started: the host reports it, and it never updates itself.
         .env("ORGANON_HOST_INSTALL_SOURCE", "cli")
-        .env("ORGANON_HOST_AUTO_UPDATE", options.auto_update.to_string())
         .env("ORGANON_HOME_DIR", &app_home);
 
     let mut child = command.spawn().map_err(|e| e.to_string())?;
@@ -373,16 +359,10 @@ pub async fn wait_until_unresponsive(endpoint: &str, token: &str, every: Duratio
 /// `stopTerminalDaemon`: stops the terminal daemon, ending every terminal and agent under it. It
 /// signals only the pid the daemon reports over its socket, as the manifest's can be stale.
 pub async fn stop_terminal_daemon(env: &Env, organization_id: &str) -> Result<Vec<i32>, String> {
-    use organon_next_host::pty_daemon::{manifest::Namespace, probe};
+    use organon_host_client::pty_daemon::{manifest, probe};
     // Only the manifest is read here; the socket is the one it names.
-    let namespace = Namespace::new(
-        organization_id,
-        env.get("ORGANON_HOME_DIR"),
-        env.get("HOME").unwrap_or_default(),
-        env.get("ORGANON_RUN_DIR"),
-        Path::new("/tmp"),
-    );
-    let Some(read) = namespace.read() else {
+    let dir = organon_host_client::manifest::dir(&env.app_home(), organization_id);
+    let Some(read) = manifest::read(&dir) else {
         return Ok(Vec::new());
     };
     let socket = PathBuf::from(&read.socket_path);
@@ -407,11 +387,10 @@ pub async fn stop_terminal_daemon(env: &Env, organization_id: &str) -> Result<Ve
         terminate(pid.unsigned_abs(), None).await?;
         stopped.push(pid);
     }
-    if namespace
-        .read()
+    if manifest::read(&dir)
         .is_some_and(|now| now.pid == read.pid && now.started_at == read.started_at)
     {
-        namespace.remove();
+        manifest::remove(&dir);
     }
     Ok(stopped)
 }

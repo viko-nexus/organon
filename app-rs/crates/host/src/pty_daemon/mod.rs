@@ -16,8 +16,7 @@ pub(crate) mod tests;
 
 use std::sync::LazyLock;
 
-/// The only protocol the daemon speaks (`CURRENT_PROTOCOL_VERSION`).
-pub const PROTOCOL: u64 = 2;
+pub use organon_host_client::pty_daemon::PROTOCOL;
 
 /// The bundled daemon's version, from its `package.json` as host-service reads it.
 pub fn expected_version() -> &'static str {

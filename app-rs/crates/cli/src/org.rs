@@ -45,7 +45,7 @@ pub fn resolve(orgs: &[Org], option: Option<&str>, active: Option<&str>) -> Resu
     let [first, ..] = orgs else {
         return Err(CliError::new(
             "No organizations",
-            Some("Run: organon auth login"),
+            Some("Check the Organon app is running"),
         ));
     };
     if let Some(needle) = option.filter(|o| !o.is_empty()) {
