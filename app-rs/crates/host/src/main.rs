@@ -2,7 +2,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use organon_next_host::pty_daemon::server as pty_daemon;
-use organon_next_host::{NativeAgent, acp_stdio, db, front_door, git, migrate, procedures};
+use organon_next_host::{
+    NativeAgent, acp_stdio, automations_import, db, front_door, git, migrate, procedures,
+};
 use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH \
@@ -179,6 +181,7 @@ async fn migrate_chat_db() {
 /// The role agents of earlier versions become agents after it.
 async fn migrate_host_db(ctx: procedures::Ctx) {
     let claude = ctx.claude_config_dir();
+    let organization = ctx.organization_id.clone();
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
         eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
         migration_failed(EXIT_MIGRATION_RETRY);
@@ -195,6 +198,21 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
                 Ok(0) => {}
                 Ok(moved) => println!("[front-door] made {moved} role(s) an agent"),
                 Err(error) => eprintln!("[front-door] roles were not made agents: {error:#}"),
+            }
+        }
+        let import = env(automations_import::SWITCH).as_deref() == Some("1");
+        if let (true, Some(home), Some(organization)) =
+            (import, env("ORGANON_HOME_DIR"), organization.as_deref())
+        {
+            let local_db = Path::new(&home).join("local.db");
+            match automations_import::import(Path::new(&db), &local_db, organization, now) {
+                Ok(None) => {}
+                Ok(Some(moved)) => println!(
+                    "[front-door] moved automations from local.db: {:?}, {} orphan row(s) left",
+                    moved.counts, moved.orphans
+                ),
+                // Both databases are left as they were; the next start tries again.
+                Err(error) => eprintln!("[front-door] automations not moved: {error:#}"),
             }
         }
         anyhow::Ok(count)
