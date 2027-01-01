@@ -35,3 +35,9 @@ jobs:
         run: cargo +stable test --locked -p organon-next-host --lib -- automations host_info
       - name: Clippy on the host crate and its tests
         run: cargo +stable clippy --locked -p organon-next-host --tests
+      - name: Test the host manifest the CLI reads
+        run: cargo +stable test --locked -p organon-next-host --lib host_manifest
+      - name: Test the Rust CLI and its host client
+        run: cargo +stable test --locked -p organon-host-client -p organon-cli
+      - name: Clippy on the Rust CLI crates and their tests
+        run: cargo +stable clippy --locked -p organon-host-client -p organon-cli --tests

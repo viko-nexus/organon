@@ -1,14 +1,12 @@
 //! The host manifest, `<HOST_MANIFEST_DIR>/manifest.json`: the CLI's routing table and what the
-//! desktop adopts (desktop `main/lib/host-service-manifest.ts`, the CLI's `lib/host/manifest.ts`).
+//! desktop adopts. Its format, reader and writer live in `organon-host-client` (phase 30).
 //! With `next_host_manifest` (7-8c-1) this host writes and claims it as the desktop's
 //! host-service entry does (`claimManifest`), with its own pid and port.
 
-use std::io::Write;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+pub use organon_host_client::manifest::{Manifest, read, write};
 
 /// `MANIFEST_RECLAIM_INTERVAL_MS`.
 const RECLAIM_EVERY: Duration = Duration::from_secs(15);
@@ -16,66 +14,6 @@ const RECLAIM_EVERY: Duration = Duration::from_secs(15);
 const HOLDER_PROBE: Duration = Duration::from_millis(2_500);
 /// `pollHealthCheck`'s wait between tries.
 const PROBE_INTERVAL: Duration = Duration::from_millis(250);
-
-/// `HostServiceManifest`, in the original's field order.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Manifest {
-    pub pid: u32,
-    pub endpoint: String,
-    pub auth_token: String,
-    pub started_at: i64,
-    pub organization_id: String,
-}
-
-fn file(dir: &Path) -> PathBuf {
-    dir.join("manifest.json")
-}
-
-/// `readManifest`: `None` unless `pid` and `startedAt` are numbers and the rest strings.
-pub fn read(dir: &Path) -> Option<Manifest> {
-    let raw = std::fs::read(file(dir)).ok()?;
-    let value: serde_json::Value = serde_json::from_slice(&raw).ok()?;
-    let number = |key: &str| value.get(key).is_some_and(serde_json::Value::is_number);
-    let string = |key: &str| value.get(key).is_some_and(serde_json::Value::is_string);
-    if !number("pid")
-        || !number("startedAt")
-        || !["endpoint", "authToken", "organizationId"]
-            .into_iter()
-            .all(string)
-    {
-        return None;
-    }
-    Some(Manifest {
-        pid: u32::try_from(value["pid"].as_f64()? as i64).ok()?,
-        endpoint: value["endpoint"].as_str()?.to_owned(),
-        auth_token: value["authToken"].as_str()?.to_owned(),
-        started_at: value["startedAt"].as_f64()? as i64,
-        organization_id: value["organizationId"].as_str()?.to_owned(),
-    })
-}
-
-/// `writeManifest`: the folder with mode 0700 when missing, the file 0600 through a temp file
-/// and a rename, so a reader never sees half of it.
-pub fn write(dir: &Path, manifest: &Manifest) -> std::io::Result<()> {
-    if !dir.exists() {
-        std::fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(dir)?;
-    }
-    let target = file(dir);
-    let temp = dir.join(format!("manifest.json.{}.tmp", std::process::id()));
-    let mut out = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(&temp)?;
-    out.write_all(&serde_json::to_vec(manifest)?)?;
-    drop(out);
-    std::fs::rename(&temp, &target)
-}
 
 /// `pollHealthCheck`: a `health.check` that answers 2xx within `limit`.
 async fn healthy(client: &reqwest::Client, endpoint: &str, secret: &str, limit: Duration) -> bool {
@@ -140,7 +78,6 @@ pub async fn keep_claimed(dir: PathBuf, manifest: Manifest, client: reqwest::Cli
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
 
     fn ours(endpoint: &str) -> Manifest {
         Manifest {
@@ -150,34 +87,6 @@ mod tests {
             started_at: 1_766_000_000_000,
             organization_id: "org-1".into(),
         }
-    }
-
-    #[test]
-    fn written_as_the_desktop_and_the_cli_read_it() {
-        let root = tempfile::tempdir().unwrap();
-        let dir = root.path().join("host/org-1");
-        write(&dir, &ours("http://127.0.0.1:4890")).unwrap();
-        let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
-        assert_eq!(mode(&dir), 0o700);
-        assert_eq!(mode(&dir.join("manifest.json")), 0o600);
-        let text = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
-        assert!(
-            text.starts_with(r#"{"pid":"#)
-                && text.contains(r#""endpoint":"http://127.0.0.1:4890","authToken":"fake-secret","startedAt":1766000000000,"organizationId":"org-1"}"#),
-            "{text}"
-        );
-        assert_eq!(read(&dir), Some(ours("http://127.0.0.1:4890")));
-        assert_eq!(
-            std::fs::read_dir(&dir).unwrap().count(),
-            1,
-            "no temp file left"
-        );
-        std::fs::write(
-            dir.join("manifest.json"),
-            r#"{"pid":"1","endpoint":"e","authToken":"t","startedAt":1,"organizationId":"o"}"#,
-        )
-        .unwrap();
-        assert_eq!(read(&dir), None, "a pid that is not a number");
     }
 
     #[tokio::test]

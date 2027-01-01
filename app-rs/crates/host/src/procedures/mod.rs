@@ -302,42 +302,7 @@ pub(crate) fn tmpdir(get: &impl Fn(&str) -> Option<String>) -> String {
     }
 }
 
-fn machine_id() -> String {
-    let output = std::process::Command::new("/usr/sbin/ioreg")
-        .args(["-rd1", "-c", "IOPlatformExpertDevice"])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-    output
-        .lines()
-        .find_map(|line| {
-            let (_, rest) = line.split_once("\"IOPlatformUUID\"")?;
-            let value = rest.split('"').nth(1)?;
-            (!value.is_empty()).then(|| value.to_owned())
-        })
-        .unwrap_or_else(|| {
-            let host = std::process::Command::new("hostname")
-                .output()
-                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-                .unwrap_or_default();
-            let home = std::env::var("HOME").unwrap_or_default();
-            format!("{host}-{home}-organon-fallback")
-        })
-}
-
-pub fn host_id_from_machine_id(machine_id: &str) -> String {
-    use hmac::{Hmac, KeyInit, Mac};
-    let Ok(mut mac) = Hmac::<sha2::Sha256>::new_from_slice(b"organon-desktop-device-id-v1") else {
-        return String::new();
-    };
-    mac.update(machine_id.as_bytes());
-    mac.finalize()
-        .into_bytes()
-        .iter()
-        .take(16)
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
+pub use organon_host_client::host_id::{host_id_from_machine_id, machine_id};
 
 /// Who is calling: `x-organon-user-id` (trimmed, empty means none), as host-service reads it.
 #[derive(Clone, Default)]
