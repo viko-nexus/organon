@@ -14,12 +14,7 @@
 			"!**/*.template.ts",
 			"!**/*.generated.ts",
 			// Lingui catalogs: .po plus compiled messages.ts (lingui compile output).
-			"!packages/i18n/locales",
-			// CLI output, byte for byte: a formatter must not touch it.
-			"!packages/cli/test/golden/commands",
-			"!packages/cli/test/golden/help",
-			"!packages/cli/test/golden/schema.json",
-			"!packages/cli/test/golden/results.json"
+			"!packages/i18n/locales"
 		]
 	},
 	"formatter": {
@@ -58,19 +53,6 @@
 		}
 	},
 	"overrides": [
-		{
-			"includes": ["packages/cli-framework/**", "packages/cli/**"],
-			"linter": {
-				"rules": {
-					"suspicious": {
-						"noExplicitAny": "off"
-					},
-					"style": {
-						"noNonNullAssertion": "off"
-					}
-				}
-			}
-		},
 		{
 			// Tests, scripts, and build tooling don't run on a serving loop.
 			"includes": [

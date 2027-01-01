@@ -104,8 +104,7 @@ export class JwtApiAuthProvider implements ApiAuthProvider {
 	private async mint(sessionToken: string): Promise<string> {
 		try {
 			// better-auth's apiKey plugin reads `sk_live_…` from x-api-key, not
-			// Authorization: Bearer; mirror what the CLI's tRPC client does in
-			// packages/cli/src/lib/api-client.ts.
+			// Authorization: Bearer.
 			const response = await fetch(`${this.apiUrl}/api/auth/token`, {
 				headers: sessionToken.startsWith("sk_live_")
 					? { "x-api-key": sessionToken }

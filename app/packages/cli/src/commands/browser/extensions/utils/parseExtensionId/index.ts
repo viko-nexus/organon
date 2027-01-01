@@ -1,1 +1,0 @@
-export { parseExtensionId } from "./parseExtensionId";

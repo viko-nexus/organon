@@ -94,7 +94,7 @@ organon schema | jq '.commands[] | select(.path==["terminals"]) | .commands[] | 
 Each command carries `path`, `description`, `options`, `args` and nested `commands`; the top level
 also has `globalOptions`. The whole document is about 100 KB, so always filter it. For a command that
 exists only in this worktree, read the from-source CLI with
-`bun run --cwd packages/cli dev schema 2>/dev/null | jq ...`; it can list commands the installed
+`cargo run -q --manifest-path ../app-rs/Cargo.toml -p organon-cli -- schema | jq ...`; it can list commands the installed
 CLI does not have yet.
 
 `organon sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
@@ -170,7 +170,7 @@ Run links prefer the chat ID and open or focus a chat pane. Older terminal links
 
 The dev desktop app is local-first: it registers its host under a
 local-db organization (e.g. `a1b2c3d4-…`), which is unrelated to the org the
-installed app's CLI uses. So a plain `bun run --cwd packages/cli dev …`
+installed app's CLI uses. So a plain `cargo run -p organon-cli -- …`
 authenticates as the wrong org and can't find the running dev host — host-scoped
 commands (`browser`, `terminals`, …) fail with "The host service isn't running on this machine".
 

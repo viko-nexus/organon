@@ -1,6 +1,6 @@
 [package]
 name = "organon-cli"
-# The TS CLI's version (app/packages/cli/package.json), which `--version` and `schema` print.
+# The last TS CLI's version, which `--version` and `schema` print (tests/golden).
 version = "2.0.9"
 edition.workspace = true
 rust-version.workspace = true

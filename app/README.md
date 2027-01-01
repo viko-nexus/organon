@@ -244,7 +244,7 @@ The CLI ships only inside the desktop app and updates with it; the app puts it i
 `~/.organon/bin`. To build it from source:
 
 ```bash
-bun run --cwd packages/cli build
+bun run --cwd apps/desktop bundle:cli
 ```
 
 ## Development
