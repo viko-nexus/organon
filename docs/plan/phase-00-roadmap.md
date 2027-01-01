@@ -20,16 +20,16 @@ retired (D-130) and every chat runs in Rust (D-128).
       Cloud-only commands and self-update are dropped; the CLI ships only with the app.
   - [x] 30-1 Drop dead cloud commands and self-update from the TS CLI ([#721](https://github.com/viko-nexus/organon/pull/721))
   - [x] 30-2 Golden fixtures of the TS CLI ([#723](https://github.com/viko-nexus/organon/pull/723))
-  - [ ] 30-3 Rust crates `organon-cli` and the shared host client ([#720](https://github.com/viko-nexus/organon/pull/720), in review)
-  - [ ] 30-4 `status`, `start`, `stop` ([#722](https://github.com/viko-nexus/organon/pull/722), in review)
-  - [ ] 30-5 Host read commands ([#724](https://github.com/viko-nexus/organon/pull/724), in review)
-  - [ ] 30-6 Host mutations
-  - [ ] 30-7 Local-api commands
-  - [ ] 30-8 Settings, scripts, config, completion
-  - [ ] 30-9 Terminal attach, `browser cdp` proxy
-  - [ ] 30-10 Plugins, local parts
-  - [ ] 30-11 Switch the bundle to the Rust binary, remove `@organon/cli`
-  - [ ] E2E in the dev app
+  - [x] 30-3 Rust crates `organon-cli` and the shared host client ([#720](https://github.com/viko-nexus/organon/pull/720))
+  - [x] 30-4 `status`, `start`, `stop` ([#722](https://github.com/viko-nexus/organon/pull/722))
+  - [x] 30-5 Host read commands ([#724](https://github.com/viko-nexus/organon/pull/724))
+  - [x] 30-6 Host mutations ([#726](https://github.com/viko-nexus/organon/pull/726))
+  - [x] 30-7 Local-api commands ([#727](https://github.com/viko-nexus/organon/pull/727))
+  - [x] 30-8 Settings, scripts, config, completion ([#729](https://github.com/viko-nexus/organon/pull/729))
+  - [x] 30-9 Terminal attach, `browser cdp` proxy ([#728](https://github.com/viko-nexus/organon/pull/728))
+  - [x] 30-10 Plugins: authoring in Rust, machine commands through the desktop, D-136 ([#730](https://github.com/viko-nexus/organon/pull/730))
+  - [x] 30-11 Switch the bundle to the Rust binary, remove `@organon/cli` ([#731](https://github.com/viko-nexus/organon/pull/731))
+  - [x] E2E in the dev app: 8 of 8 cases PASS on `2b002da9a2`
   - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
