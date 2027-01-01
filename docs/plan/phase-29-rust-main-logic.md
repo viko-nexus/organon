@@ -1,6 +1,6 @@
 # Phase 29 · Electron main logic in the Rust host
 
-**Status: approved 2027-01-01 (D-134) after its survey. The step list below is fixed (D-129).**
+**Status: done 2027-01-01, installed and verified as install-716 (D-134).**
 
 The shell stays Electron (D-131). Main keeps windows, the browser pane and CDP, menus, tray,
 the updater, notifications and dialogs. Pure logic moves to host procedures.
@@ -68,8 +68,14 @@ the updater, notifications and dialogs. Pure logic moves to host procedures.
   and the FORBIDDEN answer to relayed callers PASS. Real PR detail, threads, diff and comment are
   UNVERIFIED (no real token in tests). Sleep/wake was simulated with `automationScheduler.setHeld`
   and `automationScheduler.wake`; the Finder drop was a CDP drag with real file paths.
-- [ ] Install: one build and install at the end. Rollback: install-708 plus
+- [x] Install: one build and install at the end. Rollback: install-708 plus
   `local.db.pre-29.bak` (the old build sees no automations without it).
+  Done 2027-01-01 23:20: install-716 (merge `78dd2b486e`, [#716](https://github.com/viko-nexus/organon/pull/716)) installed and verified:
+  signature, bundle hash, local API, chats and profile migration PASS, no host-service process,
+  pty daemon from the Rust host; `/next/stats` 140 Rust calls, 0 fallback. The owner's automations
+  moved to `host.db` (4 automations, 1 trigger, 56 runs, 5 prompt versions; `local.db` tables
+  empty; the backup holds the same rows, set to 0600 by hand, see F1). Installed UI not exercised.
+  Rollback: `~/.organon/install-716/Organon-prev.app` (install-708) plus `local.db.pre-29.bak`.
 
 ## Risks
 

@@ -19,7 +19,9 @@ the Node hand-off code and the chat flags; `rust-chat-on` is no longer read. Pha
 (install-688, D-130): host-service is retired and the Rust host runs alone; `organon start` runs it
 too. Phase 27 is done (install-700): upstream docs, host-service's runtime code, hidden cloud UI and
 third-party plugins removed. Phase 28 is done (install-708, D-133): the pty daemon runs in Rust.
-Next: phase 29 (Electron main logic in Rust, D-132), survey first. Phases are done as one package
+Phase 29 is done (install-716, D-134): viewer-github, system detection, attachments and automations
+run in the host, with automation data in `host.db`. Next: phase 30 (the CLI in Rust, D-132), survey
+first. Phases are done as one package
 (D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
