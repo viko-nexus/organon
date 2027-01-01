@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'app-rs/**'
+      - 'app/packages/cli/test/golden/**'
       - '.github/workflows/native-chat-fixtures.yml'
   push:
     branches: [main]
     paths:
       - 'app-rs/**'
+      - 'app/packages/cli/test/golden/**'
       - '.github/workflows/native-chat-fixtures.yml'
 
 permissions:

@@ -1,6 +1,5 @@
 //! The command tree, declared as cli-framework's builders declare it (`option.ts`), so that
-//! `schema` prints what the TS CLI prints. clap is built from it for routing and help; option
-//! values are coerced and checked as `parser.ts` does (see `parse.rs`).
+//! `schema` and `--help` print what the TS CLI prints; `parse.rs` reads argv against it.
 
 use serde_json::Value;
 

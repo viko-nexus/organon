@@ -7,6 +7,42 @@ use crate::parse::Invocation;
 use crate::spec::{Cmd, Opt};
 use crate::{Env, Failure};
 
+/// The TS CLI's top-level names in the order its runner tries them for a suggestion: the groups,
+/// then the commands, each sorted, then their aliases. The golden test checks it against the
+/// schema golden.
+pub const TS_ROOT_NAMES: &[&str] = &[
+    "agents",
+    "auth",
+    "automations",
+    "browser",
+    "config",
+    "hosts",
+    "notifications",
+    "organization",
+    "panes",
+    "plugins",
+    "projects",
+    "scripts",
+    "sessions",
+    "settings",
+    "skills",
+    "terminals",
+    "workspaces",
+    "worktrees",
+    "completion",
+    "schema",
+    "snapshot",
+    "start",
+    "status",
+    "stop",
+    "auto",
+    "org",
+    "plugin",
+    "presets",
+    "term",
+    "ws",
+];
+
 /// The whole tree: the root's options are cli.config.ts's `globals`.
 pub fn tree() -> Cmd {
     let mut root = Cmd::command(crate::NAME, "");
@@ -17,7 +53,7 @@ pub fn tree() -> Cmd {
         Opt::boolean("quiet").desc("Output IDs only"),
         Opt::string("api-key")
             .env("ORGANON_API_KEY")
-            .desc("Use a Organon API key (sk_live_…) instead of OAuth login"),
+            .desc("Use an Organon API key (sk_live_…)"),
     ];
     root.children = vec![Cmd::command(
         "schema",

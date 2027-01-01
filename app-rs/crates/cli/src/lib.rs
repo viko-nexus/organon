@@ -3,6 +3,7 @@
 //! TS CLI is the one that ships.
 
 pub mod commands;
+mod help;
 pub mod output;
 pub mod parse;
 pub mod schema;
@@ -23,30 +24,51 @@ pub const NAME: &str = "organon";
 
 /// The process environment, passed in so that tests never touch their own.
 #[derive(Debug, Clone, Default)]
-pub struct Env(BTreeMap<String, String>);
+pub struct Env {
+    vars: BTreeMap<String, String>,
+    /// Whether stdout is a terminal (`process.stdout.isTTY`).
+    pub stdout_tty: bool,
+}
 
 impl Env {
     pub fn from_process() -> Self {
-        Self(
-            std::env::vars_os()
+        use std::io::IsTerminal;
+        Self {
+            vars: std::env::vars_os()
                 .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
                 .collect(),
-        )
+            stdout_tty: std::io::stdout().is_terminal(),
+        }
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.0.get(key).map(String::as_str)
+        self.vars.get(key).map(String::as_str)
+    }
+
+    /// Set and, once trimmed, not empty.
+    pub fn trimmed(&self, key: &str) -> Option<&str> {
+        self.get(key).map(str::trim).filter(|v| !v.is_empty())
+    }
+
+    pub fn vars(&self) -> &BTreeMap<String, String> {
+        &self.vars
+    }
+
+    /// `resolveAppHomeDir()`.
+    pub fn app_home(&self) -> std::path::PathBuf {
+        organon_host_client::app_home(|key| self.get(key).map(str::to_owned))
     }
 }
 
 impl<const N: usize> From<[(&str, &str); N]> for Env {
     fn from(pairs: [(&str, &str); N]) -> Self {
-        Self(
-            pairs
+        Self {
+            vars: pairs
                 .iter()
                 .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
                 .collect(),
-        )
+            stdout_tty: false,
+        }
     }
 }
 
@@ -93,7 +115,7 @@ pub fn format_error(failure: &Failure) -> (String, Option<String>) {
     if code == Some("UNAUTHORIZED") || (code.is_none() && status == Some(401)) {
         return (
             "Session expired".into(),
-            Some(format!("Run: {NAME} auth login")),
+            Some("Run it in an Organon terminal, or pass --api-key".into()),
         );
     }
     if let Some(plan) = data
@@ -169,7 +191,7 @@ fn zod_issues(message: &str) -> Option<String> {
 /// Runs one command line; the exit code.
 pub async fn run(argv: &[String], env: &Env, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let root = commands::tree();
-    let invocation = match parse::parse(&root, argv, env) {
+    let invocation = match parse::parse(&root, argv, env, commands::TS_ROOT_NAMES) {
         Ok(Parsed::Print(text)) => {
             write(out, &format!("{text}\n"));
             return 0;
@@ -239,7 +261,10 @@ mod tests {
         let pair = |m: &str, h: Option<&str>| (m.to_owned(), h.map(str::to_owned));
         assert_eq!(
             format_error(&trpc("x", json!({ "code": "UNAUTHORIZED" }), 401)),
-            pair("Session expired", Some("Run: organon auth login"))
+            pair(
+                "Session expired",
+                Some("Run it in an Organon terminal, or pass --api-key")
+            )
         );
         assert_eq!(
             format_error(&trpc(
@@ -247,7 +272,10 @@ mod tests {
                 Value::Null,
                 401
             )),
-            pair("Session expired", Some("Run: organon auth login"))
+            pair(
+                "Session expired",
+                Some("Run it in an Organon terminal, or pass --api-key")
+            )
         );
         assert_eq!(
             format_error(&trpc("", json!({ "code": "NOT_FOUND" }), 404)),
