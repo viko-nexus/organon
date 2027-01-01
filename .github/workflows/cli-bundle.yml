@@ -44,7 +44,8 @@ jobs:
           test "$(apps/desktop/dist/resources/bin/organon --version)" = "$(bun -p 'require("./packages/cli/package.json").version')"
       - name: Compare the TS CLI with its golden files
         working-directory: app/packages/cli
-        run: bun test test/golden
+        # Each case runs the compiled CLI over a hundred times; bun's 5 s default is too short here.
+        run: bun test --timeout 120000 test/golden
       # Last: it imports host-service source, which may need what the bundle step builds.
       - name: Check the Rust host's agent launch catalog is current
         run: bun run app-rs/scripts/agent-launch.ts --check
