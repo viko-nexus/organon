@@ -225,6 +225,11 @@ async fn send(api: &str, token: &str, request: Request, path: &str) -> Answer {
     let status = response.status().as_u16();
     let mut headers = Map::new();
     for (name, value) in response.headers() {
+        // The body goes on as decoded text, so its length and encoding headers no longer hold.
+        let framing = ["content-length", "content-encoding", "transfer-encoding"];
+        if framing.contains(&name.as_str()) {
+            continue;
+        }
         if let Ok(value) = value.to_str() {
             headers.insert(name.as_str().to_owned(), json!(value));
         }
