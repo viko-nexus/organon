@@ -53,6 +53,7 @@ mock.module("renderer/hooks/useActiveOrganizationId", () => ({
 }));
 mock.module("renderer/lib/host-service-client", () => ({
 	getHostServiceClientByUrl: () => ({}),
+	getLocalHostServiceClient: () => null,
 }));
 mock.module(
 	`${root}/v2-workspace/$workspaceId/hooks/useReviewCommentNavigation`,
