@@ -19,6 +19,10 @@ const CASES: &[&str] = &[
     "sessions.list",
     "panes.list",
     "snapshot",
+    "browser.list",
+    "worktrees.list",
+    "skills.library.list",
+    "skills.list",
 ];
 
 fn calls(rows: Value) -> Vec<(String, Value)> {
@@ -52,6 +56,13 @@ fn expected_calls(name: &str) -> Vec<(String, Value)> {
             ["terminalAgents.list", U],
             ["workspace.list", U],
         ]),
+        "browser.list" => json!([["browser.list", ws]]),
+        "worktrees.list" => json!([[
+            "workspaceCreation.listProjectWorktrees",
+            { "projectId": "00000000-0000-4000-8000-000000000003" },
+        ]]),
+        "skills.library.list" => json!([["skillLibrary.list", U]]),
+        "skills.list" => json!([]),
         other => panic!("no expected calls for {other}"),
     };
     calls(rows)
@@ -67,6 +78,10 @@ fn read_commands_print_what_the_ts_cli_printed() {
             format!("commands/{name}.txt"),
         ] {
             let case = &results[&file];
+            // `skills list` has only a JSON golden.
+            if case.is_null() {
+                continue;
+            }
             let argv: Vec<&str> = case["argv"]
                 .as_array()
                 .unwrap()

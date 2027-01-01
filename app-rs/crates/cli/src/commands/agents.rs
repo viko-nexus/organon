@@ -1,11 +1,14 @@
-//! `organon agents list`, `read` and `explain` (commands/agents/).
+//! `organon agents` (commands/agents/).
 
 use organon_host_client::CliError;
 use serde_json::{Value, json};
 
+use super::agent_wait::{self, Abort, TerminalRef};
+use super::handoff::{self, HANDOFF_MAX_CHARS};
+use super::panes::interpolate;
 use super::status::distance_strict;
 use super::target::{self, field, text};
-use super::terminals::workspace_options;
+use super::terminals::{timeout, timeout_text, until, workspace_options};
 use crate::context::now_ms;
 use crate::output::{Outcome, table};
 use crate::parse::Invocation;
@@ -16,6 +19,47 @@ const TERMINAL: &str = "Terminal ID the agent runs in (the sessionId `agents cre
 
 pub fn specs() -> Vec<Cmd> {
     vec![
+        workspace_options(Cmd::command(
+            "create",
+            "Create an agent session in an existing workspace",
+        ))
+        .opt(Opt::string("agent").required().desc(
+            "Agent preset id (e.g. `claude`), HostAgentConfig instance UUID, or `organon` for a Organon session",
+        ))
+        .opt(Opt::string("prompt").desc(
+            "Prompt sent to the agent (required unless resuming, forking, or handing off a session)",
+        ))
+        .opt(Opt::string("resume-session").desc(
+            "Session id of a previous run of this agent to restore instead of starting fresh",
+        ))
+        .opt(Opt::string("fork-session").desc(
+            "Session id of a previous run to clone into a new provider session",
+        ))
+        .opt(Opt::string("from-terminal").desc(
+            "Terminal ID whose recent context seeds the new session, so another agent can pick the work up",
+        ))
+        .opt(
+            Opt::number("context-chars")
+                .int()
+                .range(1.0, HANDOFF_MAX_CHARS as f64)
+                .desc("Cap the handed-over context, 1-36000 characters (default 36000, roughly 9-12k tokens)"),
+        )
+        .opt(Opt::string("model").desc(
+            "Model for this launch (agent-specific; omit to use the agent default)",
+        ))
+        .opt(Opt::string("effort").desc(
+            "Reasoning effort for this launch (agent-specific; omit to use the agent default)",
+        ))
+        .opt(
+            Opt::string("attachment-id")
+                .variadic()
+                .desc("Pre-uploaded attachment UUID; pass --attachment-id repeatedly"),
+        )
+        .opt(
+            Opt::string("attachment")
+                .variadic()
+                .desc("Local file path to upload as an attachment to the host. Repeatable"),
+        ),
         Cmd::command("list", "List agents configured on a host")
             .opt(Opt::string("host").desc("Target host machineId (required unless --local)"))
             .opt(Opt::boolean("local").desc("Target this machine (required unless --host)")),
@@ -29,7 +73,154 @@ pub fn specs() -> Vec<Cmd> {
             "Explain why an agent shows as starting, working, blocked, idle or exited",
         ))
         .opt(Opt::string("terminal").required().desc(TERMINAL)),
+        workspace_options(Cmd::command(
+            "wait",
+            "Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working",
+        ))
+        .opt(Opt::string("terminal").required().desc(TERMINAL))
+        .opt(until().desc("State to wait for"))
+        .opt(timeout().desc("Seconds before giving up")),
     ]
+}
+
+pub async fn create(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Failure> {
+    let scope = target::resolve(env, invocation).await?;
+    let given = |name: &str| invocation.string(name).filter(|v| !v.is_empty());
+    let operations: Vec<&str> = [
+        ("resume-session", "--resume-session"),
+        ("fork-session", "--fork-session"),
+        ("from-terminal", "--from-terminal"),
+    ]
+    .into_iter()
+    .filter(|(name, _)| given(name).is_some())
+    .map(|(_, flag)| flag)
+    .collect();
+    if operations.len() > 1 {
+        return Err(CliError::new(
+            "Choose one session operation",
+            Some(&format!(
+                "Pass one of {}, not several",
+                operations.join(", ")
+            )),
+        )
+        .into());
+    }
+    let from_terminal = given("from-terminal");
+    if from_terminal.is_some() && given("prompt").is_some() {
+        return Err(CliError::new(
+            "--from-terminal builds its own prompt",
+            Some("Drop --prompt: the new session is seeded with the terminal's recent context"),
+        )
+        .into());
+    }
+    if given("prompt").is_none() && operations.is_empty() {
+        return Err(CliError::new(
+            "Missing --prompt",
+            Some("Pass --prompt, --resume-session, --fork-session, or --from-terminal"),
+        )
+        .into());
+    }
+
+    let workspace = invocation.string("workspace").unwrap_or_default();
+    let (_, host) = scope.workspace(invocation, workspace).await?;
+    let prompt = match from_terminal {
+        Some(terminal) => {
+            let max = invocation.number("context-chars").filter(|n| *n != 0.0);
+            handoff::prompt_from_terminal(&host.client, workspace, terminal, max).await?
+        }
+        None => invocation.string("prompt").unwrap_or_default().to_owned(),
+    };
+    let uploaded = match invocation.strings("attachment") {
+        Some(paths) => handoff::upload(&host.client, &paths).await?,
+        None => Vec::new(),
+    };
+    let mut attachment_ids: Vec<String> = invocation
+        .strings("attachment-id")
+        .unwrap_or_default()
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+    attachment_ids.extend(uploaded);
+
+    let mut input =
+        json!({ "workspaceId": workspace, "agent": invocation.string("agent"), "prompt": prompt });
+    for (option, key) in [
+        ("resume-session", "resumeSessionId"),
+        ("fork-session", "forkSessionId"),
+        ("model", "model"),
+        ("effort", "effort"),
+    ] {
+        if let Some(value) = invocation.string(option) {
+            input[key] = json!(value);
+        }
+    }
+    if !attachment_ids.is_empty() {
+        input["attachmentIds"] = json!(attachment_ids);
+    }
+    let result = host
+        .client
+        .mutation("agents.run", Some(&input), None)
+        .await?
+        .unwrap_or(Value::Null);
+    let label = interpolate(result.get("label"));
+    let session = interpolate(result.get("sessionId"));
+    let message = match from_terminal {
+        Some(terminal) => format!(
+            "Handed {terminal} off to {label} with {} characters of context (terminal {session})",
+            crate::output::js_len(&prompt)
+        ),
+        None => format!("Launched {label} (terminal {session}) in workspace {workspace}"),
+    };
+    Ok(Outcome::Data {
+        data: Some(result),
+        message: Some(message),
+    })
+}
+
+pub async fn wait(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Failure> {
+    let scope = target::resolve(env, invocation).await?;
+    let workspace = invocation.string("workspace").unwrap_or_default();
+    let terminal_id = invocation.string("terminal").unwrap_or_default();
+    let (_, host) = scope.workspace(invocation, workspace).await?;
+    let waited = agent_wait::wait_for_agent(
+        &mut Abort::new(),
+        &host.client,
+        TerminalRef {
+            workspace_id: workspace,
+            terminal_id,
+        },
+        invocation.string("until").unwrap_or("settled"),
+        agent_wait::seconds(invocation.number("timeout").unwrap_or(600.0)),
+        None,
+    )
+    .await?;
+    let state = waited.observation.state();
+    if state == "exited" {
+        return Err(CliError::new(
+            format!("No agent is running in terminal {terminal_id}"),
+            Some("It exited, or the terminal was closed"),
+        )
+        .into());
+    }
+    if waited.timed_out {
+        return Err(CliError::new(
+            format!(
+                "Timed out after {}s; agent is {state}",
+                timeout_text(invocation)
+            ),
+            Some("Raise --timeout, or check it with `organon terminals read`"),
+        )
+        .into());
+    }
+    let last_event_type = waited.observation.last_event_type().cloned();
+    Ok(Outcome::Data {
+        data: Some(json!({
+            "terminalId": terminal_id,
+            "state": state,
+            "lastEventType": last_event_type,
+        })),
+        message: Some(format!("Agent in terminal {terminal_id} is {state}")),
+    })
 }
 
 /// `agentRunState` (shared/agent-status.ts): a turn's state as scripts see it.
@@ -45,13 +236,7 @@ pub fn run_state(last_event_type: &str) -> &'static str {
 pub async fn list(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Failure> {
     let scope = target::resolve(env, invocation).await?;
     // `requireHostTarget`.
-    let Some(host_id) = scope.host_filter(invocation)?.filter(|h| !h.is_empty()) else {
-        return Err(CliError::new(
-            "Target host required",
-            Some("Pass --local for this machine, or --host <id> for a specific host."),
-        )
-        .into());
-    };
+    let host_id = scope.require_host(invocation)?;
     let host = scope.target(&host_id).await?;
     let data = host
         .client

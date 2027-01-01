@@ -104,6 +104,26 @@ impl Opt {
         self
     }
 
+    pub fn min(mut self, min: f64) -> Self {
+        self.min = Some(min);
+        self
+    }
+
+    pub fn variadic(mut self) -> Self {
+        self.variadic = true;
+        self
+    }
+
+    pub fn one_of(mut self, values: &[&'static str]) -> Self {
+        self.enum_vals = Some(values.to_vec());
+        self
+    }
+
+    pub fn default(mut self, value: Value) -> Self {
+        self.default = Some(value);
+        self
+    }
+
     /// The flag as typed: `-x` for a one-letter name, else `--name`.
     pub fn flag(name: &str) -> String {
         if name.starts_with('-') {
@@ -140,6 +160,16 @@ impl Arg {
 
     pub fn required(mut self) -> Self {
         self.required = true;
+        self
+    }
+
+    pub fn variadic(mut self) -> Self {
+        self.variadic = true;
+        self
+    }
+
+    pub fn one_of(mut self, values: &[&'static str]) -> Self {
+        self.enum_vals = Some(values.to_vec());
         self
     }
 }

@@ -10,18 +10,20 @@ use crate::spec::{Cmd, Opt};
 use crate::{Env, Failure};
 
 pub fn specs() -> Vec<Cmd> {
-    vec![
+    let mut specs = vec![
         Cmd::command(
             "list",
             "List the tabs of a workspace, in the main area and the right sidebar, and the split tree of panes in each tab",
         )
         .opt(Opt::string("workspace").required().desc("Workspace ID"))
         .opt(Opt::string("host").desc("Host the workspace lives on (default: this machine)")),
-    ]
+    ];
+    specs.extend(super::pane_ops::specs());
+    specs
 }
 
 /// `callPanes`: a host without the `panes` router is told to update.
-fn call_panes(failure: Failure) -> Failure {
+pub(super) fn call_panes(failure: Failure) -> Failure {
     if target::no_procedure(&failure, "panes.") {
         return CliError::new(
             "This host is too old for `organon panes`",
@@ -50,7 +52,7 @@ pub async fn list(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fai
 }
 
 /// A template literal's `${value}`.
-fn interpolate(value: Option<&Value>) -> String {
+pub(super) fn interpolate(value: Option<&Value>) -> String {
     value.map_or_else(|| "undefined".into(), js_string)
 }
 

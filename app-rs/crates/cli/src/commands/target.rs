@@ -72,6 +72,18 @@ impl Scope {
         Ok(host.map(str::to_owned))
     }
 
+    /// `requireHostTarget`: `--host` or `--local`, one of them.
+    pub fn require_host(&self, invocation: &Invocation<'_>) -> Result<String, CliError> {
+        self.host_filter(invocation)?
+            .filter(|h| !h.is_empty())
+            .ok_or_else(|| {
+                CliError::new(
+                    "Target host required",
+                    Some("Pass --local for this machine, or --host <id> for a specific host."),
+                )
+            })
+    }
+
     /// `resolveWorkspaceHost`: the filter, else this machine.
     pub fn workspace_host(&self, invocation: &Invocation<'_>) -> Result<String, CliError> {
         Ok(self

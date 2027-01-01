@@ -147,6 +147,21 @@ impl Rig {
             "startedAt": 1_767_225_600_000_i64, "organizationId": ORG,
         });
         std::fs::write(host_dir.join("manifest.json"), manifest.to_string()).unwrap();
+        // One installed plugin skill, for `skills list`.
+        let plugins = dir.path().join("home/.organon/plugins");
+        std::fs::create_dir_all(&plugins).unwrap();
+        let ledger = json!({ "version": 1, "plugins": [{
+            "name": "golden", "marketplace": "golden-market", "version": "1.0.0",
+            "installedAt": "2026-01-01T00:00:00.000Z", "enabled": true,
+        }] });
+        std::fs::write(plugins.join("installed_plugins.json"), ledger.to_string()).unwrap();
+        let skill = dir.path().join("home/.agents/skills/golden-review");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: review\ndescription: Review a diff before a PR\n---\n",
+        )
+        .unwrap();
         Self {
             dir,
             endpoint,
