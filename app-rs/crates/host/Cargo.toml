@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
 anyhow = "1.0.104"
+organon-host-client = { path = "../host-client" }
 axum = { version = "0.8.9", features = ["ws"] }
 base64 = "0.23.1"
 bytes = "1.12.2"

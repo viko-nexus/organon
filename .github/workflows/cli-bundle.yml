@@ -45,3 +45,26 @@ jobs:
       # Last: it imports host-service source, which may need what the bundle step builds.
       - name: Check the Rust host's agent launch catalog is current
         run: bun run app-rs/scripts/agent-launch.ts --check
+
+  # On macOS, the only platform the CLI ships for: bun formats dates with the system ICU there,
+  # which words them differently from the ICU bun bundles on Linux, and the goldens hold the
+  # macOS wording.
+  golden:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: app/package.json
+      - name: Install locked dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Compare the TS CLI with its golden files
+        working-directory: app
+        run: |
+          bun run --filter=@organon/i18n build
+          # Each case runs the compiled CLI over a hundred times; bun's 5 s default is too short.
+          cd packages/cli && bun test --timeout 120000 test/golden

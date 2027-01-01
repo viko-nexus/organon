@@ -1347,6 +1347,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "organon-cli"
+version = "2.0.9"
+dependencies = [
+ "organon-host-client",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "organon-host-client"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "hmac",
+ "percent-encoding",
+ "reqwest",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "organon-next-host"
 version = "0.1.0"
 dependencies = [
@@ -1364,6 +1391,7 @@ dependencies = [
  "icu_normalizer",
  "md-5",
  "notify",
+ "organon-host-client",
  "percent-encoding",
  "regex",
  "reqwest",

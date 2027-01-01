@@ -1,0 +1,23 @@
+[package]
+name = "organon-cli"
+# The TS CLI's version (app/packages/cli/package.json), which `--version` and `schema` print.
+version = "2.0.9"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "organon"
+path = "src/main.rs"
+
+[dependencies]
+organon-host-client = { path = "../host-client" }
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
