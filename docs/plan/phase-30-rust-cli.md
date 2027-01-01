@@ -30,16 +30,19 @@
 
 Fixed after the survey (D-129, D-135).
 
-- [ ] 30-1 Drop the dead cloud commands, `organon update`, the standalone distribution and the
+- [x] 30-1 Drop the dead cloud commands, `organon update`, the standalone distribution and the
   `cli-latest` download from the TS CLI; point `organization members list` at
   `organization.listMembers`; update the skills and docs that name removed commands.
-- [ ] 30-2 Golden fixtures from the TS CLI: `organon schema`, `--help` and `--json` for the local
+  Done 2027-01-02 ([#721](https://github.com/viko-nexus/organon/pull/721)): also `hosts add/remove/wake`, `sessions search` and
+  `--host cloud`; `system.update*` kept as typed stubs because the desktop calls them.
+- [x] 30-2 Golden fixtures from the TS CLI: `organon schema`, `--help` and `--json` for the local
   and host commands against a fixture host, with a bun test that diffs them.
+  Done 2027-01-02 ([#723](https://github.com/viko-nexus/organon/pull/723)): `app/packages/cli/test/golden`, byte-stable over repeated runs.
 - [ ] 30-3 Rust crates: `organon-cli` (clap) and a shared host client (manifest, host target,
   token, tRPC call); `schema` and `--version` match the goldens byte for byte.
 - [ ] 30-4 `status`, `start`, `stop`.
 - [ ] 30-5 Host read commands: terminals list/read, agents list/read/explain, panes list,
-  workspaces list/get/activity, projects list, sessions list/read, notifications, snapshot.
+  workspaces list/get, projects list, sessions list/read, notifications, snapshot.
 - [ ] 30-6 Host mutations: panes, terminals create/send/close/wait, agents create/wait, browser
   (without `cdp`), skills, worktrees, projects create/setup, local workspaces, sessions.
 - [ ] 30-7 Local-api commands: auth whoami/logout/mcp-headers, organization, automations, hosts
