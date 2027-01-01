@@ -102,7 +102,13 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
                                  axum::extract::Path(id): axum::extract::Path<String>,
                                  uri: axum::http::Uri| {
                 let calls = ws_calls.clone();
-                async move { upgrade.on_upgrade(move |socket| fake_terminal(socket, id, uri, calls)) }
+                async move {
+                    // `term-hang` never finishes the handshake.
+                    if id == "term-hang" {
+                        std::future::pending::<()>().await;
+                    }
+                    upgrade.on_upgrade(move |socket| fake_terminal(socket, id, uri, calls))
+                }
             };
             let app = axum::Router::new()
                 .route("/terminal/{id}", axum::routing::get(terminal))

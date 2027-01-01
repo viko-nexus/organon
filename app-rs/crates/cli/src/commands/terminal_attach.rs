@@ -76,6 +76,14 @@ pub async fn attach(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, F
                 CliError::new("--ssh cannot be combined with --host or --local", None).into(),
             );
         }
+        // Not in TS: a target like `-oProxyCommand=...` would be read as an ssh option.
+        if ssh.starts_with('-') {
+            return Err(CliError::new(
+                format!("--ssh target {ssh} cannot start with \"-\""),
+                Some("Pass the target as user@machine"),
+            )
+            .into());
+        }
         let remote = [
             "organon",
             "terminals",
@@ -91,7 +99,7 @@ pub async fn attach(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, F
         // The TS runner swallows SIGINT and SIGTERM while a command runs; so does this.
         let _held = Abort::new();
         let status = tokio::process::Command::new("ssh")
-            .args(["-t", ssh, &remote])
+            .args(["-t", "--", ssh, &remote])
             .status()
             .await
             .map_err(|e| CliError::new(e.to_string(), None))?;
@@ -152,6 +160,11 @@ pub async fn attach(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, F
             Some("The terminal keeps running; attach again"),
         )
         .into()),
+        End::Stopped => Err(CliError::new(
+            format!("Stopped before attaching to terminal {terminal}"),
+            None,
+        )
+        .into()),
         End::Detached => Ok(Outcome::Data {
             data: Some(json!({ "terminalId": terminal, "reason": "detached" })),
             message: Some(format!("Detached from terminal {terminal}")),
@@ -173,6 +186,8 @@ fn attach_url(ws: &WsEndpoint, workspace_id: &str, terminal_id: &str) -> String 
 /// `AttachEnd`.
 #[derive(Debug, PartialEq)]
 enum End {
+    /// SIGINT or SIGTERM before the host attached (TS reports it as detached).
+    Stopped,
     Detached,
     Exited(Value),
     Error(Value),
@@ -208,8 +223,8 @@ impl RawTty {
             .remove(LocalModes::ECHO | LocalModes::ICANON | LocalModes::IEXTEN | LocalModes::ISIG);
         raw.special_codes[SpecialCodeIndex::VMIN] = 1;
         raw.special_codes[SpecialCodeIndex::VTIME] = 0;
-        write_out(ENTER_SCREEN.as_bytes());
         tcsetattr(&stdin, OptionalActions::Drain, &raw)?;
+        write_out(ENTER_SCREEN.as_bytes());
         Ok(Self { saved })
     }
 }
@@ -317,8 +332,8 @@ async fn attach_terminal(url: &str, client: &Client, terminal: TerminalRef<'_>) 
     };
     let connected = tokio::select! {
         connected = tokio_tungstenite::connect_async(url) => connected,
-        _ = int.recv() => return End::Detached,
-        _ = term.recv() => return End::Detached,
+        _ = int.recv() => return End::Stopped,
+        _ = term.recv() => return End::Stopped,
     };
     let Ok((socket, _)) = connected else {
         return failed();

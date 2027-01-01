@@ -326,7 +326,7 @@ fn attach_over_ssh_runs_the_cli_on_the_target() {
     assert_eq!(
         std::fs::read_to_string(rig.home().join("ssh-args")).unwrap(),
         format!(
-            "-t\nme@box\n'organon' 'terminals' 'attach' '--local' '--workspace' '{WORKSPACE}' '--terminal' 'term-1'\n"
+            "-t\n--\nme@box\n'organon' 'terminals' 'attach' '--local' '--workspace' '{WORKSPACE}' '--terminal' 'term-1'\n"
         )
     );
 
@@ -349,6 +349,21 @@ fn attach_over_ssh_runs_the_cli_on_the_target() {
             finish(pty.spawn(&rig, &argv, &[("PATH", &path), ("FAKE_SSH_EXIT", exit)]));
         assert_eq!((code, err.as_str()), (Some(1), expected), "{exit}");
     }
+
+    std::fs::remove_file(rig.home().join("ssh-args")).unwrap();
+    let pty = Pty::new();
+    let mut option = attach("term-1");
+    // `--ssh -o...` is refused by the parser as a missing value; `=` gets it through.
+    option.push("--ssh=-oProxyCommand=touch pwned");
+    let (code, err) = finish(pty.spawn(&rig, &option, &[("PATH", &path)]));
+    assert_eq!(
+        (code, err.as_str()),
+        (
+            Some(1),
+            "Error: --ssh target -oProxyCommand=touch pwned cannot start with \"-\"\nHint: Pass the target as user@machine\n"
+        )
+    );
+    assert!(!rig.home().join("ssh-args").exists(), "ssh ran");
 
     argv.push("--local");
     let pty = Pty::new();
@@ -426,4 +441,23 @@ fn cdp_prints_the_pane_endpoint_after_checking_the_pane() {
             format!("Error: No browser pane pane-9 in workspace {WORKSPACE}\nHint: Run: organon browser list --workspace <id>\n").as_str()
         )
     );
+}
+
+#[test]
+fn a_signal_before_the_host_attaches_stops_without_touching_the_terminal() {
+    let rig = Rig::new(json!({}), &[]);
+    let pty = Pty::new();
+    let child = pty.spawn(&rig, &attach("term-hang"), &[]);
+    std::thread::sleep(Duration::from_millis(1500));
+    kill(&child, "-TERM");
+    let (code, err) = finish(child);
+    assert_eq!(
+        (code, err.as_str()),
+        (
+            Some(1),
+            "Attaching to terminal term-hang. Detach with Ctrl+].\nError: Stopped before attaching to terminal term-hang\n"
+        )
+    );
+    assert!(!pty.out().contains(ENTER_SCREEN));
+    pty.assert_restored();
 }
