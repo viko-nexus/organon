@@ -19,7 +19,7 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
+- [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — approved 2027-01-02 (D-135): 11 fixed steps; cloud-only commands and self-update dropped, CLI ships only with the app.
 - [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
       Codex quota returns on 2027-01-21.
 
