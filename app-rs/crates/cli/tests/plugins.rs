@@ -119,11 +119,11 @@ fn a_version_that_is_not_a_string_is_not_semver() {
     );
 }
 
-fn plugin_error(message: &str, code: &str, plugin: Value) -> Value {
+fn plugin_error(message: &str, plugin_error: Value) -> Value {
     json!({ "<error>": wire(json!({
         "message": message,
         "code": -32603,
-        "data": { "code": "INTERNAL_SERVER_ERROR", "httpStatus": 500, "pluginError": { "code": code, "plugin": plugin } },
+        "data": { "code": "INTERNAL_SERVER_ERROR", "httpStatus": 500, "pluginError": plugin_error },
     })) })
 }
 
@@ -218,8 +218,14 @@ fn the_machine_commands_ask_the_desktop() {
 fn a_plugin_error_gets_the_ts_hint_and_a_missing_desktop_is_named() {
     let rig = Rig::new(
         json!({
-            "api:plugins.setEnabled": plugin_error("\"docs\" is installed from m1, m2.", "ambiguous", json!("docs")),
-            "api:plugins.uninstall": plugin_error("\"gone\" is not installed.", "not-installed", json!("gone")),
+            "api:plugins.setEnabled": plugin_error(
+                "\"docs\" is installed from m1, m2.",
+                json!({ "code": "ambiguous", "plugin": "docs", "suggestion": "Both carry it." }),
+            ),
+            "api:plugins.uninstall": plugin_error(
+                "\"gone\" is not installed.",
+                json!({ "code": "not-installed", "plugin": "gone" }),
+            ),
         }),
         &["api:plugins.sync"],
     );
@@ -228,7 +234,7 @@ fn a_plugin_error_gets_the_ts_hint_and_a_missing_desktop_is_named() {
         (
             1,
             String::new(),
-            "Error: \"docs\" is installed from m1, m2.\nHint: Name one with --marketplace <name>, or docs@<marketplace>.\n".into()
+            "Error: \"docs\" is installed from m1, m2.\nHint: Both carry it. Name one with --marketplace <name>, or docs@<marketplace>.\n".into()
         )
     );
     assert_eq!(

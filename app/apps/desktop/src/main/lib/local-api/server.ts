@@ -46,8 +46,12 @@ function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {
 			if (typeof code === "string") {
 				return { ...shape, data: { ...shape.data, automationErrorCode: code } };
 			}
-			if (error.cause instanceof PluginError) {
-				const { code, plugin, suggestion } = error.cause;
+			// A second copy of agent-setup in the bundle fails instanceof.
+			if (
+				error.cause instanceof PluginError ||
+				error.cause?.name === "PluginError"
+			) {
+				const { code, plugin, suggestion } = error.cause as PluginError;
 				return {
 					...shape,
 					data: { ...shape.data, pluginError: { code, plugin, suggestion } },

@@ -184,19 +184,30 @@ async fn desktop(
         .api
         .mutation(path, input.as_ref(), Some(Duration::from_secs(120)))
         .await;
-    match answer {
-        Ok(data) => Ok(data.unwrap_or(Value::Null)),
-        Err(trpc::Error::Transport(_)) => Err(CliError::new(
+    answer
+        .map(|data| data.unwrap_or(Value::Null))
+        .map_err(|error| desktop_failure(command, error))
+}
+
+fn desktop_failure(command: &str, error: trpc::Error) -> Failure {
+    match error {
+        // Sent, so the desktop may still make the change: a retry now would queue it twice.
+        trpc::Error::Timeout(_) => CliError::new(
+            format!("The Organon desktop app is still working on `organon plugins {command}`"),
+            Some("Wait, then check with `organon skills list` before you run it again"),
+        )
+        .into(),
+        trpc::Error::Transport(_) => CliError::new(
             format!("`organon plugins {command}` needs the Organon desktop app running"),
             Some("Open Organon, then run it again"),
         )
-        .into()),
-        Err(error) if error.code() == Some("NOT_FOUND") => Err(CliError::new(
+        .into(),
+        error if error.code() == Some("NOT_FOUND") => CliError::new(
             format!("This Organon app cannot run `organon plugins {command}` yet"),
             Some("Update Organon, then run it again"),
         )
-        .into()),
-        Err(trpc::Error::Trpc { message, data, .. }) if data.get("pluginError").is_some() => {
+        .into(),
+        trpc::Error::Trpc { message, data, .. } if data.get("pluginError").is_some() => {
             let plugin = &data["pluginError"];
             let ambiguous = (plugin["code"] == "ambiguous").then(|| {
                 format!(
@@ -215,9 +226,9 @@ async fn desktop(
             .flatten()
             .collect::<Vec<_>>()
             .join(" ");
-            Err(CliError::new(message, (!hint.is_empty()).then_some(hint.as_str())).into())
+            CliError::new(message, (!hint.is_empty()).then_some(hint.as_str())).into()
         }
-        Err(error) => Err(error.into()),
+        error => error.into(),
     }
 }
 
@@ -1358,6 +1369,22 @@ mod tests {
     use std::cmp::Ordering;
 
     use super::*;
+
+    #[test]
+    fn a_desktop_that_did_not_answer_in_time_is_not_called_closed() {
+        let said = |error| crate::format_error(&desktop_failure("sync", error));
+        assert_eq!(
+            said(trpc::Error::Timeout("timed out".into())),
+            (
+                "The Organon desktop app is still working on `organon plugins sync`".into(),
+                Some("Wait, then check with `organon skills list` before you run it again".into())
+            )
+        );
+        assert_eq!(
+            said(trpc::Error::Transport("refused".into())).0,
+            "`organon plugins sync` needs the Organon desktop app running"
+        );
+    }
 
     #[test]
     fn versions_bump_as_number_parses_them() {
