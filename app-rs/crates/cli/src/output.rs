@@ -63,6 +63,11 @@ pub fn format(outcome: &Outcome, flags: &Flags) -> Option<String> {
     data.map(stringify_pretty)
 }
 
+/// `${value}` in a template literal: `String(value)`, and `undefined` for a missing one.
+pub fn js_text(value: Option<&Value>) -> String {
+    value.map_or_else(|| "undefined".into(), js_string)
+}
+
 /// `String(value)`.
 pub fn js_string(value: &Value) -> String {
     match value {

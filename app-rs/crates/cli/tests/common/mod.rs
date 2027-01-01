@@ -198,14 +198,21 @@ pub struct Rig {
 }
 
 impl Rig {
-    /// The golden's answers, with `extra` host answers on top and the `gone` ones left out.
+    /// The golden's answers, with `extra` host answers on top and the `gone` ones left out; an
+    /// `api:` path is the local API's.
     pub fn new(extra: Value, gone: &[&str]) -> Self {
         let mut answers: Value = serde_json::from_str(&golden("host.json")).unwrap();
+        let table = |path: &str| match path.strip_prefix("api:") {
+            Some(path) => ("localApi", path.to_owned()),
+            None => ("host", path.to_owned()),
+        };
         for (path, data) in extra.as_object().into_iter().flatten() {
-            answers["host"][path] = data.clone();
+            let (at, path) = table(path);
+            answers[at][path] = data.clone();
         }
         for path in gone {
-            answers["host"].as_object_mut().unwrap().remove(*path);
+            let (at, path) = table(path);
+            answers[at].as_object_mut().unwrap().remove(&path);
         }
         let (unknown, calls) = (Unknown::default(), Calls::default());
         let endpoint = serve(answers, unknown.clone(), calls.clone());
