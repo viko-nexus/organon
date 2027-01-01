@@ -120,9 +120,8 @@ fn check_case(file: &str) {
     );
 }
 
-/// Groups whose help lists commands not ported yet, so it cannot match its golden until they are:
-/// `browser cdp` and `terminals attach` come in step 30-9.
-const GROUPS_PORTED_IN_PART: &[&str] = &["browser", "terminals"];
+/// Groups whose help lists commands not ported yet, so it cannot match its golden until they are.
+const GROUPS_PORTED_IN_PART: &[&str] = &[];
 
 #[test]
 fn help_of_every_ported_command_matches_the_ts_cli() {

@@ -21,6 +21,11 @@ pub(crate) const URI_COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'(')
     .remove(b')');
 
+/// `encodeURIComponent`.
+pub fn encode_uri_component(text: &str) -> String {
+    utf8_percent_encode(text, URI_COMPONENT).to_string()
+}
+
 /// `fetchRejectingNonJsonErrors`' cap on the body it keeps.
 const MAX_ERROR_BODY_CHARS: usize = 300;
 

@@ -188,7 +188,7 @@ fn show(result: &Value, key: &str) -> String {
 }
 
 /// `URLSearchParams` encoding of a value.
-fn form_encode(value: &str) -> String {
+pub(super) fn form_encode(value: &str) -> String {
     value
         .bytes()
         .map(|b| match b {
