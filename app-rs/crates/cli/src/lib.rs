@@ -2,8 +2,12 @@
 //! and printed as cli-framework's runner does. Ported command by command; until step 30-11 the
 //! TS CLI is the one that ships.
 
+mod clack;
 pub mod commands;
+mod context;
 mod help;
+mod host;
+mod org;
 pub mod output;
 pub mod parse;
 pub mod schema;
@@ -204,7 +208,7 @@ pub async fn run(argv: &[String], env: &Env, out: &mut dyn Write, err: &mut dyn 
     let json = invocation
         .boolean("json")
         .unwrap_or(!quiet && output::is_agent_mode(env));
-    match commands::run(&invocation, env).await {
+    match commands::run(&invocation, env, out).await {
         Ok(outcome) => {
             if let Some(text) = output::format(&outcome, &Flags { json, quiet })
                 && !text.is_empty()
