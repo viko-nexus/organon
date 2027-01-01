@@ -19,7 +19,7 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — approved 2027-01-01
+- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — approved 2027-01-01; 29-1 to 29-5 merged ([#711](https://github.com/viko-nexus/organon/pull/711)-[#715](https://github.com/viko-nexus/organon/pull/715)), dev-app E2E PASS 2027-01-01 (real PR data unverified); install next
       (D-134) after its survey: viewer-github, system detection and attachments, automations with
       their data moved to `host.db`. One install at the end.
 - [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).

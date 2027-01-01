@@ -31,28 +31,43 @@ the updater, notifications and dialogs. Pure logic moves to host procedures.
 
 ## Steps
 
-- [ ] 29-1 viewer-github in the host: Rust handlers with `github_token`, relayed callers refused,
+- [x] 29-1 viewer-github in the host: Rust handlers with `github_token`, relayed callers refused,
   TS router types; the renderer's pull-request client and attachment image use the local host;
   main's router deleted.
-- [ ] 29-2 `system.detect*` and `attachments.writeIntoWorktree` in the host, local callers only,
+  Done 2027-01-01 ([#712](https://github.com/viko-nexus/organon/pull/712)). Accepted deviation: the host serves a thin
+  `viewerGithub.fetch` proxy to `https://api.github.com` plus `status` and `getAttachmentUrl`; the
+  renderer keeps the shared Octokit code with the host's fetch, and the token stays in the host.
+- [x] 29-2 `system.detect*` and `attachments.writeIntoWorktree` in the host, local callers only,
   with the UNC check kept.
-- [ ] 29-3 Automation tables in `host.db`: a host migration, then an import from `local.db`:
+  Done 2027-01-01 ([#713](https://github.com/viko-nexus/organon/pull/713)); a symlinked `.organon` is refused.
+- [x] 29-3 Automation tables in `host.db`: a host migration, then an import from `local.db`:
   backup `local.db.pre-29.bak` first, `INSERT OR IGNORE` by id in one transaction, a marker row,
   idempotent. After a verified import the rows are deleted from `local.db` (D-134); the tables
   stay empty so an older build still opens the database.
-- [ ] 29-4 The host serves `automation.*`, including `runPayload`; local-api forwards
+  Done 2027-01-01 ([#711](https://github.com/viko-nexus/organon/pull/711)): `local.db` is held in one `BEGIN IMMEDIATE` through backup,
+  copy, verify and delete, with `foreign_keys=OFF` so the delete does not cascade.
+- [x] 29-4 The host serves `automation.*`, including `runPayload`; local-api forwards
   `automation.*` to the host, so the renderer and the CLI do not change. `host.list` served for
   the CLI's create path.
-- [ ] 29-5 Scheduler and dispatcher in the host; main's scheduler removed in the same PR. Main
+  Done 2027-01-01 ([#714](https://github.com/viko-nexus/organon/pull/714)). A failed import is recorded and `automation.list` answers
+  PRECONDITION_FAILED until a later start succeeds.
+- [x] 29-5 Scheduler and dispatcher in the host; main's scheduler removed in the same PR. Main
   forwards `powerMonitor` wake and the resource guard's hold to a host procedure; run changes
   reach the nudge socket.
-- [ ] E2E in the dev app (QA): an upgrade over a `local.db` with automations keeps every row,
+  Done 2027-01-01 ([#715](https://github.com/viko-nexus/organon/pull/715)). CI now runs the automation, import and host_info tests
+  and clippy on host changes (78 tests passed on Linux CI).
+- [x] E2E in the dev app (QA): an upgrade over a `local.db` with automations keeps every row,
   run and prompt version, the backup exists and a second start imports nothing; create, edit,
   pause and run from the UI and from `organon automations`; a scheduled run fires once and
   survives a desktop restart and a sleep/wake; a run due while the desktop was closed shows as
   missed; the runs page updates live; PR viewer detail, threads, diff, comment and the "no GitHub
   login" state; onboarding detects git, gh and brew; a Finder file dropped into a local workspace
   is written.
+  Done 2027-01-01 on main `800505735d`, evidence `~/.organon/evidence/phase-29-e2e/summary.md`:
+  cases 1 to 5, 7 and 8 PASS; the PR viewer's routing through the host, its "no GitHub login" state
+  and the FORBIDDEN answer to relayed callers PASS. Real PR detail, threads, diff and comment are
+  UNVERIFIED (no real token in tests). Sleep/wake was simulated with `automationScheduler.setHeld`
+  and `automationScheduler.wake`; the Finder drop was a CDP drag with real file paths.
 - [ ] Install: one build and install at the end. Rollback: install-708 plus
   `local.db.pre-29.bak` (the old build sees no automations without it).
 
@@ -64,5 +79,18 @@ the updater, notifications and dialogs. Pure logic moves to host procedures.
 
 ## Follow-ups
 
+- F1 (from E2E): `local.db.pre-29.bak` is created 0644 while `local.db` is 0600
+  ([automations_import.rs L156-171](https://github.com/viko-nexus/organon/blob/800505735d/app-rs/crates/host/src/automations_import.rs#L156-L171)); `host.db` is 0644 too (older).
+- F2 (from E2E, older than phase 29): with no GitHub login the PR viewer shows
+  `No procedure found on path "integration.github.getPullRequestDetail"`, because `githubFor` falls
+  back to the cloud client ([pullRequestClient.ts L162-175](https://github.com/viko-nexus/organon/blob/800505735d/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient/pullRequestClient.ts#L162-L175)).
+- Show the failed-import message on the automations page.
+- host_info's existing reqwest client does not use `no_proxy()`.
+- `packages/trpc/src/env.ts` defaults `REALTIME_URL` to a Superset host (hard rule 1); check whether
+  it reaches the desktop bundle and remove it.
+- Base64 attachments are capped at 64 MiB by the front door; the detect timeout can leave a
+  grandchild process running.
+- The resource guard delays scheduled runs while memory pressure is `warn`, which is common on the
+  owner's Mac.
 - Settings, resource-metrics and local-api stay in main (survey above).
 - Drop the empty automation tables from `local.db` in a later phase.
