@@ -121,7 +121,7 @@ function formatZodIssues(message: string): string | null {
 /** Exported for tests. */
 export function formatError(
 	error: unknown,
-	cliName: string,
+	_cliName: string,
 ): { message: string; hint?: string } {
 	if (error instanceof CLIError) {
 		return { message: error.message, hint: error.suggestion };
@@ -139,7 +139,7 @@ export function formatError(
 		if (code === "UNAUTHORIZED" || (!code && httpStatus === 401)) {
 			return {
 				message: "Session expired",
-				hint: `Run: ${cliName} auth login`,
+				hint: "Run it in an Organon terminal, or pass --api-key",
 			};
 		}
 		// A plan gate: the server sets data.requiredPlan on every such refusal
@@ -371,8 +371,7 @@ async function execute(
 	const remainingArgs = [...unroutedSegments, ...passthrough];
 
 	// `--version` / `-v` print the CLI's version when no command resolved.
-	// Once a command is in play, the flag is the command's to consume —
-	// e.g. `organon update --version 0.1.2`.
+	// Once a command is in play, the flag is the command's to consume.
 	if (
 		commandPath.length === 0 &&
 		(args.includes("--version") || args.includes("-v"))

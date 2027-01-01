@@ -2,7 +2,6 @@ import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { getOrganonConfigPath } from "../config";
 import { hostServiceLogPath } from "./manifest";
 import {
 	describeHostExit,
@@ -91,24 +90,6 @@ describe("spawnHostService", () => {
 		}
 	});
 
-	test("explains desktop-bundled CLI cannot run the host service", async () => {
-		process.env.ORGANON_HOST_BIN = join(tempHome, "missing-host");
-		process.env.ORGANON_CLI_CHANNEL = "desktop-bundled";
-		try {
-			await expect(
-				spawnHost({
-					organizationId: "00000000-0000-0000-0000-000000000001",
-					sessionToken: "session-token",
-					port: 54879,
-					daemon: true,
-				}),
-			).rejects.toThrow(/bundled with the Organon desktop app/);
-		} finally {
-			process.env.ORGANON_HOST_BIN = hostBin;
-			delete process.env.ORGANON_CLI_CHANNEL;
-		}
-	});
-
 	test("stops the host when the manifest cannot be written", async () => {
 		const organizationId = "00000000-0000-0000-0000-000000000002";
 		const manifestDir = dirname(hostServiceLogPath(organizationId));
@@ -131,27 +112,6 @@ describe("spawnHostService", () => {
 			kill: ReturnType<typeof mock>;
 		};
 		expect(child.kill).toHaveBeenCalledWith("SIGTERM");
-	});
-
-	test("passes ORGANON_AUTH_CONFIG_PATH when provided", async () => {
-		globalThis.fetch = mock(
-			async () => new Response("ok", { status: 200 }),
-		) as unknown as typeof fetch;
-
-		await spawnHost({
-			organizationId: "00000000-0000-0000-0000-000000000001",
-			sessionToken: "session-token",
-			authConfigPath: getOrganonConfigPath(),
-			port: 54879,
-			daemon: true,
-		});
-
-		expect(spawnCalls[0]?.options.env?.ORGANON_HOST_AUTO_UPDATE).toBe("false");
-		expect(spawnMock).toHaveBeenCalledTimes(1);
-		expect(spawnCalls[0]?.options.env?.ORGANON_AUTH_CONFIG_PATH).toBe(
-			getOrganonConfigPath(),
-		);
-		expect(spawnCalls[0]?.options.env?.AUTH_TOKEN).toBe("session-token");
 	});
 
 	test("reports the host process exit so the caller can stop supervising nothing", async () => {
@@ -209,18 +169,4 @@ test("runs the Rust host with the environment the desktop gives it (R6)", async 
 		join(bundle, "lib", "chat-migrations"),
 	);
 	expect(env.HOST_DB_PATH).toContain("00000000-0000-0000-0000-000000000001");
-});
-
-test("passes the auto-update opt-in to the host", async () => {
-	globalThis.fetch = mock(
-		async () => new Response("ok"),
-	) as unknown as typeof fetch;
-	await spawnHost({
-		organizationId: "00000000-0000-0000-0000-000000000001",
-		sessionToken: "session-token",
-		port: 54879,
-		daemon: true,
-		autoUpdate: true,
-	});
-	expect(spawnCalls[0]?.options.env?.ORGANON_HOST_AUTO_UPDATE).toBe("true");
 });

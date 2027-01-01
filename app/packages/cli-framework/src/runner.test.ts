@@ -39,7 +39,9 @@ describe("formatError", () => {
 	it("maps UNAUTHORIZED to a login hint", () => {
 		const result = formatError(trpcError("UNAUTHORIZED", "nope"), "organon");
 		expect(result.message).toBe("Session expired");
-		expect(result.hint).toBe("Run: organon auth login");
+		expect(result.hint).toBe(
+			"Run it in an Organon terminal, or pass --api-key",
+		);
 	});
 
 	it("adds an upgrade hint when the server names a required plan", () => {

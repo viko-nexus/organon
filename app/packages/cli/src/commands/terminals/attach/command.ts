@@ -66,7 +66,7 @@ export default command({
 			if (exitCode === COMMAND_NOT_FOUND) {
 				throw new CLIError(
 					`\`organon\` is not installed on ${options.ssh}`,
-					"Install the CLI there and run `organon auth login`",
+					"The Organon app must be installed there",
 				);
 			}
 			if (exitCode !== 0) {
@@ -83,7 +83,10 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 		const { target } = await resolveWorkspaceTarget(
 			{

@@ -40,7 +40,10 @@ export default command({
 	run: async ({ ctx, options, signal }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 		if ((options.text === undefined) === (options.keys === undefined)) {
 			throw new CLIError("Pass exactly one of --text or --keys");

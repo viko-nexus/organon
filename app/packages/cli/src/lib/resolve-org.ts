@@ -38,7 +38,7 @@ export async function resolveOrganization<T extends OrgChoice>(
 	activeOrgId?: string,
 ): Promise<T> {
 	if (orgs.length === 0) {
-		throw new CLIError("No organizations", "Run: organon auth login");
+		throw new CLIError("No organizations", "Check the Organon app is running");
 	}
 
 	if (orgOption) {
@@ -77,8 +77,8 @@ export async function resolveOrganization<T extends OrgChoice>(
 }
 
 // Fetch memberships and resolve the org to act on, defaulting to the stored
-// active org. Used by observe/manage commands (`hosts list`, `status`, `wake`,
-// `set-wake`) so they work headlessly via `--org` when no active org is set.
+// active org. Used by observe/manage commands (`hosts list`, `status`, `wake`)
+// so they work headlessly via `--org` when no active org is set.
 export async function resolveOrganizationFromContext(
 	api: ApiClient,
 	activeOrgId: string | undefined,

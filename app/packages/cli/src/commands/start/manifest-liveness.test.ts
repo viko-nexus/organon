@@ -51,7 +51,6 @@ function run(): Promise<Result> {
 		args: {},
 		options: {
 			daemon: undefined,
-			autoUpdate: undefined,
 			port: undefined,
 			org: undefined,
 		},

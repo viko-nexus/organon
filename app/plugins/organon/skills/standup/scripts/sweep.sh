@@ -15,7 +15,7 @@ while [ $# -gt 0 ]; do
 done
 
 if ! command -v organon >/dev/null 2>&1; then
-  echo "organon CLI not found on PATH; install with: curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh" >&2
+  echo "organon CLI not found on PATH; it ships with the Organon app (~/.organon/bin)" >&2
   exit 1
 fi
 if ! command -v jq >/dev/null 2>&1; then
@@ -42,9 +42,8 @@ run_json() {
   rm -f "$out" "$err"
 }
 
-echo "sweeping workspaces and tasks..." >&2
+echo "sweeping workspaces..." >&2
 WORKSPACES=$(run_json workspaces list "${HOST_ARGS[@]}")
-TASKS=$(run_json tasks list)
 
 TERMINALS='[]'
 for ws in $(printf '%s' "$WORKSPACES" | jq -r '.[]?.id // empty'); do
@@ -58,5 +57,5 @@ for ws in $(printf '%s' "$WORKSPACES" | jq -r '.[]?.id // empty'); do
   done
 done
 
-jq -n --argjson workspaces "$WORKSPACES" --argjson tasks "$TASKS" --argjson terminals "$TERMINALS" \
-  '{workspaces: $workspaces, tasks: $tasks, terminals: $terminals}'
+jq -n --argjson workspaces "$WORKSPACES" --argjson terminals "$TERMINALS" \
+  '{workspaces: $workspaces, terminals: $terminals}'

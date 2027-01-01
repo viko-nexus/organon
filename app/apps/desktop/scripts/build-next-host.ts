@@ -8,10 +8,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 const desktopDir = resolve(import.meta.dirname, "..");
 const workspaceDir = resolve(desktopDir, "../../../app-rs");
 const binary = "organon-next-host";
-// The CLI dist (packages/cli/scripts/build-dist.ts) names its own place for it.
-const outfile = process.env.NEXT_HOST_OUTFILE
-	? resolve(process.env.NEXT_HOST_OUTFILE)
-	: resolve(desktopDir, "dist/resources/bin", binary);
+const outfile = resolve(desktopDir, "dist/resources/bin", binary);
 const TARGET_PLATFORM = process.env.TARGET_PLATFORM ?? process.platform;
 const TARGET_ARCH = process.env.TARGET_ARCH ?? process.arch;
 const RUST_TARGETS: Record<string, string> = {

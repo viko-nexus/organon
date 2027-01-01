@@ -1,16 +1,10 @@
 import { readFileSync } from "node:fs";
 import { boolean, CLIError, string } from "@organon/cli-framework";
-import { MACHINE_SIZES } from "@organon/shared/billing";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
 import { formatAutomationDate } from "../format";
 import { assertTriggersConnected } from "../missingConnectionError";
 import { resolveAutomationTarget } from "../resolveAutomationTarget";
-import {
-	refuseHostFlagsForCloud,
-	resolveCloudAutomationTarget,
-	splitCloudHost,
-} from "../resolveCloudAutomationTarget";
 import { resolveTriggers } from "../resolveTriggers";
 
 const DEFAULT_TIMEZONE =
@@ -28,33 +22,18 @@ export default command({
 		triggers: string().desc(
 			"Trigger set as a JSON array, for event triggers (Slack, GitHub, Linear, ...). See --triggers-file",
 		),
-		triggersFile: string().desc(
-			"Path to a JSON file holding the trigger set. Run `organon automations trigger-options --group slack` to resolve the ids a scope filters on",
-		),
+		triggersFile: string().desc("Path to a JSON file holding the trigger set"),
 		timezone: string().desc(`IANA timezone (default: host TZ, else UTC)`),
 		dtstart: string().desc("ISO 8601 start anchor (default: now)"),
 		project: string().desc(
 			"v2 project id for new-workspace-per-run mode. Omit (with no --workspace) to create a project-less session per run",
 		),
-		workspace: string().desc(
-			"existing v2 workspace id — reuses it every run. With --cloud, a cloud workspace id",
-		),
-		cloud: boolean().desc(
-			"Run in the cloud: each run starts a cloud workspace from --environment, or reuses the one --workspace names",
-		),
-		environment: string().desc(
-			"Id of the environment each run's cloud workspace starts from. Implies --cloud; required when several environments have repositories",
-		),
-		machineSize: string()
-			.enum(...MACHINE_SIZES)
-			.desc(
-				"Machine size of each run's new cloud workspace: `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
-			),
+		workspace: string().desc("existing v2 workspace id — reuses it every run"),
 		continueSession: boolean().desc(
 			"Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs",
 		),
 		host: string().desc(
-			"Host the target project/workspace lives on, or `cloud` for --cloud (default: this machine)",
+			"Host the target project/workspace lives on (default: this machine)",
 		),
 		local: boolean().desc("Run the automation on this machine (the default)"),
 		agent: string()
@@ -89,48 +68,25 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
-		const hostFlag = splitCloudHost(options.host);
-		const cloud = Boolean(
-			options.cloud ||
-				hostFlag.cloud ||
-				options.environment ||
-				options.machineSize,
-		);
-		if (cloud) {
-			refuseHostFlagsForCloud({
-				"--host": hostFlag.host,
-				"--local": options.local,
-				"--project": options.project,
-				"--tag": options.tag?.length ? options.tag : undefined,
-			});
-		}
-		const cloudTarget = cloud
-			? await resolveCloudAutomationTarget({
-					api: ctx.api,
-					organizationId,
-					environment: options.environment ?? undefined,
-					workspaceId: options.workspace ?? undefined,
-					requirePlacement: true,
-				})
-			: null;
-		const target = cloudTarget
-			? cloudTarget.target
-			: {
-					...(await resolveAutomationTarget({
-						organizationId,
-						userJwt: ctx.bearer,
-						api: ctx.api,
-						hostId: resolveHostFilter({
-							host: hostFlag.host,
-							local: options.local ?? undefined,
-						}),
-						workspaceId: options.workspace ?? undefined,
-						projectId: options.project ?? undefined,
-					})),
-					v2WorkspaceId: options.workspace ?? undefined,
-				};
+		const target = {
+			...(await resolveAutomationTarget({
+				organizationId,
+				userJwt: ctx.bearer,
+				api: ctx.api,
+				hostId: resolveHostFilter({
+					host: options.host ?? undefined,
+					local: options.local ?? undefined,
+				}),
+				workspaceId: options.workspace ?? undefined,
+				projectId: options.project ?? undefined,
+			})),
+			v2WorkspaceId: options.workspace ?? undefined,
+		};
 
 		await assertTriggersConnected(ctx.api, organizationId, triggers);
 
@@ -140,7 +96,6 @@ export default command({
 			agent: options.agent,
 			...target,
 			continueAgentSession: options.continueSession ?? undefined,
-			...(options.machineSize ? { machineSize: options.machineSize } : {}),
 			rrule: options.rrule ?? undefined,
 			dtstart: options.dtstart ? new Date(options.dtstart) : undefined,
 			timezone: options.timezone ?? DEFAULT_TIMEZONE,
@@ -154,11 +109,7 @@ export default command({
 			: "";
 		return {
 			data: result,
-			message:
-				[
-					`Created automation "${result.name}" (${result.id})`,
-					...(cloudTarget ? [`Runs ${cloudTarget.placement}`] : []),
-				].join("\n") + schedule,
+			message: `Created automation "${result.name}" (${result.id})${schedule}`,
 		};
 	},
 });

@@ -4,13 +4,12 @@ import { closeSync, existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { resolveAppHomeDir } from "@organon/agent-setup/paths";
-import { CANONICAL_URLS } from "@organon/shared/constants";
 import { HOST_INSTALL_SOURCE_ENV } from "@organon/shared/host-version";
 import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
 } from "@organon/shared/rotating-log";
-import { env, isDesktopBundled } from "../env";
+import { env } from "../env";
 import {
 	ensureManifestDir,
 	type HostServiceManifest,
@@ -26,10 +25,8 @@ const HEALTH_POLL_TIMEOUT_MS = 10 * 60_000;
 export interface SpawnHostOptions {
 	organizationId: string;
 	sessionToken: string;
-	authConfigPath?: string;
 	port?: number;
 	daemon: boolean;
-	autoUpdate?: boolean;
 }
 
 export interface HostExit {
@@ -144,11 +141,6 @@ export async function spawnHostService(
 ): Promise<SpawnHostResult> {
 	const hostBin = resolveHostBinary();
 	if (!existsSync(hostBin)) {
-		if (isDesktopBundled()) {
-			throw new Error(
-				`\`organon start\` is not available in the CLI bundled with the Organon desktop app; the app runs the host service itself. For headless use, install the standalone CLI: curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh`,
-			);
-		}
 		throw new Error(
 			`organon-host binary not found at ${hostBin}. Set ORGANON_HOST_BIN to override.`,
 		);
@@ -178,19 +170,14 @@ export async function spawnHostService(
 			...process.env,
 			ORGANIZATION_ID: options.organizationId,
 			AUTH_TOKEN: options.sessionToken,
-			...(options.authConfigPath
-				? { ORGANON_AUTH_CONFIG_PATH: options.authConfigPath }
-				: {}),
 			ORGANON_API_URL: env.ORGANON_API_URL,
 			PORT: String(port),
 			HOST_SERVICE_PORT: String(port),
 			HOST_SERVICE_SECRET: secret,
 			HOST_DB_PATH: hostDbPath(options.organizationId),
 			...rustHostEnv(port),
-			// A standalone install can replace itself in place (system.update);
-			// the host reports this so clients offer the right action.
+			// A host the CLI started: the host reports it, and it never updates itself.
 			[HOST_INSTALL_SOURCE_ENV]: "cli",
-			ORGANON_HOST_AUTO_UPDATE: String(options.autoUpdate ?? false),
 			// The desktop injects this into hosts it spawns
 			// (host-service-coordinator.ts); without it the host's PTYs get no
 			// ORGANON_HOME_DIR and every managed agent hook self-disables on

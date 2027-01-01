@@ -2,20 +2,10 @@ import { PluginError } from "@organon/agent-setup";
 import { CLIError } from "@organon/cli-framework";
 
 function commandHint(error: PluginError): string | undefined {
-	switch (error.code) {
-		case "not-found":
-			return "Run: organon plugins list --available";
-		case "ambiguous":
-			return `Name one with --marketplace <name>, or ${error.plugin}@<marketplace>.`;
-		case "already-installed":
-			return `Run: organon plugins install ${error.plugin} --update`;
-		case "not-installed":
-			return `Run: organon plugins install ${error.plugin}`;
-		case "marketplace-not-installed":
-			return "Run: organon plugins marketplace add <owner/repo>";
-		default:
-			return undefined;
+	if (error.code === "ambiguous") {
+		return `Name one with --marketplace <name>, or ${error.plugin}@<marketplace>.`;
 	}
+	return undefined;
 }
 
 export function toCliError(error: unknown): unknown {

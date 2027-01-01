@@ -23,7 +23,10 @@ export default command({
 	run: async ({ ctx, options, signal }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 		let pattern: RegExp;
 		try {

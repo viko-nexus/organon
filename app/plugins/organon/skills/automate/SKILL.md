@@ -21,19 +21,12 @@ Nobody watches a run, so a chore whose product is a digest, a report, or a score
 
 - `organon projects list`: a project target creates a fresh workspace per run (most tasks)
 - `organon workspaces list --local`: a workspace target reuses the same workspace every run (stateful tasks)
-- `organon environments list`: finds an environment id; pass it to `automations create --environment <id>` to start each run in a fresh cloud workspace, so runs do not need this machine awake
 
 ## 3. Pick what fires it
 
 A clock or an event. Ask which the chore actually wants: "every morning" is a schedule, "whenever someone does X" is an event trigger.
 
-For an event trigger, resolve the ids first. A scope stores provider ids, never names, so a channel name or repo title written straight into a config matches nothing:
-
-```bash
-organon automations trigger-options --group slack
-```
-
-Groups: `slack`, `github`, `linear`, `sentry`, `notion`, `microsoftTeams`, `google` (Gmail labels and people). An empty result is ambiguous: the org has not connected that group, or its token was revoked, or the provider failed the lookup. Ask the user to check the connection in Settings rather than telling them it is not connected.
+For an event trigger, get the ids from the user. A scope stores provider ids, never names, so a channel name or repo title written straight into a config matches nothing.
 
 Then write the set to a file. Every filter is a scope: `{"mode":"any"}` matches everything, `{"mode":"list","ids":[...]}` matches those ids, `{"mode":"me"}` resolves to the automation owner's account at that provider.
 

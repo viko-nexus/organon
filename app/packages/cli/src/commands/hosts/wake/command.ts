@@ -52,10 +52,7 @@ export default command({
 			args.host as string,
 		);
 		if (!host.wakeCommand) {
-			throw new CLIError(
-				`No wake command set for ${host.name}`,
-				`Set one: organon hosts set-wake ${host.name} "<command>"`,
-			);
+			throw new CLIError(`No wake command set for ${host.name}`);
 		}
 
 		p.log.info(`Wake command: ${host.wakeCommand}`);

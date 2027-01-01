@@ -15,7 +15,7 @@ Coordinate terminal agents with Organon's workspace, agent, and terminal command
 
 1. Run `organon auth whoami --json`.
 2. Run `organon schema 2>/dev/null | jq -re '.commands[] | select(.path==["terminals"]) | .commands[].path[1]' || organon terminals --help` and require `list`, `read`, `send`, and `close`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and a machine without `jq`.
-3. If those commands are absent, run `organon update` and recheck. Do not invent or substitute unsupported orchestration commands. `hosts add`, `terminals send --keys`, `terminals wait`, `terminals attach`, `panes`, and `notifications show` are newer than CLI 1.37.0; when one is still missing after an update, skip it and fall back to `terminals read` and `send`.
+3. If those commands are absent, the Organon app needs an update: its bundled CLI updates with it. Do not invent or substitute unsupported orchestration commands. `hosts add`, `terminals send --keys`, `terminals wait`, `terminals attach`, `panes`, and `notifications show` are newer than CLI 1.37.0; when one is still missing, skip it and fall back to `terminals read` and `send`.
 4. Resolve the workspace, host, and terminal-capable agent before dispatching:
 
 ```bash
@@ -172,7 +172,6 @@ For isolated branches, ask each implementation worker to commit or otherwise pro
 
 Summarize each task's outcome, workspace/branch, files changed, checks, blockers, and integration order. Distinguish worker claims from checks the coordinator independently ran.
 
-For cloud workers, `organon workspaces pull-requests --all --json` lists every pull request they opened in one call. `organon workspaces sleep <id>` stops a finished worker's sandbox instead of archiving it; opening it wakes it.
 
 A long run usually finishes while the user is looking elsewhere. Tell them with a desktop notification; run from a Organon terminal, clicking it brings them back to the coordinator:
 

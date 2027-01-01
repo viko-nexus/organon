@@ -103,7 +103,7 @@ describe("API HTTP errors through the CLI formatter", () => {
 		respond = response;
 		expect(formatError(await queryError(), "organon")).toEqual({
 			message: "Session expired",
-			hint: "Run: organon auth login",
+			hint: "Run it in an Organon terminal, or pass --api-key",
 		});
 	});
 
@@ -118,7 +118,7 @@ describe("API HTTP errors through the CLI formatter", () => {
 		});
 		expect(formatError(error, "organon")).toEqual({
 			message: "Session expired",
-			hint: "Run: organon auth login",
+			hint: "Run it in an Organon terminal, or pass --api-key",
 		});
 	});
 

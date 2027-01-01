@@ -60,12 +60,6 @@ function run(
 	});
 }
 
-function buildCliBuildEnv(): NodeJS.ProcessEnv {
-	// Only the channel is baked. Which API this CLI talks to is decided when it
-	// runs: the shim the desktop installs carries a dev stack's addresses.
-	return { ...process.env, ORGANON_CLI_CHANNEL: "desktop-bundled" };
-}
-
 const desktopDir = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(desktopDir, "../..");
 config({ path: resolve(repoRoot, ".env"), override: false, quiet: true });
@@ -82,10 +76,7 @@ mkdirSync(dirname(outfile), { recursive: true });
 await run(
 	"bun",
 	["run", "build", `--target=${getBunTarget()}`, `--outfile=${outfile}`],
-	{
-		cwd: cliDir,
-		env: buildCliBuildEnv(),
-	},
+	{ cwd: cliDir },
 );
 
 if (TARGET_PLATFORM !== "win32") {

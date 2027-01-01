@@ -30,7 +30,10 @@ export default command({
 					)
 			: await ctx.api.user.myOrganization.query();
 		if (!organization)
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 
 		const manifest = readManifest(organization.id);
 		if (manifest) {

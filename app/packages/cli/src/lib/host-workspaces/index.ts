@@ -1,3 +1,4 @@
+export { resolveWorkspaceHost } from "./resolveWorkspaceHost";
 export {
 	type ResolvedWorkspaceTarget,
 	resolveWorkspaceTarget,
