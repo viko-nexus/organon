@@ -5,6 +5,7 @@
 //! that both change the same rows, files and events.
 
 pub mod acp_stdio;
+pub mod automations_import;
 pub mod bridge;
 mod chat_db;
 pub mod chat_journal;

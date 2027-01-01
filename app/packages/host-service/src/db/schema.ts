@@ -471,3 +471,124 @@ export const agentProfiles = sqliteTable(
 		),
 	],
 );
+
+/**
+ * Automations, moved from the desktop's `local.db` in phase 29 (D-134). The columns, indexes and
+ * value forms match local-db's tables, so the import copies rows as they are.
+ */
+export const automations = sqliteTable(
+	"automations",
+	{
+		id: text("id").primaryKey(),
+		organizationId: text("organization_id").notNull(),
+		ownerUserId: text("owner_user_id").notNull(),
+		name: text("name").notNull(),
+		prompt: text("prompt").notNull(),
+		agent: text("agent").notNull(),
+		targetHostId: text("target_host_id"),
+		v2ProjectId: text("v2_project_id"),
+		v2WorkspaceId: text("v2_workspace_id"),
+		tags: text("tags", { mode: "json" }).$type<string[]>().notNull(),
+		group: text("group_name"),
+		continueAgentSession: integer("continue_agent_session", {
+			mode: "boolean",
+		})
+			.notNull()
+			.default(false),
+		reuseWorkspace: integer("reuse_workspace", { mode: "boolean" })
+			.notNull()
+			.default(false),
+		enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+		archivedAt: integer("archived_at"),
+		createdAt: integer("created_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [index("automations_archived_at_idx").on(table.archivedAt)],
+);
+
+export const automationTriggers = sqliteTable(
+	"automation_triggers",
+	{
+		id: text("id").primaryKey(),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		kind: text("kind").$type<"schedule">().notNull(),
+		config: text("config", { mode: "json" }).notNull(),
+		nextRunAt: integer("next_run_at"),
+		createdAt: integer("created_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [
+		index("automation_triggers_automation_idx").on(table.automationId),
+		index("automation_triggers_next_run_at_idx").on(table.nextRunAt),
+	],
+);
+
+export const automationRuns = sqliteTable(
+	"automation_runs",
+	{
+		id: text("id").primaryKey(),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		title: text("title").notNull(),
+		triggerId: text("trigger_id"),
+		scheduledFor: integer("scheduled_for"),
+		hostId: text("host_id"),
+		v2WorkspaceId: text("v2_workspace_id"),
+		sessionKind: text("session_kind"),
+		chatSessionId: text("chat_session_id"),
+		terminalSessionId: text("terminal_session_id"),
+		status: text("status").notNull(),
+		error: text("error"),
+		errorCode: text("error_code"),
+		dispatchedAt: integer("dispatched_at"),
+		createdAt: integer("created_at").notNull(),
+	},
+	(table) => [
+		uniqueIndex("automation_runs_schedule_dedup_idx")
+			.on(table.automationId, table.scheduledFor)
+			.where(sql`scheduled_for IS NOT NULL`),
+		index("automation_runs_history_idx").on(
+			table.automationId,
+			table.createdAt,
+		),
+		index("automation_runs_created_at_idx").on(table.createdAt),
+		index("automation_runs_status_idx").on(table.status),
+	],
+);
+
+export const automationPromptVersions = sqliteTable(
+	"automation_prompt_versions",
+	{
+		id: text("id").primaryKey(),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		authorUserId: text("author_user_id").notNull(),
+		windowBucket: integer("window_bucket").notNull(),
+		content: text("content").notNull(),
+		contentHash: text("content_hash").notNull(),
+		source: text("source").notNull(),
+		restoredFromVersionId: text("restored_from_version_id"),
+		startedAt: integer("started_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [
+		uniqueIndex("automation_prompt_versions_bucket_uniq")
+			.on(table.automationId, table.authorUserId, table.windowBucket)
+			.where(sql`source <> 'restore'`),
+		index("automation_prompt_versions_automation_idx").on(
+			table.automationId,
+			table.updatedAt,
+		),
+	],
+);
+
+/** One row per one-time data import the host ran, e.g. `automations` from `local.db`. */
+export const hostImports = sqliteTable("host_imports", {
+	name: text("name").primaryKey(),
+	importedAt: integer("imported_at").notNull(),
+	countsJson: text("counts_json").notNull(),
+});
