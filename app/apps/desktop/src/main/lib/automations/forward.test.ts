@@ -5,12 +5,17 @@ import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import superjson from "superjson";
 import { createLocalIdentity } from "../local-api/identity";
 import { startLocalApiServer } from "../local-api/server";
-import { createHostForwarding } from "./forward";
+import {
+	createHostForwarding,
+	createRunsChangedProcedure,
+	createSchedulerRelay,
+} from "./forward";
 import { HostCallError, type HostCaller } from "./host-caller";
 
 const identity = createLocalIdentity();
 const calls: { type: string; procedure: string; input: unknown }[] = [];
 let online = true;
+let runsChanged = 0;
 
 const host: HostCaller = {
 	query: async <T>(procedure: string, input: unknown) => {
@@ -37,12 +42,10 @@ let server: Server;
 let api: any;
 
 beforeAll(async () => {
-	server = await startLocalApiServer(
-		identity,
-		"http://127.0.0.1:0",
-		() => {},
-		createHostForwarding(() => (online ? host : null)),
-	);
+	server = await startLocalApiServer(identity, "http://127.0.0.1:0", () => {}, {
+		...createHostForwarding(() => (online ? host : null)),
+		...createRunsChangedProcedure(() => runsChanged++),
+	});
 	api = createTRPCClient({
 		links: [
 			httpBatchLink({
@@ -102,6 +105,56 @@ describe("automation forwarding", () => {
 		expect((await errorDataOf(api.automation.list.query()))?.code).toBe(
 			"SERVICE_UNAVAILABLE",
 		);
+		online = true;
+	});
+});
+
+describe("host scheduler signals", () => {
+	test("the host's run-change call, in the shape the Rust host sends, reaches the nudge", async () => {
+		const port = (server.address() as AddressInfo).port;
+		const response = await fetch(
+			`http://127.0.0.1:${port}/api/trpc/realtime.automationRunsChanged?batch=1`,
+			{
+				method: "POST",
+				headers: {
+					authorization: `Bearer ${identity.token}`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ "0": { json: null } }),
+			},
+		);
+		expect(response.status).toBe(200);
+		expect(runsChanged).toBe(1);
+	});
+
+	test("the guard's hold reaches the host, and again with each wake and when the host comes up", async () => {
+		const relay = createSchedulerRelay(() => (online ? host : null));
+		const sent = () =>
+			calls.map((c) =>
+				c.procedure === "automationScheduler.wake"
+					? "wake"
+					: `held=${(c.input as { held: boolean }).held}`,
+			);
+		calls.length = 0;
+		relay.hold();
+		relay.wake();
+		relay.connected();
+		relay.release();
+		relay.wake();
+		expect(sent()).toEqual([
+			"held=true",
+			"held=true",
+			"wake",
+			"held=true",
+			"held=false",
+			"held=false",
+			"wake",
+		]);
+		online = false;
+		calls.length = 0;
+		relay.hold();
+		relay.wake();
+		expect(calls).toEqual([]);
 		online = true;
 	});
 });
