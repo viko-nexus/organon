@@ -12,14 +12,12 @@ async function fetchHostName(
 	api: ApiClient,
 	organizationId: string,
 	hostId: string,
-): Promise<{ name: string | null; listed: boolean | null }> {
+): Promise<string | null> {
 	try {
 		const hosts = await api.host.list.query({ organizationId });
-		const host = hosts.find((row) => row.id === hostId);
-		return { name: host?.name ?? null, listed: !!host };
+		return hosts.find((row) => row.id === hostId)?.name ?? null;
 	} catch {
-		// API unreachable — unknown, not evidence of a missing registration.
-		return { name: null, listed: null };
+		return null;
 	}
 }
 
@@ -79,25 +77,11 @@ export default command({
 			};
 		}
 
-		const [health, cloudHost] = await Promise.all([
+		const [health, hostName] = await Promise.all([
 			checkHostHealth(manifest.endpoint, manifest.authToken),
 			fetchHostName(ctx.api, organization.id, localHostId),
 		]);
 		const uptime = formatDistanceToNowStrict(new Date(manifest.startedAt));
-
-		// A running host that isn't cloud-registered is invisible to hosts
-		// list/automations while every local check passes (#6415). Trust the
-		// host-service's own registration state when it reports one; fall
-		// back to the cloud host list for older host-services.
-		const cloudRegistered =
-			health.cloudRegistered ??
-			(cloudHost.listed === null ? undefined : cloudHost.listed);
-		const registrationWarning =
-			health.healthy && cloudRegistered === false
-				? `\nWarning: not registered with the cloud for ${organization.name}${
-						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: organon stop && organon start`
-				: "";
 
 		return {
 			data: {
@@ -108,17 +92,13 @@ export default command({
 				endpoint: manifest.endpoint,
 				organizationId: organization.id,
 				hostId: localHostId,
-				hostName: cloudHost.name,
+				hostName,
 				...(health.version ? { hostServiceVersion: health.version } : {}),
-				...(cloudRegistered === undefined ? {} : { cloudRegistered }),
-				...(health.registrationError
-					? { registrationError: health.registrationError }
-					: {}),
 				uptimeSec: Math.floor((Date.now() - manifest.startedAt) / 1000),
 			},
-			message: `${organization.name}: ${cloudHost.name ? `${cloudHost.name} (${localHostId.slice(0, 8)}…)` : `host ${localHostId.slice(0, 8)}…`} running (pid ${manifest.pid}, up ${uptime})${
+			message: `${organization.name}: ${hostName ? `${hostName} (${localHostId.slice(0, 8)}…)` : `host ${localHostId.slice(0, 8)}…`} running (pid ${manifest.pid}, up ${uptime})${
 				health.healthy ? "" : " — not responding to health check"
-			}${registrationWarning}`,
+			}`,
 		};
 	},
 });
