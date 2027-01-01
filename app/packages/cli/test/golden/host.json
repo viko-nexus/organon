@@ -1,0 +1,427 @@
+{
+	"localApi": {
+		"user.me": {
+			"json": {
+				"id": "00000000-0000-4000-8000-000000000002",
+				"name": "Golden User",
+				"email": "golden@example.test",
+				"emailVerified": true,
+				"image": null,
+				"createdAt": "2026-01-01T00:00:00.000Z",
+				"updatedAt": "2026-01-01T00:00:00.000Z",
+				"onboardedAt": null,
+				"deletionRequestedAt": null,
+				"locale": null
+			},
+			"meta": {
+				"values": {
+					"createdAt": [
+						"Date"
+					],
+					"updatedAt": [
+						"Date"
+					]
+				},
+				"referentialEqualities": {
+					"createdAt": [
+						"updatedAt"
+					]
+				},
+				"v": 1
+			}
+		},
+		"user.myOrganization": {
+			"json": {
+				"id": "00000000-0000-4000-8000-000000000001",
+				"name": "Golden Org",
+				"slug": "golden",
+				"logo": null,
+				"createdAt": "2026-01-01T00:00:00.000Z",
+				"metadata": null,
+				"stripeCustomerId": null,
+				"allowedDomains": [],
+				"taskTracker": "organon"
+			},
+			"meta": {
+				"values": {
+					"createdAt": [
+						"Date"
+					]
+				},
+				"v": 1
+			}
+		},
+		"user.myOrganizations": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000001",
+					"name": "Golden Org",
+					"slug": "golden",
+					"logo": null,
+					"createdAt": "2026-01-01T00:00:00.000Z",
+					"metadata": null,
+					"stripeCustomerId": null,
+					"allowedDomains": [],
+					"taskTracker": "organon"
+				}
+			],
+			"meta": {
+				"values": {
+					"0.createdAt": [
+						"Date"
+					]
+				},
+				"v": 1
+			}
+		},
+		"organization.listMembers": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000005",
+					"role": "owner",
+					"createdAt": "2026-01-01T00:00:00.000Z",
+					"userId": "00000000-0000-4000-8000-000000000002",
+					"user": {
+						"id": "00000000-0000-4000-8000-000000000002",
+						"name": "Golden User",
+						"email": "golden@example.test",
+						"image": null,
+						"deletionRequestedAt": null
+					}
+				}
+			],
+			"meta": {
+				"values": {
+					"0.createdAt": [
+						"Date"
+					]
+				},
+				"v": 1
+			}
+		},
+		"host.list": {
+			"json": [
+				{
+					"id": "host-golden",
+					"name": "golden-mac",
+					"online": true
+				}
+			]
+		},
+		"automation.list": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000006",
+					"organizationId": "00000000-0000-4000-8000-000000000001",
+					"ownerUserId": "00000000-0000-4000-8000-000000000002",
+					"name": "Morning review",
+					"agent": "claude",
+					"targetHostId": "host-golden",
+					"v2ProjectId": "00000000-0000-4000-8000-000000000003",
+					"v2WorkspaceId": null,
+					"cloudWorkspaceId": null,
+					"environmentId": null,
+					"tags": [
+						"automation"
+					],
+					"group": "daily",
+					"continueAgentSession": false,
+					"reuseWorkspace": false,
+					"machineSize": null,
+					"enabled": true,
+					"archivedAt": null,
+					"createdAt": "2026-01-01T00:00:00.000Z",
+					"updatedAt": "2026-01-01T00:00:00.000Z",
+					"rrule": "FREQ=DAILY;BYHOUR=9;BYMINUTE=0",
+					"dtstart": "2026-01-01T00:00:00.000Z",
+					"timezone": "UTC",
+					"nextRunAt": "2026-01-02T09:00:00.000Z",
+					"triggerCount": 1,
+					"scheduleText": "Daily at 9:00 AM"
+				}
+			],
+			"meta": {
+				"values": {
+					"0.createdAt": [
+						"Date"
+					],
+					"0.updatedAt": [
+						"Date"
+					],
+					"0.dtstart": [
+						"Date"
+					],
+					"0.nextRunAt": [
+						"Date"
+					]
+				},
+				"referentialEqualities": {
+					"0.createdAt": [
+						"0.updatedAt",
+						"0.dtstart"
+					]
+				},
+				"v": 1
+			}
+		}
+	},
+	"host": {
+		"health.check": {
+			"json": {
+				"status": "ok",
+				"pid": 4242,
+				"version": "1.0.0",
+				"installSource": "unknown",
+				"cloudRegistered": false,
+				"registrationError": null
+			}
+		},
+		"project.list": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000003",
+					"tagSettings": [],
+					"name": "golden",
+					"repoPath": "/work/golden",
+					"repoOwner": "example",
+					"repoName": "golden",
+					"repoUrl": "https://example.test/example/golden",
+					"worktreeBaseDir": null,
+					"icon": null,
+					"color": null,
+					"createdAt": "2026-01-01T00:00:00.000Z",
+					"updatedAt": "2026-01-01T00:00:00.000Z"
+				}
+			],
+			"meta": {
+				"values": {
+					"0.createdAt": [
+						"Date"
+					],
+					"0.updatedAt": [
+						"Date"
+					]
+				},
+				"referentialEqualities": {
+					"0.createdAt": [
+						"0.updatedAt"
+					]
+				},
+				"v": 1
+			}
+		},
+		"workspace.list": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000004",
+					"organizationId": "00000000-0000-4000-8000-000000000001",
+					"projectId": "00000000-0000-4000-8000-000000000003",
+					"hostId": "host-golden",
+					"name": "fix-tests",
+					"branch": "fix-tests",
+					"type": "worktree",
+					"createdByUserId": "00000000-0000-4000-8000-000000000002",
+					"taskId": null,
+					"createdAt": "2026-01-01T00:00:00.000Z",
+					"updatedAt": "2026-01-01T00:00:00.000Z",
+					"tags": [
+						"golden"
+					],
+					"worktreePath": "/work/golden/fix-tests",
+					"worktreeExists": true,
+					"projectName": "golden",
+					"lastActivityAt": null,
+					"archivedAt": null,
+					"archiveReason": null
+				}
+			],
+			"meta": {
+				"values": {
+					"0.createdAt": [
+						"Date"
+					],
+					"0.updatedAt": [
+						"Date"
+					]
+				},
+				"referentialEqualities": {
+					"0.createdAt": [
+						"0.updatedAt"
+					]
+				},
+				"v": 1
+			}
+		},
+		"terminal.list": {
+			"json": {
+				"sessions": [
+					{
+						"terminalId": "term-1",
+						"workspaceId": "00000000-0000-4000-8000-000000000004",
+						"title": "claude",
+						"attached": true,
+						"createdAt": "2026-01-01T00:00:00.000Z"
+					}
+				]
+			},
+			"meta": {
+				"values": {
+					"sessions.0.createdAt": [
+						"Date"
+					]
+				},
+				"v": 1
+			}
+		},
+		"terminalAgents.list": {
+			"json": [
+				{
+					"terminalId": "term-1",
+					"workspaceId": "00000000-0000-4000-8000-000000000004",
+					"agentId": "claude",
+					"lastEventType": "Stop"
+				}
+			]
+		},
+		"panes.list": {
+			"json": {
+				"paneId": null,
+				"tabId": null,
+				"layout": {
+					"activeTabId": "tab-1",
+					"tabs": [
+						{
+							"id": "tab-1",
+							"title": null,
+							"active": true,
+							"activePaneId": "pane-1",
+							"layout": {
+								"type": "split",
+								"direction": "row",
+								"ratio": 0.5,
+								"first": {
+									"type": "pane",
+									"paneId": "pane-1"
+								},
+								"second": {
+									"type": "pane",
+									"paneId": "pane-2"
+								}
+							},
+							"panes": [
+								{
+									"id": "pane-1",
+									"kind": "terminal",
+									"title": null,
+									"terminalId": "term-1",
+									"active": true,
+									"terminalTitle": "claude",
+									"agent": {
+										"id": "claude",
+										"state": "idle"
+									}
+								},
+								{
+									"id": "pane-2",
+									"kind": "browser",
+									"title": "Docs",
+									"terminalId": null,
+									"active": false,
+									"browser": {
+										"url": "http://localhost:3000/"
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		},
+		"sessions.list": {
+			"json": [
+				{
+					"sessionId": "session-1",
+					"harness": "claude",
+					"status": "idle",
+					"live": false,
+					"title": "Fix the tests"
+				}
+			]
+		},
+		"settings.agentConfigs.list": {
+			"json": [
+				{
+					"id": "00000000-0000-4000-8000-000000000006",
+					"label": "Claude",
+					"presetId": "claude",
+					"command": "claude"
+				}
+			]
+		},
+		"workspaceCreation.listProjectWorktrees": {
+			"json": {
+				"worktrees": [
+					{
+						"branch": "main",
+						"path": "/work/golden",
+						"isMainWorktree": true,
+						"hasWorkspace": false,
+						"workspaceId": null
+					},
+					{
+						"branch": "fix-tests",
+						"path": "/work/golden/fix-tests",
+						"isMainWorktree": false,
+						"hasWorkspace": true,
+						"workspaceId": "00000000-0000-4000-8000-000000000004"
+					}
+				]
+			}
+		},
+		"browser.list": {
+			"json": {
+				"panes": [
+					{
+						"paneId": "pane-2",
+						"url": "http://localhost:3000/",
+						"title": "Docs",
+						"loaded": true
+					}
+				]
+			}
+		},
+		"skillLibrary.list": {
+			"json": {
+				"skills": [
+					{
+						"slug": "review-diff",
+						"revision": 2,
+						"path": "/work/.skills/review-diff/2",
+						"description": "Use when reviewing a diff before a PR",
+						"problem": null
+					}
+				]
+			}
+		},
+		"terminal.snapshot": {
+			"json": {
+				"terminalId": "term-1",
+				"cols": 80,
+				"rows": 24,
+				"text": "$ bun test\n 3 pass\n 0 fail\n$"
+			}
+		},
+		"settings.branchPrefix.get": {
+			"json": {
+				"mode": "none",
+				"customPrefix": null
+			}
+		},
+		"settings.worktreeLocation.get": {
+			"json": {
+				"worktreeBaseDir": null,
+				"defaultWorktreeBaseDir": "/work/.worktrees"
+			}
+		}
+	}
+}

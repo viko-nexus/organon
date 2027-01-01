@@ -120,6 +120,16 @@ fn check_case(file: &str) {
     );
 }
 
+/// Groups whose help lists commands not ported yet, so it cannot match its golden until they are.
+const GROUPS_PORTED_IN_PART: &[&str] = &[
+    "agents",
+    "panes",
+    "projects",
+    "sessions",
+    "terminals",
+    "workspaces",
+];
+
 #[test]
 fn help_of_every_ported_command_matches_the_ts_cli() {
     let (_, stdout, _) = organon(&["schema"]);
@@ -127,7 +137,20 @@ fn help_of_every_ported_command_matches_the_ts_cli() {
     let mut ported = Vec::new();
     paths(ours["commands"].as_array().unwrap(), &mut ported);
     assert!(!ported.is_empty());
+    let mut golden_paths = Vec::new();
+    let schema: Value = serde_json::from_str(&golden("schema.json")).unwrap();
+    paths(schema["commands"].as_array().unwrap(), &mut golden_paths);
+    let mut in_part = Vec::new();
     for path in ported {
+        let children = |list: &[Value]| {
+            list.iter()
+                .filter(|p| p.as_array().unwrap().starts_with(path.as_array().unwrap()))
+                .count()
+        };
+        if children(&golden_paths) != children(&paths_of(&ours)) {
+            in_part.push(path[0].as_str().unwrap().to_owned());
+            continue;
+        }
         let path: Vec<&str> = path
             .as_array()
             .unwrap()
@@ -142,6 +165,24 @@ fn help_of_every_ported_command_matches_the_ts_cli() {
             organon(&late).1,
             golden(&format!("help/{}.txt", path.join(".")))
         );
+    }
+    assert_eq!(in_part, GROUPS_PORTED_IN_PART);
+}
+
+fn paths_of(schema: &Value) -> Vec<Value> {
+    let mut out = Vec::new();
+    paths(schema["commands"].as_array().unwrap(), &mut out);
+    out
+}
+
+#[test]
+fn parse_errors_of_ported_commands_match_the_ts_cli() {
+    for file in [
+        "commands/error.unknown-option.txt",
+        "commands/error.missing-option.txt",
+        "commands/error.missing-option.json",
+    ] {
+        check_case(file);
     }
 }
 

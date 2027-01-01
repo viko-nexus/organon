@@ -83,6 +83,27 @@ impl Opt {
         self
     }
 
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+
+    pub fn alias(mut self, alias: &'static str) -> Self {
+        self.aliases.push(alias);
+        self
+    }
+
+    pub fn int(mut self) -> Self {
+        self.int = true;
+        self
+    }
+
+    pub fn range(mut self, min: f64, max: f64) -> Self {
+        self.min = Some(min);
+        self.max = Some(max);
+        self
+    }
+
     /// The flag as typed: `-x` for a one-letter name, else `--name`.
     pub fn flag(name: &str) -> String {
         if name.starts_with('-') {
@@ -103,6 +124,24 @@ pub struct Arg {
     pub required: bool,
     pub enum_vals: Option<Vec<&'static str>>,
     pub variadic: bool,
+}
+
+impl Arg {
+    /// `positional(name)`.
+    pub fn positional(name: &'static str, description: &'static str) -> Self {
+        Self {
+            name,
+            description: Some(description),
+            required: false,
+            enum_vals: None,
+            variadic: false,
+        }
+    }
+
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
 }
 
 /// A command (`command.ts` under `commands/<path>/`) or a group (`meta.ts`).
@@ -134,8 +173,27 @@ impl Cmd {
         }
     }
 
+    /// A group (`meta.ts`) of `children`.
+    pub fn group(name: &'static str, description: &'static str, children: Vec<Cmd>) -> Self {
+        Self {
+            runnable: false,
+            children,
+            ..Self::command(name, description)
+        }
+    }
+
+    pub fn alias(mut self, alias: &'static str) -> Self {
+        self.aliases.push(alias);
+        self
+    }
+
     pub fn opt(mut self, option: Opt) -> Self {
         self.options.push(option);
+        self
+    }
+
+    pub fn arg(mut self, arg: Arg) -> Self {
+        self.args.push(arg);
         self
     }
 

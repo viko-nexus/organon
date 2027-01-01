@@ -7,6 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import SuperJSON from "superjson";
 import { COMMAND_CASES } from "./cases";
 import {
 	commandPaths,
@@ -17,6 +18,7 @@ import {
 	runCases,
 	startRig,
 } from "./harness";
+import { HOST_PROCEDURES, LOCAL_API_PROCEDURES } from "./host";
 
 // GOLDEN_UPDATE=1 bun test test/golden rewrites the fixtures; see README.md.
 const UPDATE = process.env.GOLDEN_UPDATE === "1";
@@ -101,6 +103,21 @@ describe("CLI golden fixtures", () => {
 	test("local and host command output", async () => {
 		await runAndCheck(COMMAND_CASES);
 		expect([...rig.unknown].sort()).toEqual([]);
+	});
+
+	// The Rust CLI's tests serve these bytes, so both CLIs read the same answers.
+	test("the canned answers as the wire carries them", () => {
+		const wire = (procedures: Record<string, unknown>) =>
+			Object.fromEntries(
+				Object.entries(procedures).map(([path, value]) => [
+					path,
+					SuperJSON.serialize(value),
+				]),
+			);
+		check(
+			"host.json",
+			`${JSON.stringify({ localApi: wire(LOCAL_API_PROCEDURES), host: wire(HOST_PROCEDURES) }, null, "\t")}\n`,
+		);
 	});
 
 	test("exit codes and stderr, and no stale fixtures", () => {
