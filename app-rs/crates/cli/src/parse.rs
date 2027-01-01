@@ -474,7 +474,7 @@ fn coerce(o: &Opt, value: &str, source: &str) -> Result<Value, CliError> {
 }
 
 /// `Number(value)` for a trimmed, non-empty string: decimal, `0x`/`0o`/`0b`, or `Infinity`.
-fn js_number_literal(text: &str) -> Option<f64> {
+pub(crate) fn js_number_literal(text: &str) -> Option<f64> {
     let radix =
         |digits: &str, radix: u32| u64::from_str_radix(digits, radix).ok().map(|n| n as f64);
     let lower = text.to_ascii_lowercase();

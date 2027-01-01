@@ -5,6 +5,8 @@ mod agents;
 mod auth;
 mod automations;
 mod browser;
+mod completion;
+mod config;
 mod handoff;
 mod hosts;
 mod notifications;
@@ -12,7 +14,9 @@ mod organization;
 mod pane_ops;
 mod panes;
 mod projects;
+mod scripts;
 mod sessions;
+mod settings;
 mod skills;
 mod snapshot;
 mod start;
@@ -21,6 +25,7 @@ mod stop;
 mod target;
 mod terminal_attach;
 mod terminals;
+mod themes;
 mod workspace_ops;
 mod workspaces;
 mod worktrees;
@@ -87,6 +92,7 @@ pub fn tree() -> Cmd {
             "schema",
             "Print every command, option and argument as JSON, for tooling that must not parse --help",
         ),
+        completion::spec(),
         start::spec(),
         status::spec(),
         stop::spec(),
@@ -99,6 +105,11 @@ pub fn tree() -> Cmd {
             automations::specs(),
         )
         .alias("auto"),
+        Cmd::group(
+            "config",
+            "Inspect the CLI's local config file",
+            config::specs(),
+        ),
         Cmd::group("hosts", "Manage hosts", hosts::specs()),
         Cmd::group(
             "organization",
@@ -122,6 +133,12 @@ pub fn tree() -> Cmd {
             panes::specs(),
         ),
         Cmd::group("projects", "Manage projects", projects::specs()),
+        Cmd::group("scripts", "Manage terminal scripts", scripts::specs()).alias("presets"),
+        Cmd::group(
+            "settings",
+            "Read and update Organon desktop app settings",
+            settings::specs(),
+        ),
         Cmd::group(
             "sessions",
             "Manage chat agent sessions in a workspace",
@@ -197,6 +214,22 @@ pub async fn run(
         ["automations", "prompt", "set"] => automations::prompt_set(invocation, env).await,
         ["automations", "create"] => automations::create(invocation, env).await,
         ["automations", "update"] => automations::update(invocation, env).await,
+        ["completion"] => Ok(completion::run(invocation)),
+        ["config", "check"] => config::run(env),
+        ["scripts", "add"] => scripts::add(invocation, env).await,
+        ["scripts", "delete"] => scripts::delete(invocation, env).await,
+        ["scripts", "edit"] => scripts::edit(invocation, env).await,
+        ["scripts", "list"] => scripts::list(env),
+        ["settings", "get"] => settings::get(invocation, env).await,
+        ["settings", "list"] => settings::list(env).await,
+        ["settings", "reset"] => settings::reset(invocation, env).await,
+        ["settings", "set"] => settings::set(invocation, env).await,
+        ["settings", "theme", "export"] => themes::export(invocation, env),
+        ["settings", "theme", "get"] => themes::get(env),
+        ["settings", "theme", "import"] => themes::import(invocation, env).await,
+        ["settings", "theme", "list"] => themes::list(env),
+        ["settings", "theme", "remove"] => themes::remove(invocation, env).await,
+        ["settings", "theme", "set"] => themes::set(invocation, env).await,
         ["hosts", "list"] => hosts::list(invocation, env).await,
         ["organization", "list"] => organization::list(invocation, env).await,
         ["organization", "switch"] => organization::switch(invocation, env).await,

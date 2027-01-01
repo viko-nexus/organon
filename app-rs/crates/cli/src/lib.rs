@@ -22,6 +22,13 @@ use serde_json::Value;
 use crate::output::{Flags, Outcome};
 use crate::parse::Parsed;
 
+/// `process.exitCode`: a command that prints its result and still fails sets it.
+static EXIT_CODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+pub(crate) fn set_exit_code(code: i32) {
+    EXIT_CODE.store(code, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// The TS CLI's version (its package.json), which this crate's version follows.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const NAME: &str = "organon";
@@ -216,7 +223,7 @@ pub async fn run(argv: &[String], env: &Env, out: &mut dyn Write, err: &mut dyn 
                 let raw = matches!(outcome, Outcome::Raw(_));
                 write(out, &if raw { text } else { format!("{text}\n") });
             }
-            0
+            EXIT_CODE.swap(0, std::sync::atomic::Ordering::Relaxed)
         }
         Err(failure) => {
             if json
