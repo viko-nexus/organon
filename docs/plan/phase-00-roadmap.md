@@ -19,9 +19,6 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 28 · [The pty daemon in Rust](phase-28-rust-pty-daemon.md) — approved 2027-01-01 (D-132)
-      after its survey: a Rust daemon with the same protocol, parity and the switch are merged
-      ([#704](https://github.com/viko-nexus/organon/pull/704)-[#707](https://github.com/viko-nexus/organon/pull/707)); the handoff was dropped (D-133). Dev-app E2E 10/10 PASS on 2027-01-01. The install is open.
 - [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — planned (D-132).
 - [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
 - [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
@@ -105,6 +102,9 @@ that were not run; each phase file names them as "not verified".
       Approved 2026-12-27: the launch prompt on a fresh restart, Stop and automatic recoveries, a create stuck when the host dies, the lost incognito tab (F7), a test seam for the Keychain tool, and 5 failing browser-bridge tests. Done 2026-12-27: 26-1 [#640](https://github.com/viko-nexus/organon/pull/640), 26-4 [#641](https://github.com/viko-nexus/organon/pull/641), 26-5a [#638](https://github.com/viko-nexus/organon/pull/638), 26-5b [#639](https://github.com/viko-nexus/organon/pull/639); 26-2 and 26-3 not reproduced and closed with E2E evidence. Installed and verified as install-641.
 - [x] 27 · [Repo cleanup: remove dead code and stale docs](phase-27-repo-cleanup.md) —
       Approved 2026-12-31: upstream docs and plans, host-service down to a types package, the hidden cloud-only settings, and the third-party plugins. Done 2026-12-31: [#698](https://github.com/viko-nexus/organon/pull/698), [#697](https://github.com/viko-nexus/organon/pull/697), [#699](https://github.com/viko-nexus/organon/pull/699), [#700](https://github.com/viko-nexus/organon/pull/700); dev-app E2E 8 of 9 pass (the Organon Anywhere button never renders, predates the phase, follow-up). Installed and verified as install-700 (merge `57d5f79f0a`): signature, bundle hash, local API and chats PASS; `/next/stats` 117 Rust calls, 0 fallback.
+- [x] 28 · [The pty daemon in Rust](phase-28-rust-pty-daemon.md) — done 2027-01-01
+      ([#704](https://github.com/viko-nexus/organon/pull/704)-[#708](https://github.com/viko-nexus/organon/pull/708), D-133): the host starts a Rust pty daemon from its own
+      binary; no Node daemon. Dev-app E2E 10/10 PASS; installed as install-708.
 
 ## Phase 0 · Repository (done 2026-11-17)
 

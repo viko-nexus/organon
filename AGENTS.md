@@ -18,7 +18,8 @@ module with the VS Code look on every screen, installed as install-603. Step 7-r
 the Node hand-off code and the chat flags; `rust-chat-on` is no longer read. Phase 13 is done
 (install-688, D-130): host-service is retired and the Rust host runs alone; `organon start` runs it
 too. Phase 27 is done (install-700): upstream docs, host-service's runtime code, hidden cloud UI and
-third-party plugins removed. Next: replace the cloud packages, then D-131 Rust moves, survey first. Phases are done as one package
+third-party plugins removed. Phase 28 is done (install-708, D-133): the pty daemon runs in Rust.
+Next: phase 29 (Electron main logic in Rust, D-132), survey first. Phases are done as one package
 (D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
