@@ -9,8 +9,6 @@ use serde_json::Value;
 use crate::trpc::Client;
 use crate::{CliError, manifest};
 
-/// `CLOUD_HOST_ID` (shared/host-routing.ts).
-pub const CLOUD_HOST_ID: &str = "cloud";
 /// `ORGANIZATION_HEADER` (shared/constants.ts).
 pub const ORGANIZATION_HEADER: &str = "x-organon-organization-id";
 /// `ORGANON_USER_ID_HEADER` (shared/host-routing.ts).
@@ -91,12 +89,6 @@ pub async fn resolve_host_target(options: TargetOptions<'_>) -> Result<HostTarge
                 token: manifest.auth_token,
             },
         });
-    }
-    if options.requested_host_id.to_lowercase() == CLOUD_HOST_ID {
-        return Err(CliError::new(
-            "Organon has no cloud workspaces",
-            Some("Pass --local, or --host <id> for another machine"),
-        ));
     }
     let routing_key = format!("{}:{}", options.organization_id, options.requested_host_id);
     let relay = relay_url(options.api, options.relay_url).await;
@@ -294,13 +286,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn remote_targets_go_through_the_relay_and_cloud_is_refused() {
+    async fn remote_targets_go_through_the_relay() {
         let home = tempfile::tempdir().unwrap();
         let api = Client::new("http://127.0.0.1:1/api/trpc", vec![]);
-        let cloud = resolve_host_target(options(home.path(), &api, "Cloud", "t"))
-            .await
-            .unwrap_err();
-        assert_eq!(cloud.message, "Organon has no cloud workspaces");
         // The API does not answer: the relay falls back to RELAY_URL.
         let target = resolve_host_target(options(home.path(), &api, "other", "user-jwt"))
             .await
