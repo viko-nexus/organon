@@ -1,0 +1,24 @@
+Usage: organon scripts edit <id> [options]
+
+Edit a terminal script in place
+
+Arguments:
+  id  Script id from `scripts list` (required)
+
+Options:
+  --name <string>                                                      New display name
+  --command <string>                                                   Replace the commands; repeat to launch multiple commands
+  --description <string>                                               New description (empty string clears it)
+  --cwd <string>                                                       Working directory relative to the workspace
+  --project <string>                                                   Replace the project list with these UUIDs; repeatable
+  --all-projects                                                       Make the script available in every project
+  --execution-mode <split-pane|new-tab|new-tab-split-pane|sequential>  How multiple commands open
+  --hidden                                                             Hide from the Scripts bar (--no-hidden shows it again)
+  --workspace-run                                                      Use as the project's Run action (--no-workspace-run stops)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

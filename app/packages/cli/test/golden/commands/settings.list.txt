@@ -1,0 +1,38 @@
+KEY                          VALUE        DEFAULT      SECTION              DESCRIPTION                                                 
+confirmOnQuit                true         true         behavior             Ask for confirmation before quitting the app                
+fileOpenMode                 split-pane   split-pane   behavior             How files open from the sidebar and terminal links          
+fileAutoSave                 off          off          behavior             When manually edited files are saved                        
+showResourceMonitor          true         true         behavior             Show the CPU/memory resource monitor                        
+showUsageInSidebar           false        false        usage                Show a Usage button in the home sidebar                     
+openLinksInApp               false        false        behavior             Open http(s) links in an in-app browser pane                
+browserHomepageUrl                                     behavior             URL new in-app browser tabs open to (unset = about:blank)   
+defaultEditor                                          behavior             External editor used to open files and workspaces           
+branchPrefixMode             none         none         git                  Prefix applied to generated workspace branch names          
+branchPrefixCustom                                     git                  Custom branch prefix (used when branchPrefixMode is "custom…
+worktreeBaseDir                                        git                  Directory where workspace worktrees are created (default: ~…
+selectedRingtoneId           arcade       arcade       notifications        Sound played when an agent finishes                         
+notificationSoundsMuted      false        false        notifications        Mute notification sounds                                    
+notificationVolume           100          100          notifications        Notification volume (0-100)                                 
+language                     auto         auto         appearance           App display language (auto follows the system language)     
+terminalLinkBehavior         file-viewer  file-viewer  terminal             Where file paths clicked in a terminal open                 
+terminalParkedRuntimeCap     12           12           terminal             Max number of background terminals kept running             
+terminalCopyOnSelect         false        false        terminal             Copy selected terminal text to the clipboard right away     
+showPresetsBar               false        false        terminal             Show the terminal scripts bar                               
+useCompactTerminalAddButton  true         true         terminal             Use the compact new-terminal button                         
+autoApplyDefaultPreset       true         true         terminal             Apply the default terminal script to new workspaces         
+waitForSetupBeforeAgent      false        false        terminal             Wait for workspace setup to finish before starting agents   
+terminalFontFamily                                     terminal appearance  Terminal font family (unset = app default)                  
+terminalFontSize             14           14           terminal appearance  Terminal font size in px (10-24, 0.5 steps)                 
+terminalLineHeight           1            1            terminal appearance  Terminal line height (1-2.5, 0.1 steps)                     
+terminalLetterSpacing        0            0            terminal appearance  Terminal letter spacing in px (-2-4, 0.1 steps)             
+terminalFontWeight                                     terminal appearance  Terminal font weight (100-900, hundreds)                    
+terminalLigatures            true         true         terminal appearance  Enable terminal font ligatures                              
+terminalMinimumContrast      1            1            terminal appearance  Minimum terminal color contrast ratio (1, 3, 4.5, or 7)     
+terminalCursorStyle          block        block        terminal appearance  Terminal cursor style                                       
+terminalCursorBlink          true         true         terminal appearance  Blink the terminal cursor                                   
+editorFontFamily                                       editor appearance    File editor font family (unset = app default)               
+editorFontSize               13           13           editor appearance    File editor font size in px (10-24, 0.5 steps)              
+editorLineHeight             1.5          1.5          editor appearance    File editor line height (1-2.5, 0.1 steps)                  
+editorLetterSpacing          0            0            editor appearance    File editor letter spacing in px (-2-4, 0.1 steps)          
+editorFontWeight                                       editor appearance    File editor font weight (100-900, hundreds)                 
+editorLigatures              true         true         editor appearance    Enable file editor font ligatures                           

@@ -1,0 +1,22 @@
+Usage: organon plugins create <name> [options]
+
+Scaffold a new plugin and add it to the marketplace
+
+Arguments:
+  name  Plugin name: lowercase letters, digits, dots and hyphens (required)
+
+Options:
+  --kind <url|none>        Where tools come from: url (remote MCP server), none (skills only)
+  --url <string>           MCP server URL, required when --kind url
+  --skills                 Scaffold a skills/ folder with a starter skill
+  --connector <string>     Slug of the connector this plugin needs a connection to
+  --display-name <string>  Name shown in the UI (default: derived from name)
+  --description <string>   One-line description
+  --category <string>      Category shown in the UI
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

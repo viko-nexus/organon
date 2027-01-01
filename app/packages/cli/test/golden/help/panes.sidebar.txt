@@ -1,0 +1,14 @@
+Usage: organon panes sidebar <command> [options]
+
+Show or hide the right sidebar of a workspace
+
+Commands:
+  hide  Hide the right sidebar. Its tabs stay open
+  show  Show the right sidebar. Without --full-screen, a full-screen sidebar goes back to its width
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

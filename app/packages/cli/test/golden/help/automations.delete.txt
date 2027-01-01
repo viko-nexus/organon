@@ -1,0 +1,13 @@
+Usage: organon automations delete <id>
+
+Permanently delete an archived automation and its run history (archive it first)
+
+Arguments:
+  id  Automation id (required)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

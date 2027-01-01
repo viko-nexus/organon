@@ -1,0 +1,20 @@
+Usage: organon notifications show <title> [options]
+
+Show a desktop notification; clicking it opens the terminal that sent it
+
+Arguments:
+  title  Notification title (required)
+
+Options:
+  --body <string>       Text under the title
+  --sound               Play the notification sound set in the app
+  --workspace <string>  Workspace to open on click (default: the calling terminal's)
+  --terminal <string>   Terminal to open on click (default: the calling terminal)
+  --host <string>       Host whose desktop app shows it (default: this machine)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

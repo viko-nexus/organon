@@ -1,0 +1,17 @@
+Usage: organon terminals attach [options]
+
+Attach this shell to a running terminal; detach with Ctrl+]
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --local               The workspace is on this machine
+  --terminal <string>   Terminal ID to attach to
+  --ssh <string>        Attach through SSH on this target (user@machine); runs `organon terminals attach --local` there
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

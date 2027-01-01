@@ -1,0 +1,16 @@
+Usage: organon browser extensions unpin <extension> [options]
+
+Unpin an extension from the browser pane toolbar
+
+Arguments:
+  extension  Extension ID (from `organon browser extensions list`) (required)
+
+Options:
+  --host <string>  Host the extension is on (default: this machine)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

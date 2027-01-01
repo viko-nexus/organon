@@ -1,0 +1,14 @@
+Usage: organon projects list [options]
+
+List projects on a host (default: this machine)
+
+Options:
+  --host <string>  List projects on a specific host machineId
+  --local          List projects on this machine (the default)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

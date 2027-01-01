@@ -1,0 +1,16 @@
+Usage: organon panes resize [options]
+
+Resize a pane to a share of the split that holds it (0.3 = 30%)
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --pane <string>       Pane to resize
+  --ratio <number>      Share of the parent split to give the pane, 0.05 to 0.95
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

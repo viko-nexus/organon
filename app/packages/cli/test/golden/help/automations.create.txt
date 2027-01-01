@@ -1,0 +1,28 @@
+Usage: organon automations create [options]
+
+Create an automation that runs on a schedule or on events
+
+Options:
+  --name <string>           Human-readable automation name
+  --prompt <string>         Prompt to send to the agent
+  --prompt-file <string>    Path to a file containing the prompt
+  --rrule <string>          RFC 5545 RRULE body, e.g. FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0. Omit when passing --triggers
+  --triggers <string>       Trigger set as a JSON array, for event triggers (Slack, GitHub, Linear, ...). See --triggers-file
+  --triggers-file <string>  Path to a JSON file holding the trigger set
+  --timezone <string>       IANA timezone (default: host TZ, else UTC)
+  --dtstart <string>        ISO 8601 start anchor (default: now)
+  --project <string>        v2 project id for new-workspace-per-run mode. Omit (with no --workspace) to create a project-less session per run
+  --workspace <string>      existing v2 workspace id — reuses it every run
+  --continue-session        Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs
+  --host <string>           Host the target project/workspace lives on (default: this machine)
+  --local                   Run the automation on this machine (the default)
+  --agent <string>          Host agent instance id or presetId (claude, codex, ...). (default: claude)
+  --tag <string>            Workspace tag applied to each run's created workspace. Repeatable. Each tag files the workspace into a sidebar folder of the same name
+  --group <string>          Group the automation is listed under in the automations table
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

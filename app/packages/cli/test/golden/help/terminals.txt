@@ -1,0 +1,19 @@
+Usage: organon terminals <command> [options]
+
+Manage terminals
+
+Commands:
+  attach  Attach this shell to a running terminal; detach with Ctrl+]
+  close   Close (dispose) a terminal running in a workspace
+  create  Create a terminal session in an existing workspace
+  list    List the live terminal sessions in a workspace
+  read    Read a terminal's current screen back as text
+  send    Send a follow-up message or raw key presses to a terminal already running in a workspace
+  wait    Block until a terminal's screen matches a pattern
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

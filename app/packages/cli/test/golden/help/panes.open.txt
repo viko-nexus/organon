@@ -1,0 +1,21 @@
+Usage: organon panes open <what> [path] [options]
+
+Open Changes, a file, Files, or a browser in the right sidebar and show it. Reuses its tab if one is open
+
+Arguments:
+  what  changes, file, files, or browser (required)
+  path  File to show: in the editor for `file`, or its diff for `changes`
+
+Options:
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --url <string>        Address to open in the browser
+  --line <number>       Line to scroll to in the file
+  --background          Add the tab without showing the sidebar or changing its active tab
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

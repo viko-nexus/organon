@@ -1,0 +1,17 @@
+Usage: organon browser open [options]
+
+Open a URL in a workspace browser pane and return its pane id
+
+Options:
+  --show                Show the browser to the user by switching to its workspace
+  --workspace <string>  Workspace ID
+  --host <string>       Host the workspace lives on (default: this machine)
+  --url <string>        URL to open
+  --target <string>     `current-tab` (default) or `new-tab`
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,13 @@
+Usage: organon automations archive <id>
+
+Archive an automation (stops its triggers and hides it; `unarchive` restores it)
+
+Arguments:
+  id  Automation id (required)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

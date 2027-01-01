@@ -1,0 +1,2 @@
+NAME        SLUG    ACTIVE
+Golden Org  golden  ✓     

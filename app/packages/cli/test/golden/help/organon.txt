@@ -1,0 +1,56 @@
+organon v2.0.9
+Command your fleet of coding agents from any shell.
+
+Usage  organon <command> [options]
+
+Examples
+  $ organon ws create --local --project <id> --name fix-tests --branch fix-tests --agent claude --prompt "fix the flaky tests"
+    Spin up an isolated workspace and put an agent to work
+  $ organon terminals read --local --workspace <id> --terminal <id>
+    Peek at what an agent is doing right now
+  $ organon automations create --name nightly-audit --local --project <id> --rrule "FREQ=DAILY" --prompt "audit deps"
+    Schedule a recurring agent run
+
+Commands
+  Workspaces & agents
+    workspaces (ws)     Manage workspaces
+    worktrees           List and open a project's git worktrees as workspaces
+    sessions            Manage chat agent sessions in a workspace
+    agents              Manage and run agents
+    terminals (term)    Manage terminals
+    panes               Script the pane layout of a workspace in the desktop app
+    snapshot            One view of a host: every workspace, its terminals, the agent in each and its state, and the pane layout
+    scripts (presets)   Manage terminal scripts
+  Automations
+    automations (auto)  Manage automations that run on a schedule or on events
+  Plugins
+    plugins (plugin)    Manage installed plugins, and author them in a marketplace repo
+    skills              Skills installed from plugins, and the library of your own
+  Hosts & projects
+    hosts               Manage hosts
+    projects            Manage projects
+    start               Start the host service
+    status              Check host service status
+    stop                Stop the host service daemon
+  Account & app
+    auth                Manage authentication
+    organization (org)  Manage organizations
+    settings            Read and update Organon desktop app settings
+  Shell & tooling
+    completion          Print a shell completion script; load it with: source <(organon completion zsh)
+    schema              Print every command, option and argument as JSON, for tooling that must not parse --help
+    config              Inspect the CLI's local config file
+  Other
+    browser             Drive the in-app browser panes of a workspace
+    notifications       Show desktop notifications from scripts and agents
+
+Global options
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help
+  --version, -v    Show version
+
+  Docs  https://github.com/viko-nexus/organon/tree/main/docs/cli/getting-started
+  Tip   `organon` is an alias for `organon`. Agents in Organon terminals already have both on PATH — tell them to use it.

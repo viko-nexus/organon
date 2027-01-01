@@ -1,0 +1,24 @@
+Usage: organon automations <command> [options]
+
+Manage automations that run on a schedule or on events
+
+Commands:
+  archive    Archive an automation (stops its triggers and hides it; `unarchive` restores it)
+  create     Create an automation that runs on a schedule or on events
+  delete     Permanently delete an archived automation and its run history (archive it first)
+  get        Show a single automation's configuration
+  list       List automations in the organization
+  logs       List recent runs of an automation
+  pause      Pause an automation (stops its schedules and event triggers)
+  prompt     Read or write an automation's prompt
+  resume     Resume a paused automation
+  run        Trigger an automation to run immediately
+  unarchive  Restore an archived automation, paused (`resume` starts it)
+  update     Update an automation (name, schedule, triggers, agent, host)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

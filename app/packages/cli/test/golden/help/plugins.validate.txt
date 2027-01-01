@@ -1,0 +1,16 @@
+Usage: organon plugins validate [path] [options]
+
+Validate a plugin or a whole marketplace: manifest, release tag, and whether the built server matches its source
+
+Arguments:
+  path  A plugin directory or a marketplace checkout (default: search upward from here)
+
+Options:
+  --strict  Also require every plugin's current version to be released
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

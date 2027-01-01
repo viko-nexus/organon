@@ -1,0 +1,15 @@
+Usage: organon skills library add [options]
+
+Give an agent a skill of the library, or another revision of it
+
+Options:
+  --name <string>      Skill name
+  --revision <number>  Revision (default: the latest)
+  --agent <string>     Agent ID (default: the agent this chat runs as) [$ORGANON_AGENT_PROFILE_ID]
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

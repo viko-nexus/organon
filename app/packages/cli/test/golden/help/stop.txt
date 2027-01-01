@@ -1,0 +1,14 @@
+Usage: organon stop [options]
+
+Stop the host service daemon
+
+Options:
+  --terminals     Also stop the terminal daemon, ending every terminal and agent
+  --org <string>  Organization the host runs under (id, slug, or name); defaults to active. An id needs no network, so it works with a revoked key
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,18 @@
+Usage: organon panes split [options]
+
+Split a pane and show a terminal in the new pane. Creates a terminal unless --terminal is set
+
+Options:
+  --workspace <string>              Workspace ID
+  --host <string>                   Host the workspace lives on (default: this machine)
+  --pane <string>                   Pane to split
+  --direction <right|left|down|up>  Side to place the pane on: right, left, down, or up
+  --terminal <string>               Existing terminal session to show in the new pane
+  --command <string>                Command to run in the new terminal
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,17 @@
+Usage: organon settings theme set [theme] [options]
+
+Set the active desktop theme
+
+Arguments:
+  theme  Theme id, or "system" to follow the OS appearance (see: settings theme list)
+
+Options:
+  --system-light <string>  Theme used for OS light mode when the active theme is "system"
+  --system-dark <string>   Theme used for OS dark mode when the active theme is "system"
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,4 @@
+tab tab-1	(active)
+  row 50/50
+    pane-1  terminal  "claude"  claude · idle  terminal term-1  (active)
+    pane-2  browser  "Docs"

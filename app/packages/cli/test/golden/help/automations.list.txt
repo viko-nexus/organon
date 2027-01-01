@@ -1,0 +1,15 @@
+Usage: organon automations list [options]
+
+List automations in the organization
+
+Options:
+  -n, --name <string>  Filter by name (case-insensitive substring match)
+  --group <string>     Only automations in this group (case-insensitive)
+  --archived           List archived automations instead
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

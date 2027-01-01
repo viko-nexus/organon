@@ -1,0 +1,22 @@
+Usage: organon terminals send [options]
+
+Send a follow-up message or raw key presses to a terminal already running in a workspace
+
+Options:
+  --workspace <string>                    Workspace ID
+  --host <string>                         Host the workspace lives on (default: this machine)
+  --local                                 The workspace is on this machine
+  --terminal <string>                     Terminal ID (the sessionId `agents create` returned)
+  --text <string>                         Text to write into the terminal
+  --no-submit                             Stage the text without pressing Enter
+  --keys <string>                         Comma-separated key presses instead of text: a single character, esc, enter, tab, shift+tab, arrows, f1-f12, ctrl+<letter>, alt+<key>
+  --wait                                  Block until the agent in the terminal reacts and reaches --until
+  --until <settled|idle|blocked|working>  With --wait: settled (finished its turn or needs input), idle, blocked, or working (default: settled)
+  --timeout <number>                      With --wait: seconds (default: 600)
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

@@ -1,0 +1,13 @@
+Usage: organon config <command> [options]
+
+Inspect the CLI's local config file
+
+Commands:
+  check  Validate the config file under ~/.organon before a hand edit or a bad restore surfaces as an auth failure; exits 1 on an error
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help

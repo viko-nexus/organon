@@ -1,0 +1,17 @@
+Usage: organon agents <command> [options]
+
+Manage and run agents
+
+Commands:
+  create   Create an agent session in an existing workspace
+  explain  Explain why an agent shows as starting, working, blocked, idle or exited
+  list     List agents configured on a host
+  read     Read an agent's own transcript, beyond the screen `terminals read` returns
+  wait     Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working
+
+Global options:
+  --json              Output as JSON (auto-on under CI/agent envs)
+  --quiet             Output IDs only
+  --api-key <string>  Use an Organon API key (sk_live_…) [$ORGANON_API_KEY]
+
+  --help, -h       Show help
