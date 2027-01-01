@@ -21,7 +21,10 @@ chrono = { version = "0.4.46", default-features = false, features = ["clock", "s
 chrono-tz = "0.10.4"
 organon-host-client = { path = "../host-client" }
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
+# Already in the workspace (the host's): `settings` and `scripts` write the desktop's local.db.
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 rustix = { version = "1.1.6", features = ["process", "termios"] }
+serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
 tokio = { version = "1.54.1", features = ["rt", "macros", "time", "net", "process", "signal", "io-util", "fs"] }
 # Both already in the workspace (the host's): `terminals attach` talks to the host over WebSocket.
@@ -34,5 +37,7 @@ workspace = true
 [dev-dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
 rustix = { version = "1.1.6", features = ["pty", "termios", "process"] }
+# The tests build local.db from the desktop's migrations, which call its two SQL functions.
+rusqlite = { version = "0.43.0", features = ["bundled", "functions"] }
 tempfile = "3.27.0"
 tokio = { version = "1.54.1", features = ["rt-multi-thread"] }

@@ -1,0 +1,387 @@
+[
+  {
+    "key": "confirmOnQuit",
+    "type": "boolean",
+    "section": "behavior",
+    "description": "Ask for confirmation before quitting the app",
+    "defaultValue": true
+  },
+  {
+    "key": "fileOpenMode",
+    "type": "enum",
+    "section": "behavior",
+    "enumValues": [
+      "split-pane",
+      "new-tab"
+    ],
+    "description": "How files open from the sidebar and terminal links",
+    "defaultValue": "split-pane"
+  },
+  {
+    "key": "fileAutoSave",
+    "type": "enum",
+    "section": "behavior",
+    "enumValues": [
+      "off",
+      "afterDelay",
+      "onFocusChange",
+      "onWindowChange"
+    ],
+    "description": "When manually edited files are saved",
+    "defaultValue": "off"
+  },
+  {
+    "key": "showResourceMonitor",
+    "type": "boolean",
+    "section": "behavior",
+    "description": "Show the CPU/memory resource monitor",
+    "defaultValue": true
+  },
+  {
+    "key": "showUsageInSidebar",
+    "type": "boolean",
+    "section": "usage",
+    "description": "Show a Usage button in the home sidebar",
+    "defaultValue": false
+  },
+  {
+    "key": "openLinksInApp",
+    "type": "boolean",
+    "section": "behavior",
+    "description": "Open http(s) links in an in-app browser pane",
+    "defaultValue": false
+  },
+  {
+    "key": "browserHomepageUrl",
+    "type": "string",
+    "section": "behavior",
+    "description": "URL new in-app browser tabs open to (unset = about:blank)",
+    "defaultValue": null
+  },
+  {
+    "key": "defaultEditor",
+    "type": "enum",
+    "section": "behavior",
+    "enumValues": [
+      "vscode",
+      "vscode-insiders",
+      "cursor",
+      "antigravity",
+      "devin",
+      "zed",
+      "sublime",
+      "xcode",
+      "intellij",
+      "webstorm",
+      "pycharm",
+      "phpstorm",
+      "rubymine",
+      "goland",
+      "clion",
+      "rider",
+      "datagrip",
+      "appcode",
+      "fleet",
+      "rustrover",
+      "android-studio"
+    ],
+    "description": "External editor used to open files and workspaces",
+    "defaultValue": null
+  },
+  {
+    "key": "branchPrefixMode",
+    "type": "enum",
+    "section": "git",
+    "store": "hostService",
+    "enumValues": [
+      "none",
+      "github",
+      "author",
+      "custom"
+    ],
+    "description": "Prefix applied to generated workspace branch names",
+    "defaultValue": "none"
+  },
+  {
+    "key": "branchPrefixCustom",
+    "type": "string",
+    "section": "git",
+    "store": "hostService",
+    "description": "Custom branch prefix (used when branchPrefixMode is \"custom\")",
+    "defaultValue": null
+  },
+  {
+    "key": "worktreeBaseDir",
+    "type": "string",
+    "section": "git",
+    "store": "hostService",
+    "description": "Directory where workspace worktrees are created (default: ~/.organon/worktrees)",
+    "defaultValue": null
+  },
+  {
+    "key": "selectedRingtoneId",
+    "type": "enum",
+    "section": "notifications",
+    "enumValues": [
+      "shamisen",
+      "arcade",
+      "ping",
+      "quick",
+      "doowap",
+      "woman",
+      "african",
+      "afrobeat",
+      "edm",
+      "comeback",
+      "shabala",
+      "tribute"
+    ],
+    "description": "Sound played when an agent finishes",
+    "defaultValue": "arcade"
+  },
+  {
+    "key": "notificationSoundsMuted",
+    "type": "boolean",
+    "section": "notifications",
+    "description": "Mute notification sounds",
+    "defaultValue": false
+  },
+  {
+    "key": "notificationVolume",
+    "type": "number",
+    "section": "notifications",
+    "min": 0,
+    "max": 100,
+    "integer": true,
+    "description": "Notification volume (0-100)",
+    "defaultValue": 100
+  },
+  {
+    "key": "language",
+    "type": "enum",
+    "section": "appearance",
+    "enumValues": [
+      "auto",
+      "en",
+      "ja",
+      "zh-CN",
+      "fr",
+      "ko",
+      "zh-TW",
+      "es",
+      "de",
+      "pt-BR",
+      "it",
+      "ru",
+      "tr",
+      "pl",
+      "nl",
+      "id",
+      "cs",
+      "vi",
+      "uk"
+    ],
+    "description": "App display language (auto follows the system language)",
+    "defaultValue": "auto"
+  },
+  {
+    "key": "terminalLinkBehavior",
+    "type": "enum",
+    "section": "terminal",
+    "enumValues": [
+      "external-editor",
+      "file-viewer"
+    ],
+    "description": "Where file paths clicked in a terminal open",
+    "defaultValue": "file-viewer"
+  },
+  {
+    "key": "terminalParkedRuntimeCap",
+    "type": "number",
+    "section": "terminal",
+    "min": 2,
+    "max": 64,
+    "integer": true,
+    "description": "Max number of background terminals kept running",
+    "defaultValue": 12
+  },
+  {
+    "key": "terminalCopyOnSelect",
+    "type": "boolean",
+    "section": "terminal",
+    "description": "Copy selected terminal text to the clipboard right away",
+    "defaultValue": false
+  },
+  {
+    "key": "showPresetsBar",
+    "type": "boolean",
+    "section": "terminal",
+    "description": "Show the terminal scripts bar",
+    "defaultValue": false
+  },
+  {
+    "key": "useCompactTerminalAddButton",
+    "type": "boolean",
+    "section": "terminal",
+    "description": "Use the compact new-terminal button",
+    "defaultValue": true
+  },
+  {
+    "key": "autoApplyDefaultPreset",
+    "type": "boolean",
+    "section": "terminal",
+    "description": "Apply the default terminal script to new workspaces",
+    "defaultValue": true
+  },
+  {
+    "key": "waitForSetupBeforeAgent",
+    "type": "boolean",
+    "section": "terminal",
+    "description": "Wait for workspace setup to finish before starting agents",
+    "defaultValue": false
+  },
+  {
+    "key": "terminalFontFamily",
+    "type": "string",
+    "section": "terminal appearance",
+    "maxLength": 500,
+    "description": "Terminal font family (unset = app default)",
+    "defaultValue": null
+  },
+  {
+    "key": "terminalFontSize",
+    "type": "number",
+    "section": "terminal appearance",
+    "min": 10,
+    "max": 24,
+    "step": 0.5,
+    "description": "Terminal font size in px (10-24, 0.5 steps)",
+    "defaultValue": 14
+  },
+  {
+    "key": "terminalLineHeight",
+    "type": "number",
+    "section": "terminal appearance",
+    "min": 1,
+    "max": 2.5,
+    "step": 0.1,
+    "description": "Terminal line height (1-2.5, 0.1 steps)",
+    "defaultValue": 1
+  },
+  {
+    "key": "terminalLetterSpacing",
+    "type": "number",
+    "section": "terminal appearance",
+    "min": -2,
+    "max": 4,
+    "step": 0.1,
+    "description": "Terminal letter spacing in px (-2-4, 0.1 steps)",
+    "defaultValue": 0
+  },
+  {
+    "key": "terminalFontWeight",
+    "type": "number",
+    "section": "terminal appearance",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "integer": true,
+    "description": "Terminal font weight (100-900, hundreds)",
+    "defaultValue": null
+  },
+  {
+    "key": "terminalLigatures",
+    "type": "boolean",
+    "section": "terminal appearance",
+    "description": "Enable terminal font ligatures",
+    "defaultValue": true
+  },
+  {
+    "key": "terminalMinimumContrast",
+    "type": "number",
+    "section": "terminal appearance",
+    "numberChoices": [
+      1,
+      3,
+      4.5,
+      7
+    ],
+    "description": "Minimum terminal color contrast ratio (1, 3, 4.5, or 7)",
+    "defaultValue": 1
+  },
+  {
+    "key": "terminalCursorStyle",
+    "type": "enum",
+    "section": "terminal appearance",
+    "enumValues": [
+      "block",
+      "bar",
+      "underline"
+    ],
+    "description": "Terminal cursor style",
+    "defaultValue": "block"
+  },
+  {
+    "key": "terminalCursorBlink",
+    "type": "boolean",
+    "section": "terminal appearance",
+    "description": "Blink the terminal cursor",
+    "defaultValue": true
+  },
+  {
+    "key": "editorFontFamily",
+    "type": "string",
+    "section": "editor appearance",
+    "maxLength": 500,
+    "description": "File editor font family (unset = app default)",
+    "defaultValue": null
+  },
+  {
+    "key": "editorFontSize",
+    "type": "number",
+    "section": "editor appearance",
+    "min": 10,
+    "max": 24,
+    "step": 0.5,
+    "description": "File editor font size in px (10-24, 0.5 steps)",
+    "defaultValue": 13
+  },
+  {
+    "key": "editorLineHeight",
+    "type": "number",
+    "section": "editor appearance",
+    "min": 1,
+    "max": 2.5,
+    "step": 0.1,
+    "description": "File editor line height (1-2.5, 0.1 steps)",
+    "defaultValue": 1.5
+  },
+  {
+    "key": "editorLetterSpacing",
+    "type": "number",
+    "section": "editor appearance",
+    "min": -2,
+    "max": 4,
+    "step": 0.1,
+    "description": "File editor letter spacing in px (-2-4, 0.1 steps)",
+    "defaultValue": 0
+  },
+  {
+    "key": "editorFontWeight",
+    "type": "number",
+    "section": "editor appearance",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "integer": true,
+    "description": "File editor font weight (100-900, hundreds)",
+    "defaultValue": null
+  },
+  {
+    "key": "editorLigatures",
+    "type": "boolean",
+    "section": "editor appearance",
+    "description": "Enable file editor font ligatures",
+    "defaultValue": true
+  }
+]

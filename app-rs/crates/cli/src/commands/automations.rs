@@ -269,7 +269,9 @@ pub(crate) fn read_error(path: &str, error: &std::io::Error) -> String {
 }
 
 fn read_file(path: &str) -> Result<String, CliError> {
-    std::fs::read_to_string(path).map_err(|e| CliError::new(read_error(path, &e), None))
+    std::fs::read(path)
+        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+        .map_err(|e| CliError::new(read_error(path, &e), None))
 }
 
 const TRIGGERS_HINT: &str = r#"Expected a JSON array of {config: {...}}, e.g. [{"config":{"kind":"slack","event":"reaction_added","channels":{"mode":"list","ids":["C123"]},"emoji":{"mode":"list","ids":["bug"]},"actor":{"mode":"any"}}}]."#;
@@ -816,10 +818,10 @@ pub async fn prompt_set(invocation: &Invocation<'_>, env: &Env) -> Result<Outcom
     let id = id(invocation);
     let from = invocation.string("from-file").unwrap_or_default();
     let next = if from == "-" {
-        let mut text = String::new();
-        std::io::Read::read_to_string(&mut std::io::stdin(), &mut text)
+        let mut bytes = Vec::new();
+        std::io::Read::read_to_end(&mut std::io::stdin(), &mut bytes)
             .map_err(|e| CliError::new(e.to_string(), None))?;
-        text
+        String::from_utf8_lossy(&bytes).into_owned()
     } else {
         read_file(from)?
     };
