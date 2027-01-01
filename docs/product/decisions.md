@@ -2678,3 +2678,17 @@ an old Node daemon its update fails and the supervisor keeps the old daemon runn
 - **Evidence:** [phase 28](../plan/phase-28-rust-pty-daemon.md) steps 28-4 and 28-5,
   [#706](https://github.com/viko-nexus/organon/pull/706) (test
   `the_supervisor_starts_the_rust_daemon_and_keeps_it_through_a_refused_update`).
+
+## D-134 · 2027-01-01 · Phase 29 scope: automations move to host.db, old rows deleted
+
+**Accepted 2027-01-01** by the owner, after the phase 29 survey.
+
+Phase 29 moves viewer-github, `system.detect*`, `attachments.writeIntoWorktree` and automations
+(store, procedures, scheduler and dispatcher) into the Rust host. Automation data moves from
+`local.db` to `host.db` with a backup and an idempotent import; after a verified import the old
+rows are deleted. The host keeps stopping with the desktop. Settings, resource-metrics and
+local-api stay in main.
+
+- **Why:** one place for the logic; the owner chose to delete the old rows rather than keep them
+  read-only. The tables stay empty rather than dropped, so an older build still opens `local.db`.
+- **Evidence:** [phase 29](../plan/phase-29-rust-main-logic.md) survey.

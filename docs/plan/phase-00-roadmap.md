@@ -19,7 +19,9 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — planned (D-132).
+- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — approved 2027-01-01
+      (D-134) after its survey: viewer-github, system detection and attachments, automations with
+      their data moved to `host.db`. One install at the end.
 - [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
 - [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
       Codex quota returns on 2027-01-21.
