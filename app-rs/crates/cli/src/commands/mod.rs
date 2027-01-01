@@ -2,9 +2,13 @@
 
 mod agent_wait;
 mod agents;
+mod auth;
+mod automations;
 mod browser;
 mod handoff;
+mod hosts;
 mod notifications;
+mod organization;
 mod pane_ops;
 mod panes;
 mod projects;
@@ -88,6 +92,20 @@ pub fn tree() -> Cmd {
         stop::spec(),
         snapshot::spec(),
         Cmd::group("agents", "Manage and run agents", agents::specs()),
+        Cmd::group("auth", "Manage authentication", auth::specs()),
+        Cmd::group(
+            "automations",
+            "Manage automations that run on a schedule or on events",
+            automations::specs(),
+        )
+        .alias("auto"),
+        Cmd::group("hosts", "Manage hosts", hosts::specs()),
+        Cmd::group(
+            "organization",
+            "Manage organizations",
+            organization::specs(),
+        )
+        .alias("org"),
         Cmd::group(
             "browser",
             "Drive the in-app browser panes of a workspace",
@@ -157,6 +175,32 @@ pub async fn run(
         ["agents", "read"] => agents::read(invocation, env).await,
         ["agents", "explain"] => agents::explain(invocation, env).await,
         ["agents", "wait"] => agents::wait(invocation, env).await,
+        ["auth", "whoami"] => auth::whoami(invocation, env).await,
+        ["auth", "logout"] => auth::logout(env),
+        ["auth", "mcp-headers"] => auth::mcp_headers(invocation, env).await,
+        ["automations", "list"] => automations::list(invocation, env).await,
+        ["automations", "get"] => automations::get(invocation, env).await,
+        ["automations", "logs"] => automations::logs(invocation, env).await,
+        ["automations", "run"] => automations::run(invocation, env).await,
+        ["automations", "pause"] => automations::set_enabled(invocation, env, false).await,
+        ["automations", "resume"] => automations::set_enabled(invocation, env, true).await,
+        ["automations", "archive"] => {
+            automations::archive(invocation, env, "automation.archive").await
+        }
+        ["automations", "unarchive"] => {
+            automations::archive(invocation, env, "automation.unarchive").await
+        }
+        ["automations", "delete"] => {
+            automations::archive(invocation, env, "automation.deleteArchived").await
+        }
+        ["automations", "prompt", "get"] => automations::prompt_get(invocation, env).await,
+        ["automations", "prompt", "set"] => automations::prompt_set(invocation, env).await,
+        ["automations", "create"] => automations::create(invocation, env).await,
+        ["automations", "update"] => automations::update(invocation, env).await,
+        ["hosts", "list"] => hosts::list(invocation, env).await,
+        ["organization", "list"] => organization::list(invocation, env).await,
+        ["organization", "switch"] => organization::switch(invocation, env).await,
+        ["organization", "members", "list"] => organization::members_list(invocation, env).await,
         ["notifications", "show"] => notifications::show(invocation, env).await,
         ["panes", "list"] => panes::list(invocation, env).await,
         ["panes", ref rest @ ..] => pane_ops::run(rest, invocation, env).await,

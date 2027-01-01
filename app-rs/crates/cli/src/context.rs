@@ -1,7 +1,7 @@
 //! The commands' context (`commands/middleware.ts`, `lib/resolve-auth.ts`, `lib/config.ts`): the
 //! stored config, the credential, and the API client.
 
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -25,14 +25,25 @@ pub enum AuthSource {
     Sandbox,
 }
 
+impl AuthSource {
+    /// The TS CLI's `AuthSource` string.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Override => "override",
+            Self::Host => "host",
+            Self::Config => "config",
+            Self::Sandbox => "sandbox",
+        }
+    }
+}
+
 pub struct Context {
     pub app_home: PathBuf,
     /// `config.organizationId` after `ORGANON_ORGANIZATION_ID`.
     pub organization_id: Option<String>,
     pub api: Client,
     pub bearer: String,
-    // Which credential won, as the TS context carries it; only the tests read it so far.
-    #[cfg_attr(not(test), expect(dead_code))]
+    /// Which credential won, as the TS context carries it.
     pub auth_source: AuthSource,
 }
 
@@ -49,7 +60,7 @@ pub fn config_path(app_home: &Path) -> PathBuf {
 }
 
 /// `readConfig`: `{}` when there is none; a group- or world-readable file is made 0600 first.
-fn read_config(path: &Path) -> Result<Value, CliError> {
+pub fn read_config(path: &Path) -> Result<Value, CliError> {
     let Ok(metadata) = std::fs::metadata(path) else {
         return Ok(json!({}));
     };
@@ -58,6 +69,48 @@ fn read_config(path: &Path) -> Result<Value, CliError> {
     }
     let text = std::fs::read_to_string(path).map_err(|e| CliError::new(e.to_string(), None))?;
     serde_json::from_str(&text).map_err(|e| CliError::new(format!("JSON Parse error: {e}"), None))
+}
+
+/// `writeConfig`: `JSON.stringify(config, null, 2)` through a 0600 temp file renamed over the
+/// file a link points to, in an app home made 0700.
+pub fn write_config(app_home: &Path, config: &Value) -> Result<(), CliError> {
+    let io = |e: std::io::Error| CliError::new(e.to_string(), None);
+    if !app_home.exists() {
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(app_home)
+            .map_err(io)?;
+    }
+    if let Ok(metadata) = std::fs::metadata(app_home)
+        && metadata.permissions().mode() & 0o077 != 0
+    {
+        let _ = std::fs::set_permissions(app_home, std::fs::Permissions::from_mode(0o700));
+    }
+    let path = config_path(app_home);
+    let target = std::fs::canonicalize(&path).unwrap_or(path);
+    let temp = target.with_file_name(format!(
+        ".{}.{}.config.tmp",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or_default(),
+        std::process::id()
+    ));
+    let text = crate::output::stringify_pretty(config);
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&temp)
+        .and_then(|mut file| std::io::Write::write_all(&mut file, text.as_bytes()))
+        .map_err(io)?;
+    if let Err(error) = std::fs::rename(&temp, &target) {
+        let _ = std::fs::remove_file(&temp);
+        return Err(io(error));
+    }
+    let _ = std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600));
+    Ok(())
 }
 
 /// `readHostApiToken`: in an Organon terminal, the API token of the account that runs the
