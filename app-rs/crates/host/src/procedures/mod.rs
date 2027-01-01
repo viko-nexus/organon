@@ -8,6 +8,7 @@ pub(crate) mod agent_profiles;
 pub(crate) mod agent_skills;
 mod agents;
 pub(crate) mod attachments;
+pub(crate) mod automations;
 mod boot_backfill;
 pub(crate) mod browser;
 mod config;
@@ -146,6 +147,8 @@ pub struct Ctx {
     /// `ORGANON_TEST_GIT_ISOLATED=1`, read only in debug builds: git skips the owner's git
     /// config and commits as a fixed identity, for integration tests.
     pub(crate) test_git_isolated: bool,
+    /// The automations' view of this host (phase 29).
+    pub(crate) automations: Arc<automations::Shared>,
 }
 
 impl Ctx {
@@ -213,6 +216,7 @@ impl Ctx {
             usage_state: Arc::default(),
             test_git_isolated: cfg!(debug_assertions)
                 && get("ORGANON_TEST_GIT_ISOLATED").as_deref() == Some("1"),
+            automations: Arc::default(),
         }
     }
 
@@ -435,6 +439,7 @@ pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller)
 pub fn is_mutation(path: &str) -> bool {
     (path.starts_with("panes.") && path != "panes.list")
         || browser::is_mutation(path)
+        || automations::is_mutation(path)
         || matches!(
             path,
             "accountPools.set"
@@ -1391,6 +1396,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(host_info::info(ctx, call)),
+        }),
+        "host.list" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(host_info::list(ctx, call, caller)),
+        }),
+        _ if with_db && automations::answers(path) => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(automations::run(ctx, call, caller)),
         }),
         "host.apiToken" => Some(Procedure {
             protected: true,

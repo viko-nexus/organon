@@ -12,14 +12,12 @@ use std::time::Duration;
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior};
 
-/// Set to `1` to run the import at host start. Off until the host serves `automation.*`
-/// (step 29-4): until then the desktop still writes automations to `local.db`.
-pub const SWITCH: &str = "ORGANON_NEXT_AUTOMATIONS_IMPORT";
-
 /// The copy of `local.db` made before the import, beside it.
 pub const BACKUP_NAME: &str = "local.db.pre-29.bak";
 
 const MARKER: &str = "automations";
+/// Why the last try failed; removed with the marker's write.
+const FAILED: &str = "automations.failed";
 
 /// Parent first: `host.db` enforces foreign keys.
 const TABLES: [(&str, &str); 4] = [
@@ -92,7 +90,41 @@ pub fn import(
     local_tx
         .commit()
         .context("host.db has the automations, but local.db kept its rows")?;
+    if let Err(error) = crate::procedures::automations::store::report_unreadable(&host, now_ms) {
+        eprintln!("[automations] could not check the moved schedules: {error:?}");
+    }
     Ok(Some(moved))
+}
+
+/// Keeps why a try failed, so `automation.list` says so instead of answering no automations.
+pub fn record_failure(host_db: &Path, now_ms: i64, error: &str) -> Result<()> {
+    let host = crate::db::open_read_write(host_db)?;
+    host.execute(
+        "INSERT OR REPLACE INTO host_imports (name, imported_at, counts_json) VALUES (?1, ?2, ?3)",
+        rusqlite::params![
+            FAILED,
+            now_ms,
+            serde_json::json!({ "error": error }).to_string()
+        ],
+    )?;
+    Ok(())
+}
+
+/// Why the move from `local.db` last failed, while no later try has succeeded.
+pub fn failure(host: &Connection) -> rusqlite::Result<Option<String>> {
+    let json: Option<String> = host
+        .query_row(
+            "SELECT counts_json FROM host_imports WHERE name = ?1",
+            [FAILED],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(json.map(|json| {
+        serde_json::from_str::<serde_json::Value>(&json)
+            .ok()
+            .and_then(|v| v.get("error")?.as_str().map(str::to_owned))
+            .unwrap_or(json)
+    }))
 }
 
 fn marked(host: &Connection) -> Result<bool> {
@@ -225,6 +257,7 @@ fn copy<'a>(
         "INSERT INTO host_imports (name, imported_at, counts_json) VALUES (?1, ?2, ?3)",
         rusqlite::params![MARKER, now_ms, counts_json.to_string()],
     )?;
+    tx.execute("DELETE FROM host_imports WHERE name = ?1", [FAILED])?;
     Ok((tx, ids, orphans))
 }
 

@@ -216,6 +216,11 @@ impl FrontDoor {
         });
     }
 
+    /// The automations' dispatcher calls this host at `port` (phase 29).
+    pub fn start_automations(self: &Arc<Self>, port: u16) {
+        self.ctx.automations.serve_at(port, self.secret.clone());
+    }
+
     /// Finishes the deletes the previous run was interrupted in, once, when this host answers
     /// `workspaceCleanup.destroy`.
     pub fn start_workspace_reconcile(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {

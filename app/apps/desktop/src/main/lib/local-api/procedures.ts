@@ -125,8 +125,6 @@ export function createLocalProcedures(
 		"host.roster": query(() => []),
 		"host.listMembers": query(() => []),
 		"host.relayEndpoint": query(() => ({ url: apiUrl })),
-		"automation.list": query(() => []),
-		"automation.latestRuns": query(() => []),
 		"integration.connectionStatus": query(() => ({})),
 		"plugins.list": query(() => []),
 		"leaderboard.me": query(() => null),

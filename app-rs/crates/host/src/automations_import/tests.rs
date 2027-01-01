@@ -372,3 +372,19 @@ fn the_attach_uri_escapes_the_path() {
         "file:/a%20b/c%3Fd%23e%25.db?mode=ro"
     );
 }
+
+#[test]
+fn a_failed_try_is_kept_until_a_later_try_succeeds() {
+    let dbs = dbs();
+    seed(&dbs.local);
+    record_failure(&dbs.host, 5, "could not lock local.db").unwrap();
+    let host = crate::db::open_read_write(&dbs.host).unwrap();
+    assert_eq!(
+        failure(&host).unwrap().as_deref(),
+        Some("could not lock local.db")
+    );
+    assert_eq!(marker(&dbs.host), None);
+
+    assert!(import(&dbs.host, &dbs.local, ORG, 6).unwrap().is_some());
+    assert_eq!(failure(&host).unwrap(), None);
+}
