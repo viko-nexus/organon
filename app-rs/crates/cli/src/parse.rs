@@ -38,6 +38,17 @@ impl Invocation<'_> {
     pub fn number(&self, name: &str) -> Option<f64> {
         self.options.get(name).and_then(Value::as_f64)
     }
+
+    /// A variadic option's values; `None` when it is not given.
+    pub fn strings(&self, name: &str) -> Option<Vec<&str>> {
+        let values = self.options.get(name)?.as_array()?;
+        Some(values.iter().filter_map(Value::as_str).collect())
+    }
+
+    /// A positional argument.
+    pub fn arg(&self, name: &str) -> Option<&str> {
+        self.args.get(name).and_then(Value::as_str)
+    }
 }
 
 /// `splitArgsForRouting`: the command segments, and the tokens for the leaf's parser (the global

@@ -88,6 +88,10 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
                             }
                         })
                         .collect();
+                    // An answer of "<hang>" accepts the call and never replies.
+                    if results.iter().any(|r| r["result"]["data"] == "<hang>") {
+                        std::future::pending::<()>().await;
+                    }
                     let batch = uri.query().is_some_and(|q| q.split('&').any(|p| p.starts_with("batch=")));
                     let body = if batch { json!(results) } else { results[0].clone() };
                     (axum::http::StatusCode::OK, body.to_string())
@@ -147,6 +151,21 @@ impl Rig {
             "startedAt": 1_767_225_600_000_i64, "organizationId": ORG,
         });
         std::fs::write(host_dir.join("manifest.json"), manifest.to_string()).unwrap();
+        // One installed plugin skill, for `skills list`.
+        let plugins = dir.path().join("home/.organon/plugins");
+        std::fs::create_dir_all(&plugins).unwrap();
+        let ledger = json!({ "version": 1, "plugins": [{
+            "name": "golden", "marketplace": "golden-market", "version": "1.0.0",
+            "installedAt": "2026-01-01T00:00:00.000Z", "enabled": true,
+        }] });
+        std::fs::write(plugins.join("installed_plugins.json"), ledger.to_string()).unwrap();
+        let skill = dir.path().join("home/.agents/skills/golden-review");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: review\ndescription: Review a diff before a PR\n---\n",
+        )
+        .unwrap();
         Self {
             dir,
             endpoint,
@@ -180,23 +199,32 @@ impl Rig {
         self.dir.path().join("home")
     }
 
-    pub fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
+    /// The binary with the rig's environment, not started.
+    pub fn command(&self, argv: &[&str]) -> Command {
         let home = self.home();
-        let app_home = home.join(".organon");
-        let out = Command::new(env!("CARGO_BIN_EXE_organon"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_organon"));
+        command
             .args(argv)
             .current_dir(&home)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
             .env("HOME", &home)
-            .env("ORGANON_HOME_DIR", &app_home)
+            .env("ORGANON_HOME_DIR", home.join(".organon"))
             .env("ORGANON_API_URL", &self.endpoint)
             .env("ORGANON_API_KEY", "sk_live_golden")
             .env("ORGANON_ORGANIZATION_ID", ORG)
             .env("HOST_CLIENT_ID", "host-golden")
             .env("TZ", "UTC")
             .env("LANG", "C")
-            .env("NO_COLOR", "1")
+            .env("NO_COLOR", "1");
+        command
+    }
+
+    pub fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
+        let home = self.home();
+        let app_home = home.join(".organon");
+        let out = self
+            .command(argv)
             .envs(extra.iter().copied())
             .output()
             .unwrap();

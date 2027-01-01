@@ -1,17 +1,24 @@
 //! The ported commands (`app/packages/cli/src/commands/<path>/command.ts`) and the tree they make.
 
+mod agent_wait;
 mod agents;
+mod browser;
+mod handoff;
 mod notifications;
+mod pane_ops;
 mod panes;
 mod projects;
 mod sessions;
+mod skills;
 mod snapshot;
 mod start;
 mod status;
 mod stop;
 mod target;
 mod terminals;
+mod workspace_ops;
 mod workspaces;
+mod worktrees;
 
 use std::io::Write;
 
@@ -81,6 +88,11 @@ pub fn tree() -> Cmd {
         snapshot::spec(),
         Cmd::group("agents", "Manage and run agents", agents::specs()),
         Cmd::group(
+            "browser",
+            "Drive the in-app browser panes of a workspace",
+            browser::specs(),
+        ),
+        Cmd::group(
             "notifications",
             "Show desktop notifications from scripts and agents",
             notifications::specs(),
@@ -96,8 +108,26 @@ pub fn tree() -> Cmd {
             "Manage chat agent sessions in a workspace",
             sessions::specs(),
         ),
+        Cmd::group(
+            "skills",
+            "Skills installed from plugins, and the library of your own",
+            skills::specs(),
+        ),
         Cmd::group("terminals", "Manage terminals", terminals::specs()).alias("term"),
-        Cmd::group("workspaces", "Manage workspaces", workspaces::specs()).alias("ws"),
+        Cmd::group(
+            "workspaces",
+            "Manage workspaces",
+            workspaces::specs()
+                .into_iter()
+                .chain(workspace_ops::specs())
+                .collect(),
+        )
+        .alias("ws"),
+        Cmd::group(
+            "worktrees",
+            "List and open a project's git worktrees as workspaces",
+            worktrees::specs(),
+        ),
     ];
     root
 }
@@ -121,18 +151,36 @@ pub async fn run(
         ["status"] => status::run(invocation, env).await,
         ["stop"] => stop::run(invocation, env).await,
         ["snapshot"] => snapshot::run(invocation, env).await,
+        ["agents", "create"] => agents::create(invocation, env).await,
         ["agents", "list"] => agents::list(invocation, env).await,
         ["agents", "read"] => agents::read(invocation, env).await,
         ["agents", "explain"] => agents::explain(invocation, env).await,
+        ["agents", "wait"] => agents::wait(invocation, env).await,
         ["notifications", "show"] => notifications::show(invocation, env).await,
         ["panes", "list"] => panes::list(invocation, env).await,
+        ["panes", ref rest @ ..] => pane_ops::run(rest, invocation, env).await,
+        ["browser", ref rest @ ..] => browser::run(rest, invocation, env).await,
+        ["projects", "create"] => projects::create(invocation, env).await,
         ["projects", "list"] => projects::list(invocation, env).await,
+        ["projects", "setup"] => projects::setup(invocation, env).await,
         ["sessions", "list"] => sessions::list(invocation, env).await,
         ["sessions", "read"] => sessions::read(invocation, env).await,
+        ["sessions", ref rest @ ..] => sessions::mutate(rest, invocation, env).await,
+        ["skills", ref rest @ ..] => skills::run(rest, invocation, env).await,
+        ["terminals", "close"] => terminals::close(invocation, env).await,
+        ["terminals", "create"] => terminals::create(invocation, env).await,
         ["terminals", "list"] => terminals::list(invocation, env).await,
         ["terminals", "read"] => terminals::read(invocation, env).await,
+        ["terminals", "send"] => terminals::send(invocation, env).await,
+        ["terminals", "wait"] => terminals::wait(invocation, env).await,
+        ["workspaces", "archive"] => workspace_ops::archive(invocation, env).await,
+        ["workspaces", "create"] => workspace_ops::create(invocation, env).await,
         ["workspaces", "list"] => workspaces::list(invocation, env).await,
         ["workspaces", "get"] => workspaces::get(invocation, env).await,
+        ["workspaces", "open"] => workspace_ops::open(invocation, env).await,
+        ["workspaces", "update"] => workspace_ops::update(invocation, env).await,
+        ["worktrees", "list"] => worktrees::list(invocation, env).await,
+        ["worktrees", "open"] => worktrees::open(invocation, env).await,
         _ => Err(CliError::new(
             format!("Not ported yet: {}", invocation.path.join(" ")),
             None,

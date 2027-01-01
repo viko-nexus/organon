@@ -1,4 +1,4 @@
-//! `organon sessions list` and `read` (commands/sessions/, lib/sessions.ts).
+//! `organon sessions` (commands/sessions/, lib/sessions.ts).
 
 use organon_host_client::CliError;
 use serde_json::{Map, Value, json};
@@ -10,8 +10,53 @@ use crate::parse::Invocation;
 use crate::spec::{Cmd, Opt};
 use crate::{Env, Failure};
 
+const CHAT_AGENT: &str =
+    "Chat-capable agent preset id (e.g. `claude`, `codex`) or HostAgentConfig instance UUID";
+
+fn print() -> Opt {
+    Opt::boolean("print").desc("Print the deep link URL instead of opening the desktop app")
+}
+
 pub fn specs() -> Vec<Cmd> {
     vec![
+        workspace_options(Cmd::command("close", "Close (stop) a running chat session")).opt(
+            Opt::string("session")
+                .required()
+                .desc("Chat session ID to close"),
+        ),
+        workspace_options(Cmd::command(
+            "create",
+            "Create a chat agent session in an existing workspace",
+        ))
+        .opt(Opt::string("agent").required().desc(CHAT_AGENT))
+        .opt(Opt::string("prompt").desc("Initial prompt sent to the chat session"))
+        .opt(
+            Opt::string("model")
+                .desc("Model for this launch (agent-specific; omit to use the agent default)"),
+        )
+        .opt(Opt::string("mode").desc(
+            "Launch mode for this chat session (agent-specific; omit to use the agent default)",
+        ))
+        .opt(
+            Opt::string("attachment-id")
+                .variadic()
+                .desc("Pre-uploaded attachment UUID; pass --attachment-id repeatedly"),
+        )
+        .opt(
+            Opt::string("attachment")
+                .variadic()
+                .desc("Local file path to upload as an attachment to the host. Repeatable"),
+        ),
+        workspace_options(Cmd::command(
+            "import",
+            "Adopt a session the agent started outside Organon into a new chat session",
+        ))
+        .opt(Opt::string("agent").required().desc(CHAT_AGENT))
+        .opt(
+            Opt::string("native-session")
+                .required()
+                .desc("The agent's own session ID (e.g. from `claude --resume`)"),
+        ),
         workspace_options(Cmd::command("list", "List chat sessions in a workspace")).opt(
             Opt::number("limit")
                 .int()
@@ -36,7 +81,306 @@ pub fn specs() -> Vec<Cmd> {
         .opt(Opt::string("before").desc(
             "Return events older than this cursor: the JSON nextBefore value from a previous read",
         )),
+        workspace_options(Cmd::command(
+            "open",
+            "Open a chat session in the Organon desktop app",
+        ))
+        .opt(
+            Opt::string("session")
+                .required()
+                .desc("Chat session ID to open"),
+        )
+        .opt(print()),
+        workspace_options(Cmd::command(
+            "resume",
+            "Resume a stopped chat session in a workspace",
+        ))
+        .opt(
+            Opt::string("session")
+                .required()
+                .desc("Chat session ID to resume"),
+        ),
+        workspace_options(Cmd::command(
+            "send",
+            "Send a follow-up prompt to a chat session, resuming it first if it is stopped",
+        ))
+        .opt(Opt::string("session").required().desc("Chat session ID"))
+        .opt(
+            Opt::string("prompt")
+                .required()
+                .desc("Prompt to send to the chat session"),
+        ),
     ]
+}
+
+/// `resolveSessionWorkspace`: the workspace's host, its sessions router and `openTab`.
+struct Sessions {
+    client: organon_host_client::trpc::Client,
+    workspace_id: String,
+}
+
+impl Sessions {
+    async fn resolve(env: &Env, invocation: &Invocation<'_>) -> Result<Self, Failure> {
+        let scope = target::resolve(env, invocation).await?;
+        let workspace = invocation.string("workspace").unwrap_or_default();
+        let (row, host) = scope.workspace(invocation, workspace).await?;
+        Ok(Self {
+            client: host.client,
+            workspace_id: text(&row, "id").unwrap_or(workspace).to_owned(),
+        })
+    }
+
+    async fn call(&self, mutation: bool, path: &str, input: Value) -> Result<Value, Failure> {
+        let result = if mutation {
+            self.client.mutation(path, Some(&input), None).await
+        } else {
+            self.client.query(path, Some(&input), None).await
+        };
+        Ok(result
+            .map_err(|e| call_sessions(e.into()))?
+            .unwrap_or(Value::Null))
+    }
+
+    /// `openTab`: a background desktop tab for the session; false when no desktop on that host
+    /// can show one.
+    async fn open_tab(&self, workspace: &str, session_id: &str) -> bool {
+        let input = json!({ "workspaceId": workspace, "sessionId": session_id });
+        match self
+            .client
+            .mutation("panes.newTab", Some(&input), None)
+            .await
+        {
+            Ok(_) => true,
+            Err(error) => {
+                let failure = Failure::from(error);
+                let expected = target::code(&failure) == Some("PRECONDITION_FAILED")
+                    || target::no_procedure(&failure, "panes.");
+                if !expected {
+                    eprintln!(
+                        "Could not open chat session {session_id} in a desktop tab: {}",
+                        target::message(&failure)
+                    );
+                }
+                false
+            }
+        }
+    }
+}
+
+/// `desktopTabNote`.
+fn tab_note(opened: bool) -> &'static str {
+    if opened {
+        ", opened in a desktop tab"
+    } else {
+        ". No desktop tab was opened yet; the Organon desktop app adds one when it shows this workspace"
+    }
+}
+
+/// `{ ...result, openedInDesktop }`.
+fn with_opened(result: Value, opened: bool) -> Value {
+    let mut map = result.as_object().cloned().unwrap_or_default();
+    map.insert("openedInDesktop".into(), json!(opened));
+    Value::Object(map)
+}
+
+fn show(result: &Value, key: &str) -> String {
+    super::panes::interpolate(result.get(key))
+}
+
+/// `URLSearchParams` encoding of a value.
+fn form_encode(value: &str) -> String {
+    value
+        .bytes()
+        .map(|b| match b {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'*' | b'-' | b'.' | b'_' => {
+                char::from(b).to_string()
+            }
+            b' ' => "+".into(),
+            other => format!("%{other:02X}"),
+        })
+        .collect()
+}
+
+/// `openUrl`: the desktop app through `open`, not waited on.
+pub fn open_url(url: &str) -> Result<(), CliError> {
+    let bin = if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(bin)
+        .arg(url)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(drop)
+        .map_err(|e| CliError::new("Failed to open desktop app", Some(&e.to_string())))
+}
+
+pub async fn mutate(
+    path: &[&str],
+    invocation: &Invocation<'_>,
+    env: &Env,
+) -> Result<Outcome, Failure> {
+    let option = |name: &str| invocation.string(name).unwrap_or_default();
+    let workspace = option("workspace");
+    if path == ["send"] && option("prompt").trim().is_empty() {
+        let _ = target::context(env, invocation).await?;
+        return Err(CliError::new(
+            "Missing --prompt",
+            Some("Pass a non-empty --prompt to send to the chat session"),
+        )
+        .into());
+    }
+    let sessions = Sessions::resolve(env, invocation).await?;
+    let (data, message) = match path {
+        ["close"] => {
+            let input = json!({ "workspaceId": workspace, "sessionId": option("session") });
+            sessions.call(true, "sessions.close", input).await?;
+            (
+                json!({ "sessionId": option("session"), "closed": true }),
+                format!("Closed session {}", option("session")),
+            )
+        }
+        ["create"] => {
+            let uploaded = match invocation.strings("attachment") {
+                Some(paths) => super::handoff::upload(&sessions.client, &paths).await?,
+                None => Vec::new(),
+            };
+            let mut ids: Vec<String> = invocation
+                .strings("attachment-id")
+                .unwrap_or_default()
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+            ids.extend(uploaded);
+            let mut input = json!({ "workspaceId": workspace, "agent": option("agent") });
+            for key in ["prompt", "model", "mode"] {
+                if let Some(value) = invocation.string(key) {
+                    input[key] = json!(value);
+                }
+            }
+            if !ids.is_empty() {
+                input["attachmentIds"] = json!(ids);
+            }
+            let result = sessions.call(true, "sessions.create", input).await?;
+            let opened = sessions
+                .open_tab(workspace, &show(&result, "sessionId"))
+                .await;
+            let message = format!(
+                "Started {} chat session {} in workspace {workspace}{}",
+                show(&result, "label"),
+                show(&result, "sessionId"),
+                tab_note(opened)
+            );
+            (with_opened(result, opened), message)
+        }
+        ["import"] => {
+            let native = option("native-session");
+            let input = json!({
+                "workspaceId": workspace,
+                "agent": option("agent"),
+                "resumeSessionId": native,
+            });
+            let result = sessions.call(true, "sessions.create", input).await?;
+            let opened = sessions
+                .open_tab(workspace, &show(&result, "sessionId"))
+                .await;
+            let message = format!(
+                "Imported {} session {native} as chat session {} in workspace {workspace}{}",
+                show(&result, "label"),
+                show(&result, "sessionId"),
+                tab_note(opened)
+            );
+            (with_opened(result, opened), message)
+        }
+        ["open"] => {
+            let input = json!({ "workspaceId": workspace, "sessionId": option("session") });
+            let found = sessions.call(false, "sessions.get", input).await?;
+            let Some(session) =
+                target::field(&found, "session").filter(|s| crate::output::truthy(Some(s)))
+            else {
+                return Err(CliError::new(
+                    format!(
+                        "Session not found in workspace {workspace}: {}",
+                        option("session")
+                    ),
+                    Some("Run `organon sessions list` to see chat sessions in this workspace"),
+                )
+                .into());
+            };
+            let session_id = show(session, "sessionId");
+            let url = format!(
+                "organon://v2-workspace/{}?sessionId={}",
+                sessions.workspace_id,
+                form_encode(&session_id)
+            );
+            let print = invocation.boolean("print").unwrap_or(false);
+            if !print {
+                open_url(&url)?;
+            }
+            let message = if print {
+                url.clone()
+            } else {
+                format!("Opening session {session_id} in Organon desktop")
+            };
+            (
+                json!({ "workspaceId": sessions.workspace_id, "sessionId": session.get("sessionId"), "url": url }),
+                message,
+            )
+        }
+        ["resume"] => {
+            let input = json!({ "workspaceId": workspace, "sessionId": option("session") });
+            let result = sessions.call(true, "sessions.resume", input).await?;
+            let opened = sessions
+                .open_tab(workspace, &show(&result, "sessionId"))
+                .await;
+            let message = format!(
+                "Resumed {} chat session {} in workspace {workspace}{}",
+                show(&result, "label"),
+                show(&result, "sessionId"),
+                tab_note(opened)
+            );
+            (with_opened(result, opened), message)
+        }
+        _ => {
+            let session = option("session");
+            let input = json!({ "workspaceId": workspace, "sessionId": session });
+            let resumed = sessions.call(true, "sessions.resume", input).await?;
+            let resumed_id = resumed.get("sessionId").cloned().unwrap_or(Value::Null);
+            let input = json!({
+                "workspaceId": workspace,
+                "sessionId": resumed_id,
+                "prompt": option("prompt"),
+            });
+            let result = sessions.call(true, "sessions.send", input).await?;
+            let shown = show(&resumed, "sessionId");
+            let note = if resumed_id.as_str() == Some(session) {
+                String::new()
+            } else {
+                format!(" (resumed {session} as {shown})")
+            };
+            let message = if crate::output::truthy(result.get("queued")) {
+                format!(
+                    "Queued prompt {} for session {shown}{note}",
+                    show(&result, "itemId")
+                )
+            } else {
+                format!(
+                    "Sent prompt {} to session {shown}{note}",
+                    show(&result, "itemId")
+                )
+            };
+            let mut data = result.as_object().cloned().unwrap_or_default();
+            data.insert("sessionId".into(), resumed_id);
+            (Value::Object(data), message)
+        }
+    };
+    Ok(Outcome::Data {
+        data: Some(data),
+        message: Some(message),
+    })
 }
 
 /// `callSessions`: a host without the `sessions` router is told to update.

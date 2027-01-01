@@ -43,7 +43,7 @@ pub fn specs() -> Vec<Cmd> {
 }
 
 /// `workspaceLinks` (lib/open-url.ts): the desktop deep link and the web page.
-fn links(env: &Env, id: &str) -> (String, String) {
+pub(super) fn links(env: &Env, id: &str) -> (String, String) {
     let web = env
         .get("ORGANON_WEB_URL")
         .filter(|url| !url.is_empty())

@@ -96,7 +96,7 @@ pub fn truthy(value: Option<&Value>) -> bool {
 }
 
 /// The length JavaScript gives a string: UTF-16 code units.
-fn js_len(text: &str) -> usize {
+pub fn js_len(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
