@@ -13,7 +13,7 @@ export default command({
 		"One view of a host: every workspace, its terminals, the agent in each and its state, and the pane layout",
 	options: {
 		host: string().desc(
-			"Host to read (default: this machine), or `cloud` with --workspace",
+			"Host to read (default: this machine)",
 		),
 		workspace: string().desc("Only this workspace"),
 	},
