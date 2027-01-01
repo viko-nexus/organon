@@ -1402,7 +1402,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |_, call, caller| {
-                Box::pin(system_detect::detect(system_detect::Tool::Git, call, caller))
+                Box::pin(system_detect::detect(
+                    system_detect::Tool::Git,
+                    call,
+                    caller,
+                ))
             },
         }),
         "system.detectGhCli" => Some(Procedure {
@@ -1416,7 +1420,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |_, call, caller| {
-                Box::pin(system_detect::detect(system_detect::Tool::Brew, call, caller))
+                Box::pin(system_detect::detect(
+                    system_detect::Tool::Brew,
+                    call,
+                    caller,
+                ))
             },
         }),
         "attachments.writeIntoWorktree" => Some(Procedure {

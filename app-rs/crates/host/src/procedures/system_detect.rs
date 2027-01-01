@@ -43,7 +43,14 @@ static GH_VERSION: LazyLock<Option<Regex>> = LazyLock::new(|| version(r"gh versi
 static BREW_VERSION: LazyLock<Option<Regex>> = LazyLock::new(|| version(r"Homebrew (\S+)"));
 
 fn first_capture(pattern: &LazyLock<Option<Regex>>, text: &str) -> Option<String> {
-    Some(pattern.as_ref()?.captures(text)?.get(1)?.as_str().to_owned())
+    Some(
+        pattern
+            .as_ref()?
+            .captures(text)?
+            .get(1)?
+            .as_str()
+            .to_owned(),
+    )
 }
 
 /// `execWithShellEnv`: `command` found on the login shell's `PATH`, stdout on a zero exit.
@@ -135,19 +142,28 @@ pub(super) async fn detect_git(
         let git_path = run_or_null(run, "/usr/bin/which", &["git"]).await;
         if git_path.as_deref().is_none_or(|p| p == APPLE_GIT_STUB_PATH) {
             let developer_dir = run_or_null(run, "/usr/bin/xcode-select", &["-p"]).await;
-            let has_git = developer_dir
-                .is_some_and(|dir| file_exists(&Path::new(&dir).join("usr/bin/git")));
+            let has_git =
+                developer_dir.is_some_and(|dir| file_exists(&Path::new(&dir).join("usr/bin/git")));
             if !has_git {
                 // pgrep exits 1 when nothing matches.
-                let installer =
-                    run_or_null(run, "/usr/bin/pgrep", &["-f", COMMAND_LINE_TOOLS_INSTALLER_PATH])
-                        .await;
+                let installer = run_or_null(
+                    run,
+                    "/usr/bin/pgrep",
+                    &["-f", COMMAND_LINE_TOOLS_INSTALLER_PATH],
+                )
+                .await;
                 return git_result(false, None, true, installer.is_some(), None);
             }
         }
     }
     match run("git", &["--version"]).await {
-        Ok(stdout) => git_result(true, first_capture(&GIT_VERSION, &stdout), false, false, None),
+        Ok(stdout) => git_result(
+            true,
+            first_capture(&GIT_VERSION, &stdout),
+            false,
+            false,
+            None,
+        ),
         Err(error) => git_result(false, None, false, false, failure_reason(&error)),
     }
 }
@@ -160,9 +176,12 @@ pub(super) async fn detect_gh(run: &Run<'_>) -> Value {
     let first = crate::js::trim(stdout.split('\n').next().unwrap_or_default()).to_owned();
     let version = first_capture(&GH_VERSION, &first);
     // `--active` needs gh 2.40 or later; both forms exit non-zero when signed out.
-    let authenticated = run("gh", &["auth", "status", "--active", "--hostname", "github.com"])
-        .await
-        .is_ok()
+    let authenticated = run(
+        "gh",
+        &["auth", "status", "--active", "--hostname", "github.com"],
+    )
+    .await
+    .is_ok()
         || run("gh", &["auth", "status", "--hostname", "github.com"])
             .await
             .is_ok();
@@ -171,7 +190,9 @@ pub(super) async fn detect_gh(run: &Run<'_>) -> Value {
 
 pub(super) async fn detect_brew(run: &Run<'_>) -> Value {
     match run("brew", &["--version"]).await {
-        Ok(stdout) => json!({ "installed": true, "version": first_capture(&BREW_VERSION, &stdout) }),
+        Ok(stdout) => {
+            json!({ "installed": true, "version": first_capture(&BREW_VERSION, &stdout) })
+        }
         Err(_) => json!({ "installed": false, "version": null }),
     }
 }

@@ -35,13 +35,23 @@ impl Fake {
         }
     }
 
-    fn run(&self) -> impl Fn(&'static str, &'static [&'static str]) -> BoxFuture<'static, Result<String, RunError>> + Sync + '_ {
+    fn run(
+        &self,
+    ) -> impl Fn(
+        &'static str,
+        &'static [&'static str],
+    ) -> BoxFuture<'static, Result<String, RunError>>
+    + Sync
+    + '_ {
         move |command, args| {
             let key = std::iter::once(command)
                 .chain(args.iter().copied())
                 .collect::<Vec<_>>()
                 .join(" ");
-            self.calls.lock().unwrap_or_else(|e| e.into_inner()).push(key.clone());
+            self.calls
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push(key.clone());
             let answer = self
                 .answers
                 .get(key.as_str())
@@ -196,7 +206,10 @@ async fn elsewhere_never_asks_xcode_select_and_hides_a_raw_spawn_error() {
 #[tokio::test]
 async fn gh_is_signed_in_by_either_status_form() {
     let fake = Fake::new(vec![
-        ("gh --version", Ok("gh version 2.62.0 (2024-11-14)\nhttps://x\n".into())),
+        (
+            "gh --version",
+            Ok("gh version 2.62.0 (2024-11-14)\nhttps://x\n".into()),
+        ),
         ("gh auth status --hostname github.com", Ok(String::new())),
     ]);
     assert_eq!(

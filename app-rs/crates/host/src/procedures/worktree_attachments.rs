@@ -69,7 +69,9 @@ impl From<std::io::Error> for Fail {
 /// leak the user's NTLM hash on Windows.
 fn assert_local_absolute(path: &str) -> Result<(), Fail> {
     if !path.starts_with('/') || path.starts_with("//") || path.starts_with("/\\") {
-        return Err(Fail::BadRequest(format!("Not a local absolute path: {path}")));
+        return Err(Fail::BadRequest(format!(
+            "Not a local absolute path: {path}"
+        )));
     }
     Ok(())
 }
