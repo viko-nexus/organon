@@ -10,8 +10,9 @@ use tokio::process::Child;
 
 use crate::Env;
 
-/// `HOST_PROCESS_NAME`.
-const HOST_PROCESS_NAME: &str = "organon-host";
+/// The host binary's names: the desktop bundle ships `organon-next-host`, a build of the TS CLI
+/// looks for `organon-host`.
+const HOST_PROCESS_NAMES: [&str; 2] = ["organon-next-host", "organon-host"];
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(2);
 /// `HEALTH_POLL_INTERVAL_MS`.
 const HEALTH_POLL_INTERVAL: Duration = Duration::from_millis(200);
@@ -35,7 +36,7 @@ pub struct Health {
 
 /// `checkHostHealth`: `health.check`, answered 2xx within 2 s.
 pub async fn check_health(endpoint: &str, token: &str) -> Health {
-    let sent = reqwest::Client::new()
+    let sent = organon_host_client::http_client()
         .get(format!("{endpoint}/trpc/health.check"))
         .bearer_auth(token)
         .timeout(HEALTH_TIMEOUT)
@@ -56,10 +57,12 @@ pub async fn check_health(endpoint: &str, token: &str) -> Health {
     }
 }
 
-/// `inspectProcessCommand`: the live pid's command line, `None` when it cannot be read.
-async fn process_command(pid: u32) -> Option<String> {
-    let run = tokio::process::Command::new("ps")
-        .args(["-p", &pid.to_string(), "-o", "command="])
+/// `inspectProcessCommand`, narrowed to the live pid's `argv[0]`; `None` when it cannot be read.
+/// macOS `ps -o comm=` prints `argv[0]` whole, spaces in the path included.
+#[cfg(target_os = "macos")]
+async fn process_argv0(pid: u32) -> Option<String> {
+    let run = tokio::process::Command::new("/bin/ps")
+        .args(["-p", &pid.to_string(), "-o", "comm="])
         .kill_on_drop(true)
         .output();
     let output = tokio::time::timeout(HEALTH_TIMEOUT, run).await.ok()?.ok()?;
@@ -67,11 +70,25 @@ async fn process_command(pid: u32) -> Option<String> {
     (output.status.success() && !text.is_empty()).then_some(text)
 }
 
-/// `verifyManifestOwner`: the pid's command is the host binary's, or, when it cannot be read, the
+/// Linux `ps` has no `argv[0]` column; `/proc/<pid>/cmdline` holds argv NUL-separated.
+#[cfg(not(target_os = "macos"))]
+async fn process_argv0(pid: u32) -> Option<String> {
+    let cmdline = tokio::fs::read(format!("/proc/{pid}/cmdline")).await.ok()?;
+    let argv0 = cmdline.split(|b| *b == 0).next()?;
+    (!argv0.is_empty()).then(|| String::from_utf8_lossy(argv0).into_owned())
+}
+
+/// `argv[0]` names the host binary: its file name, not a substring of the command line.
+fn is_host_argv0(argv0: &str) -> bool {
+    let name = argv0.rsplit('/').next().unwrap_or(argv0);
+    HOST_PROCESS_NAMES.contains(&name)
+}
+
+/// `verifyManifestOwner`: the pid runs the host binary, or, when that cannot be read, the
 /// manifest's own endpoint answers its token.
 pub async fn owns_manifest(held: &Manifest) -> bool {
-    match process_command(held.pid).await {
-        Some(command) => command.contains(HOST_PROCESS_NAME),
+    match process_argv0(held.pid).await {
+        Some(argv0) => is_host_argv0(&argv0),
         None => check_health(&held.endpoint, &held.auth_token).await.healthy,
     }
 }
@@ -137,12 +154,18 @@ pub struct SpawnOptions<'a> {
     pub daemon: bool,
 }
 
-/// `resolveHostBinary`: `ORGANON_HOST_BIN`, else `organon-host` next to this binary.
+/// `resolveHostBinary`: `ORGANON_HOST_BIN`, else the host binary next to this one, under either
+/// name (the bundle's first).
 fn host_binary(env: &Env, exe: &Path) -> PathBuf {
-    match env.get("ORGANON_HOST_BIN").filter(|v| !v.is_empty()) {
-        Some(bin) => PathBuf::from(bin),
-        None => exe.with_file_name("organon-host"),
+    if let Some(bin) = env.get("ORGANON_HOST_BIN").filter(|v| !v.is_empty()) {
+        return PathBuf::from(bin);
     }
+    let sibling = |name: &str| exe.with_file_name(name);
+    HOST_PROCESS_NAMES
+        .iter()
+        .map(|name| sibling(name))
+        .find(|path| path.exists())
+        .unwrap_or_else(|| sibling(HOST_PROCESS_NAMES[0]))
 }
 
 /// `bundlePath`: a path in the dist around `<bundle>/bin/organon`, unless the environment names
@@ -272,7 +295,7 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
         return Err("Failed to spawn the Organon host".into());
     };
     if !poll_health(port, &secret, &mut child).await {
-        let _ = signal(pid, Signal::TERM);
+        let _ = terminate(pid, Some(&mut child)).await;
         return Err(format!(
             "Host service failed to start within {}ms",
             HEALTH_POLL_TIMEOUT.as_millis()
@@ -393,4 +416,47 @@ pub async fn stop_terminal_daemon(env: &Env, organization_id: &str) -> Result<Ve
         manifest::remove(&dir);
     }
     Ok(stopped)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_host_is_known_by_its_argv0_file_name() {
+        // The desktop app's host, and a TS-era host.
+        assert!(is_host_argv0(
+            "/Applications/Organon.app/Contents/Resources/resources/bin/organon-next-host"
+        ));
+        assert!(is_host_argv0(
+            "/Applications/Organon Dev.app/bin/organon-host"
+        ));
+        assert!(is_host_argv0("organon-next-host"));
+        // A command that only mentions the name, or a look-alike binary.
+        assert!(!is_host_argv0("/usr/bin/vim"));
+        assert!(!is_host_argv0("/tmp/organon-host-helper"));
+        assert!(!is_host_argv0("/tmp/organon-next-host/sleep"));
+    }
+
+    #[tokio::test]
+    async fn a_process_is_read_by_its_argv0() {
+        // `tail -f /tmp/organon-next-host` has the name on its command line, not as argv[0].
+        let mut child = tokio::process::Command::new("/bin/sh")
+            .args(["-c", "exec tail -f /dev/null organon-next-host"])
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let pid = child.id().unwrap();
+        let mut argv0 = None;
+        for _ in 0..50 {
+            argv0 = process_argv0(pid).await.filter(|a| a.contains("tail"));
+            if argv0.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        let argv0 = argv0.expect("argv[0] of the child");
+        assert!(!is_host_argv0(&argv0), "{argv0}");
+        child.kill().await.unwrap();
+    }
 }

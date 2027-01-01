@@ -50,7 +50,17 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
     };
 
     let dir = manifest::dir(&ctx.app_home, &org.id);
-    let held = manifest::read(&dir);
+    let mut held = manifest::read(&dir);
+    // A pid that is dead or runs something else is never signalled: pids are recycled.
+    let mut stale = None;
+    if let Some(found) = held.take() {
+        if host::is_manifest_live(&found).await {
+            held = Some(found);
+        } else {
+            manifest::remove_if_owned_by(&dir, found.pid);
+            stale = Some(found.pid);
+        }
+    }
     if let Some(held) = &held {
         host::terminate(held.pid, None).await.map_err(|e| {
             CliError::new(
@@ -65,6 +75,15 @@ pub async fn run(invocation: &Invocation<'_>, env: &Env) -> Result<Outcome, Fail
         daemon_pids = host::stop_terminal_daemon(env, &org.id)
             .await
             .map_err(|e| CliError::new(format!("Failed to stop the terminal daemon: {e}"), None))?;
+    }
+    if let (None, Some(pid), true) = (&held, stale, daemon_pids.is_empty()) {
+        return Ok(Outcome::Data {
+            data: Some(json!({ "running": false, "stale": true, "pid": pid })),
+            message: Some(format!(
+                "Removed a stale manifest for {} (pid {pid} is not a running host)",
+                org.name
+            )),
+        });
     }
     if held.is_none() && daemon_pids.is_empty() {
         return Ok(Outcome::Data {

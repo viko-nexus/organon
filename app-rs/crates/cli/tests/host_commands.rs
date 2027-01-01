@@ -73,14 +73,14 @@ impl Home {
             format!(r#"{{"apiKey":"test-key","organizationId":"{ORG}"}}"#),
         )
         .unwrap();
-        // The fake host: this test binary, running only `fake_host`, with the host's name on
-        // its command line as `ps` shows it.
+        // The fake host: this test binary, running only `fake_host`, with the host's name as
+        // its argv[0], which is what the owner check reads.
         let script = home.dir.path().join("organon-host");
         let exe = std::env::current_exe().unwrap();
         std::fs::write(
             &script,
             format!(
-                "#!/bin/sh\nexec '{}' --exact fake_host organon-host --nocapture --test-threads=1\n",
+                "#!/bin/bash\nexec -a \"$0\" '{}' --exact fake_host --nocapture --test-threads=1\n",
                 exe.display()
             ),
         )
@@ -111,6 +111,10 @@ impl Home {
             .env("ORGANON_API_URL", &self.api)
             .env("ORGANON_HOST_BIN", self.dir.path().join("organon-host"))
             .env("FAKE_HOST_RECORD", self.dir.path().join("fake-host.json"))
+            // A dead proxy: a call that went through it would fail, and leak the bearer.
+            .env("HTTP_PROXY", "http://127.0.0.1:9")
+            .env("http_proxy", "http://127.0.0.1:9")
+            .env("ALL_PROXY", "http://127.0.0.1:9")
             .envs(extra.iter().copied());
         command
     }
@@ -321,6 +325,27 @@ fn refusals() {
             "Stale manifest for Golden Org (pid {} belongs to a different process)\n",
             std::process::id()
         )
+    );
+    // `stop` never signals a pid that is not a host: it drops the manifest as stale.
+    let mut other = Command::new("/bin/sleep").arg("60").spawn().unwrap();
+    write(other.id());
+    assert_eq!(
+        home.run(&["stop"], &key),
+        (
+            0,
+            format!(
+                "Removed a stale manifest for Golden Org (pid {} is not a running host)\n",
+                other.id()
+            ),
+            String::new()
+        )
+    );
+    assert!(alive(u64::from(other.id())) && home.manifest().is_none());
+    other.kill().unwrap();
+    other.wait().unwrap();
+    assert_eq!(
+        home.run(&["start", "--port", "0"], &key).2,
+        "Error: Invalid port: 0\n"
     );
     write(4_000_000);
     let (_, out, _) = home.run(&["start", "--daemon"], &key);

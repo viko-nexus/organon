@@ -70,8 +70,9 @@ pub async fn run(
 
     let port = match invocation.number("port") {
         None => None,
-        Some(port) if port.fract() == 0.0 && (0.0..=65_535.0).contains(&port) => Some(port as u16),
-        // Node's listen refuses it too, with its own wording.
+        Some(port) if port.fract() == 0.0 && (1.0..=65_535.0).contains(&port) => Some(port as u16),
+        // Node's listen refuses most of these too, with its own wording; 0 would let the host
+        // pick a port the manifest never learns, so it is refused here.
         Some(port) => {
             return Err(CliError::new(format!("Invalid port: {port}"), None).into());
         }
