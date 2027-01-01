@@ -1,4 +1,4 @@
-//! `organon terminals` (commands/terminals/), all but `attach`.
+//! `organon terminals` (commands/terminals/); `attach` is in terminal_attach.rs.
 
 use organon_host_client::CliError;
 use regex::Regex;
@@ -21,6 +21,7 @@ pub fn workspace_options(cmd: Cmd) -> Cmd {
 
 pub fn specs() -> Vec<Cmd> {
     vec![
+        super::terminal_attach::spec(),
         workspace_options(Cmd::command(
             "close",
             "Close (dispose) a terminal running in a workspace",

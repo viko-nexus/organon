@@ -53,6 +53,7 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
+    let ws_calls = calls.clone();
     std::thread::spawn(move || {
         let runtime = tokio::runtime::Runtime::new().unwrap();
         runtime.block_on(async move {
@@ -97,12 +98,72 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
                     (axum::http::StatusCode::OK, body.to_string())
                 }
             };
-            let app = axum::Router::new().fallback(answer);
+            let terminal = move |upgrade: axum::extract::ws::WebSocketUpgrade,
+                                 axum::extract::Path(id): axum::extract::Path<String>,
+                                 uri: axum::http::Uri| {
+                let calls = ws_calls.clone();
+                async move { upgrade.on_upgrade(move |socket| fake_terminal(socket, id, uri, calls)) }
+            };
+            let app = axum::Router::new()
+                .route("/terminal/{id}", axum::routing::get(terminal))
+                .fallback(answer);
             let listener = tokio::net::TcpListener::from_std(listener).unwrap();
             axum::serve(listener, app).await.unwrap();
         });
     });
     url
+}
+
+/// The host's `/terminal/<id>` socket, scripted: `term-gone` is refused; any other terminal is
+/// attached, pinged and greeted with `hello`, then echoes input and resizes back as output.
+/// Input `q` makes it exit with code 3, `close` closes the socket, `drop` drops it unclosed. Every message is recorded as
+/// a `ws` call.
+async fn fake_terminal(
+    mut socket: axum::extract::ws::WebSocket,
+    id: String,
+    uri: axum::http::Uri,
+    calls: Calls,
+) {
+    use axum::extract::ws::Message;
+    let record = |path: &str, value: Value| {
+        calls
+            .lock()
+            .unwrap()
+            .push(("ws".into(), path.into(), value));
+    };
+    record(&format!("/terminal/{id}"), json!(uri.query()));
+    let text = |value: Value| Message::Text(value.to_string().into());
+    if id == "term-gone" {
+        let refusal = json!({ "type": "error", "message": "Terminal not found" });
+        let _ = socket.send(text(refusal)).await;
+        while socket.recv().await.is_some() {}
+        return;
+    }
+    for message in [
+        text(json!({ "type": "attached" })),
+        text(json!({ "type": "ping" })),
+        Message::Binary("hello\r\n".into()),
+    ] {
+        let _ = socket.send(message).await;
+    }
+    while let Some(Ok(message)) = socket.recv().await {
+        let Message::Text(raw) = message else {
+            continue;
+        };
+        let message: Value = serde_json::from_str(&raw).unwrap();
+        record("message", message.clone());
+        let reply = match (message["type"].as_str(), message["data"].as_str()) {
+            (Some("input"), Some("q")) => text(json!({ "type": "exit", "exitCode": 3 })),
+            (Some("input"), Some("close")) => Message::Close(None),
+            (Some("input"), Some("drop")) => return,
+            (Some("input"), Some(data)) => Message::Binary(format!("echo:{data}\r\n").into()),
+            (Some("resize"), _) => {
+                Message::Binary(format!("size:{}x{}\r\n", message["cols"], message["rows"]).into())
+            }
+            _ => continue,
+        };
+        let _ = socket.send(reply).await;
+    }
 }
 
 fn percent_decode(text: &str) -> String {
@@ -184,6 +245,18 @@ impl Rig {
             .collect();
         calls.sort_by_key(|(path, input)| format!("{path} {input}"));
         calls
+    }
+
+    /// The terminal socket's connections and messages so far, in order; other calls stay.
+    pub fn ws_calls(&self) -> Vec<(String, Value)> {
+        let mut calls = self.calls.lock().unwrap();
+        let (ws, rest): (Vec<Call>, Vec<Call>) = std::mem::take(&mut *calls)
+            .into_iter()
+            .partition(|(table, _, _)| table == "ws");
+        *calls = rest;
+        ws.into_iter()
+            .map(|(_, path, input)| (path, input))
+            .collect()
     }
 
     /// The local API's calls since the last take, in order.

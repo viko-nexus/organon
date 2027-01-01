@@ -15,6 +15,7 @@ mod start;
 mod status;
 mod stop;
 mod target;
+mod terminal_attach;
 mod terminals;
 mod workspace_ops;
 mod workspaces;
@@ -167,6 +168,7 @@ pub async fn run(
         ["sessions", "read"] => sessions::read(invocation, env).await,
         ["sessions", ref rest @ ..] => sessions::mutate(rest, invocation, env).await,
         ["skills", ref rest @ ..] => skills::run(rest, invocation, env).await,
+        ["terminals", "attach"] => terminal_attach::attach(invocation, env).await,
         ["terminals", "close"] => terminals::close(invocation, env).await,
         ["terminals", "create"] => terminals::create(invocation, env).await,
         ["terminals", "list"] => terminals::list(invocation, env).await,

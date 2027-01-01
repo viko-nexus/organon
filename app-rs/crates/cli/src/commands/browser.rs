@@ -1,11 +1,11 @@
-//! `organon browser` (commands/browser/), all but `cdp`.
+//! `organon browser` (commands/browser/).
 
 use std::sync::LazyLock;
 
 use base64::Engine;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use organon_host_client::CliError;
-use organon_host_client::trpc::Client;
+use organon_host_client::trpc::{Client, encode_uri_component};
 use regex::Regex;
 use serde_json::{Value, json};
 
@@ -42,6 +42,10 @@ fn extension_cmd(
 
 pub fn specs() -> Vec<Cmd> {
     vec![
+        pane_cmd(
+            "cdp",
+            "Print a raw CDP WebSocket endpoint for a pane (for browser-use / Playwright-class tools)",
+        ),
         pane_cmd("console", "Read a browser pane's captured console output").opt(
             Opt::number("max-lines")
                 .int()
@@ -211,6 +215,44 @@ pub async fn run(
 ) -> Result<Outcome, Failure> {
     let ctx = target::context(env, invocation).await?;
     match path {
+        ["cdp"] => {
+            let scope = target::scope(env, ctx)?;
+            let host = scope.host_client(invocation).await?;
+            let (workspace, pane) = (option(invocation, "workspace"), option(invocation, "pane"));
+            // The pane must exist in this workspace before a URL is handed out: a dead or foreign
+            // pane id would otherwise fail only once the tool dials in.
+            let input = json!({ "workspaceId": workspace });
+            let result = host
+                .client
+                .query("browser.list", Some(&input), None)
+                .await?
+                .unwrap_or(Value::Null);
+            let panes = result["panes"].as_array().cloned().unwrap_or_default();
+            if !panes
+                .iter()
+                .any(|p| p.get("paneId").and_then(Value::as_str) == Some(pane))
+            {
+                return Err(CliError::new(
+                    format!("No browser pane {pane} in workspace {workspace}"),
+                    Some("Run: organon browser list --workspace <id>"),
+                )
+                .into());
+            }
+            let url = format!(
+                "{}/browser/{}/cdp?workspaceId={}&token={}",
+                host.ws.base_ws_url,
+                encode_uri_component(pane),
+                encode_uri_component(workspace),
+                encode_uri_component(&host.ws.token)
+            );
+            // The URL embeds a bearer token: treat it as a credential.
+            let message =
+                format!("{url}\n\nNote: this URL contains an auth token — treat it as a secret.");
+            Ok(Outcome::Data {
+                data: Some(json!({ "url": url })),
+                message: Some(message),
+            })
+        }
         ["console"] => {
             let max = invocation.number("max-lines");
             if max.is_some_and(|m| m < 0.0) {
