@@ -1,13 +1,16 @@
 //! The one-time move of the desktop's automations from `local.db` into `host.db` (phase 29,
-//! D-134). A copy of `local.db` is made first; the rows are copied in one transaction, checked,
-//! and only then deleted from `local.db`. The tables stay there, empty, so an older build still
-//! opens it. A marker row in `host_imports` makes later starts do nothing.
+//! D-134). `local.db`'s write lock is taken first and held to the end, so the desktop cannot
+//! change the rows between the copy and the delete. Then a copy of `local.db` is made, this
+//! organization's rows are copied and checked in one `host.db` transaction with the marker, and
+//! they are deleted from `local.db`. The tables stay there, empty, so an older build still opens
+//! it. The marker row in `host_imports` makes later starts do nothing.
 
+use std::fs::File;
 use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
-use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior};
 
 /// Set to `1` to run the import at host start. Off until the host serves `automation.*`
 /// (step 29-4): until then the desktop still writes automations to `local.db`.
@@ -18,7 +21,7 @@ pub const BACKUP_NAME: &str = "local.db.pre-29.bak";
 
 const MARKER: &str = "automations";
 
-/// Parent first: `host.db` enforces foreign keys, `local.db` does not.
+/// Parent first: `host.db` enforces foreign keys.
 const TABLES: [(&str, &str); 4] = [
     (
         "automations",
@@ -46,31 +49,50 @@ const TABLES: [(&str, &str); 4] = [
 /// The ids copied from each table, in `TABLES` order.
 pub type Imported = [Vec<String>; 4];
 
-/// Moves the automations in `local_db` into `host_db`, a migrated host database. Answers the
-/// rows copied per table, or `None` when there was nothing to do: the marker is there, or there
-/// is no `local.db`. On an error `local.db` keeps its rows and no marker is written, so the
-/// next start tries again; rows already copied are not copied twice.
-pub fn import(host_db: &Path, local_db: &Path, now_ms: i64) -> Result<Option<[usize; 4]>> {
+#[derive(Debug, PartialEq, Eq)]
+pub struct Moved {
+    /// Rows moved per table, in `TABLES` order.
+    pub counts: [usize; 4],
+    /// Rows whose automation is not in `local.db`: left there, not copied.
+    pub orphans: usize,
+}
+
+/// Moves `organization`'s automations in `local_db` into `host_db`, a migrated host database.
+/// Answers `None` when there was nothing to do: the marker is there, or there is no
+/// `local.db`. On an error both databases are left as they were and no marker is written, so
+/// the next start tries again.
+pub fn import(
+    host_db: &Path,
+    local_db: &Path,
+    organization: &str,
+    now_ms: i64,
+) -> Result<Option<Moved>> {
     let mut host = crate::db::open_read_write(host_db)?;
     if marked(&host)? || !local_db.exists() {
         return Ok(None);
     }
+    let mut local = open_local(local_db)?;
+    let local_tx = local
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .context("could not lock local.db")?;
     back_up(local_db).context("could not back up local.db")?;
-    let ids = copy(&mut host, local_db)?;
-    verify(&host, &ids)?;
-    delete_imported(local_db, &ids).context("could not delete the imported rows from local.db")?;
-    let counts = ids.each_ref().map(Vec::len);
-    let counts_json = serde_json::json!({
-        "automations": counts[0],
-        "automation_triggers": counts[1],
-        "automation_runs": counts[2],
-        "automation_prompt_versions": counts[3],
-    });
-    host.execute(
-        "INSERT INTO host_imports (name, imported_at, counts_json) VALUES (?1, ?2, ?3)",
-        rusqlite::params![MARKER, now_ms, counts_json.to_string()],
-    )?;
-    Ok(Some(counts))
+    host.execute("ATTACH DATABASE ?1 AS src", [read_only_uri(local_db)?])?;
+    let moved = (|| {
+        let (host_tx, ids, orphans) = copy(&mut host, organization, now_ms)?;
+        delete_imported(&local_tx, &ids)?;
+        host_tx.commit()?;
+        anyhow::Ok(Moved {
+            counts: ids.each_ref().map(Vec::len),
+            orphans,
+        })
+    })();
+    let _ = host.execute("DETACH DATABASE src", []);
+    let moved = moved?;
+    // Only fails after a host commit if the disk fails: host.db has the rows, local.db keeps them.
+    local_tx
+        .commit()
+        .context("host.db has the automations, but local.db kept its rows")?;
+    Ok(Some(moved))
 }
 
 fn marked(host: &Connection) -> Result<bool> {
@@ -84,14 +106,24 @@ fn marked(host: &Connection) -> Result<bool> {
         .is_some())
 }
 
-/// `local.db.pre-29.bak`, once: an online copy (`VACUUM INTO`), since the desktop may have the
-/// database open in WAL mode.
+/// `local.db` for writing as the desktop opens it: foreign keys off, since the bundled SQLite
+/// turns them on and a cascade would delete rows that were not copied.
+fn open_local(local_db: &Path) -> Result<Connection> {
+    let conn = Connection::open_with_flags(
+        local_db,
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .with_context(|| format!("could not open {} for writing", local_db.display()))?;
+    conn.busy_timeout(Duration::from_secs(5))?;
+    conn.pragma_update(None, "foreign_keys", false)?;
+    Ok(conn)
+}
+
+/// `local.db.pre-29.bak`, made again on every try until the marker is written: an online copy
+/// (`VACUUM INTO`), since the desktop has the database open in WAL mode, synced to disk.
 fn back_up(local_db: &Path) -> Result<()> {
     let target = local_db.with_file_name(BACKUP_NAME);
-    if target.exists() {
-        return Ok(());
-    }
-    // Written under another name first: a copy cut short is never taken for the backup.
+    // Written under another name first: a copy cut short never replaces the backup.
     let partial = local_db.with_file_name(format!("{BACKUP_NAME}.partial"));
     let _ = std::fs::remove_file(&partial);
     let copied = crate::db::open_read_only(local_db)
@@ -100,14 +132,21 @@ fn back_up(local_db: &Path) -> Result<()> {
             conn.execute("VACUUM INTO ?1", [partial.to_string_lossy()])?;
             Ok(())
         })
-        .and_then(|()| std::fs::rename(&partial, &target).map_err(anyhow::Error::from));
+        .and_then(|()| {
+            File::open(&partial)?.sync_all()?;
+            std::fs::rename(&partial, &target)?;
+            if let Some(dir) = target.parent() {
+                File::open(dir)?.sync_all()?;
+            }
+            Ok(())
+        });
     if copied.is_err() {
         let _ = std::fs::remove_file(&partial);
     }
     copied
 }
 
-/// `local.db` as a read-only URI for `ATTACH`, so the copy never takes its write lock.
+/// `local.db` as a read-only URI for `ATTACH`.
 fn read_only_uri(path: &Path) -> Result<String> {
     let text = path.to_str().context("local.db's path is not Unicode")?;
     let mut uri = String::from("file:");
@@ -122,54 +161,78 @@ fn read_only_uri(path: &Path) -> Result<String> {
     Ok(uri)
 }
 
-/// Copies every row whose parent automation exists, by id, in one transaction. A row whose id
-/// is already in `host.db` is kept as it is there.
-fn copy(host: &mut Connection, local_db: &Path) -> Result<Imported> {
-    host.execute("ATTACH DATABASE ?1 AS src", [read_only_uri(local_db)?])?;
-    let copied = (|| {
-        let tx = host.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let mut ids = Imported::default();
+/// Copies `organization`'s automations and their rows from the attached `src` by id, checks
+/// every copied id is in `host.db` and writes the marker, in one transaction left for the caller
+/// to commit. A row whose id is already in `host.db` is kept as it is there.
+fn copy<'a>(
+    host: &'a mut Connection,
+    organization: &str,
+    now_ms: i64,
+) -> Result<(Transaction<'a>, Imported, usize)> {
+    let tx = host.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let mut ids = Imported::default();
+    let mut orphans = 0;
+    let has = |table: &str| -> rusqlite::Result<bool> {
+        tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM src.sqlite_master WHERE type = 'table' AND name = ?1)",
+            [table],
+            |r| r.get(0),
+        )
+    };
+    if has("automations")? {
         for (i, (table, columns)) in TABLES.iter().enumerate() {
-            let present: bool = tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM src.sqlite_master WHERE type = 'table' AND name = ?1)",
-                [table],
-                |r| r.get(0),
-            )?;
-            if !present {
+            if !has(table)? {
                 continue;
             }
             let filter = if i == 0 {
-                ""
+                "WHERE organization_id = ?1"
             } else {
-                " WHERE automation_id IN (SELECT id FROM main.automations)"
+                orphans += tx.query_row(
+                    &format!(
+                        "SELECT count(*) FROM src.{table} \
+                         WHERE automation_id NOT IN (SELECT id FROM src.automations)"
+                    ),
+                    [],
+                    |r| r.get::<_, usize>(0),
+                )?;
+                "WHERE automation_id IN \
+                 (SELECT id FROM src.automations WHERE organization_id = ?1)"
             };
             tx.execute(
                 &format!(
                     "INSERT OR IGNORE INTO main.{table} ({columns}) \
-                     SELECT {columns} FROM src.{table}{filter}"
+                     SELECT {columns} FROM src.{table} {filter}"
                 ),
-                [],
+                [organization],
             )?;
-            let mut select = tx.prepare(&format!("SELECT id FROM src.{table}{filter}"))?;
+            let mut select = tx.prepare(&format!("SELECT id FROM src.{table} {filter}"))?;
             ids[i] = select
-                .query_map([], |r| r.get(0))?
+                .query_map([organization], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?;
         }
-        tx.commit()?;
-        anyhow::Ok(ids)
-    })();
-    let detached = host.execute("DETACH DATABASE src", []);
-    let ids = copied?;
-    detached?;
-    Ok(ids)
+    }
+    verify(&tx, &ids)?;
+    let counts = ids.each_ref().map(Vec::len);
+    let counts_json = serde_json::json!({
+        "automations": counts[0],
+        "automation_triggers": counts[1],
+        "automation_runs": counts[2],
+        "automation_prompt_versions": counts[3],
+        "orphans_left": orphans,
+    });
+    tx.execute(
+        "INSERT INTO host_imports (name, imported_at, counts_json) VALUES (?1, ?2, ?3)",
+        rusqlite::params![MARKER, now_ms, counts_json.to_string()],
+    )?;
+    Ok((tx, ids, orphans))
 }
 
 /// Every copied id is in `host.db`. A row left out by a unique index (another id for the same
-/// schedule slot) fails this, and `local.db` keeps its rows.
+/// schedule slot) fails this, and the transaction is dropped.
 fn verify(host: &Connection, ids: &Imported) -> Result<()> {
     for ((table, _), ids) in TABLES.iter().zip(ids) {
         let mut exists = host.prepare(&format!(
-            "SELECT EXISTS(SELECT 1 FROM {table} WHERE id = ?1)"
+            "SELECT EXISTS(SELECT 1 FROM main.{table} WHERE id = ?1)"
         ))?;
         let mut missing = 0;
         for id in ids {
@@ -179,34 +242,26 @@ fn verify(host: &Connection, ids: &Imported) -> Result<()> {
         }
         ensure!(
             missing == 0,
-            "{missing} of {} {table} rows are not in host.db; local.db is left as it is",
+            "{missing} of {} {table} rows would not be in host.db; nothing was moved",
             ids.len()
         );
     }
     Ok(())
 }
 
-/// Deletes the rows with these ids from `local.db`, in one transaction, and answers how many.
-/// The tables stay (D-134).
-pub(crate) fn delete_imported(local_db: &Path, ids: &Imported) -> Result<usize> {
-    let mut conn = Connection::open_with_flags(
-        local_db,
-        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-    )
-    .with_context(|| format!("could not open {} for writing", local_db.display()))?;
-    conn.busy_timeout(Duration::from_secs(5))?;
-    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+/// Deletes the rows with these ids through `local`, a `local.db` connection with foreign keys
+/// off, and answers how many. The tables stay (D-134).
+fn delete_imported(local: &Connection, ids: &Imported) -> Result<usize> {
     let mut deleted = 0;
     for ((table, _), ids) in TABLES.iter().zip(ids).rev() {
         if ids.is_empty() {
             continue;
         }
-        let mut delete = tx.prepare(&format!("DELETE FROM {table} WHERE id = ?1"))?;
+        let mut delete = local.prepare(&format!("DELETE FROM {table} WHERE id = ?1"))?;
         for id in ids {
             deleted += delete.execute([id])?;
         }
     }
-    tx.commit()?;
     Ok(deleted)
 }
 
