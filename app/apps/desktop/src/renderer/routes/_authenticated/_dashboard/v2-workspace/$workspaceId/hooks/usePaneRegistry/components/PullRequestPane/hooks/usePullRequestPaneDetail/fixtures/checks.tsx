@@ -40,11 +40,10 @@ mock.module("renderer/hooks/useActiveOrganizationId", () => ({
 }));
 mock.module("renderer/lib/host-service-client", () => ({
 	getHostServiceClientByUrl: hostRead,
+	getLocalHostServiceClient: () => null,
 }));
 mock.module("renderer/lib/trpc-client", () => ({
-	electronTrpcClient: {
-		viewerGithub: { status: { query: async () => ({ available: false }) } },
-	},
+	electronTrpcClient: {},
 }));
 mock.module("renderer/lib/cloud-trpc", () => ({
 	cloudTrpcClient: {

@@ -11,7 +11,7 @@ import type {
 } from "@organon/shared/pull-request-github";
 import type { PullRequestStack } from "@organon/shared/pull-request-stack";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { type LocalGithub, localGithub } from "renderer/lib/github/localGithub";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
 import { toPullRequestDetail } from "../toPullRequestDetail";
 
@@ -25,14 +25,15 @@ export interface PullRequestTarget {
 }
 
 export interface PullRequestGateways {
-	/** GitHub with the login on this machine, run in the main process. */
-	local: () => typeof electronTrpcClient.viewerGithub;
+	/** GitHub with the login on this machine, signed in by this machine's host. */
+	local: () => LocalGithub;
 	/** GitHub with the person's Organon connection, run by the API. */
 	cloud: () => typeof cloudTrpcClient.integration.github;
 }
 
+const local = localGithub();
 const gateways: PullRequestGateways = {
-	local: () => electronTrpcClient.viewerGithub,
+	local: () => local,
 	cloud: () => cloudTrpcClient.integration.github,
 };
 
