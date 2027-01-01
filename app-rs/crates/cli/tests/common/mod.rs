@@ -88,6 +88,10 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
                             }
                         })
                         .collect();
+                    // An answer of "<hang>" accepts the call and never replies.
+                    if results.iter().any(|r| r["result"]["data"] == "<hang>") {
+                        std::future::pending::<()>().await;
+                    }
                     let batch = uri.query().is_some_and(|q| q.split('&').any(|p| p.starts_with("batch=")));
                     let body = if batch { json!(results) } else { results[0].clone() };
                     (axum::http::StatusCode::OK, body.to_string())
@@ -195,23 +199,32 @@ impl Rig {
         self.dir.path().join("home")
     }
 
-    pub fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
+    /// The binary with the rig's environment, not started.
+    pub fn command(&self, argv: &[&str]) -> Command {
         let home = self.home();
-        let app_home = home.join(".organon");
-        let out = Command::new(env!("CARGO_BIN_EXE_organon"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_organon"));
+        command
             .args(argv)
             .current_dir(&home)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
             .env("HOME", &home)
-            .env("ORGANON_HOME_DIR", &app_home)
+            .env("ORGANON_HOME_DIR", home.join(".organon"))
             .env("ORGANON_API_URL", &self.endpoint)
             .env("ORGANON_API_KEY", "sk_live_golden")
             .env("ORGANON_ORGANIZATION_ID", ORG)
             .env("HOST_CLIENT_ID", "host-golden")
             .env("TZ", "UTC")
             .env("LANG", "C")
-            .env("NO_COLOR", "1")
+            .env("NO_COLOR", "1");
+        command
+    }
+
+    pub fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
+        let home = self.home();
+        let app_home = home.join(".organon");
+        let out = self
+            .command(argv)
             .envs(extra.iter().copied())
             .output()
             .unwrap();

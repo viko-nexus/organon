@@ -2,6 +2,7 @@
 //! (lib/upload-attachments.ts) and a terminal's context (lib/terminal-handoff.ts,
 //! shared/session-handoff.ts).
 
+use std::io::Read;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -23,6 +24,7 @@ const TRUNCATION_NOTICE: &str = "[earlier output omitted]";
 
 /// mime-types 3.0.2's `types`, the extension to media type table `lookup` reads.
 static MEDIA_TYPES: LazyLock<Value> = LazyLock::new(|| {
+    // Vendored from the mime-types 3.0.2 npm package (MIT), built on mime-db (MIT).
     serde_json::from_str::<Value>(include_str!("mime_types.json"))
         .map(|table| table["types"].clone())
         .unwrap_or(Value::Null)
@@ -58,28 +60,40 @@ pub async fn upload(client: &Client, paths: &[&str]) -> Result<Vec<String>, Fail
             )
             .into());
         };
-        let Ok(metadata) = std::fs::metadata(path) else {
+        let opened = std::fs::File::open(path).and_then(|file| Ok((file.metadata()?.len(), file)));
+        let Ok((size, file)) = opened else {
             return Err(CliError::new(format!("Attachment not found: {path}"), None).into());
         };
-        files.push((*path, filename, media, metadata.len()));
+        files.push((file, filename, media, size));
     }
+    let too_big = |filename: &str, size: u64| {
+        CliError::new(
+            format!(
+                "Attachment {filename} is {}; a workspace on a host takes at most {} a file",
+                megabytes(size),
+                megabytes(MAX_INLINE_ATTACHMENT_BYTES)
+            ),
+            Some(
+                "Files for a host go straight to it, not through Organon's storage. Send a smaller file, or copy it into the workspace",
+            ),
+        )
+    };
     if let Some((_, filename, _, size)) = files
         .iter()
         .find(|(_, _, _, size)| *size > MAX_INLINE_ATTACHMENT_BYTES)
     {
-        return Err(CliError::new(
-            format!(
-                "Attachment {filename} is {}; a workspace on a host takes at most {} a file",
-                megabytes(*size),
-                megabytes(MAX_INLINE_ATTACHMENT_BYTES)
-            ),
-            Some("Files for a host go straight to it, not through Organon's storage. Send a smaller file, or copy it into the workspace"),
-        )
-        .into());
+        return Err(too_big(filename, *size).into());
     }
     let mut ids = Vec::new();
-    for (path, filename, media, _) in files {
-        let bytes = std::fs::read(path).map_err(|e| CliError::new(e.to_string(), None))?;
+    for (file, filename, media, size) in files {
+        // Bounded: a file that grew since its size was read is still refused.
+        let mut bytes = Vec::new();
+        file.take(MAX_INLINE_ATTACHMENT_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| CliError::new(e.to_string(), None))?;
+        if bytes.len() as u64 > MAX_INLINE_ATTACHMENT_BYTES {
+            return Err(too_big(&filename, size.max(bytes.len() as u64)).into());
+        }
         let input = json!({
             "data": { "kind": "base64", "data": base64::engine::general_purpose::STANDARD.encode(bytes) },
             "mediaType": media,

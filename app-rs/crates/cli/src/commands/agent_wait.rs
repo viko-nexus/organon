@@ -39,20 +39,46 @@ impl Abort {
         }
     }
 
-    /// `sleepUnlessAborted`.
-    async fn sleep(&mut self, duration: Duration) {
+    /// `future`, unless the deadline passes or a signal comes first (`sleepUnlessAborted`, and
+    /// a host call that hangs cannot outlast `--timeout` or Ctrl+C).
+    async fn race<T>(
+        &mut self,
+        future: impl Future<Output = T>,
+        deadline: Option<Instant>,
+    ) -> Raced<T> {
+        let until = async {
+            match deadline {
+                Some(at) => tokio::time::sleep_until(at.into()).await,
+                None => std::future::pending().await,
+            }
+        };
         let Some((int, term)) = &mut self.signals else {
-            return tokio::time::sleep(duration).await;
+            return tokio::select! {
+                value = future => Raced::Done(value),
+                _ = until => Raced::Deadline,
+            };
         };
         tokio::select! {
-            _ = tokio::time::sleep(duration) => {}
-            _ = int.recv() => self.aborted = true,
-            _ = term.recv() => self.aborted = true,
+            value = future => Raced::Done(value),
+            _ = until => Raced::Deadline,
+            _ = int.recv() => { self.aborted = true; Raced::Aborted }
+            _ = term.recv() => { self.aborted = true; Raced::Aborted }
         }
     }
 }
 
+enum Raced<T> {
+    Done(T),
+    Deadline,
+    Aborted,
+}
+
+fn stopped() -> Failure {
+    CliError::new("Stopped waiting", None).into()
+}
+
 /// `pollUntil`: reads until `done` or the deadline; the value last read and whether it timed out.
+/// A read the deadline cuts short gives the value before it.
 pub async fn poll_until<T>(
     abort: &mut Abort,
     mut read: impl AsyncFnMut() -> Result<T, Failure>,
@@ -60,20 +86,37 @@ pub async fn poll_until<T>(
     timeout: Duration,
     interval: Duration,
 ) -> Result<(T, bool), Failure> {
-    let deadline = Instant::now() + timeout;
+    // `None`: a timeout too large for a deadline never ends the wait.
+    let deadline = Instant::now().checked_add(timeout);
+    let mut last = None;
     loop {
         if abort.aborted {
-            return Err(CliError::new("Stopped waiting", None).into());
+            return Err(stopped());
         }
-        let value = read().await?;
+        let value = match abort.race(read(), deadline).await {
+            Raced::Done(value) => value?,
+            Raced::Aborted => return Err(stopped()),
+            Raced::Deadline => {
+                return last.map(|value| (value, true)).ok_or_else(|| {
+                    CliError::new(
+                        "The host did not answer before the timeout",
+                        Some("Check it with `organon status`"),
+                    )
+                    .into()
+                });
+            }
+        };
         if done(&value) {
             return Ok((value, false));
         }
         let now = Instant::now();
-        if now >= deadline {
-            return Ok((value, true));
-        }
-        abort.sleep(interval.min(deadline - now)).await;
+        let pause = match deadline {
+            Some(at) if now >= at => return Ok((value, true)),
+            Some(at) => interval.min(at - now),
+            None => interval,
+        };
+        last = Some(value);
+        abort.race(tokio::time::sleep(pause), None).await;
     }
 }
 

@@ -77,11 +77,11 @@ fn read_commands_print_what_the_ts_cli_printed() {
             format!("commands/{name}.json"),
             format!("commands/{name}.txt"),
         ] {
-            let case = &results[&file];
             // `skills list` has only a JSON golden.
-            if case.is_null() {
+            if file == "commands/skills.list.txt" {
                 continue;
             }
+            let case = &results[&file];
             let argv: Vec<&str> = case["argv"]
                 .as_array()
                 .unwrap()

@@ -1447,3 +1447,90 @@ fn a_desktop_that_cannot_open_the_tab_is_noted() {
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(out.ends_with(". No desktop tab was opened yet; the Organon desktop app adds one when it shows this workspace\n"));
 }
+
+#[test]
+fn a_hung_host_call_cannot_outlast_the_timeout_or_ctrl_c() {
+    let mut hung = answers("Stop");
+    hung["terminalAgents.listByWorkspace"] = json!("<hang>");
+    hung["terminal.snapshot"] = json!("<hang>");
+    let rig = Rig::new(hung, &[]);
+    let timed_out =
+        "Error: The host did not answer before the timeout\nHint: Check it with `organon status`\n";
+    for argv in [
+        &[
+            "agents",
+            "wait",
+            WS[0],
+            WS[1],
+            "--terminal",
+            "term-1",
+            "--timeout",
+            "1",
+        ][..],
+        &[
+            "terminals",
+            "wait",
+            WS[0],
+            WS[1],
+            "--terminal",
+            "term-1",
+            "--match",
+            "x",
+            "--timeout",
+            "1",
+        ],
+    ] {
+        let started = std::time::Instant::now();
+        assert_eq!(error(&rig, argv), timed_out, "{argv:?}");
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{argv:?}"
+        );
+    }
+
+    // Ctrl+C during the hung call stops the wait instead of being swallowed.
+    let child = rig
+        .command(&["agents", "wait", WS[0], WS[1], "--terminal", "term-1"])
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    let pid = child.id().to_string();
+    assert!(
+        std::process::Command::new("/bin/kill")
+            .args(["-INT", &pid])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(
+        (
+            out.status.code(),
+            String::from_utf8(out.stderr).unwrap().as_str()
+        ),
+        (Some(1), "Error: Stopped waiting\n")
+    );
+    rig.host_calls();
+}
+
+#[test]
+fn a_huge_timeout_waits_without_a_deadline() {
+    let rig = Rig::new(answers("Stop"), &[]);
+    let (code, out, err) = rig.run(
+        &[
+            "agents",
+            "wait",
+            WS[0],
+            WS[1],
+            "--terminal",
+            "term-1",
+            "--timeout",
+            "1e300",
+        ],
+        &[],
+    );
+    assert_eq!((code, err.as_str()), (0, ""));
+    assert_eq!(out, "Agent in terminal term-1 is idle\n");
+}
