@@ -1,8 +1,17 @@
 //! The ported commands (`app/packages/cli/src/commands/<path>/command.ts`) and the tree they make.
 
+mod agents;
+mod notifications;
+mod panes;
+mod projects;
+mod sessions;
+mod snapshot;
 mod start;
 mod status;
 mod stop;
+mod target;
+mod terminals;
+mod workspaces;
 
 use std::io::Write;
 
@@ -69,6 +78,26 @@ pub fn tree() -> Cmd {
         start::spec(),
         status::spec(),
         stop::spec(),
+        snapshot::spec(),
+        Cmd::group("agents", "Manage and run agents", agents::specs()),
+        Cmd::group(
+            "notifications",
+            "Show desktop notifications from scripts and agents",
+            notifications::specs(),
+        ),
+        Cmd::group(
+            "panes",
+            "Script the pane layout of a workspace in the desktop app",
+            panes::specs(),
+        ),
+        Cmd::group("projects", "Manage projects", projects::specs()),
+        Cmd::group(
+            "sessions",
+            "Manage chat agent sessions in a workspace",
+            sessions::specs(),
+        ),
+        Cmd::group("terminals", "Manage terminals", terminals::specs()).alias("term"),
+        Cmd::group("workspaces", "Manage workspaces", workspaces::specs()).alias("ws"),
     ];
     root
 }
@@ -91,6 +120,19 @@ pub async fn run(
         ["start"] => start::run(invocation, env, out).await,
         ["status"] => status::run(invocation, env).await,
         ["stop"] => stop::run(invocation, env).await,
+        ["snapshot"] => snapshot::run(invocation, env).await,
+        ["agents", "list"] => agents::list(invocation, env).await,
+        ["agents", "read"] => agents::read(invocation, env).await,
+        ["agents", "explain"] => agents::explain(invocation, env).await,
+        ["notifications", "show"] => notifications::show(invocation, env).await,
+        ["panes", "list"] => panes::list(invocation, env).await,
+        ["projects", "list"] => projects::list(invocation, env).await,
+        ["sessions", "list"] => sessions::list(invocation, env).await,
+        ["sessions", "read"] => sessions::read(invocation, env).await,
+        ["terminals", "list"] => terminals::list(invocation, env).await,
+        ["terminals", "read"] => terminals::read(invocation, env).await,
+        ["workspaces", "list"] => workspaces::list(invocation, env).await,
+        ["workspaces", "get"] => workspaces::get(invocation, env).await,
         _ => Err(CliError::new(
             format!("Not ported yet: {}", invocation.path.join(" ")),
             None,

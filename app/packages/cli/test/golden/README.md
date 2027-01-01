@@ -11,6 +11,7 @@ same bytes for the same command.
 | `commands/<name>.txt` | The same command as a person sees it (not for `skills.list`: its table cuts the temp path before it can be normalised) |
 | `commands/version.txt`, `completion.*.txt`, `error.*` | `--version`, shell completion, and errors |
 | `results.json` | Exit code, stderr and argv of every file above |
+| `host.json` | The canned answers of `host.ts` as the fixture host sends them (superjson), which the Rust CLI's tests serve |
 
 The commands and their arguments are in `cases.ts`.
 

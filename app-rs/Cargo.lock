@@ -1351,6 +1351,7 @@ name = "organon-cli"
 version = "2.0.9"
 dependencies = [
  "axum",
+ "chrono",
  "organon-host-client",
  "reqwest",
  "rustix",

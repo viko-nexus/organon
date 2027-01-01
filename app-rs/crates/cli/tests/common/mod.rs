@@ -1,0 +1,222 @@
+//! The golden rig of step 30-2 (app/packages/cli/test/golden/harness.ts) for the built binary:
+//! the same canned answers (`host.json`, written from `host.ts`), one stub serving the local API
+//! under `/api/trpc/` and the host under `/trpc/`, a throwaway HOME with a host manifest, and the
+//! harness's environment and normalisation. The stub records every call with its input.
+#![allow(dead_code)]
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::{Arc, Mutex};
+
+use serde_json::{Value, json};
+
+pub const ORG: &str = "00000000-0000-4000-8000-000000000001";
+pub const WORKSPACE: &str = "00000000-0000-4000-8000-000000000004";
+
+pub fn golden_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden")
+}
+
+pub fn golden(name: &str) -> String {
+    std::fs::read_to_string(golden_dir().join(name)).unwrap()
+}
+
+pub type Unknown = Arc<Mutex<BTreeSet<String>>>;
+
+/// One call the stub saw: `localApi` or `host`, the procedure, and its superjson `json` input
+/// (`"<undefined>"` for no input).
+pub type Call = (String, String, Value);
+type Calls = Arc<Mutex<Vec<Call>>>;
+
+/// The `{"0": {...}, "1": {...}}` of a batch, from the `?input=` query or the POST body.
+fn batch_inputs(query: Option<&str>, body: &str) -> Value {
+    let raw = query
+        .into_iter()
+        .flat_map(|q| q.split('&'))
+        .find_map(|p| p.strip_prefix("input="))
+        .map(percent_decode)
+        .unwrap_or_else(|| body.to_owned());
+    serde_json::from_str(&raw).unwrap_or(Value::Null)
+}
+
+fn input_of(entry: &Value) -> Value {
+    if entry.pointer("/meta/values") == Some(&json!(["undefined"])) {
+        return json!("<undefined>");
+    }
+    entry.get("json").cloned().unwrap_or(Value::Null)
+}
+
+/// `serveFixtureHost`: batch answers from `answers`, `NOT_FOUND` (recorded) for the rest, worded
+/// as the Rust host words it.
+fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        runtime.block_on(async move {
+            let answer = move |uri: axum::http::Uri, body: String| {
+                let (answers, unknown, calls) = (answers.clone(), unknown.clone(), calls.clone());
+                async move {
+                    let (table, rest) = match uri.path() {
+                        p if p.starts_with("/api/trpc/") => ("localApi", &p[10..]),
+                        p if p.starts_with("/trpc/") => ("host", &p[6..]),
+                        _ => return (axum::http::StatusCode::NOT_FOUND, String::new()),
+                    };
+                    let paths = percent_decode(rest);
+                    let inputs = batch_inputs(uri.query(), &body);
+                    let results: Vec<Value> = paths
+                        .split(',')
+                        .enumerate()
+                        .map(|(i, path)| {
+                            calls.lock().unwrap().push((
+                                table.to_owned(),
+                                path.to_owned(),
+                                input_of(&inputs[i.to_string()]),
+                            ));
+                            match answers[table].get(path) {
+                                Some(data) => json!({ "result": { "data": data } }),
+                                None => {
+                                    unknown.lock().unwrap().insert(format!("{table} {path}"));
+                                    json!({ "error": { "json": {
+                                        "message": format!("No procedure found on path \"{path}\""),
+                                        "code": -32004,
+                                        "data": { "code": "NOT_FOUND", "httpStatus": 404, "path": path },
+                                    } } })
+                                }
+                            }
+                        })
+                        .collect();
+                    let batch = uri.query().is_some_and(|q| q.split('&').any(|p| p.starts_with("batch=")));
+                    let body = if batch { json!(results) } else { results[0].clone() };
+                    (axum::http::StatusCode::OK, body.to_string())
+                }
+            };
+            let app = axum::Router::new().fallback(answer);
+            let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+            axum::serve(listener, app).await.unwrap();
+        });
+    });
+    url
+}
+
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
+        {
+            out.push(byte);
+            i += 3;
+            continue;
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8(out).unwrap()
+}
+
+pub struct Rig {
+    pub dir: tempfile::TempDir,
+    pub endpoint: String,
+    pub unknown: Unknown,
+    calls: Calls,
+}
+
+impl Rig {
+    /// The golden's answers, with `extra` host answers on top and the `gone` ones left out.
+    pub fn new(extra: Value, gone: &[&str]) -> Self {
+        let mut answers: Value = serde_json::from_str(&golden("host.json")).unwrap();
+        for (path, data) in extra.as_object().into_iter().flatten() {
+            answers["host"][path] = data.clone();
+        }
+        for path in gone {
+            answers["host"].as_object_mut().unwrap().remove(*path);
+        }
+        let (unknown, calls) = (Unknown::default(), Calls::default());
+        let endpoint = serve(answers, unknown.clone(), calls.clone());
+        let dir = tempfile::tempdir().unwrap();
+        let host_dir = dir.path().join("home/.organon/host").join(ORG);
+        std::fs::create_dir_all(&host_dir).unwrap();
+        // The harness's pid is a `sleep` named organon-host; reads only check that it lives.
+        let manifest = json!({
+            "pid": std::process::id(), "endpoint": endpoint, "authToken": "host-token",
+            "startedAt": 1_767_225_600_000_i64, "organizationId": ORG,
+        });
+        std::fs::write(host_dir.join("manifest.json"), manifest.to_string()).unwrap();
+        Self {
+            dir,
+            endpoint,
+            unknown,
+            calls,
+        }
+    }
+
+    /// The host calls since the last take, sorted (parallel reads arrive in any order). The
+    /// local API's calls are the login's, the same for every command, and left out.
+    pub fn host_calls(&self) -> Vec<(String, Value)> {
+        let mut calls: Vec<(String, Value)> = std::mem::take(&mut *self.calls.lock().unwrap())
+            .into_iter()
+            .filter(|(table, _, _)| table == "host")
+            .map(|(_, path, input)| (path, input))
+            .collect();
+        calls.sort_by_key(|(path, input)| format!("{path} {input}"));
+        calls
+    }
+
+    /// The local API's calls since the last take, in order.
+    pub fn api_calls(&self) -> Vec<(String, Value)> {
+        std::mem::take(&mut *self.calls.lock().unwrap())
+            .into_iter()
+            .filter(|(table, _, _)| table == "localApi")
+            .map(|(_, path, input)| (path, input))
+            .collect()
+    }
+
+    pub fn home(&self) -> PathBuf {
+        self.dir.path().join("home")
+    }
+
+    pub fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
+        let home = self.home();
+        let app_home = home.join(".organon");
+        let out = Command::new(env!("CARGO_BIN_EXE_organon"))
+            .args(argv)
+            .current_dir(&home)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", &home)
+            .env("ORGANON_HOME_DIR", &app_home)
+            .env("ORGANON_API_URL", &self.endpoint)
+            .env("ORGANON_API_KEY", "sk_live_golden")
+            .env("ORGANON_ORGANIZATION_ID", ORG)
+            .env("HOST_CLIENT_ID", "host-golden")
+            .env("TZ", "UTC")
+            .env("LANG", "C")
+            .env("NO_COLOR", "1")
+            .envs(extra.iter().copied())
+            .output()
+            .unwrap();
+        let normalise = |bytes: Vec<u8>| {
+            String::from_utf8(bytes)
+                .unwrap()
+                .replace(&self.endpoint, "http://127.0.0.1:45678")
+                .replace(&app_home.display().to_string(), "<organon-home>")
+                .replace(&home.display().to_string(), "<home>")
+                .replace(&self.dir.path().display().to_string(), "<tmp>")
+        };
+        (
+            out.status.code().unwrap_or(-1),
+            normalise(out.stdout),
+            normalise(out.stderr),
+        )
+    }
+}
+
+/// superjson of a plain JSON value.
+pub fn wire(value: Value) -> Value {
+    json!({ "json": value })
+}

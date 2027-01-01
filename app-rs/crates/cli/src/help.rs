@@ -1,8 +1,6 @@
 //! `--help` as cli-framework's `help.ts` prints it: the root screen with cli.config.ts's branding,
 //! a group's command list, and a command's usage and options.
 
-use serde_json::Value;
-
 use crate::spec::{Cmd, Kind, Opt};
 
 /// cli.config.ts `help`, which has no docs link or tip.
@@ -258,28 +256,6 @@ fn push_globals(lines: &mut Vec<String>, globals: &[Opt]) {
     lines.push("  --help, -h       Show help".into());
 }
 
-/// `String(value)` for an option's default.
-fn js_string(value: &Value) -> String {
-    match value {
-        Value::Null => "null".into(),
-        Value::Bool(b) => b.to_string(),
-        Value::Number(_) => match crate::output::js_number(value.as_f64().unwrap_or_default()) {
-            Value::Number(n) => n.to_string(),
-            other => other.to_string(),
-        },
-        Value::String(s) => s.clone(),
-        Value::Array(items) => items
-            .iter()
-            .map(|item| match item {
-                Value::Null => String::new(),
-                other => js_string(other),
-            })
-            .collect::<Vec<_>>()
-            .join(","),
-        Value::Object(_) => "[object Object]".into(),
-    }
-}
-
 /// `formatOptions`: one aligned line per visible option.
 fn format_options(options: &[Opt]) -> Vec<String> {
     let formatted: Vec<(String, String)> = options
@@ -308,7 +284,7 @@ fn format_options(options: &[Opt]) -> Vec<String> {
                 parts.push(description.to_owned());
             }
             if let Some(default) = &o.default {
-                parts.push(format!("(default: {})", js_string(default)));
+                parts.push(format!("(default: {})", crate::output::js_string(default)));
             }
             if let Some(var) = o.env {
                 parts.push(format!("[${var}]"));
@@ -330,6 +306,7 @@ mod tests {
 
     use super::*;
     use crate::spec::Arg;
+    use serde_json::Value;
 
     fn leak(text: &str) -> &'static str {
         Box::leak(text.to_owned().into_boxed_str())
