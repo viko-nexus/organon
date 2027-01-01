@@ -1541,34 +1541,42 @@ mod scheduling {
 
     /// Each tick reads the clock, which reports the paused runtime's time: the test waits on
     /// ticks, not on sleeps, and an idle paused runtime jumps straight to the next timer.
-    #[tokio::test(start_paused = true)]
-    async fn the_loop_ticks_at_once_on_wake_and_after_the_interval() {
+    /// `setup` blocks on its own runtime, so it runs before the paused one starts.
+    #[test]
+    fn the_loop_ticks_at_once_on_wake_and_after_the_interval() {
         let db = host_db();
         let (clock, _, env, _) = setup(&db);
         clock.set("2027-01-01T01:00:20.000Z");
-        let scheduler = Arc::new(Scheduler::default());
-        let (started, mut ticks) = tokio::sync::mpsc::unbounded_channel();
-        let (running, path, at) = (scheduler.clone(), db.path.clone(), clock.0.clone());
-        let task = tokio::spawn(async move {
-            let now = move || {
-                started.send(tokio::time::Instant::now()).unwrap();
-                at.load(Ordering::SeqCst)
-            };
-            running
-                .run(&path, now, || {
-                    let env = env.clone();
-                    async move { env }
-                })
-                .await;
+        let paused = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .start_paused(true)
+            .build()
+            .unwrap();
+        paused.block_on(async move {
+            let scheduler = Arc::new(Scheduler::default());
+            let (started, mut ticks) = tokio::sync::mpsc::unbounded_channel();
+            let (running, path, at) = (scheduler.clone(), db.path.clone(), clock.0.clone());
+            let task = tokio::spawn(async move {
+                let now = move || {
+                    started.send(tokio::time::Instant::now()).unwrap();
+                    at.load(Ordering::SeqCst)
+                };
+                running
+                    .run(&path, now, || {
+                        let env = env.clone();
+                        async move { env }
+                    })
+                    .await;
+            });
+            let first = next_tick(&mut ticks).await;
+            scheduler.wake();
+            let woken = next_tick(&mut ticks).await;
+            assert!(woken - first < scheduler::INTERVAL);
+            let timed = next_tick(&mut ticks).await;
+            assert!(timed - woken >= scheduler::INTERVAL);
+            task.abort();
+            assert_eq!(runs(&db).len(), 1);
         });
-        let first = next_tick(&mut ticks).await;
-        scheduler.wake();
-        let woken = next_tick(&mut ticks).await;
-        assert!(woken - first < scheduler::INTERVAL);
-        let timed = next_tick(&mut ticks).await;
-        assert!(timed - woken >= scheduler::INTERVAL);
-        task.abort();
-        assert_eq!(runs(&db).len(), 1);
     }
 
     #[test]
