@@ -3,9 +3,9 @@ import { cn } from "@organon/ui/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiGithub } from "react-icons/si";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import { GhAuthDialog, type GhAuthDialogMode } from "./components/GhAuthDialog";
 import { OnboardingTile } from "./components/OnboardingTile";
+import { useSystemDetect } from "./hooks/useSystemDetect";
 
 export const Route = createFileRoute("/_authenticated/onboarding/")({
 	component: OnboardingDashboardPage,
@@ -30,8 +30,8 @@ function OnboardingDashboardPage() {
 		data: ghStatus,
 		refetch: refetchGh,
 		isPending: isPendingGh,
-	} = electronTrpc.system.detectGhCli.useQuery(undefined, statusPolling);
-	const { data: brewStatus } = electronTrpc.system.detectBrew.useQuery();
+	} = useSystemDetect("detectGhCli", statusPolling);
+	const { data: brewStatus } = useSystemDetect("detectBrew");
 
 	const ghInstalled = ghStatus?.installed === true;
 	const ghReady = ghInstalled && ghStatus?.authenticated === true;

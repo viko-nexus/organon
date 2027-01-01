@@ -1,8 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@organon/i18n/errors";
 import { Button } from "@organon/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { systemDetectQueryKey } from "../../../hooks/useSystemDetect";
 
 const GIT_DOWNLOAD_URL = "https://git-scm.com/downloads";
 const GIT_MAC_DOWNLOAD_URL = "https://git-scm.com/downloads/mac";
@@ -32,7 +34,11 @@ export function GitMissingNotice({
 	error,
 }: GitMissingNoticeProps) {
 	const { t } = useLingui();
-	const utils = electronTrpc.useUtils();
+	const queryClient = useQueryClient();
+	const refreshGit = () =>
+		queryClient.invalidateQueries({
+			queryKey: systemDetectQueryKey("detectGit"),
+		});
 	const [phase, setPhase] = useState<InstallPhase>({ kind: "idle" });
 	const appearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const installCommandLineTools =
@@ -60,7 +66,7 @@ export function GitMissingNotice({
 		try {
 			const result = await installCommandLineTools.mutateAsync();
 			if (result.status === "already-installed") {
-				await utils.system.detectGit.invalidate();
+				await refreshGit();
 				return;
 			}
 			setPhase({ kind: "requested", sawInstaller: installerRunning });
@@ -72,7 +78,7 @@ export function GitMissingNotice({
 						: current,
 				);
 			}, INSTALLER_APPEAR_TIMEOUT_MS);
-			await utils.system.detectGit.invalidate();
+			await refreshGit();
 		} catch (err) {
 			setPhase({ kind: "failed", reason: errorMessage(err) });
 		}

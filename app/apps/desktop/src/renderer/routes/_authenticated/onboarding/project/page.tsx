@@ -29,6 +29,7 @@ import {
 } from "renderer/routes/_authenticated/utils/projectCreateError";
 import { GhAuthDialog } from "../components/GhAuthDialog";
 import { OnboardingTile } from "../components/OnboardingTile";
+import { useSystemDetect } from "../hooks/useSystemDetect";
 import { GitMissingNotice } from "./components/GitMissingNotice";
 import {
 	ImportOfferLine,
@@ -101,8 +102,8 @@ function OnboardingProjectPage() {
 		data: gitStatus,
 		dataUpdatedAt: gitCheckedAt,
 		refetch: refetchGit,
-	} = electronTrpc.system.detectGit.useQuery(
-		undefined,
+	} = useSystemDetect(
+		"detectGit",
 		gitDetectionPolling({
 			reportedAt: gitToolsReportedAt,
 			intervalMs: GIT_POLL_MS,

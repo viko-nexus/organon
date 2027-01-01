@@ -14,9 +14,9 @@ import {
 	LuCopy,
 	LuTriangleAlert,
 } from "react-icons/lu";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import stripAnsi from "strip-ansi";
+import { detectOnLocalHost } from "../../hooks/useSystemDetect";
 
 const GH_AUTH_COMMAND =
 	"gh auth login --hostname github.com --git-protocol https --web";
@@ -95,8 +95,7 @@ export function GhAuthDialog({
 	const handleTerminalExit = () => {
 		setPhase("checking");
 		onExitRef.current();
-		void electronTrpcClient.system.detectGhCli
-			.query()
+		void detectOnLocalHost("detectGhCli")
 			.then((status) => {
 				if (status.installed && status.authenticated) {
 					setPhase("success");

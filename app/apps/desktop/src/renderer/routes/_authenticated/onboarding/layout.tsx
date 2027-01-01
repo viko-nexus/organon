@@ -17,6 +17,7 @@ import { useOnboardingRestartStore } from "../stores/onboardingRestartStore";
 import { OnboardingHelpLinks } from "./components/OnboardingHelpLinks";
 import { OnboardingLanguagePicker } from "./components/OnboardingLanguagePicker";
 import { OnboardingNavigation } from "./components/OnboardingNavigation";
+import { useSystemDetect } from "./hooks/useSystemDetect";
 import { useAgentModeStore } from "./stores/agentModeStore";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -69,7 +70,7 @@ function OnboardingFlowLayout() {
 		[],
 	);
 	const { data: ghStatus, isPending: isPendingGh } =
-		electronTrpc.system.detectGhCli.useQuery();
+		useSystemDetect("detectGhCli");
 	const ghReady =
 		ghStatus?.installed === true && ghStatus.authenticated === true;
 
