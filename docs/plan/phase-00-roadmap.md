@@ -19,9 +19,6 @@ Phases are done as one package (D-129).
 
 ### Active
 
-- [ ] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — approved 2027-01-01; 29-1 to 29-5 merged ([#711](https://github.com/viko-nexus/organon/pull/711)-[#715](https://github.com/viko-nexus/organon/pull/715)), dev-app E2E PASS 2027-01-01 (real PR data unverified); install next
-      (D-134) after its survey: viewer-github, system detection and attachments, automations with
-      their data moved to `host.db`. One install at the end.
 - [ ] 30 · [The `organon` CLI in Rust](phase-30-rust-cli.md) — planned (D-132).
 - [ ] 31 · [Codex through `codex app-server`](phase-31-rust-codex.md) — planned (D-132), after the
       Codex quota returns on 2027-01-21.
@@ -107,6 +104,11 @@ that were not run; each phase file names them as "not verified".
 - [x] 28 · [The pty daemon in Rust](phase-28-rust-pty-daemon.md) — done 2027-01-01
       ([#704](https://github.com/viko-nexus/organon/pull/704)-[#708](https://github.com/viko-nexus/organon/pull/708), D-133): the host starts a Rust pty daemon from its own
       binary; no Node daemon. Dev-app E2E 10/10 PASS; installed as install-708.
+- [x] 29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md) — done 2027-01-01
+      ([#711](https://github.com/viko-nexus/organon/pull/711)-[#716](https://github.com/viko-nexus/organon/pull/716), D-134): viewer-github, system detection, attachments and
+      automations served by the host; automation data moved from `local.db` to `host.db`. Dev-app
+      E2E PASS (real PR data unverified). Installed and verified as install-716 (merge `78dd2b486e`):
+      `/next/stats` 140 Rust calls, 0 fallback; the owner's 4 automations and 56 runs moved.
 
 ## Phase 0 · Repository (done 2026-11-17)
 
