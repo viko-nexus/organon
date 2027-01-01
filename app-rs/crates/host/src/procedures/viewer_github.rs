@@ -149,7 +149,9 @@ async fn signed_attachment_url(url: &str, token: &str) -> Option<String> {
         return None;
     }
     let location = response.headers().get("location")?.to_str().ok()?;
-    location.starts_with("https://").then(|| location.to_owned())
+    location
+        .starts_with("https://")
+        .then(|| location.to_owned())
 }
 
 /// What `viewerGithub.fetch` sends on: a request to GitHub's API, by path.
@@ -183,7 +185,10 @@ fn fetch_input(call: &Call) -> Option<Request> {
     let path = input.get("path")?.as_str()?;
     // A path only: `https://api.github.com` + `.evil.test/` would be another host, and URL
     // parsers read `\` as `/`.
-    if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') || has_dot_segment(path)
+    if !path.starts_with('/')
+        || path.starts_with("//")
+        || path.contains('\\')
+        || has_dot_segment(path)
     {
         return None;
     }
@@ -227,7 +232,14 @@ pub async fn fetch(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(token) = crate::git_env::github_token().await else {
         return error("PRECONDITION_FAILED", NO_LOGIN, &call.path);
     };
-    send(&ctx.github_api_url, &token, request, MAX_RESPONSE_BYTES, &call.path).await
+    send(
+        &ctx.github_api_url,
+        &token,
+        request,
+        MAX_RESPONSE_BYTES,
+        &call.path,
+    )
+    .await
 }
 
 /// `api` + `path`, only on `api`'s origin. `api` is GitHub's over https, or a loopback stand-in
@@ -250,10 +262,13 @@ async fn send(api: &str, token: &str, request: Request, limit: usize, path: &str
     let Some(url) = target(api, &request.path) else {
         return error("BAD_REQUEST", "Not a path on GitHub's API", path);
     };
-    let mut builder = client.request(request.method, url).timeout(REQUEST_TIMEOUT).header(
-        "authorization",
-        super::github::authorization(super::github::bare_token(token)),
-    );
+    let mut builder = client
+        .request(request.method, url)
+        .timeout(REQUEST_TIMEOUT)
+        .header(
+            "authorization",
+            super::github::authorization(super::github::bare_token(token)),
+        );
     for (name, value) in request.headers {
         builder = builder.header(name, value);
     }

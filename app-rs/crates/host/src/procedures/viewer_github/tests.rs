@@ -34,7 +34,10 @@ fn value(answer: Answer) -> Value {
 fn code(answer: Answer) -> (String, String) {
     match answer {
         Answer::Error(shape, _) => (
-            shape["data"]["code"].as_str().unwrap_or_default().to_owned(),
+            shape["data"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
             shape["message"].as_str().unwrap_or_default().to_owned(),
         ),
         _ => panic!("not an error"),
@@ -76,10 +79,14 @@ async fn stub() -> std::io::Result<String> {
                     axum::body::Body::from_stream(futures_util::stream::iter(chunks))
                         .into_response()
                 }
-                "/moved" => (StatusCode::MOVED_PERMANENTLY, [("location", "/after-move")])
-                    .into_response(),
+                "/moved" => {
+                    (StatusCode::MOVED_PERMANENTLY, [("location", "/after-move")]).into_response()
+                }
                 "/elsewhere" => {
-                    let to = uri.query().and_then(|q| q.strip_prefix("to=")).unwrap_or("/");
+                    let to = uri
+                        .query()
+                        .and_then(|q| q.strip_prefix("to="))
+                        .unwrap_or("/");
                     (StatusCode::FOUND, [("location", to.to_owned())]).into_response()
                 }
                 _ => axum::Json(json!({
@@ -119,7 +126,10 @@ async fn a_relayed_caller_is_refused_before_any_login_is_read() {
     let answers = [
         super::status(call("viewerGithub.status", Value::Null), relayed.clone()).await,
         super::get_attachment_url(
-            call("viewerGithub.getAttachmentUrl", json!({ "url": ATTACHMENT })),
+            call(
+                "viewerGithub.getAttachmentUrl",
+                json!({ "url": ATTACHMENT }),
+            ),
             relayed.clone(),
         )
         .await,
@@ -161,7 +171,9 @@ async fn a_missing_login_is_looked_up_once_per_window_not_on_every_poll() {
 
     // A login found is not held back by the earlier miss once the window passed.
     let found = later + Duration::from_secs(31);
-    let token = login.token(found, || async { Some("local".to_owned()) }).await;
+    let token = login
+        .token(found, || async { Some("local".to_owned()) })
+        .await;
     assert_eq!(token.as_deref(), Some("local"));
     assert_eq!(login.token(found, miss).await, None);
     assert_eq!(lookups.load(Ordering::SeqCst), 3);
@@ -217,7 +229,16 @@ fn fetch_takes_a_path_on_the_api_and_only_the_headers_it_forwards() {
 #[tokio::test]
 async fn fetch_acts_with_the_local_token_and_passes_github_s_answer_on() -> std::io::Result<()> {
     let api = stub().await?;
-    let answer = value(send(&api, "local-token", request("/graphql?x=1"), LIMIT, "viewerGithub.fetch").await);
+    let answer = value(
+        send(
+            &api,
+            "local-token",
+            request("/graphql?x=1"),
+            LIMIT,
+            "viewerGithub.fetch",
+        )
+        .await,
+    );
     assert_eq!(answer["status"], 200);
     assert_eq!(answer["headers"]["content-type"], "application/json");
     let echoed: Value = serde_json::from_str(answer["body"].as_str().unwrap_or_default())?;
@@ -234,7 +255,16 @@ async fn fetch_acts_with_the_local_token_and_passes_github_s_answer_on() -> std:
     );
 
     // GitHub's refusal is an answer, for Octokit to turn into its error.
-    let refused = value(send(&api, "local-token", request("/refused"), LIMIT, "viewerGithub.fetch").await);
+    let refused = value(
+        send(
+            &api,
+            "local-token",
+            request("/refused"),
+            LIMIT,
+            "viewerGithub.fetch",
+        )
+        .await,
+    );
     assert_eq!(refused["status"], 405);
     assert_eq!(
         refused["body"],
@@ -248,7 +278,16 @@ async fn losing_the_connection_to_github_is_unavailability_not_a_bug() -> std::i
     let closed = std::net::TcpListener::bind("127.0.0.1:0")?;
     let api = format!("http://{}", closed.local_addr()?);
     drop(closed);
-    let (code, _) = code(send(&api, "local-token", request("/graphql"), LIMIT, "viewerGithub.fetch").await);
+    let (code, _) = code(
+        send(
+            &api,
+            "local-token",
+            request("/graphql"),
+            LIMIT,
+            "viewerGithub.fetch",
+        )
+        .await,
+    );
     assert_eq!(code, "SERVICE_UNAVAILABLE");
     Ok(())
 }
@@ -283,7 +322,13 @@ fn a_path_never_leaves_github_s_api() {
         "/x#@evil.test",
     ] {
         let url = target(api, path).unwrap_or_else(|| panic!("{path}"));
-        assert_eq!(url.origin(), reqwest::Url::parse(api).map(|u| u.origin()).unwrap_or_else(|_| panic!()), "{path}");
+        assert_eq!(
+            url.origin(),
+            reqwest::Url::parse(api)
+                .map(|u| u.origin())
+                .unwrap_or_else(|_| panic!()),
+            "{path}"
+        );
         assert_eq!(url.host_str(), Some("api.github.com"), "{path}");
         assert_eq!(url.scheme(), "https", "{path}");
     }
@@ -319,7 +364,16 @@ async fn an_answer_past_the_limit_is_refused_not_held() -> std::io::Result<()> {
 #[tokio::test]
 async fn a_redirect_is_followed_only_on_the_same_origin() -> std::io::Result<()> {
     let api = stub().await?;
-    let moved = value(send(&api, "local-token", request("/moved"), LIMIT, "viewerGithub.fetch").await);
+    let moved = value(
+        send(
+            &api,
+            "local-token",
+            request("/moved"),
+            LIMIT,
+            "viewerGithub.fetch",
+        )
+        .await,
+    );
     assert_eq!(moved["status"], 200);
     let echoed: Value = serde_json::from_str(moved["body"].as_str().unwrap_or_default())?;
     assert_eq!(echoed["path"], "/after-move");
@@ -342,7 +396,16 @@ async fn a_redirect_is_followed_only_on_the_same_origin() -> std::io::Result<()>
         format!("http://localhost:{port}/steal")
     };
     let path = format!("/elsewhere?to={other}");
-    let answer = value(send(&api, "local-token", request(&path), LIMIT, "viewerGithub.fetch").await);
+    let answer = value(
+        send(
+            &api,
+            "local-token",
+            request(&path),
+            LIMIT,
+            "viewerGithub.fetch",
+        )
+        .await,
+    );
     assert_eq!(answer["status"], 302);
     assert_eq!(answer["headers"]["location"], other);
     assert_eq!(asked.load(Ordering::SeqCst), 0);
