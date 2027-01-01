@@ -104,7 +104,6 @@ function getBundledCliCandidates(platform: NodeJS.Platform): string[] {
 			: null,
 		path.join(__dirname, "../resources/bin", binaryName),
 		path.join(app.getAppPath(), "dist/resources/bin", binaryName),
-		path.resolve(app.getAppPath(), "../../packages/cli/dist", binaryName),
 	];
 
 	return candidates.filter((candidate): candidate is string => !!candidate);

@@ -1,6 +1,5 @@
-//! The `organon` CLI in Rust (phase 30, D-135): the command tree of `app/packages/cli`, parsed
-//! and printed as cli-framework's runner does. Ported command by command; until step 30-11 the
-//! TS CLI is the one that ships.
+//! The `organon` CLI in Rust (phase 30, D-135): the command tree of the TS CLI it replaced, parsed
+//! and printed as its cli-framework runner did. The desktop bundles it since step 30-11.
 
 mod clack;
 pub mod commands;

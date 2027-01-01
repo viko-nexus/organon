@@ -1,7 +1,8 @@
-//! The golden rig of step 30-2 (app/packages/cli/test/golden/harness.ts) for the built binary:
-//! the same canned answers (`host.json`, written from `host.ts`), one stub serving the local API
-//! under `/api/trpc/` and the host under `/trpc/`, a throwaway HOME with a host manifest, and the
-//! harness's environment and normalisation. The stub records every call with its input.
+//! The golden rig for the built binary. The goldens in `tests/golden`, `host.json` included, are
+//! frozen since the TS CLI that wrote them was removed (step 30-11); edit them by hand, on purpose.
+//! One stub serves `host.json`'s canned answers (the local API under `/api/trpc/`, the host under
+//! `/trpc/`) and records every call with its input; the binary runs in a throwaway HOME with a host
+//! manifest, with the golden environment and normalisation.
 #![allow(dead_code)]
 
 use std::collections::BTreeSet;
@@ -15,7 +16,7 @@ pub const ORG: &str = "00000000-0000-4000-8000-000000000001";
 pub const WORKSPACE: &str = "00000000-0000-4000-8000-000000000004";
 
 pub fn golden_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden")
 }
 
 pub fn golden(name: &str) -> String {

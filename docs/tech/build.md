@@ -52,19 +52,21 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
 
 ## CLI bundle check
 
-The [CLI bundle workflow](../../.github/workflows/cli-bundle.yml) compiles and runs the CLI from a
-locked checkout on a GitHub-hosted Linux runner. It does not sign or install the Mac app.
+The `organon` CLI is the Rust crate `app-rs/crates/cli` (phase 30, D-135). `bundle:cli` builds it
+with cargo in release, like the host, into `apps/desktop/dist/resources/bin/organon`; the desktop's
+`~/.organon/bin/organon` shim runs that binary. The
+[CLI bundle workflow](../../.github/workflows/cli-bundle.yml) builds it on a GitHub-hosted Linux
+runner and compares `--version`, `schema` and `--help` with the
+[goldens](../../app-rs/crates/cli/tests/golden/README.md). It does not sign or install the Mac app.
 If hosted runner quota blocks it, run the equivalent check from `app/` in a clean checkout:
 
 ```bash
 bun install --frozen-lockfile --ignore-scripts
-bun run --filter=@organon/i18n build
 bun run --cwd apps/desktop bundle:cli
-apps/desktop/dist/resources/bin/organon --version
+golden=../app-rs/crates/cli/tests/golden
+diff <(apps/desktop/dist/resources/bin/organon schema) "$golden/schema.json"
+diff <(apps/desktop/dist/resources/bin/organon --help) "$golden/help/organon.txt"
 ```
-
-Ink imports its optional DevTools peer during compilation. The CLI lists it as a locked build
-input so it does not depend on a package left by a previous install.
 
 ## Installation gate
 

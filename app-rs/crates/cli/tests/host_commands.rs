@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-/// The organization and host of the golden rig (app/packages/cli/test/golden/host.ts).
+/// The organization and host of the golden rig (`tests/golden/host.json`).
 const ORG: &str = "00000000-0000-4000-8000-000000000001";
 const HOST_ID: &str = "host-golden";
 
@@ -134,7 +134,7 @@ impl Home {
 }
 
 fn golden(name: &str) -> String {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
     std::fs::read_to_string(dir.join(name)).unwrap()
 }
 

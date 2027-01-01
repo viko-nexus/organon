@@ -1,7 +1,6 @@
 //! The built `organon` binary against the TS CLI's own output: the golden files of step 30-2 in
-//! `app/packages/cli/test/golden` (see its README). Until 30-11 the Rust CLI ports the commands
-//! one by one, so its schema must equal the golden cut down to the commands it has, and every
-//! ported command's help must equal its golden, byte for byte.
+//! `tests/golden` (see its README). Its schema and every command's help must equal the golden,
+//! byte for byte.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -9,7 +8,7 @@ use std::process::Command;
 use serde_json::Value;
 
 fn golden_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden")
 }
 
 fn golden(name: &str) -> String {
@@ -36,23 +35,6 @@ fn organon(args: &[&str]) -> (i32, String, String) {
     )
 }
 
-/// The golden's commands whose path the Rust schema has too, recursively.
-fn cut(golden: &[Value], ours: &[Value]) -> Vec<Value> {
-    golden
-        .iter()
-        .filter_map(|command| {
-            let mine = ours.iter().find(|c| c["path"] == command["path"])?;
-            let mut command = command.clone();
-            let children = cut(
-                command["commands"].as_array().unwrap(),
-                mine["commands"].as_array().unwrap(),
-            );
-            command["commands"] = Value::Array(children);
-            Some(command)
-        })
-        .collect()
-}
-
 fn paths(commands: &[Value], out: &mut Vec<Value>) {
     for command in commands {
         out.push(command["path"].clone());
@@ -71,25 +53,16 @@ fn the_golden_is_what_json_stringify_prints() {
 }
 
 #[test]
-fn schema_matches_the_ts_cli_for_every_ported_command() {
-    let (code, stdout, stderr) = organon(&["schema"]);
-    assert_eq!((code, stderr.as_str()), (0, ""));
-    let ours: Value = serde_json::from_str(&stdout).unwrap();
-    let mut golden: Value = serde_json::from_str(&golden("schema.json")).unwrap();
-
-    let (mut ported, mut kept) = (Vec::new(), Vec::new());
-    paths(ours["commands"].as_array().unwrap(), &mut ported);
-    let commands = cut(
-        golden["commands"].as_array().unwrap(),
-        ours["commands"].as_array().unwrap(),
-    );
-    paths(&commands, &mut kept);
-    assert_eq!(ported, kept, "every Rust command is in the TS CLI");
-    golden["commands"] = Value::Array(commands);
+fn schema_is_the_golden_byte_for_byte() {
     assert_eq!(
-        stdout,
-        format!("{}\n", serde_json::to_string_pretty(&golden).unwrap())
+        organon(&["schema"]),
+        (0, golden("schema.json"), String::new())
     );
+}
+
+#[test]
+fn root_help_lists_every_group_as_the_golden_does() {
+    check_case("help/organon.txt");
 }
 
 #[test]

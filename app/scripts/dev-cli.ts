@@ -4,7 +4,7 @@
  *
  * The desktop app is local-first (v2): it registers its host under a local-db
  * organization (e.g. a1b2c3d4-…), which has nothing to do with the org the
- * installed app's CLI uses. So a plain `bun run --cwd packages/cli dev`
+ * installed app's CLI uses. So a plain `cargo run -p organon-cli`
  * authenticates as the wrong org and can't find the dev host. This wrapper
  * reads the live host manifest under `<worktree>/organon-dev-data/host/*` and
  * points the CLI at it:
@@ -18,6 +18,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { runRustCli } from "./cargo";
 
 function repoRoot(): string {
 	try {
@@ -94,19 +95,4 @@ const env: NodeJS.ProcessEnv = {
 	ORGANON_API_KEY: process.env.ORGANON_API_KEY ?? "sk_dev_local_placeholder",
 };
 
-try {
-	execFileSync(
-		"bun",
-		[
-			"run",
-			"--cwd",
-			join(root, "packages/cli"),
-			"dev",
-			"--",
-			...process.argv.slice(2),
-		],
-		{ stdio: "inherit", env },
-	);
-} catch (err) {
-	process.exit((err as { status?: number }).status ?? 1);
-}
+runRustCli(process.argv.slice(2), env);
