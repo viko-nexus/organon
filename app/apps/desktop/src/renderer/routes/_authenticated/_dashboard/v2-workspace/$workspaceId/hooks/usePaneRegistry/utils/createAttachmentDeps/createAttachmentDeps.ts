@@ -1,6 +1,5 @@
 import type { workspaceTrpc } from "@organon/workspace-client";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
-import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type {
 	AttachmentRoute,
 	SendAttachmentsDeps,
@@ -33,7 +32,7 @@ export function createAttachmentDeps({
 						readBase64: fileToBase64,
 						write: (items) => {
 							if (!worktreePath) throw new Error("Workspace is not ready");
-							return electronTrpcClient.attachments.writeIntoWorktree.mutate({
+							return host.attachments.writeIntoWorktree.mutate({
 								worktreePath,
 								items,
 							});

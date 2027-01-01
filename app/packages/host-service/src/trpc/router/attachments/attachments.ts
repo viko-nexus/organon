@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { MAX_INLINE_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
+import {
+	MAX_ATTACHMENT_BYTES,
+	MAX_ATTACHMENTS,
+	MAX_INLINE_ATTACHMENT_BYTES,
+} from "@organon/shared/attachment-limits";
 import { TRPCError } from "@trpc/server";
 import mimeTypes from "mime-types";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../index";
+import { needsRustHost } from "../agent-profiles";
 import { type CloudAttachment, downloadAttachment } from "./download";
 import {
 	type AttachmentMetadata,
@@ -137,6 +142,39 @@ export const attachmentsRouter = router({
 			deleteAttachment(input.attachmentId);
 			return { success: true as const };
 		}),
+
+	// Answered by the Rust host (app-rs worktree_attachments.rs), for callers on this machine.
+	writeIntoWorktree: protectedProcedure
+		.input(
+			z.object({
+				worktreePath: z.string().min(1),
+				items: z
+					.array(
+						z.discriminatedUnion("kind", [
+							z.object({
+								kind: z.literal("path"),
+								sourcePath: z.string().min(1),
+							}),
+							z.object({
+								kind: z.literal("base64"),
+								name: z.string(),
+								data: z.string().max(Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4),
+							}),
+						]),
+					)
+					.min(1)
+					.max(MAX_ATTACHMENTS),
+			}),
+		)
+		.mutation(
+			():
+				| { ok: true; paths: string[] }
+				| {
+						ok: false;
+						index: number;
+						problem: "missing" | "not-a-file" | "unreadable";
+				  } => needsRustHost(),
+		),
 });
 
 export type AttachmentUploadResult = {

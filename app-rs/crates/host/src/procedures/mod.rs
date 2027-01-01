@@ -54,6 +54,7 @@ mod tag_folders;
 pub(crate) mod terminals;
 mod usage;
 pub(crate) use usage::{Env as UsageEnv, capture_session_account};
+mod system_detect;
 mod viewer_github;
 mod workspace;
 mod workspace_cleanup;
@@ -62,6 +63,7 @@ mod workspace_creation;
 pub(crate) mod workspace_naming;
 mod workspace_restore;
 mod workspace_update;
+mod worktree_attachments;
 
 pub(crate) use attachments::sweep_daily as sweep_attachment_store;
 pub(crate) use boot_backfill::run as boot_backfill;
@@ -470,6 +472,7 @@ pub fn is_mutation(path: &str) -> bool {
                 | "project.deleteTagSetting"
                 | "providers.saveKey"
                 | "viewerGithub.fetch"
+                | "attachments.writeIntoWorktree"
                 | "providers.deleteKey"
                 | "agentProfiles.update"
                 | "agentProfiles.delete"
@@ -1394,7 +1397,35 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(host_info::api_token(ctx, call, caller)),
         }),
-        // No limit of their own, as main's router had none.
+        // No limit of their own, as main's routers had none.
+        "system.detectGit" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| {
+                Box::pin(system_detect::detect(system_detect::Tool::Git, call, caller))
+            },
+        }),
+        "system.detectGhCli" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| {
+                Box::pin(system_detect::detect(system_detect::Tool::Gh, call, caller))
+            },
+        }),
+        "system.detectBrew" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| {
+                Box::pin(system_detect::detect(system_detect::Tool::Brew, call, caller))
+            },
+        }),
+        "attachments.writeIntoWorktree" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, caller| {
+                Box::pin(worktree_attachments::write_into_worktree(call, caller))
+            },
+        }),
         "viewerGithub.status" => Some(Procedure {
             protected: true,
             timeout_ms: None,

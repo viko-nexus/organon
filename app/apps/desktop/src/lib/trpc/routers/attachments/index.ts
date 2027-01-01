@@ -1,1 +1,0 @@
-export { createAttachmentsRouter } from "./attachments";
