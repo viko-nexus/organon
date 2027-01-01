@@ -6,7 +6,9 @@ use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::response::IntoResponse;
 use serde_json::{Value, json};
 
-use super::{Login, Request, attachment_input, fetch_input, send, signed_attachment_url};
+use super::{Login, Request, attachment_input, fetch_input, send, signed_attachment_url, target};
+
+const LIMIT: usize = 1024;
 use crate::procedures::{Answer, Caller};
 use crate::trpc::{Call, Output};
 
@@ -68,6 +70,7 @@ async fn stub() -> std::io::Result<String> {
                 )
                     .into_response(),
                 "/private" => StatusCode::NOT_FOUND.into_response(),
+                "/large" => "x".repeat(4096).into_response(),
                 _ => axum::Json(json!({
                     "method": method.as_str(),
                     "path": uri.to_string(),
@@ -167,7 +170,12 @@ fn fetch_takes_a_path_on_the_api_and_only_the_headers_it_forwards() {
     let given = input(json!({
         "method": "POST",
         "path": "/graphql",
-        "headers": { "Accept": "application/json", "authorization": "token theirs" },
+        "headers": {
+            "Accept": "application/json",
+            "authorization": "token theirs",
+            "host": "evil.test",
+            "cookie": "a=b",
+        },
         "body": "{}",
     }));
     assert_eq!(
@@ -185,6 +193,8 @@ fn fetch_takes_a_path_on_the_api_and_only_the_headers_it_forwards() {
         json!({ "method": "CONNECT", "path": "/x" }),
         json!({ "method": "GET", "path": "/x", "body": 1 }),
         json!({ "method": "GET", "path": "/x", "headers": { "accept": 1 } }),
+        json!({ "method": "GET", "path": "https://evil.test/x" }),
+        json!({ "method": "GET", "path": "/\\evil.test/x" }),
     ] {
         assert_eq!(input(refused.clone()), None, "{refused}");
     }
@@ -193,7 +203,7 @@ fn fetch_takes_a_path_on_the_api_and_only_the_headers_it_forwards() {
 #[tokio::test]
 async fn fetch_acts_with_the_local_token_and_passes_github_s_answer_on() -> std::io::Result<()> {
     let api = stub().await?;
-    let answer = value(send(&api, "local-token", request("/graphql?x=1"), "viewerGithub.fetch").await);
+    let answer = value(send(&api, "local-token", request("/graphql?x=1"), LIMIT, "viewerGithub.fetch").await);
     assert_eq!(answer["status"], 200);
     assert_eq!(answer["headers"]["content-type"], "application/json");
     let echoed: Value = serde_json::from_str(answer["body"].as_str().unwrap_or_default())?;
@@ -210,7 +220,7 @@ async fn fetch_acts_with_the_local_token_and_passes_github_s_answer_on() -> std:
     );
 
     // GitHub's refusal is an answer, for Octokit to turn into its error.
-    let refused = value(send(&api, "local-token", request("/refused"), "viewerGithub.fetch").await);
+    let refused = value(send(&api, "local-token", request("/refused"), LIMIT, "viewerGithub.fetch").await);
     assert_eq!(refused["status"], 405);
     assert_eq!(
         refused["body"],
@@ -224,7 +234,7 @@ async fn losing_the_connection_to_github_is_unavailability_not_a_bug() -> std::i
     let closed = std::net::TcpListener::bind("127.0.0.1:0")?;
     let api = format!("http://{}", closed.local_addr()?);
     drop(closed);
-    let (code, _) = code(send(&api, "local-token", request("/graphql"), "viewerGithub.fetch").await);
+    let (code, _) = code(send(&api, "local-token", request("/graphql"), LIMIT, "viewerGithub.fetch").await);
     assert_eq!(code, "SERVICE_UNAVAILABLE");
     Ok(())
 }
@@ -244,5 +254,44 @@ async fn an_attachment_is_signed_only_by_an_https_redirect() -> std::io::Result<
         signed_attachment_url(&format!("{api}/private"), "local-token").await,
         None
     );
+    Ok(())
+}
+
+#[test]
+fn a_path_never_leaves_github_s_api() {
+    let api = "https://api.github.com";
+    for path in [
+        "/repos/a/b",
+        "/../../x",
+        "/@evil.test/x",
+        "/%2f%2fevil.test/x",
+        "/x?next=https://evil.test",
+        "/x#@evil.test",
+    ] {
+        let url = target(api, path).unwrap_or_else(|| panic!("{path}"));
+        assert_eq!(url.origin(), reqwest::Url::parse(api).map(|u| u.origin()).unwrap_or_else(|_| panic!()), "{path}");
+        assert_eq!(url.host_str(), Some("api.github.com"), "{path}");
+        assert_eq!(url.scheme(), "https", "{path}");
+    }
+    for (base, path) in [
+        ("https://api.github.com", ".evil.test/x"),
+        ("https://api.github.com", ":8443/x"),
+        ("https://api.github.com", "@evil.test/x"),
+        ("http://api.github.com", "/x"),
+        ("https://evil.test", "/x"),
+        ("http://10.0.0.1", "/x"),
+    ] {
+        assert_eq!(target(base, path), None, "{base} {path}");
+    }
+    assert!(target("http://127.0.0.1:9", "/x").is_some());
+}
+
+#[tokio::test]
+async fn an_answer_past_the_limit_is_refused_not_held() -> std::io::Result<()> {
+    let api = stub().await?;
+    let mut large = request("/large");
+    large.method = reqwest::Method::GET;
+    let (code, _) = code(send(&api, "local-token", large, LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(code, "PAYLOAD_TOO_LARGE");
     Ok(())
 }

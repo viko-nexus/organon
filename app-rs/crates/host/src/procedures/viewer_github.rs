@@ -23,6 +23,9 @@ const NO_LOGIN: &str = "No GitHub login on this machine";
 const RELAYED: &str = "GitHub with this machine's login is only for callers on this machine.";
 /// The request headers a caller may set; the host sets the rest, `authorization` included.
 const FORWARDED_HEADERS: [&str; 2] = ["accept", "content-type"];
+/// GitHub's own diff limit is 20,000 lines; an answer past this is refused, not held.
+const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
+const GITHUB_API: &str = "https://api.github.com";
 
 static ATTACHMENT_URL: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?i)^https://github\.com/user-attachments/assets/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$").ok()
@@ -149,8 +152,9 @@ fn fetch_input(call: &Call) -> Option<Request> {
         _ => return None,
     };
     let path = input.get("path")?.as_str()?;
-    // A path only: `https://api.github.com` + `.evil.test/` would be another host.
-    if !path.starts_with('/') || path.starts_with("//") {
+    // A path only: `https://api.github.com` + `.evil.test/` would be another host, and URL
+    // parsers read `\` as `/`.
+    if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') {
         return None;
     }
     let mut headers = Vec::new();
@@ -193,15 +197,30 @@ pub async fn fetch(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     let Some(token) = crate::git_env::github_token().await else {
         return error("PRECONDITION_FAILED", NO_LOGIN, &call.path);
     };
-    send(&ctx.github_api_url, &token, request, &call.path).await
+    send(&ctx.github_api_url, &token, request, MAX_RESPONSE_BYTES, &call.path).await
 }
 
-async fn send(api: &str, token: &str, request: Request, path: &str) -> Answer {
+/// `api` + `path`, only on `api`'s origin. `api` is GitHub's over https, or a loopback stand-in
+/// (`ORGANON_GITHUB_API_URL` in tests).
+fn target(api: &str, path: &str) -> Option<reqwest::Url> {
+    let base = reqwest::Url::parse(api).ok()?;
+    let loopback = matches!(base.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
+    if api != GITHUB_API && !(base.scheme() == "http" && loopback) {
+        return None;
+    }
+    let url = reqwest::Url::parse(&format!("{api}{path}")).ok()?;
+    (url.origin() == base.origin() && url.username().is_empty() && url.password().is_none())
+        .then_some(url)
+}
+
+async fn send(api: &str, token: &str, request: Request, limit: usize, path: &str) -> Answer {
     let Some(client) = super::github::CLIENT.as_ref() else {
         return error("INTERNAL_SERVER_ERROR", "No HTTP client", path);
     };
-    let url = format!("{api}{}", request.path);
-    let mut builder = client.request(request.method, &url).header(
+    let Some(url) = target(api, &request.path) else {
+        return error("BAD_REQUEST", "Not a path on GitHub's API", path);
+    };
+    let mut builder = client.request(request.method, url).header(
         "authorization",
         super::github::authorization(super::github::bare_token(token)),
     );
@@ -234,10 +253,24 @@ async fn send(api: &str, token: &str, request: Request, path: &str) -> Answer {
             headers.insert(name.as_str().to_owned(), json!(value));
         }
     }
-    let body = match response.bytes().await {
-        Ok(body) => String::from_utf8_lossy(&body).into_owned(),
-        Err(fail) => return error("SERVICE_UNAVAILABLE", &unreachable_message(&fail), path),
-    };
+    let too_large = || error("PAYLOAD_TOO_LARGE", "GitHub's answer is too large", path);
+    if response
+        .content_length()
+        .is_some_and(|len| len > limit as u64)
+    {
+        return too_large();
+    }
+    let mut response = response;
+    let mut body = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) if body.len() + chunk.len() > limit => return too_large(),
+            Ok(Some(chunk)) => body.extend_from_slice(&chunk),
+            Ok(None) => break,
+            Err(fail) => return error("SERVICE_UNAVAILABLE", &unreachable_message(&fail), path),
+        }
+    }
+    let body = String::from_utf8_lossy(&body).into_owned();
     Answer::Value(Output::json(json!({
         "status": status,
         "headers": headers,
