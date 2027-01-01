@@ -1,164 +1,11 @@
-//! The host read commands of the built binary against the golden rig of step 30-2
-//! (app/packages/cli/test/golden/harness.ts): the same canned answers (`host.json`, written from
-//! `host.ts`), one stub serving the local API under `/api/trpc/` and the host under `/trpc/`, a
-//! throwaway HOME with a host manifest, and the harness's environment and normalisation.
+//! The host read commands of the built binary against the golden rig (tests/common).
+
+mod common;
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::{Arc, Mutex};
 
+use common::{Rig, WORKSPACE, golden, wire};
 use serde_json::{Value, json};
-
-const ORG: &str = "00000000-0000-4000-8000-000000000001";
-const WORKSPACE: &str = "00000000-0000-4000-8000-000000000004";
-
-fn golden_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/packages/cli/test/golden")
-}
-
-fn golden(name: &str) -> String {
-    std::fs::read_to_string(golden_dir().join(name)).unwrap()
-}
-
-type Unknown = Arc<Mutex<BTreeSet<String>>>;
-
-/// `serveFixtureHost`: batch answers from `answers`, `NOT_FOUND` (recorded) for the rest, worded
-/// as the Rust host words it.
-fn serve(answers: Value, unknown: Unknown) -> String {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    listener.set_nonblocking(true).unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    std::thread::spawn(move || {
-        let runtime = tokio::runtime::Runtime::new().unwrap();
-        runtime.block_on(async move {
-            let answer = move |uri: axum::http::Uri| {
-                let (answers, unknown) = (answers.clone(), unknown.clone());
-                async move {
-                    let (table, rest) = match uri.path() {
-                        p if p.starts_with("/api/trpc/") => ("localApi", &p[10..]),
-                        p if p.starts_with("/trpc/") => ("host", &p[6..]),
-                        _ => return (axum::http::StatusCode::NOT_FOUND, String::new()),
-                    };
-                    let paths = percent_decode(rest);
-                    let results: Vec<Value> = paths
-                        .split(',')
-                        .map(|path| match answers[table].get(path) {
-                            Some(data) => json!({ "result": { "data": data } }),
-                            None => {
-                                unknown.lock().unwrap().insert(format!("{table} {path}"));
-                                json!({ "error": { "json": {
-                                    "message": format!("No procedure found on path \"{path}\""),
-                                    "code": -32004,
-                                    "data": { "code": "NOT_FOUND", "httpStatus": 404, "path": path },
-                                } } })
-                            }
-                        })
-                        .collect();
-                    let batch = uri.query().is_some_and(|q| q.split('&').any(|p| p.starts_with("batch=")));
-                    let body = if batch { json!(results) } else { results[0].clone() };
-                    (axum::http::StatusCode::OK, body.to_string())
-                }
-            };
-            let app = axum::Router::new().fallback(answer);
-            let listener = tokio::net::TcpListener::from_std(listener).unwrap();
-            axum::serve(listener, app).await.unwrap();
-        });
-    });
-    url
-}
-
-fn percent_decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
-        {
-            out.push(byte);
-            i += 3;
-            continue;
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8(out).unwrap()
-}
-
-struct Rig {
-    dir: tempfile::TempDir,
-    endpoint: String,
-    unknown: Unknown,
-}
-
-impl Rig {
-    /// The golden's answers, with `extra` host answers on top and the `gone` ones left out.
-    fn new(extra: Value, gone: &[&str]) -> Self {
-        let mut answers: Value = serde_json::from_str(&golden("host.json")).unwrap();
-        for (path, data) in extra.as_object().into_iter().flatten() {
-            answers["host"][path] = data.clone();
-        }
-        for path in gone {
-            answers["host"].as_object_mut().unwrap().remove(*path);
-        }
-        let unknown = Unknown::default();
-        let endpoint = serve(answers, unknown.clone());
-        let dir = tempfile::tempdir().unwrap();
-        let host_dir = dir.path().join("home/.organon/host").join(ORG);
-        std::fs::create_dir_all(&host_dir).unwrap();
-        // The harness's pid is a `sleep` named organon-host; reads only check that it lives.
-        let manifest = json!({
-            "pid": std::process::id(), "endpoint": endpoint, "authToken": "host-token",
-            "startedAt": 1_767_225_600_000_i64, "organizationId": ORG,
-        });
-        std::fs::write(host_dir.join("manifest.json"), manifest.to_string()).unwrap();
-        Self {
-            dir,
-            endpoint,
-            unknown,
-        }
-    }
-
-    fn home(&self) -> PathBuf {
-        self.dir.path().join("home")
-    }
-
-    fn run(&self, argv: &[&str], extra: &[(&str, &str)]) -> (i32, String, String) {
-        let home = self.home();
-        let app_home = home.join(".organon");
-        let out = Command::new(env!("CARGO_BIN_EXE_organon"))
-            .args(argv)
-            .current_dir(&home)
-            .env_clear()
-            .env("PATH", "/usr/bin:/bin")
-            .env("HOME", &home)
-            .env("ORGANON_HOME_DIR", &app_home)
-            .env("ORGANON_API_URL", &self.endpoint)
-            .env("ORGANON_API_KEY", "sk_live_golden")
-            .env("ORGANON_ORGANIZATION_ID", ORG)
-            .env("HOST_CLIENT_ID", "host-golden")
-            .env("TZ", "UTC")
-            .env("LANG", "C")
-            .env("NO_COLOR", "1")
-            .envs(extra.iter().copied())
-            .output()
-            .unwrap();
-        let normalise = |bytes: Vec<u8>| {
-            String::from_utf8(bytes)
-                .unwrap()
-                .replace(&self.endpoint, "http://127.0.0.1:45678")
-                .replace(&app_home.display().to_string(), "<organon-home>")
-                .replace(&home.display().to_string(), "<home>")
-                .replace(&self.dir.path().display().to_string(), "<tmp>")
-        };
-        (
-            out.status.code().unwrap_or(-1),
-            normalise(out.stdout),
-            normalise(out.stderr),
-        )
-    }
-}
 
 /// The golden cases of the ported host read commands.
 const CASES: &[&str] = &[
@@ -173,6 +20,42 @@ const CASES: &[&str] = &[
     "panes.list",
     "snapshot",
 ];
+
+fn calls(rows: Value) -> Vec<(String, Value)> {
+    rows.as_array()
+        .unwrap()
+        .iter()
+        .map(|c| (c[0].as_str().unwrap().to_owned(), c[1].clone()))
+        .collect()
+}
+
+/// The host calls, with their inputs, each case's TS command makes (sorted).
+fn expected_calls(name: &str) -> Vec<(String, Value)> {
+    const U: &str = "<undefined>";
+    let ws = json!({ "workspaceId": WORKSPACE });
+    let rows = match name {
+        "projects.list" => json!([["project.list", U]]),
+        "workspaces.list" | "workspaces.list.default-host" | "workspaces.get" => {
+            json!([["workspace.list", U]])
+        }
+        "terminals.list" => json!([["terminal.list", ws], ["workspace.list", U]]),
+        "terminals.read" => json!([
+            ["terminal.snapshot", { "terminalId": "term-1", "workspaceId": WORKSPACE }],
+            ["workspace.list", U],
+        ]),
+        "agents.list" => json!([["settings.agentConfigs.list", U]]),
+        "sessions.list" => json!([["sessions.list", ws], ["workspace.list", U]]),
+        "panes.list" => json!([["panes.list", ws]]),
+        "snapshot" => json!([
+            ["panes.list", ws],
+            ["terminal.list", U],
+            ["terminalAgents.list", U],
+            ["workspace.list", U],
+        ]),
+        other => panic!("no expected calls for {other}"),
+    };
+    calls(rows)
+}
 
 #[test]
 fn read_commands_print_what_the_ts_cli_printed() {
@@ -191,6 +74,13 @@ fn read_commands_print_what_the_ts_cli_printed() {
                 .map(|a| a.as_str().unwrap())
                 .collect();
             let (code, stdout, stderr) = rig.run(&argv, &[]);
+            let calls = rig.host_calls();
+            if std::env::var_os("PRINT_CALLS").is_some() {
+                eprintln!("{name}: {}", serde_json::to_string(&calls).unwrap());
+            }
+            if std::env::var_os("PRINT_CALLS").is_none() {
+                assert_eq!(calls, expected_calls(name), "calls of {file}");
+            }
             assert_eq!(
                 (code, stdout.as_str(), stderr.as_str()),
                 (
@@ -203,11 +93,6 @@ fn read_commands_print_what_the_ts_cli_printed() {
         }
     }
     assert_eq!(*rig.unknown.lock().unwrap(), BTreeSet::new());
-}
-
-/// superjson of a plain JSON value.
-fn wire(value: Value) -> Value {
-    json!({ "json": value })
 }
 
 #[test]
@@ -258,14 +143,45 @@ fn reads_without_a_golden() {
     assert_eq!(explained["state"], "none");
     assert_eq!(explained["terminalId"], "term-9");
     assert_eq!(explained["lastEventType"], Value::Null);
+    assert_eq!(
+        rig.host_calls(),
+        calls(json!([
+            ["terminal.hasRunningProcess", { "workspaceId": WORKSPACE, "terminalId": "term-1" }],
+            ["terminal.hasRunningProcess", { "workspaceId": WORKSPACE, "terminalId": "term-9" }],
+            ["terminal.list", { "workspaceId": WORKSPACE }],
+            ["terminal.list", { "workspaceId": WORKSPACE }],
+            ["terminalAgents.get", { "workspaceId": WORKSPACE, "terminalId": "term-9" }],
+            ["terminalAgents.listByWorkspace", { "workspaceId": WORKSPACE }],
+            ["terminalAgents.listByWorkspace", { "workspaceId": WORKSPACE }],
+            ["workspace.list", "<undefined>"],
+            ["workspace.list", "<undefined>"],
+        ])),
+        "explain"
+    );
 
     let (_, out, _) = rig.run(
         &["agents", "read", ws[0], ws[1], "--terminal", "term-1"],
         &[],
     );
     assert_eq!(out, "hello from claude\n");
+    assert_eq!(
+        rig.host_calls(),
+        calls(json!([
+            ["terminalAgents.transcript", { "workspaceId": WORKSPACE, "terminalId": "term-1" }],
+            ["workspace.list", "<undefined>"],
+        ])),
+        "agents.read"
+    );
     let (_, out, _) = rig.run(&["sessions", "read", ws[0], ws[1], "--session", "s1"], &[]);
     assert_eq!(out, "[agent] done\n");
+    assert_eq!(
+        rig.host_calls(),
+        calls(json!([
+            ["sessions.read", { "workspaceId": WORKSPACE, "sessionId": "s1" }],
+            ["workspace.list", "<undefined>"],
+        ])),
+        "sessions.read"
+    );
 
     // Inside an Organon terminal, a click opens that terminal.
     let (code, out, _) = rig.run(
@@ -279,6 +195,14 @@ fn reads_without_a_golden() {
     assert_eq!(
         serde_json::from_str::<Value>(&out).unwrap(),
         json!({ "shown": true, "target": { "workspaceId": WORKSPACE, "terminalId": "term-1" } })
+    );
+    assert_eq!(
+        rig.host_calls(),
+        calls(json!([["notifications.show", {
+            "title": "Built", "sound": false,
+            "target": { "workspaceId": WORKSPACE, "terminalId": "term-1" },
+        }]])),
+        "notifications.show"
     );
 
     let (_, out, _) = rig.run(&["ws", "get", WORKSPACE, "-f", "branch"], &[]);

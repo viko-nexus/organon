@@ -90,7 +90,15 @@ pub async fn resolve_host_target(options: TargetOptions<'_>) -> Result<HostTarge
             },
         });
     }
-    let routing_key = format!("{}:{}", options.organization_id, options.requested_host_id);
+    // Encoded, unlike the TS CLI: a `--host` with `/`, `?` or `#` must not change the relay path.
+    let encode = |part: &str| {
+        percent_encoding::utf8_percent_encode(part, crate::trpc::URI_COMPONENT).to_string()
+    };
+    let routing_key = format!(
+        "{}:{}",
+        encode(options.organization_id),
+        encode(options.requested_host_id)
+    );
     let relay = relay_url(options.api, options.relay_url).await;
     let jwt = jwt_for_api_key(options.user_jwt, options.api_url).await?;
     let mut headers = Vec::new();
@@ -300,6 +308,14 @@ mod tests {
         );
         assert_eq!(target.ws.base_ws_url, "ws://127.0.0.1:2/hosts/org-1:other");
         assert_eq!(target.ws.token, "user-jwt");
+        let odd = resolve_host_target(options(home.path(), &api, "a/b?c#d e", "user-jwt"))
+            .await
+            .unwrap();
+        assert_eq!(odd.host_id, "a/b?c#d e");
+        assert_eq!(
+            odd.client.url(),
+            "http://127.0.0.1:2/hosts/org-1:a%2Fb%3Fc%23d%20e/trpc"
+        );
     }
 
     #[test]
