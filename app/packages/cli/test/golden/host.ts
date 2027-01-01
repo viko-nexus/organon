@@ -74,7 +74,36 @@ export const LOCAL_API_PROCEDURES: Record<string, unknown> = {
 		},
 	],
 	"host.list": [{ id: HOST_ID, name: "golden-mac", online: true }],
-	"automation.list": [],
+	// The list row of the Rust host's automations/mod.rs (with_schedule): no prompt.
+	"automation.list": [
+		{
+			id: "00000000-0000-4000-8000-000000000006",
+			organizationId: ORG_ID,
+			ownerUserId: USER_ID,
+			name: "Morning review",
+			agent: "claude",
+			targetHostId: HOST_ID,
+			v2ProjectId: PROJECT_ID,
+			v2WorkspaceId: null,
+			cloudWorkspaceId: null,
+			environmentId: null,
+			tags: ["automation"],
+			group: "daily",
+			continueAgentSession: false,
+			reuseWorkspace: false,
+			machineSize: null,
+			enabled: true,
+			archivedAt: null,
+			createdAt: CREATED,
+			updatedAt: CREATED,
+			rrule: "FREQ=DAILY;BYHOUR=9;BYMINUTE=0",
+			dtstart: CREATED,
+			timezone: "UTC",
+			nextRunAt: new Date("2026-01-02T09:00:00.000Z"),
+			triggerCount: 1,
+			scheduleText: "Daily at 9:00 AM",
+		},
+	],
 };
 
 export const HOST_PROCEDURES: Record<string, unknown> = {
@@ -208,7 +237,23 @@ export const HOST_PROCEDURES: Record<string, unknown> = {
 			},
 		],
 	},
-	"skillLibrary.list": { skills: [] },
+	"skillLibrary.list": {
+		skills: [
+			{
+				slug: "review-diff",
+				revision: 2,
+				path: "/work/.skills/review-diff/2",
+				description: "Use when reviewing a diff before a PR",
+				problem: null,
+			},
+		],
+	},
+	"terminal.snapshot": {
+		terminalId: "term-1",
+		cols: 80,
+		rows: 24,
+		text: "$ bun test\n 3 pass\n 0 fail\n$",
+	},
 	"settings.branchPrefix.get": { mode: "none", customPrefix: null },
 	"settings.worktreeLocation.get": {
 		worktreeBaseDir: null,

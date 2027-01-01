@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "directory": "golden-review",
+    "plugin": "golden",
+    "skill": "review",
+    "marketplace": "golden-market",
+    "path": "<home>/.agents/skills/golden-review",
+    "description": "Review a diff before a PR"
+  }
+]

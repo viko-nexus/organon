@@ -1,1 +1,2 @@
-No results.
+ID                                    NAME            GROUP  AGENT   SCHEDULE          ENABLED  NEXT RUN                  
+00000000-0000-4000-8000-000000000006  Morning review  daily  claude  Daily at 9:00 AM  yes      Jan 2, 2026 at 9:00 AM UTC

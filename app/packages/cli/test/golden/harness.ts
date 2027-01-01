@@ -109,6 +109,31 @@ export async function startRig(): Promise<GoldenRig> {
 		}),
 	);
 
+	// One installed plugin skill, for `skills list`.
+	mkdirSync(join(appHome, "plugins"), { recursive: true });
+	writeFileSync(
+		join(appHome, "plugins", "installed_plugins.json"),
+		JSON.stringify({
+			version: 1,
+			plugins: [
+				{
+					name: "golden",
+					marketplace: "golden-market",
+					version: "1.0.0",
+					installedAt: "2026-01-01T00:00:00.000Z",
+					enabled: true,
+				},
+			],
+		}),
+	);
+	mkdirSync(join(home, ".agents", "skills", "golden-review"), {
+		recursive: true,
+	});
+	writeFileSync(
+		join(home, ".agents", "skills", "golden-review", "SKILL.md"),
+		"---\nname: review\ndescription: Review a diff before a PR\n---\n",
+	);
+
 	// Only what the CLI reads: no agent variables, which turn --json on.
 	const env = {
 		PATH: "/usr/bin:/bin",
@@ -126,11 +151,12 @@ export async function startRig(): Promise<GoldenRig> {
 	const normalise = (text: string) =>
 		text
 			.replaceAll(endpoint, `http://127.0.0.1:${GOLDEN_PORT}`)
-			.replace(new RegExp(`\\b${server.port}\\b`, "g"), String(GOLDEN_PORT))
+			.replaceAll(`"port": ${server.port}`, `"port": ${GOLDEN_PORT}`)
 			.replaceAll(appHome, "<organon-home>")
 			.replaceAll(home, "<home>")
 			.replaceAll(dir, "<tmp>")
-			.replace(new RegExp(`\\b${fakeHost.pid}\\b`, "g"), String(GOLDEN_PID))
+			.replaceAll(`"pid": ${fakeHost.pid}`, `"pid": ${GOLDEN_PID}`)
+			.replaceAll(`pid ${fakeHost.pid}`, `pid ${GOLDEN_PID}`)
 			.replace(/"uptimeSec": \d+/g, '"uptimeSec": 0')
 			.replace(/, up [^)]+\)/g, ", up <uptime>)");
 

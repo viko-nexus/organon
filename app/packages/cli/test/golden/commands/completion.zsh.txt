@@ -14,7 +14,7 @@ _organon__subcommands() {
 		'browser') reply=('cdp:Print a raw CDP WebSocket endpoint for a pane (for browser-use / Playwright-class tools)' 'console:Read a browser pane'\''s captured console output' 'eval:Evaluate JavaScript in a browser pane and return the result' 'extensions:Manage the Chrome extensions in your browser panes. Installs and removals ask you in the app.' 'import-login:Import logins (cookies) from a system browser into a browser pane'\''s session' 'list:List the browser panes open in a workspace' 'navigate:Navigate an existing browser pane to a URL' 'open:Open a URL in a workspace browser pane and return its pane id' 'screenshot:Capture a PNG screenshot of a browser pane') ;;
 		'browser extensions') reply=('install:Install a Chrome Web Store extension in your browser panes. The app asks you first.' 'list:List the Chrome extensions installed in your browser panes' 'pin:Pin an extension to the browser pane toolbar' 'remove:Remove an extension and its data from your browser panes. The app asks you first.' 'unpin:Unpin an extension from the browser pane toolbar') ;;
 		'config') reply=('check:Validate the config file under ~/.organon before a hand edit or a bad restore surfaces as an auth failure; exits 1 on an error') ;;
-		'hosts') reply=('add:Set up a machine you can reach over SSH as a host\: install the CLI, sign it in, and keep it running' 'list:List hosts accessible to you in an organization' 'remove:Undo `hosts add`\: stop the host over SSH, remove its service, and revoke its API key' 'wake:Wake a host by running its configured wake command locally') ;;
+		'hosts') reply=('list:List hosts accessible to you in an organization') ;;
 		'notifications') reply=('show:Show a desktop notification; clicking it opens the terminal that sent it') ;;
 		'organization') reply=('list:List organizations you belong to' 'members:Manage organization members' 'switch:Switch the active organization for this CLI') ;;
 		'organization members') reply=('list:List members of the active organization') ;;
@@ -23,7 +23,7 @@ _organon__subcommands() {
 		'plugins') reply=('create:Scaffold a new plugin and add it to the marketplace' 'disable:Disable an installed plugin without dropping it' 'enable:Enable an installed plugin' 'publish:Cut a version of a plugin\: build, record it in the marketplace and the generated bundle, and name the tag to publish it at' 'sync:Reconcile installed plugins with the skill directories agents read and the MCP entries Claude and Codex read, adding, refreshing, and reaping both' 'uninstall:Uninstall a plugin and drop its skills' 'validate:Validate a plugin or a whole marketplace\: manifest, release tag, and whether the built server matches its source') ;;
 		'projects') reply=('create:Create a project on a host' 'list:List projects on a host (default\: this machine)' 'setup:Adopt an existing project on a host (clone its repo or import a folder)') ;;
 		'scripts') reply=('add:Add a reusable terminal script' 'delete:Delete a terminal script' 'edit:Edit a terminal script in place' 'list:List terminal scripts on this machine') ;;
-		'sessions') reply=('close:Close (stop) a running chat session' 'create:Create a chat agent session in an existing workspace' 'import:Adopt a session the agent started outside Organon into a new chat session' 'list:List chat sessions in a workspace' 'open:Open a chat session in the Organon desktop app' 'read:Read structured events from a chat session' 'resume:Resume a stopped chat session in a workspace' 'search:Search your chat sessions stored in the cloud (chats on cloud workspaces, and chats moved there)' 'send:Send a follow-up prompt to a chat session, resuming it first if it is stopped') ;;
+		'sessions') reply=('close:Close (stop) a running chat session' 'create:Create a chat agent session in an existing workspace' 'import:Adopt a session the agent started outside Organon into a new chat session' 'list:List chat sessions in a workspace' 'open:Open a chat session in the Organon desktop app' 'read:Read structured events from a chat session' 'resume:Resume a stopped chat session in a workspace' 'send:Send a follow-up prompt to a chat session, resuming it first if it is stopped') ;;
 		'settings') reply=('get:Print the current value of a desktop app setting' 'list:List desktop app settings and their current values' 'reset:Reset a desktop app setting to its default' 'set:Set a desktop app setting' 'theme:Manage the desktop app theme') ;;
 		'settings theme') reply=('export:Export a theme (built-in or custom) as JSON — a starting point for custom themes' 'get:Print the active desktop theme' 'import:Import custom themes from a JSON file (single theme, array, or { themes\: [...] })' 'list:List available themes (built-in, custom, and system)' 'remove:Remove a custom theme' 'set:Set the active desktop theme') ;;
 		'skills') reply=('library:Skills kept on this machine for any agent, with every revision' 'list:List skills installed from plugins, with the path of each') ;;
@@ -130,10 +130,7 @@ _organon__resolve() {
 			;;
 		'hosts')
 			case "$2" in
-				add) echo 'add' ;;
 				list) echo 'list' ;;
-				remove) echo 'remove' ;;
-				wake) echo 'wake' ;;
 			esac
 			;;
 		'notifications')
@@ -209,7 +206,6 @@ _organon__resolve() {
 				open) echo 'open' ;;
 				read) echo 'read' ;;
 				resume) echo 'resume' ;;
-				search) echo 'search' ;;
 				send) echo 'send' ;;
 			esac
 			;;
@@ -323,10 +319,7 @@ _organon__flags() {
 		'config') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'config check') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'hosts') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
-		'hosts add') reply=('--org:Organization (id, slug, or name); defaults to active' '--name:Name for the host; defaults to its hostname' '--yes:Install and enable without asking' '--service:Run the host as a systemd user service or LaunchAgent (default). --no-service runs a plain background process that does not survive a reboot' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'hosts list') reply=('--org:Organization (id, slug, or name); defaults to active' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
-		'hosts remove') reply=('--org:Organization the host was added to (id, slug, or name); defaults to active' '--yes:Skip the confirmation prompt' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
-		'hosts wake') reply=('--yes:Skip the confirmation prompt' '--org:Organization (id, slug, or name); defaults to active' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'notifications') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'notifications show') reply=('--body:Text under the title' '--sound:Play the notification sound set in the app' '--workspace:Workspace to open on click (default\: the calling terminal'\''s)' '--terminal:Terminal to open on click (default\: the calling terminal)' '--host:Host whose desktop app shows it (default\: this machine)' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'organization') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
@@ -374,7 +367,6 @@ _organon__flags() {
 		'sessions open') reply=('--workspace:Workspace ID' '--host:Host the workspace lives on (default\: this machine)' '--local:The workspace is on this machine' '--session:Chat session ID to open' '--print:Print the deep link URL instead of opening the desktop app' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'sessions read') reply=('--workspace:Workspace ID' '--host:Host the workspace lives on (default\: this machine)' '--local:The workspace is on this machine' '--session:Chat session ID to read' '--limit:Maximum number of journal events to return (1-500)' '--before:Return events older than this cursor\: the JSON nextBefore value from a previous read' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'sessions resume') reply=('--workspace:Workspace ID' '--host:Host the workspace lives on (default\: this machine)' '--local:The workspace is on this machine' '--session:Chat session ID to resume' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
-		'sessions search') reply=('--limit:Maximum number of conversations to return (1-50)' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'sessions send') reply=('--workspace:Workspace ID' '--host:Host the workspace lives on (default\: this machine)' '--local:The workspace is on this machine' '--session:Chat session ID' '--prompt:Prompt to send to the chat session' '--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'settings') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
 		'settings get') reply=('--json:Output as JSON (auto-on under CI/agent envs)' '--quiet:Output IDs only' '--api-key:Use an Organon API key (sk_live_…)' '--help:Show help' '-h:Show help') ;;
@@ -467,10 +459,7 @@ _organon__value_flags() {
 		'config') reply=('--api-key') ;;
 		'config check') reply=('--api-key') ;;
 		'hosts') reply=('--api-key') ;;
-		'hosts add') reply=('--org' '--name' '--api-key') ;;
 		'hosts list') reply=('--org' '--api-key') ;;
-		'hosts remove') reply=('--org' '--api-key') ;;
-		'hosts wake') reply=('--org' '--api-key') ;;
 		'notifications') reply=('--api-key') ;;
 		'notifications show') reply=('--body' '--workspace' '--terminal' '--host' '--api-key') ;;
 		'organization') reply=('--api-key') ;;
@@ -518,7 +507,6 @@ _organon__value_flags() {
 		'sessions open') reply=('--workspace' '--host' '--session' '--api-key') ;;
 		'sessions read') reply=('--workspace' '--host' '--session' '--limit' '--before' '--api-key') ;;
 		'sessions resume') reply=('--workspace' '--host' '--session' '--api-key') ;;
-		'sessions search') reply=('--limit' '--api-key') ;;
 		'sessions send') reply=('--workspace' '--host' '--session' '--prompt' '--api-key') ;;
 		'settings') reply=('--api-key') ;;
 		'settings get') reply=('--api-key') ;;
@@ -611,10 +599,7 @@ _organon__bool_flags() {
 		'config') reply=('--json' '--quiet' '--help' '-h') ;;
 		'config check') reply=('--json' '--quiet' '--help' '-h') ;;
 		'hosts') reply=('--json' '--quiet' '--help' '-h') ;;
-		'hosts add') reply=('--yes' '--service' '--json' '--quiet' '--help' '-h') ;;
 		'hosts list') reply=('--json' '--quiet' '--help' '-h') ;;
-		'hosts remove') reply=('--yes' '--json' '--quiet' '--help' '-h') ;;
-		'hosts wake') reply=('--yes' '--json' '--quiet' '--help' '-h') ;;
 		'notifications') reply=('--json' '--quiet' '--help' '-h') ;;
 		'notifications show') reply=('--sound' '--json' '--quiet' '--help' '-h') ;;
 		'organization') reply=('--json' '--quiet' '--help' '-h') ;;
@@ -662,7 +647,6 @@ _organon__bool_flags() {
 		'sessions open') reply=('--local' '--print' '--json' '--quiet' '--help' '-h') ;;
 		'sessions read') reply=('--local' '--json' '--quiet' '--help' '-h') ;;
 		'sessions resume') reply=('--local' '--json' '--quiet' '--help' '-h') ;;
-		'sessions search') reply=('--json' '--quiet' '--help' '-h') ;;
 		'sessions send') reply=('--local' '--json' '--quiet' '--help' '-h') ;;
 		'settings') reply=('--json' '--quiet' '--help' '-h') ;;
 		'settings get') reply=('--json' '--quiet' '--help' '-h') ;;

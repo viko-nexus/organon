@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "organizationId": "00000000-0000-4000-8000-000000000001",
+    "ownerUserId": "00000000-0000-4000-8000-000000000002",
+    "name": "Morning review",
+    "agent": "claude",
+    "targetHostId": "host-golden",
+    "v2ProjectId": "00000000-0000-4000-8000-000000000003",
+    "v2WorkspaceId": null,
+    "cloudWorkspaceId": null,
+    "environmentId": null,
+    "tags": [
+      "automation"
+    ],
+    "group": "daily",
+    "continueAgentSession": false,
+    "reuseWorkspace": false,
+    "machineSize": null,
+    "enabled": true,
+    "archivedAt": null,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "rrule": "FREQ=DAILY;BYHOUR=9;BYMINUTE=0",
+    "dtstart": "2026-01-01T00:00:00.000Z",
+    "timezone": "UTC",
+    "nextRunAt": "2026-01-02T09:00:00.000Z",
+    "triggerCount": 1,
+    "scheduleText": "Daily at 9:00 AM"
+  }
+]

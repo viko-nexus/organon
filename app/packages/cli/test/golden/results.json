@@ -81,14 +81,6 @@
 		"exitCode": 0,
 		"stderr": ""
 	},
-	"commands/completion.fish.txt": {
-		"argv": [
-			"completion",
-			"fish"
-		],
-		"exitCode": 1,
-		"stderr": "Error: <shell>: invalid value \"fish\"\nHint: Valid values: bash, zsh\n"
-	},
 	"commands/completion.zsh.txt": {
 		"argv": [
 			"completion",
@@ -113,6 +105,14 @@
 		],
 		"exitCode": 0,
 		"stderr": ""
+	},
+	"commands/error.invalid-shell.txt": {
+		"argv": [
+			"completion",
+			"fish"
+		],
+		"exitCode": 1,
+		"stderr": "Error: <shell>: invalid value \"fish\"\nHint: Valid values: bash, zsh\n"
 	},
 	"commands/error.missing-option.json": {
 		"argv": [
@@ -310,14 +310,6 @@
 		"exitCode": 0,
 		"stderr": ""
 	},
-	"commands/skills.list.txt": {
-		"argv": [
-			"skills",
-			"list"
-		],
-		"exitCode": 0,
-		"stderr": ""
-	},
 	"commands/snapshot.json": {
 		"argv": [
 			"snapshot",
@@ -371,6 +363,33 @@
 		"exitCode": 0,
 		"stderr": ""
 	},
+	"commands/terminals.read.json": {
+		"argv": [
+			"terminals",
+			"read",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--terminal",
+			"term-1",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/terminals.read.txt": {
+		"argv": [
+			"terminals",
+			"read",
+			"--local",
+			"--workspace",
+			"00000000-0000-4000-8000-000000000004",
+			"--terminal",
+			"term-1"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
 	"commands/version.txt": {
 		"argv": [
 			"--version"
@@ -395,6 +414,23 @@
 			"get",
 			"00000000-0000-4000-8000-000000000004",
 			"--local"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.default-host.json": {
+		"argv": [
+			"workspaces",
+			"list",
+			"--json"
+		],
+		"exitCode": 0,
+		"stderr": ""
+	},
+	"commands/workspaces.list.default-host.txt": {
+		"argv": [
+			"workspaces",
+			"list"
 		],
 		"exitCode": 0,
 		"stderr": ""
@@ -820,15 +856,6 @@
 		"exitCode": 0,
 		"stderr": ""
 	},
-	"help/hosts.add.txt": {
-		"argv": [
-			"hosts",
-			"add",
-			"--help"
-		],
-		"exitCode": 0,
-		"stderr": ""
-	},
 	"help/hosts.list.txt": {
 		"argv": [
 			"hosts",
@@ -838,27 +865,9 @@
 		"exitCode": 0,
 		"stderr": ""
 	},
-	"help/hosts.remove.txt": {
-		"argv": [
-			"hosts",
-			"remove",
-			"--help"
-		],
-		"exitCode": 0,
-		"stderr": ""
-	},
 	"help/hosts.txt": {
 		"argv": [
 			"hosts",
-			"--help"
-		],
-		"exitCode": 0,
-		"stderr": ""
-	},
-	"help/hosts.wake.txt": {
-		"argv": [
-			"hosts",
-			"wake",
 			"--help"
 		],
 		"exitCode": 0,
@@ -1276,15 +1285,6 @@
 		"argv": [
 			"sessions",
 			"resume",
-			"--help"
-		],
-		"exitCode": 0,
-		"stderr": ""
-	},
-	"help/sessions.search.txt": {
-		"argv": [
-			"sessions",
-			"search",
 			"--help"
 		],
 		"exitCode": 0,

@@ -73,8 +73,10 @@ async function runAndCheck(cases: GoldenCase[]) {
 	}
 }
 
-beforeAll(async () => {
-	rig = await startRig();
+// At load, not in beforeAll: compiling the CLI can pass the 5 s hook timeout on a busy machine.
+rig = await startRig();
+
+beforeAll(() => {
 	if (UPDATE) {
 		for (const file of filesOnDisk()) rmSync(join(ROOT, file));
 	}

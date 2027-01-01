@@ -1346,51 +1346,6 @@
         {
           "path": [
             "hosts",
-            "add"
-          ],
-          "description": "Set up a machine you can reach over SSH as a host: install the CLI, sign it in, and keep it running",
-          "options": [
-            {
-              "name": "name",
-              "aliases": [],
-              "type": "string",
-              "required": false,
-              "description": "Name for the host; defaults to its hostname"
-            },
-            {
-              "name": "org",
-              "aliases": [],
-              "type": "string",
-              "required": false,
-              "description": "Organization (id, slug, or name); defaults to active"
-            },
-            {
-              "name": "service",
-              "aliases": [],
-              "type": "boolean",
-              "required": false,
-              "description": "Run the host as a systemd user service or LaunchAgent (default). --no-service runs a plain background process that does not survive a reboot"
-            },
-            {
-              "name": "yes",
-              "aliases": [],
-              "type": "boolean",
-              "required": false,
-              "description": "Install and enable without asking"
-            }
-          ],
-          "args": [
-            {
-              "name": "target",
-              "required": true,
-              "description": "SSH destination, as you would pass it to ssh (user@box or a Host alias)"
-            }
-          ],
-          "commands": []
-        },
-        {
-          "path": [
-            "hosts",
             "list"
           ],
           "description": "List hosts accessible to you in an organization",
@@ -1404,68 +1359,6 @@
             }
           ],
           "args": [],
-          "commands": []
-        },
-        {
-          "path": [
-            "hosts",
-            "remove"
-          ],
-          "description": "Undo `hosts add`: stop the host over SSH, remove its service, and revoke its API key",
-          "options": [
-            {
-              "name": "org",
-              "aliases": [],
-              "type": "string",
-              "required": false,
-              "description": "Organization the host was added to (id, slug, or name); defaults to active"
-            },
-            {
-              "name": "yes",
-              "aliases": [],
-              "type": "boolean",
-              "required": false,
-              "description": "Skip the confirmation prompt"
-            }
-          ],
-          "args": [
-            {
-              "name": "target",
-              "required": true,
-              "description": "SSH destination the host was added with"
-            }
-          ],
-          "commands": []
-        },
-        {
-          "path": [
-            "hosts",
-            "wake"
-          ],
-          "description": "Wake a host by running its configured wake command locally",
-          "options": [
-            {
-              "name": "org",
-              "aliases": [],
-              "type": "string",
-              "required": false,
-              "description": "Organization (id, slug, or name); defaults to active"
-            },
-            {
-              "name": "yes",
-              "aliases": [],
-              "type": "boolean",
-              "required": false,
-              "description": "Skip the confirmation prompt"
-            }
-          ],
-          "args": [
-            {
-              "name": "host",
-              "required": true,
-              "description": "Host name or id"
-            }
-          ],
           "commands": []
         }
       ]
@@ -3116,33 +3009,6 @@
             }
           ],
           "args": [],
-          "commands": []
-        },
-        {
-          "path": [
-            "sessions",
-            "search"
-          ],
-          "description": "Search your chat sessions stored in the cloud (chats on cloud workspaces, and chats moved there)",
-          "options": [
-            {
-              "name": "limit",
-              "aliases": [],
-              "type": "number",
-              "required": false,
-              "description": "Maximum number of conversations to return (1-50)",
-              "int": true,
-              "min": 1,
-              "max": 50
-            }
-          ],
-          "args": [
-            {
-              "name": "query",
-              "required": true,
-              "description": "Words or code names to find"
-            }
-          ],
           "commands": []
         },
         {

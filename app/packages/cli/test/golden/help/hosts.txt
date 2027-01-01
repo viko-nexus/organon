@@ -3,10 +3,7 @@ Usage: organon hosts <command> [options]
 Manage hosts
 
 Commands:
-  add     Set up a machine you can reach over SSH as a host: install the CLI, sign it in, and keep it running
-  list    List hosts accessible to you in an organization
-  remove  Undo `hosts add`: stop the host over SSH, remove its service, and revoke its API key
-  wake    Wake a host by running its configured wake command locally
+  list  List hosts accessible to you in an organization
 
 Global options:
   --json              Output as JSON (auto-on under CI/agent envs)

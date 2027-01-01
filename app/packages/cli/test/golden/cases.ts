@@ -13,9 +13,18 @@ const READS: Record<string, string[]> = {
 	status: ["status"],
 	"projects.list": ["projects", "list", "--local"],
 	"workspaces.list": ["workspaces", "list", "--local"],
+	"workspaces.list.default-host": ["workspaces", "list"],
 	"workspaces.get": ["workspaces", "get", WORKSPACE_ID, "--local"],
 	"worktrees.list": ["worktrees", "list", "--local", "--project", PROJECT_ID],
 	"terminals.list": ["terminals", "list", "--local", ...WS],
+	"terminals.read": [
+		"terminals",
+		"read",
+		"--local",
+		...WS,
+		"--terminal",
+		"term-1",
+	],
 	"agents.list": ["agents", "list", "--local"],
 	"sessions.list": ["sessions", "list", "--local", ...WS],
 	"panes.list": ["panes", "list", ...WS],
@@ -33,7 +42,7 @@ const OTHERS: GoldenCase[] = [
 	{ file: "version.txt", argv: ["--version"] },
 	{ file: "completion.zsh.txt", argv: ["completion", "zsh"] },
 	{ file: "completion.bash.txt", argv: ["completion", "bash"] },
-	{ file: "completion.fish.txt", argv: ["completion", "fish"] },
+	{ file: "error.invalid-shell.txt", argv: ["completion", "fish"] },
 	{ file: "error.unknown-command.txt", argv: ["nope"] },
 	{ file: "error.unknown-option.txt", argv: ["workspaces", "list", "--nope"] },
 	{
@@ -46,10 +55,13 @@ const OTHERS: GoldenCase[] = [
 	},
 ];
 
+// The table cuts the temp path before it can be normalised.
+const JSON_ONLY = new Set(["skills.list"]);
+
 export const COMMAND_CASES: GoldenCase[] = [
 	...Object.entries(READS).flatMap(([name, argv]) => [
 		{ file: `commands/${name}.json`, argv: [...argv, "--json"] },
-		{ file: `commands/${name}.txt`, argv },
+		...(JSON_ONLY.has(name) ? [] : [{ file: `commands/${name}.txt`, argv }]),
 	]),
 	...OTHERS.map((item) => ({ ...item, file: `commands/${item.file}` })),
 ];

@@ -10,7 +10,6 @@ Commands:
   open    Open a chat session in the Organon desktop app
   read    Read structured events from a chat session
   resume  Resume a stopped chat session in a workspace
-  search  Search your chat sessions stored in the cloud (chats on cloud workspaces, and chats moved there)
   send    Send a follow-up prompt to a chat session, resuming it first if it is stopped
 
 Global options:

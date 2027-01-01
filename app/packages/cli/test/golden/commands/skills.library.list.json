@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "slug": "review-diff",
+    "revision": 2,
+    "path": "/work/.skills/review-diff/2",
+    "description": "Use when reviewing a diff before a PR",
+    "problem": null
+  }
+]

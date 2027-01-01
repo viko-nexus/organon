@@ -11,7 +11,7 @@ _organon__subcommands() {
 		'browser') echo 'cdp console eval extensions import-login list navigate open screenshot' ;;
 		'browser extensions') echo 'install list pin remove unpin' ;;
 		'config') echo 'check' ;;
-		'hosts') echo 'add list remove wake' ;;
+		'hosts') echo 'list' ;;
 		'notifications') echo 'show' ;;
 		'organization') echo 'list members switch' ;;
 		'organization members') echo 'list' ;;
@@ -20,7 +20,7 @@ _organon__subcommands() {
 		'plugins') echo 'create disable enable publish sync uninstall validate' ;;
 		'projects') echo 'create list setup' ;;
 		'scripts') echo 'add delete edit list' ;;
-		'sessions') echo 'close create import list open read resume search send' ;;
+		'sessions') echo 'close create import list open read resume send' ;;
 		'settings') echo 'get list reset set theme' ;;
 		'settings theme') echo 'export get import list remove set' ;;
 		'skills') echo 'library list' ;;
@@ -127,10 +127,7 @@ _organon__resolve() {
 			;;
 		'hosts')
 			case "$2" in
-				add) echo 'add' ;;
 				list) echo 'list' ;;
-				remove) echo 'remove' ;;
-				wake) echo 'wake' ;;
 			esac
 			;;
 		'notifications')
@@ -206,7 +203,6 @@ _organon__resolve() {
 				open) echo 'open' ;;
 				read) echo 'read' ;;
 				resume) echo 'resume' ;;
-				search) echo 'search' ;;
 				send) echo 'send' ;;
 			esac
 			;;
@@ -319,10 +315,7 @@ _organon__flags() {
 		'config') echo '--json --quiet --api-key --help -h' ;;
 		'config check') echo '--json --quiet --api-key --help -h' ;;
 		'hosts') echo '--json --quiet --api-key --help -h' ;;
-		'hosts add') echo '--org --name --yes --service --json --quiet --api-key --help -h' ;;
 		'hosts list') echo '--org --json --quiet --api-key --help -h' ;;
-		'hosts remove') echo '--org --yes --json --quiet --api-key --help -h' ;;
-		'hosts wake') echo '--yes --org --json --quiet --api-key --help -h' ;;
 		'notifications') echo '--json --quiet --api-key --help -h' ;;
 		'notifications show') echo '--body --sound --workspace --terminal --host --json --quiet --api-key --help -h' ;;
 		'organization') echo '--json --quiet --api-key --help -h' ;;
@@ -370,7 +363,6 @@ _organon__flags() {
 		'sessions open') echo '--workspace --host --local --session --print --json --quiet --api-key --help -h' ;;
 		'sessions read') echo '--workspace --host --local --session --limit --before --json --quiet --api-key --help -h' ;;
 		'sessions resume') echo '--workspace --host --local --session --json --quiet --api-key --help -h' ;;
-		'sessions search') echo '--limit --json --quiet --api-key --help -h' ;;
 		'sessions send') echo '--workspace --host --local --session --prompt --json --quiet --api-key --help -h' ;;
 		'settings') echo '--json --quiet --api-key --help -h' ;;
 		'settings get') echo '--json --quiet --api-key --help -h' ;;
@@ -462,10 +454,7 @@ _organon__value_flags() {
 		'config') echo '--api-key' ;;
 		'config check') echo '--api-key' ;;
 		'hosts') echo '--api-key' ;;
-		'hosts add') echo '--org --name --api-key' ;;
 		'hosts list') echo '--org --api-key' ;;
-		'hosts remove') echo '--org --api-key' ;;
-		'hosts wake') echo '--org --api-key' ;;
 		'notifications') echo '--api-key' ;;
 		'notifications show') echo '--body --workspace --terminal --host --api-key' ;;
 		'organization') echo '--api-key' ;;
@@ -513,7 +502,6 @@ _organon__value_flags() {
 		'sessions open') echo '--workspace --host --session --api-key' ;;
 		'sessions read') echo '--workspace --host --session --limit --before --api-key' ;;
 		'sessions resume') echo '--workspace --host --session --api-key' ;;
-		'sessions search') echo '--limit --api-key' ;;
 		'sessions send') echo '--workspace --host --session --prompt --api-key' ;;
 		'settings') echo '--api-key' ;;
 		'settings get') echo '--api-key' ;;
@@ -605,10 +593,7 @@ _organon__bool_flags() {
 		'config') echo '--json --quiet --help -h' ;;
 		'config check') echo '--json --quiet --help -h' ;;
 		'hosts') echo '--json --quiet --help -h' ;;
-		'hosts add') echo '--yes --service --json --quiet --help -h' ;;
 		'hosts list') echo '--json --quiet --help -h' ;;
-		'hosts remove') echo '--yes --json --quiet --help -h' ;;
-		'hosts wake') echo '--yes --json --quiet --help -h' ;;
 		'notifications') echo '--json --quiet --help -h' ;;
 		'notifications show') echo '--sound --json --quiet --help -h' ;;
 		'organization') echo '--json --quiet --help -h' ;;
@@ -656,7 +641,6 @@ _organon__bool_flags() {
 		'sessions open') echo '--local --print --json --quiet --help -h' ;;
 		'sessions read') echo '--local --json --quiet --help -h' ;;
 		'sessions resume') echo '--local --json --quiet --help -h' ;;
-		'sessions search') echo '--json --quiet --help -h' ;;
 		'sessions send') echo '--local --json --quiet --help -h' ;;
 		'settings') echo '--json --quiet --help -h' ;;
 		'settings get') echo '--json --quiet --help -h' ;;
