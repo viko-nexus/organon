@@ -1,6 +1,5 @@
 import { boolean, defineConfig, string } from "@organon/cli-framework";
 import { linguiMacroPlugin } from "@organon/i18n/bun-plugin";
-import { CANONICAL_URLS } from "@organon/shared/constants";
 import pkg from "./package.json" with { type: "json" };
 
 const VERSION = pkg.version;
@@ -32,8 +31,6 @@ export default defineConfig({
 	sandbox: () => Boolean(process.env.ORGANON_SANDBOX_WORKSPACE_ID),
 	help: {
 		tagline: "Command your fleet of coding agents from any shell.",
-		docsUrl: `${CANONICAL_URLS.DOCS}/cli/getting-started`,
-		tip: "`organon` is an alias for `organon`. Agents in Organon terminals already have both on PATH — tell them to use it.",
 		sections: [
 			{
 				title: "Workspaces & agents",

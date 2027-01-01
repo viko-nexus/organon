@@ -135,7 +135,7 @@ pub async fn jwt_for_api_key(bearer: &str, api_url: &str) -> Result<String, CliE
     if !bearer.starts_with("sk_live_") {
         return Ok(bearer.to_owned());
     }
-    let response = reqwest::Client::new()
+    let response = crate::http_client()
         .get(format!("{api_url}/api/auth/token"))
         .header("x-api-key", bearer)
         .send()

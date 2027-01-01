@@ -51,6 +51,3 @@ Global options
 
   --help, -h       Show help
   --version, -v    Show version
-
-  Docs  https://github.com/viko-nexus/organon/tree/main/docs/cli/getting-started
-  Tip   `organon` is an alias for `organon`. Agents in Organon terminals already have both on PATH — tell them to use it.

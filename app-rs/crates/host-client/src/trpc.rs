@@ -81,7 +81,7 @@ impl Client {
     /// `url` is the link's base (`<endpoint>/trpc`), `headers` go on every call.
     pub fn new(url: impl Into<String>, headers: Vec<(String, String)>) -> Self {
         Self {
-            http: reqwest::Client::new(),
+            http: crate::http_client(),
             url: url.into(),
             headers,
             reject_non_json: false,

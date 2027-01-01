@@ -9,6 +9,16 @@ pub mod trpc;
 
 use std::path::PathBuf;
 
+/// An HTTP client that never goes through a proxy: every call carries a bearer, to the local API
+/// or a host, and `HTTP(S)_PROXY` must not see it.
+pub fn http_client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .no_proxy()
+        .build()
+        // Only TLS setup fails here, as `reqwest::Client::new()` also panics on it.
+        .expect("the HTTP client builds")
+}
+
 /// `CLIError` (cli-framework errors.ts): a message, an optional hint, and data printed to stdout
 /// under `--json` before the error is reported.
 #[derive(Debug, Clone, PartialEq)]

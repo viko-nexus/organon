@@ -5,10 +5,8 @@ use serde_json::Value;
 
 use crate::spec::{Cmd, Kind, Opt};
 
-/// cli.config.ts `help`.
+/// cli.config.ts `help`, which has no docs link or tip.
 const TAGLINE: &str = "Command your fleet of coding agents from any shell.";
-const DOCS_URL: &str = "https://github.com/viko-nexus/organon/tree/main/docs/cli/getting-started";
-const TIP: &str = "`organon` is an alias for `organon`. Agents in Organon terminals already have both on PATH — tell them to use it.";
 const SECTIONS: &[(&str, &[&str])] = &[
     (
         "Workspaces & agents",
@@ -171,9 +169,6 @@ pub fn root(name: &str, version: &str, root: &Cmd, color: bool) -> String {
         "  {}Show version",
         paint.cyan(&pad_end("--version, -v", 17))
     ));
-    lines.push(String::new());
-    lines.push(format!("  {}  {}", paint.dim("Docs"), paint.cyan(DOCS_URL)));
-    lines.push(format!("  {}   {TIP}", paint.dim("Tip")));
     lines.join("\n")
 }
 
