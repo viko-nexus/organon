@@ -123,6 +123,24 @@ fn refuses_a_unc_or_relative_path() -> std::io::Result<()> {
 }
 
 #[test]
+fn refuses_an_attachments_folder_that_links_out_of_the_worktree() -> std::io::Result<()> {
+    for linked in [".organon", ".organon/attachments"] {
+        let s = setup()?;
+        let outside = format!("{}/outside", s.root);
+        std::fs::create_dir(&outside)?;
+        let link = format!("{}/{linked}", s.worktree);
+        if let Some(parent) = Path::new(&link).parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::os::unix::fs::symlink(&outside, &link)?;
+        let refused = write(&s.worktree, &[Item::Path(s.source.clone())]);
+        assert!(matches!(refused, Err(Fail::BadRequest(_))), "{linked}");
+        assert_eq!(std::fs::read_dir(&outside)?.count(), 0, "{linked}");
+    }
+    Ok(())
+}
+
+#[test]
 fn names_follow_the_shared_convention() {
     assert_eq!(with_suffix("build.dmg", 2), "build_2.dmg");
     assert_eq!(with_suffix(".bashrc", 1), ".bashrc_1");

@@ -128,9 +128,24 @@ fn source_problem(source: &str) -> Result<Option<&'static str>, Fail> {
     }
 }
 
-/// `ensureWorkspaceAttachmentsDir`: the `.gitignore` is create-only, so a user's edit wins.
-fn ensure_dir(worktree: &str) -> std::io::Result<PathBuf> {
-    let dir = Path::new(worktree).join(ATTACHMENTS_DIR);
+/// `ensureWorkspaceAttachmentsDir`: the `.gitignore` is create-only, so a user's edit wins. A
+/// symlinked `.organon` or `attachments` is refused: the files would land outside the worktree.
+fn ensure_dir(worktree: &str) -> Result<PathBuf, Fail> {
+    let mut dir = PathBuf::from(worktree);
+    for part in ATTACHMENTS_DIR.split('/') {
+        dir.push(part);
+        match std::fs::symlink_metadata(&dir) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                return Err(Fail::BadRequest(format!(
+                    "Not a folder in the worktree: {}",
+                    dir.display()
+                )));
+            }
+            Ok(_) => {}
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
     std::fs::create_dir_all(&dir)?;
     match std::fs::OpenOptions::new()
         .write(true)
@@ -139,7 +154,7 @@ fn ensure_dir(worktree: &str) -> std::io::Result<PathBuf> {
     {
         Ok(mut file) => std::io::Write::write_all(&mut file, GITIGNORE.as_bytes())?,
         Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
-        Err(e) => return Err(e),
+        Err(e) => return Err(e.into()),
     }
     Ok(dir)
 }
