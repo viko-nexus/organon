@@ -305,14 +305,14 @@ async fn an_answer_past_the_limit_is_refused_not_held() -> std::io::Result<()> {
     let api = stub().await?;
     let mut large = request("/large");
     large.method = reqwest::Method::GET;
-    let (code, _) = code(send(&api, "local-token", large, LIMIT, "viewerGithub.fetch").await);
-    assert_eq!(code, "PAYLOAD_TOO_LARGE");
+    let (refused, _) = code(send(&api, "local-token", large, LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(refused, "PAYLOAD_TOO_LARGE");
 
     // No length given: the cap holds while the body streams in.
     let mut streamed = request("/streamed");
     streamed.method = reqwest::Method::GET;
-    let (code, _) = code(send(&api, "local-token", streamed, LIMIT, "viewerGithub.fetch").await);
-    assert_eq!(code, "PAYLOAD_TOO_LARGE");
+    let (refused, _) = code(send(&api, "local-token", streamed, LIMIT, "viewerGithub.fetch").await);
+    assert_eq!(refused, "PAYLOAD_TOO_LARGE");
     Ok(())
 }
 
