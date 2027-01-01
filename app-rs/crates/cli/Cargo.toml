@@ -13,11 +13,15 @@ path = "src/main.rs"
 
 [dependencies]
 organon-host-client = { path = "../host-client" }
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls"] }
+rustix = { version = "1.1.6", features = ["process"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
-tokio = { version = "1.54.1", features = ["rt", "macros", "time"] }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "net", "process", "signal", "io-util", "fs"] }
 
 [lints]
 workspace = true
 
 [dev-dependencies]
+axum = "0.8.9"
 tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["rt-multi-thread"] }

@@ -1350,7 +1350,10 @@ dependencies = [
 name = "organon-cli"
 version = "2.0.9"
 dependencies = [
+ "axum",
  "organon-host-client",
+ "reqwest",
+ "rustix",
  "serde_json",
  "tempfile",
  "tokio",
