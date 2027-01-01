@@ -10,7 +10,7 @@ export default command({
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc(
-			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
+			"Host the workspace lives on (default: this machine)",
 		),
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to watch"),
@@ -23,7 +23,10 @@ export default command({
 	run: async ({ ctx, options, signal }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 		let pattern: RegExp;
 		try {

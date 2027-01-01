@@ -13,9 +13,6 @@ export default defineConfig({
 	plugins: [linguiMacroPlugin],
 	define: {
 		"process.env.ORGANON_VERSION": JSON.stringify(VERSION),
-		"process.env.ORGANON_CLI_CHANNEL": JSON.stringify(
-			process.env.ORGANON_CLI_CHANNEL ?? "standalone",
-		),
 		"process.env.NEXT_PUBLIC_ROOT_DOMAIN": JSON.stringify(
 			process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost",
 		),
@@ -25,7 +22,7 @@ export default defineConfig({
 		quiet: boolean().desc("Output IDs only"),
 		apiKey: string()
 			.env("ORGANON_API_KEY")
-			.desc("Use a Organon API key (sk_live_…) instead of OAuth login"),
+			.desc("Use an Organon API key (sk_live_…)"),
 	},
 	audiences: () =>
 		process.env.ORGANON_CLI_AUDIENCE === "internal" ||
@@ -43,7 +40,6 @@ export default defineConfig({
 				commands: [
 					"workspaces",
 					"worktrees",
-					"environments",
 					"sessions",
 					"agents",
 					"terminals",
@@ -52,10 +48,10 @@ export default defineConfig({
 					"scripts",
 				],
 			},
-			{ title: "Tasks & automations", commands: ["tasks", "automations"] },
+			{ title: "Automations", commands: ["automations"] },
 			{
 				title: "Plugins",
-				commands: ["plugins", "mcp", "skills"],
+				commands: ["plugins", "skills"],
 			},
 			{
 				title: "Hosts & projects",
@@ -63,15 +59,7 @@ export default defineConfig({
 			},
 			{
 				title: "Account & app",
-				commands: [
-					"auth",
-					"connections",
-					"integrations",
-					"organization",
-					"settings",
-					"update",
-					"feedback",
-				],
+				commands: ["auth", "organization", "settings"],
 			},
 			{
 				title: "Shell & tooling",

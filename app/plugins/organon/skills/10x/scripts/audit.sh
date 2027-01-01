@@ -4,7 +4,7 @@
 set -u
 
 if ! command -v organon >/dev/null 2>&1; then
-  echo "organon CLI not found on PATH; install with: curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh" >&2
+  echo "organon CLI not found on PATH; it ships with the Organon app (~/.organon/bin)" >&2
   exit 1
 fi
 if ! command -v jq >/dev/null 2>&1; then
@@ -12,7 +12,7 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 1
 fi
 
-# Writes a superset command's JSON to $DIR/<key>.json, or null with the error on stderr.
+# Writes an organon command's JSON to $DIR/<key>.json, or null with the error on stderr.
 # stdout goes to a file, not a pipe: the CLI can drop output past ~64KB when it
 # exits before a slow pipe reader drains it. Files, not --argjson: a large
 # account's lists overflow the argument limit.
@@ -41,10 +41,9 @@ run_json workspaces workspaces list
 run_json localWorkspaces workspaces list --local
 run_json agents agents list --local
 run_json hosts hosts list
-run_json tasks tasks list
 
 args=()
-for key in whoami automations workspaces localWorkspaces agents hosts tasks; do
+for key in whoami automations workspaces localWorkspaces agents hosts; do
   args+=(--slurpfile "$key" "$DIR/$key.json")
 done
-jq -n "${args[@]}" '{whoami: $whoami[0], automations: $automations[0], workspaces: $workspaces[0], localWorkspaces: $localWorkspaces[0], agents: $agents[0], hosts: $hosts[0], tasks: $tasks[0]}'
+jq -n "${args[@]}" '{whoami: $whoami[0], automations: $automations[0], workspaces: $workspaces[0], localWorkspaces: $localWorkspaces[0], agents: $agents[0], hosts: $hosts[0]}'

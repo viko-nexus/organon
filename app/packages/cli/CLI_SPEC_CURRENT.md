@@ -40,9 +40,7 @@ organon sessions
 organon start
 organon status
 organon stop
-organon tasks
 organon terminals
-organon update
 organon workspaces
 ```
 
@@ -52,7 +50,6 @@ Aliases:
 | --- | --- |
 | `auto` | `automations` |
 | `org` | `organization` |
-| `t` | `tasks` |
 | `term` | `terminals` |
 | `ws` | `workspaces` |
 
@@ -63,7 +60,6 @@ agents
   create
   list
 auth
-  login
   logout
   whoami
 automations
@@ -98,14 +94,6 @@ sessions
   read
   resume
   send
-tasks
-  create
-  delete
-  get
-  list
-  statuses
-    list
-  update
 terminals
   create
 workspaces
@@ -125,7 +113,7 @@ server lifecycle is handled by top-level `start`, `status`, and `stop`.
 | --- | --- | --- |
 | `--json` | | Prints the command data payload as formatted JSON. No `{ "data": ... }` envelope. |
 | `--quiet` | | Prints IDs for arrays or single objects when possible; falls back to JSON otherwise. |
-| `--api-key <key>` | `ORGANON_API_KEY` | Uses an API key instead of stored OAuth credentials. |
+| `--api-key <key>` | `ORGANON_API_KEY` | Uses an API key instead of the stored one. |
 | `--help`, `-h` | | Recognized at root, group, and leaf command levels. |
 | `--version`, `-v` | | Prints the CLI version. |
 
@@ -149,17 +137,17 @@ CLI runtime state is under `ORGANON_HOME_DIR`, defaulting to
 
 | Path | Purpose |
 | --- | --- |
-| `~/.organon/config.json` | OAuth token, expiry, and active organization ID. |
+| `~/.organon/config.json` | Stored API key and active organization ID. |
 | `~/.organon/host/<organizationId>/manifest.json` | Host service PID, endpoint, auth token, and organization ID. |
 | `~/.organon/host/<organizationId>/host.db` | Host service SQLite database. |
 
-## Desktop Shim And Standalone Install
+## Desktop Shim
 
 The desktop app installs an app-managed shim at
 `<ORGANON_HOME_DIR>/bin/organon` (`~/.organon/bin/organon` by default)
 when the app starts. Organon desktop terminals prepend that directory to
-`PATH`, so the bundled CLI is available in app-launched terminals without a
-standalone install.
+`PATH`, so the bundled CLI is available in app-launched terminals. The CLI
+ships only inside the desktop app and updates with it (D-135).
 
 The desktop app uses the same host manifest schema and home tree in
 production, so a desktop-started host service and a CLI-started host
@@ -170,28 +158,7 @@ workspace's organization. The CLI prefers that invocation-scoped value over
 the active organization stored in `config.json`, which keeps workspace and
 host routing aligned without changing the user's global CLI selection.
 
-The desktop bundle contains only the `organon` executable, not the standalone
-`organon-host` runtime and its Node/native dependencies. `organon start`
-discovers Desktop's already-running service through the shared manifest; use
-the standalone CLI distribution when a new headless host service must be
-launched.
-
-The standalone install script is separate from runtime state. It installs
-the CLI and host binary under `ORGANON_HOME` (default `~/organon`) and
-adds `<ORGANON_HOME>/bin` to the user's shell `PATH`. These locations do
-not overwrite each other; whichever `bin` directory appears first in `PATH`
-wins for a normal shell.
-
 ## Distribution
-
-`packages/cli/package.json` currently exposes first-class standalone build
-scripts for:
-
-| Script | Target |
-| --- | --- |
-| `build:darwin-arm64` | `bun-darwin-arm64` |
-| `build:linux-x64` | `bun-linux-x64` |
-| `build:all` | darwin arm64 + linux x64 |
 
 The desktop app has its own bundling script,
 `apps/desktop/scripts/build-bundled-cli.ts`, which compiles the CLI into
@@ -220,5 +187,3 @@ The desktop app has its own bundling script,
   `removeManifest()`.
 - `spawnHostService()` inherits the parent `process.env` before applying
   host-specific overrides.
-- `update` is intended for built binaries. Running it from `bun run dev`
-  is expected to fail because there is no install root to replace.

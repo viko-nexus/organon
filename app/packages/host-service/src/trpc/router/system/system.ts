@@ -1,17 +1,8 @@
-import { getHostId } from "@organon/shared/host-info";
-import { TRPCError } from "@trpc/server";
+import type { HostInstallSource } from "@organon/shared/host-version";
 import { z } from "zod";
-import { getSelfUpdater, SelfUpdateError } from "../../../self-update";
 import { protectedProcedure, router } from "../../index";
 import { needsRustHost } from "../agent-profiles";
 
-/**
- * Process-level operations on this host-service. `update` swaps a
- * standalone install in place and restarts the process; callers poll
- * `updateStatus` until the connection drops, then `health.check` until the
- * new version answers. `updateStatus.lastResult` says what happened in
- * between, read from a marker the restarting process leaves behind.
- */
 export interface GitDetectResult {
 	installed: boolean;
 	version: string | null;
@@ -33,14 +24,31 @@ export interface BrewDetectResult {
 	version: string | null;
 }
 
+/** The answer of `system.updateStatus`; the Rust host (host_info.rs) says `updatable: false`. */
+export interface SelfUpdateStatus {
+	phase: "idle" | "downloading" | "restarting" | "failed";
+	target: string | null;
+	startedAt: number | null;
+	error: string | null;
+	updatable: boolean;
+	installSource: HostInstallSource;
+	lastResult: {
+		outcome: "updated" | "rolled-back" | "failed";
+		from: string;
+		to: string;
+		at: number;
+		error?: string;
+	} | null;
+}
+
 export const systemRouter = router({
 	// Answered by the Rust host (app-rs system_detect.rs), for callers on this machine.
 	detectGit: protectedProcedure.query((): GitDetectResult => needsRustHost()),
 	detectGhCli: protectedProcedure.query((): GhDetectResult => needsRustHost()),
 	detectBrew: protectedProcedure.query((): BrewDetectResult => needsRustHost()),
-
-	updateStatus: protectedProcedure.query(() => getSelfUpdater().status()),
-
+	updateStatus: protectedProcedure.query(
+		(): SelfUpdateStatus => needsRustHost(),
+	),
 	update: protectedProcedure
 		.input(
 			z.object({
@@ -51,36 +59,5 @@ export const systemRouter = router({
 				force: z.boolean().optional(),
 			}),
 		)
-		.mutation(async ({ ctx, input }) => {
-			if (!ctx.userId)
-				throw new TRPCError({
-					code: "FORBIDDEN",
-					message: "An authenticated host owner is required to update",
-				});
-			const access = await ctx.api.host.authorizeUpdate.query(
-				{
-					organizationId: ctx.organizationId,
-					machineId: getHostId(),
-					userId: ctx.userId,
-				},
-				{ signal: AbortSignal.timeout(10_000) },
-			);
-			if (!access.allowed)
-				throw new TRPCError({
-					code: "FORBIDDEN",
-					message: "Only a host owner can update this host",
-				});
-			try {
-				return getSelfUpdater().start(input);
-			} catch (error) {
-				if (error instanceof SelfUpdateError) {
-					throw new TRPCError({
-						code: "PRECONDITION_FAILED",
-						message: error.message,
-						cause: error,
-					});
-				}
-				throw error;
-			}
-		}),
+		.mutation((): SelfUpdateStatus => needsRustHost()),
 });

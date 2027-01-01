@@ -82,8 +82,8 @@ export function parseArgv(
 		}
 
 		// Help/version shortcuts. If the command declares its own --version
-		// or --help option (e.g. `update --version 0.1.2`), defer to normal
-		// option parsing instead of short-circuiting.
+		// or --help option, defer to normal option parsing instead of
+		// short-circuiting.
 		if ((arg === "--help" || arg === "-h") && !optionsByFlag.has("--help")) {
 			options._help = true;
 			continue;

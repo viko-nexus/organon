@@ -1,113 +1,49 @@
 ---
 name: plugins
-description: Install Organon plugins, connect the accounts they need, and call their MCP tools through the credential proxy. Use when the user wants a plugin installed, removed, enabled, or connected, asks what tools a plugin exposes, wants to call one, adds a marketplace, or asks why a plugin's tools are not available.
-argument-hint: what you want to install, connect, or call
-allowed-tools: Bash(organon plugins:*) Bash(organon plugins:*) Bash(organon mcp:*) Bash(organon mcp:*) Bash(organon skills:*) Bash(organon skills:*)
+description: Manage the Organon plugins already on this machine - enable, disable or remove one, sync their skills into the directories agents read - and author plugins in a marketplace repo. Use when the user wants a plugin turned on or off, removed, its skills re-synced, or wants to create, validate or publish a plugin.
+argument-hint: the plugin, and what you want done with it
+allowed-tools: Bash(organon plugins:*) Bash(organon skills:*)
 ---
 
-# Plugins and their tools
+# Plugins
 
-`organon` is an alias for the `organon` CLI: every `organon` command here also runs as `organon`.
-
-A plugin brings two things: **skills**, which land in the directories agents read, and **MCP
-tools**, which are called through Organon's proxy. Install state lives on the account, so a
-plugin installed here is installed everywhere you sign in. The credential does not. It stays
-server-side, and no token is ever written to this machine.
+A plugin brings **skills**, which land in the directories agents read, and MCP entries that
+Claude and Codex read. Everything here works on this machine only: there is no account, catalog
+or credential proxy behind it.
 
 ## 1. See what is there
 
 ```bash
-organon plugins list                  # installed, with status per plugin
-organon plugins list --available      # everything the marketplace offers
 organon skills list                   # skills on this machine, and their paths
 ```
 
-The `status` column is the thing to read. `needs connection` means the skills are installed
-but no account is authorized, so the tools will fail. That is a connect step, not a bug.
-
-## 2. Install
+## 2. Turn things on and off
 
 ```bash
-organon plugins install linear
-organon plugins install linear --update      # move to the marketplace's current version
-organon plugins install linear@organon      # when two marketplaces carry the same name
-```
-
-Install records the plugin on the account and materializes its skills locally. It prints
-whether a connection is still needed.
-
-## 3. Connect an account
-
-Two shapes, and the plugin's manifest decides which:
-
-```bash
-organon plugins connect linear                       # oauth2: prints a URL to open
-organon plugins connect sentry --inputs '{"api_key":"..."}'
-echo '{"api_key":"..."}' | organon plugins connect sentry --inputs -
-```
-
-Prefer stdin for a real credential: an argument is visible in `ps` and in shell history.
-OAuth cannot finish headlessly: hand the URL to the user, then confirm with
-`organon plugins list`.
-
-If a plugin offers more than one method, the command says so and lists them. Ask the user
-which they want rather than picking.
-
-## 4. Call its tools
-
-Address a plugin by name, from the `PLUGIN` column of `organon plugins list`. A connection id
-is not accepted: credentials live on the connector a plugin names, and one connector can back
-several plugins, so an id no longer says which plugin was meant.
-
-Arguments are the last positional, not an option, and `-` reads them from stdin.
-
-```bash
-organon mcp tools --plugin linear
-organon mcp call-tool list_issues --plugin linear
-organon mcp call-tool create_issue --plugin linear '{"team":"ENG","title":"Export 500s"}'
-echo '{"team":"ENG","title":"..."}' | organon mcp call-tool create_issue --plugin linear -
-```
-
-List the tools before calling one. Names and argument schemas come from the plugin's server,
-not from anything in this repo, and they change between versions. The `integrations` skill
-covers this end in full: reading a tool's arguments, choosing an account, parsing the
-result.
-
-The call goes out from Organon's API, which attaches the credential. That is why this
-works with no token on the machine, and why a network-restricted sandbox can still reach a
-plugin's tools.
-
-### Reading a failure
-
-| What you see | What it means |
-| --- | --- |
-| `needs connection` in `plugins list` | Installed, not authorized. Run `plugins connect`. |
-| 401/403 from a tool call | The stored credential was revoked or expired. Reconnect. |
-| `is not installed` | Installed on the account but not resolvable here; run `plugins install --update`. |
-| More than one marketplace named | Two installs share the name. Re-run with `name@marketplace`. |
-
-## 5. Turn things off
-
-```bash
-organon plugins uninstall linear     # uninstall, and reap the skills it provisioned
 organon plugins disable linear       # keep the install, stop provisioning its skills
-organon plugins marketplace list
-organon plugins marketplace add owner/repo      # add a third-party marketplace
-organon plugins marketplace remove <name>
+organon plugins enable linear
+organon plugins uninstall linear     # remove it, and reap the skills it provisioned
+organon plugins sync                 # converge skill folders and MCP entries with what is installed
 ```
 
-`uninstall` reaps only what the plugin provisioned; hand-written skills in the same directory
-are left alone. It removes the plugin locally even when the account call fails, and says so.
-Read that message: the stored credential is revoked as part of the account removal, so an
-unconfirmed removal means the skills are gone from this machine while the connection lives
-on. Check with `organon plugins list` and run `uninstall` again.
+Add `--marketplace <name>`, or write `name@marketplace`, when two marketplaces carry the same
+name. `uninstall` reaps only what the plugin provisioned; hand-written skills in the same
+directory are left alone.
+
+## 3. Author a plugin
+
+Run these inside a marketplace repo:
+
+```bash
+organon plugins create my-plugin         # scaffold it and add it to the marketplace
+organon plugins validate                 # check every plugin, or pass a plugin folder
+organon plugins publish my-plugin --bump patch
+```
+
+`publish` cuts a version: it builds the plugin, records it in the marketplace and the generated
+bundle, and names the tag to publish it at.
 
 ## Anti-patterns
 
-- Calling a tool without listing tools first. You are guessing at a name and a schema that
-  the plugin owns.
-- Passing a secret as a command argument when the command accepts stdin.
-- Treating `organon plugins sync` as a fix for a missing connection. Sync converges skills
-  on this machine; it has nothing to do with credentials.
-- Installing a plugin to "see what it does". Install writes to the user's account and every
-  machine they use. Ask first.
+- Treating `organon plugins sync` as a fix for a tool that fails. Sync converges skills and MCP
+  entries on this machine; it does not sign anything in.

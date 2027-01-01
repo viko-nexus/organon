@@ -240,12 +240,11 @@ Every surface talks to the same workspaces, so you can start a task in the app a
 | [**TypeScript SDK**](https://github.com/viko-nexus/organon/tree/main/docs/sdk/getting-started) | Drive Organon programmatically with [`@organon_sh/sdk`](https://github.com/viko-nexus/organon/sdk) from Node, Bun, or Deno |
 | [**MCP Server**](https://github.com/viko-nexus/organon/tree/main/docs/mcp) | Let Claude Code, Codex, Cursor, and other agents create and manage workspaces themselves |
 
-The CLI comes bundled with the desktop app, or install it standalone:
+The CLI ships only inside the desktop app and updates with it; the app puts it in
+`~/.organon/bin`. To build it from source:
 
 ```bash
-curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh
-# or
-bun run --cwd packages/cli build  # Organon is not published
+bun run --cwd packages/cli build
 ```
 
 ## Development

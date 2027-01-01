@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { MachineSize } from "@organon/shared/billing";
 import { withLocalHostService } from "../../../lib/host/test-helpers";
 import { workspaceLinks } from "../../../lib/open-url";
 import createWorkspaceCommand from "./command";
@@ -8,8 +7,6 @@ let localCreateError: Error | undefined;
 let createProcedure: string | undefined;
 let createInput: Record<string, unknown> | undefined;
 let sessionInput: Record<string, unknown> | undefined;
-
-let cloudAvailable = false;
 
 withLocalHostService("org-1", {
 	"workspaces.createLocal": (input) => {
@@ -48,16 +45,11 @@ function invoke(
 		model?: string;
 		checkout?: string;
 		pr?: number;
-		machineSize?: MachineSize;
 	} = {},
 ) {
 	return createWorkspaceCommand.run({
 		ctx: {
-			api: {
-				cloudWorkspace: {
-					available: { query: async () => ({ available: cloudAvailable }) },
-				},
-			},
+			api: {},
 			config: { organizationId: "org-1" },
 			bearer: "bearer",
 		} as never,
@@ -74,7 +66,6 @@ function invoke(
 }
 
 afterEach(() => {
-	cloudAvailable = false;
 	createInput = undefined;
 	createProcedure = undefined;
 	localCreateError = undefined;
@@ -96,15 +87,6 @@ describe("workspaces create", () => {
 		await expect(invoke({ session: true })).rejects.toThrow(
 			/--session cannot be combined with --project/,
 		);
-		expect(createInput).toBeUndefined();
-		expect(sessionInput).toBeUndefined();
-	});
-
-	test("rejects --session when the account's default location is the cloud", async () => {
-		cloudAvailable = true;
-		await expect(
-			invoke({ project: undefined, session: true, local: false }),
-		).rejects.toThrow(/--session does not apply to a cloud workspace/);
 		expect(createInput).toBeUndefined();
 		expect(sessionInput).toBeUndefined();
 	});
@@ -247,13 +229,6 @@ describe("workspaces create", () => {
 		await expect(invoke({ checkout: "clone" })).rejects.toThrow(
 			/Unknown checkout/,
 		);
-	});
-
-	test("rejects --machine-size for a workspace on a host", async () => {
-		await expect(invoke({ machineSize: "small" })).rejects.toThrow(
-			/--machine-size applies to cloud workspaces/,
-		);
-		expect(createInput).toBeUndefined();
 	});
 
 	test("rejects --checkout on a project-less session", async () => {

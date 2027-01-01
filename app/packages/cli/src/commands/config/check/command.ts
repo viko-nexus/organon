@@ -7,7 +7,7 @@ import {
 
 function describe(result: ConfigCheckResult): string {
 	if (!result.exists) {
-		return `${result.path}: no config file (not logged in; run: organon auth login)`;
+		return `${result.path}: no config file (not logged in)`;
 	}
 	const status = result.valid ? "valid" : "INVALID";
 	const login = result.loggedIn ? "" : " (not logged in)";

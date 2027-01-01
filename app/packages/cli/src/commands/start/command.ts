@@ -1,7 +1,6 @@
 import * as p from "@clack/prompts";
 import { boolean, CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../lib/command";
-import { getOrganonConfigPath } from "../../lib/config";
 import { waitForUnresponsiveHost } from "../../lib/host/liveness";
 import {
 	isProcessAlive,
@@ -22,20 +21,10 @@ export default command({
 	description: "Start the host service",
 	options: {
 		daemon: boolean().desc("Run in background"),
-		autoUpdate: boolean().desc(
-			"Automatically update and restart this host hourly (requires --daemon)",
-		),
 		port: number().desc("Port to listen on"),
 		org: string().desc("Organization to register under (id, slug, or name)"),
 	},
 	run: async ({ ctx, options, signal }) => {
-		if (options.autoUpdate && !options.daemon) {
-			throw new CLIError(
-				"--auto-update requires --daemon because updates replace the host process.",
-				"Run organon start --daemon --auto-update.",
-			);
-		}
-
 		const orgs = await ctx.api.user.myOrganizations.query();
 		const organization = await resolveOrganization(
 			orgs,
@@ -64,11 +53,8 @@ export default command({
 			const result = await spawnHostService({
 				organizationId: organization.id,
 				sessionToken: ctx.bearer,
-				authConfigPath:
-					ctx.authSource === "oauth" ? getOrganonConfigPath() : undefined,
 				port: options.port,
 				daemon: options.daemon ?? false,
-				autoUpdate: options.autoUpdate ?? false,
 			});
 
 			spinner.stop(

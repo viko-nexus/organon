@@ -1,8 +1,9 @@
 import { boolean, CLIError, positional, string } from "@organon/cli-framework";
-import { TRPCClientError } from "@trpc/client";
-import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
+import {
+	resolveWorkspaceHost,
+	resolveWorkspaceTarget,
+} from "../../../lib/host-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
 
 export default command({
@@ -11,9 +12,7 @@ export default command({
 		positional("id").desc("Workspace ID (defaults to $ORGANON_WORKSPACE_ID)"),
 	],
 	options: {
-		host: string().desc(
-			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
-		),
+		host: string().desc("Host the workspace lives on (default: this machine)"),
 		local: boolean().desc("The workspace is on this machine"),
 		field: string()
 			.alias("f")
@@ -33,16 +32,17 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 
 		const hostId = await resolveWorkspaceHost({
 			host: options.host,
 			local: options.local,
 		});
-		const detail = hostId
-			? await hostDetail(ctx, organizationId, id, hostId)
-			: await cloudDetail(ctx, id);
+		const detail = await hostDetail(ctx, organizationId, id, hostId);
 
 		if (options.field) {
 			if (!Object.hasOwn(detail, options.field)) {
@@ -72,41 +72,7 @@ export default command({
 
 type Ctx = Parameters<Parameters<typeof command>[0]["run"]>[0]["ctx"];
 
-/** A cloud workspace's details are the API's record; reading them never wakes its sandbox. */
-async function cloudDetail(ctx: Ctx, id: string) {
-	const row = await ctx.api.cloudWorkspace.get.query({ id }).catch((error) => {
-		if (
-			error instanceof TRPCClientError &&
-			(error.data?.code === "NOT_FOUND" || error.data?.code === "BAD_REQUEST")
-		) {
-			throw new CLIError(
-				`No cloud workspace ${id} in this organization`,
-				"Pass --local for a workspace on this machine, or --host <id> for another host",
-			);
-		}
-		throw error;
-	});
-	const joined = (values: string[]) => values.join(", ") || null;
-	return {
-		id: row.id,
-		name: row.name,
-		branch: row.branch,
-		status: row.status,
-		visibility: row.visibility,
-		agentStatus: row.agentStatus,
-		description: row.description,
-		environmentId: row.environment?.id ?? null,
-		createdByUserId: row.createdBy?.userId ?? null,
-		createdAt: row.createdAt,
-		archivedAt: row.deletedAt,
-		repositories: joined(row.repositories.map((repo) => repo.fullName)),
-		tasks: joined(row.tasks.map((task) => task.slug)),
-		labels: joined(row.labels.map((label) => label.name)),
-		...workspaceLinks(row.id),
-	};
-}
-
-/** The row carries its host-served project name; the host id is enriched with its cloud name for display only. */
+/** The row carries its host-served project name; the host id is enriched with its name for display only. */
 async function hostDetail(
 	ctx: Ctx,
 	organizationId: string,

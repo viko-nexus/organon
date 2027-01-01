@@ -24,10 +24,9 @@ main area unless the user asks for the sidebar.
 1. Run `organon schema 2>/dev/null | jq -re '.commands[] | select(.path==["panes"]) | .commands[].path[1]' || organon panes --help`
    and require `list`, `split`, `new-tab`, `resize`, `equalize`, `move`, `swap`,
    `focus`, and `close`; sidebar control also needs `open` and `sidebar`.
-   `panes` is new in CLI 1.38.0. If it is missing, run
-   `organon update` and recheck. The app-bundled CLI (`~/.organon/bin/organon`)
-   updates only with the desktop app, so if it still lacks `panes`, updating
-   the app is the fix.
+   `panes` is new in CLI 1.38.0. The app-bundled CLI (`~/.organon/bin/organon`)
+   updates only with the desktop app, so if it lacks `panes`, updating the app
+   is the fix.
 2. Resolve the workspace. Inside a workspace, use `$ORGANON_WORKSPACE_ID`;
    otherwise `organon workspaces list --local --json` and pick the target.
 3. Panes live in the desktop app. A host with no desktop attached (a standalone
@@ -124,8 +123,7 @@ Behavior to rely on:
 
 `organon terminals read --local --workspace $WS --terminal <terminal-id> --json`
 returns the screen text of a terminal pane, which confirms a command started
-and shows its output. Pass `--local` (or `--host <id>`); without it the CLI
-looks for a cloud workspace.
+and shows its output. Pass `--local` (or `--host <id>`).
 
 ## Layout recipes
 

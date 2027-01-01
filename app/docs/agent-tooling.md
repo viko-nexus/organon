@@ -98,8 +98,7 @@ exists only in this worktree, read the from-source CLI with
 CLI does not have yet.
 
 `organon sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
-chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
-cloud API instead. The host accepts only supported chat providers, with
+chat-only namespace targeting `sessions.*` on the host. The host accepts only supported chat providers, with
 no fallback to `agents.run` or `terminal.*`; `organon agents` and
 `organon terminals` remain unchanged for terminal-backed agent runs.
 
@@ -108,7 +107,7 @@ with the CLI, so a skill cannot assume either. For a bare "does this command exi
 exit code of `--help` instead; it works on every CLI version, needs no `jq`, and prints nothing:
 
 ```bash
-organon feedback --help >/dev/null 2>&1 && echo supported
+organon panes --help >/dev/null 2>&1 && echo supported
 ```
 
 When a skill wants the schema's output and must still work on an older CLI, pipe through `jq -e`
@@ -134,13 +133,7 @@ organon sessions open --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions close --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions resume --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions import --local --workspace WORKSPACE_ID --agent claude --native-session PROVIDER_SESSION_ID
-organon sessions search "acpAdapter upload" --limit 10
 ```
-
-`sessions search` asks the cloud API, not a host: it finds your chats that are stored in the cloud,
-which are every chat on a cloud workspace, every chat moved there, and every chat whose move started
-but did not finish, one row per conversation.
-It takes no `--workspace`.
 
 The host resolves the selected agent to an installed ACP harness. It does not check the `acp-chat`
 rollout flag: the desktop gates the chat UI and the API gates automation dispatch. Unsupported
@@ -176,8 +169,8 @@ Run links prefer the chat ID and open or focus a chat pane. Older terminal links
 ## Testing the CLI and skills against the dev app
 
 The dev desktop app is local-first: it registers its host under a
-local-db organization (e.g. `a1b2c3d4-…`), which is unrelated to the org your
-`organon auth login` lands in. So a plain `bun run --cwd packages/cli dev …`
+local-db organization (e.g. `a1b2c3d4-…`), which is unrelated to the org the
+installed app's CLI uses. So a plain `bun run --cwd packages/cli dev …`
 authenticates as the wrong org and can't find the running dev host — host-scoped
 commands (`browser`, `terminals`, …) fail with "The host service isn't running on this machine".
 

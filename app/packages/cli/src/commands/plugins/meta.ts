@@ -1,5 +1,5 @@
 export default {
 	description:
-		"Install and connect plugins, and author them in a marketplace repo",
+		"Manage installed plugins, and author them in a marketplace repo",
 	aliases: ["plugin"],
 };

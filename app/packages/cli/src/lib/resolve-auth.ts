@@ -6,13 +6,6 @@ import {
 	resolveOrganizationId,
 } from "./config";
 import { readHostApiToken } from "./host-api-token";
-import {
-	isAuthFresh,
-	RefreshInProgressError,
-	refreshStoredAuth,
-	ServerUnreachableError,
-	SessionExpiredError,
-} from "./oauth-refresh";
 
 export const NOT_LOGGED_IN = "Not logged in";
 
@@ -20,7 +13,6 @@ export type AuthSource =
 	| "override"
 	| "host"
 	| "config"
-	| "oauth"
 	| "sandbox"
 	| "signed_out";
 
@@ -38,10 +30,10 @@ export async function resolveAuth(
 		allowSignedOut = false,
 	}: { useHostToken?: boolean; allowSignedOut?: boolean } = {},
 ): Promise<ResolvedAuth> {
-	let config = readConfig();
+	const config = readConfig();
 
 	// An explicit --api-key wins; otherwise ORGANON_API_KEY env acts as an
-	// override for this invocation (headless/CI). Both beat stored config/OAuth.
+	// override for this invocation (headless/CI). Both beat the stored key.
 	const overrideKey =
 		apiKeyOption?.trim() || process.env.ORGANON_API_KEY?.trim();
 	let bearer: string | undefined;
@@ -58,20 +50,6 @@ export async function resolveAuth(
 	} else if (config.apiKey?.trim()) {
 		bearer = config.apiKey.trim();
 		authSource = "config";
-	} else if (config.auth) {
-		const auth = config.auth;
-		if (!isAuthFresh(auth, Date.now())) {
-			try {
-				const refreshed = await refreshStoredAuth();
-				config = refreshed;
-				bearer = refreshed.auth.accessToken;
-			} catch (error) {
-				throw refreshFailureToCLIError(error);
-			}
-		} else {
-			bearer = auth.accessToken;
-		}
-		authSource = "oauth";
 	} else if (process.env.ORGANON_SANDBOX_WORKSPACE_ID) {
 		// A cloud workspace holds no credential: the firewall adds one to
 		// requests for the API, and it names the workspace rather than a
@@ -84,7 +62,7 @@ export async function resolveAuth(
 	} else {
 		throw new CLIError(
 			NOT_LOGGED_IN,
-			"Run: organon auth login (or set ORGANON_API_KEY)",
+			"Run it in an Organon terminal, or set ORGANON_API_KEY",
 		);
 	}
 
@@ -93,26 +71,4 @@ export async function resolveAuth(
 
 	const api = createApiClient({ bearer, organizationId });
 	return { config: resolvedConfig, api, bearer, authSource };
-}
-
-function refreshFailureToCLIError(error: unknown): CLIError {
-	if (error instanceof RefreshInProgressError) {
-		return new CLIError(
-			"Another organon command is renewing the login",
-			"Retry in a few seconds",
-		);
-	}
-	if (error instanceof ServerUnreachableError) {
-		return new CLIError(
-			"Could not reach Organon to renew the login",
-			"Check your connection and retry",
-		);
-	}
-	if (error instanceof SessionExpiredError) {
-		return new CLIError("Session expired", "Run: organon auth login");
-	}
-	return new CLIError(
-		"Could not renew the login",
-		"Retry in a minute. If it keeps failing, run: organon auth login",
-	);
 }

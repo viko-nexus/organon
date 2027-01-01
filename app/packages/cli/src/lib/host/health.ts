@@ -1,12 +1,6 @@
 export type HostHealth = {
 	healthy: boolean;
-	/** undefined = host-service predates the field (pre-#6415). */
-	cloudRegistered?: boolean;
-	registrationError?: string | null;
-	/**
-	 * Build serving requests. Equals the desktop app's version when the app
-	 * spawned the service, which is how a standalone CLI learns the app version.
-	 */
+	/** Build serving requests: the desktop app's version when the app started the host. */
 	version?: string;
 };
 
@@ -28,14 +22,6 @@ export async function checkHostHealth(
 		const payload = body.result?.data?.json;
 		return {
 			healthy: true,
-			cloudRegistered:
-				typeof payload?.cloudRegistered === "boolean"
-					? payload.cloudRegistered
-					: undefined,
-			registrationError:
-				typeof payload?.registrationError === "string"
-					? payload.registrationError
-					: undefined,
 			version:
 				typeof payload?.version === "string" ? payload.version : undefined,
 		};

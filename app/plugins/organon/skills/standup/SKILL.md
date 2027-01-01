@@ -1,6 +1,6 @@
 ---
 name: standup
-description: Digest of what the user's Organon agents did while they were away, sweeping workspaces, tasks, and agent terminals to report what finished, what needs review, and what's blocked. Use when the user asks "what did my agents do", "what happened while I was away", wants a standup or summary of agent work, or returns after a break.
+description: Digest of what the user's Organon agents did while they were away, sweeping workspaces and agent terminals to report what finished, what needs review, and what's blocked. Use when the user asks "what did my agents do", "what happened while I was away", wants a standup or summary of agent work, or returns after a break.
 argument-hint: optional timeframe or project
 allowed-tools: Bash(organon:*) Bash(organon:*) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/sweep.sh *)
 ---
@@ -13,13 +13,12 @@ Answer "what happened while I was away?" from real state, not guesses. Entirely 
 
 ## 1. Sweep
 
-Run `bash scripts/sweep.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DIR}/scripts/sweep.sh` in Claude Code). It lists workspaces and tasks, then for each workspace lists its terminals and reads the last screen of every agent terminal, tolerating individual failures. Pass `--host <id>` to sweep a remote host, `--max-lines <n>` to change the per-terminal tail (default 60).
+Run `bash scripts/sweep.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DIR}/scripts/sweep.sh` in Claude Code). It lists workspaces, then for each workspace lists its terminals and reads the last screen of every agent terminal, tolerating individual failures. Pass `--host <id>` to sweep a remote host, `--max-lines <n>` to change the per-terminal tail (default 60).
 
-If the script can't run (no bash, no `jq`), do the same by hand: `organon workspaces list --local --json`, `organon tasks list --json`, then per workspace `organon terminals list --local --workspace <id> --json` and `organon terminals read --local --workspace <id> --terminal <terminalId> --max-lines 60`.
+If the script can't run (no bash, no `jq`), do the same by hand: `organon workspaces list --local --json`, then per workspace `organon terminals list --local --workspace <id> --json` and `organon terminals read --local --workspace <id> --terminal <terminalId> --max-lines 60`.
 
 The last screen of a terminal shows whether the agent finished, asked a question, or errored.
 
-Cloud workspaces: `organon workspaces list --json` gives each one's `status` and `agentStatus`, `organon workspaces pull-requests --all --json` shows the pull requests they opened, and `organon workspaces activity <id>` gives one's timeline. These read the API and do not wake a sleeping sandbox.
 
 ## 2. Classify each workspace
 
@@ -38,4 +37,4 @@ write one unasked.
 
 ## Rules
 
-Never send input to a terminal, modify tasks, or clean anything up as part of the digest. Offer those as follow-ups and act only when asked.
+Never send input to a terminal or clean anything up as part of the digest. Offer those as follow-ups and act only when asked.

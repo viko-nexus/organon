@@ -9,15 +9,13 @@ export default command({
 		if (!organization) throw new CLIError("No organization found");
 
 		let authLine: string;
-		if (ctx.authSource === "oauth") {
-			authLine = "Session";
-		} else if (ctx.authSource === "host") {
+		if (ctx.authSource === "host") {
 			authLine =
 				"Organon app (the account that runs this terminal's workspace)";
 		} else if (ctx.authSource === "override") {
 			authLine = "API key (from --api-key flag or ORGANON_API_KEY env)";
 		} else {
-			authLine = "API key (stored via auth login --api-key)";
+			authLine = "API key (stored in config.json)";
 		}
 
 		return {

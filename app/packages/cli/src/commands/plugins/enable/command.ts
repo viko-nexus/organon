@@ -6,6 +6,7 @@ import { resolvePluginRef } from "../../../lib/plugins/host";
 
 export default command({
 	sandbox: false,
+	skipMiddleware: true,
 	description: "Enable an installed plugin",
 	args: [
 		positional("plugin")
@@ -17,7 +18,7 @@ export default command({
 			"Which marketplace's install to change, when several offer this name",
 		),
 	},
-	run: async ({ ctx, args, options }) => {
+	run: async ({ args, options }) => {
 		const { name, marketplace } = resolvePluginRef(
 			args.plugin as string,
 			options.marketplace as string | undefined,
@@ -27,26 +28,13 @@ export default command({
 			setPluginEnabled(name, true, marketplace),
 		);
 
-		let accountError: string | null = null;
-		try {
-			await ctx.api.plugins.setEnabled.mutate({
-				name,
-				marketplace: updated.marketplace,
-				enabled: true,
-			});
-		} catch (error) {
-			accountError = error instanceof Error ? error.message : String(error);
-		}
-
 		return {
 			data: {
 				name: updated.name,
 				marketplace: updated.marketplace,
 				enabled: updated.enabled,
 			},
-			message: accountError
-				? `${updated.name} is enabled on this machine, but the account still disagrees: ${accountError}`
-				: `${updated.name} enabled.`,
+			message: `${updated.name} enabled.`,
 		};
 	},
 });

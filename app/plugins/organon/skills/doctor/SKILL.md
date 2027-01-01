@@ -22,18 +22,9 @@ Diagnose first, change one thing at a time, verify after each change.
 
 | Signature | Fix |
 | --- | --- |
-| `whoami` fails / session expired | `organon auth login` |
-| Host shows offline | `organon hosts wake <id>`; confirm the machine is awake and online |
+| `whoami` fails / session expired | run the command in an Organon terminal, which signs it in, or set `ORGANON_API_KEY` |
 | Host service not running | `organon start` |
-| A host set up with `organon hosts add` is offline or broken | re-run `organon hosts add <ssh-target>`; it checks each step and fixes only what is wrong. On Linux its log is `ssh <ssh-target> journalctl --user -u organon-host -n 50` |
-| `hosts add` cannot reach or set up the machine | confirm `ssh <ssh-target>` works from here, the remote is macOS or glibc Linux (x64 or arm64; Alpine and Windows are not supported), and it has `curl` |
-| Private repos will not clone on a host added with `hosts add` | sign in GitHub there: `ssh -t <ssh-target> gh auth login` (install `gh` first if missing) |
-| Linux host stops when the user logs out of it | enable lingering on that machine: `loginctl enable-linger` |
-| `hosts add` stops on an empty or invalid `/etc/machine-id` (cloned VM or container image) | on that machine, `sudo rm -f /etc/machine-id && sudo systemd-machine-id-setup`, then re-run `hosts add`. The user runs this, since it needs sudo on their box |
-| CLI and desktop app version mismatch, or stale CLI | `organon update` |
-| `workspaces`, `agents`, or `terminals` inside a local workspace fails with "No cloud workspace … in this organization" | the account has cloud workspaces, so these default to the cloud; add `--local` (or `--host <id>`) |
-| An agent in a cloud workspace keeps an old sign-in after reconnecting Claude or Codex | `organon workspaces restart <id>`; it ends every terminal and agent there, so ask first |
-| A cloud workspace was archived by mistake | `organon workspaces unarchive <id>`; within 7 days it keeps its disk, after that it starts fresh from its environment |
+| CLI and desktop app version mismatch, or stale CLI | update the Organon app; its bundled CLI (`~/.organon/bin/organon`) updates with it |
 | App-side misbehavior (macOS) | read the newest entries in `~/Library/Logs/Organon/main.log` for errors |
 
 Propose the matching fix and get the user's go-ahead before running anything that changes state. Never delete data as a "fix".

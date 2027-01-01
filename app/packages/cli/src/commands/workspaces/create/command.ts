@@ -1,45 +1,33 @@
 import { boolean, CLIError, number, string } from "@organon/cli-framework";
-import { MACHINE_SIZES } from "@organon/shared/billing";
-import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import { resolveHostTarget } from "../../../lib/host-target";
+import { resolveWorkspaceHost } from "../../../lib/host-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
 import { uploadAttachments } from "../../../lib/upload-attachments";
-import { createCloudWorkspace } from "./createCloudWorkspace";
 
 export default command({
 	description:
-		"Create a workspace: in the cloud by default if your account has cloud workspaces, else on this machine; --local or --host picks a host",
+		"Create a workspace on this machine, or on the host --host names",
 	options: {
-		host: string().desc("Create on this host (machineId), or `cloud`"),
+		host: string().desc("Create on this host (machineId)"),
 		local: boolean().desc("Create on this machine"),
-		environment: string().desc(
-			"Environment ID a cloud workspace starts from (see: organon environments list); required when several have repositories",
-		),
-		machineSize: string()
-			.enum(...MACHINE_SIZES)
-			.desc(
-				"Machine size of a cloud workspace: `small` (2 vCPU, 4 GB), `medium` (4 vCPU, 8 GB) or `large` (8 vCPU, 16 GB); `xlarge` and `2xlarge` where your plan includes them. Omitted: the environment's size, else your organization's default",
-			),
-		project: string().desc(
-			"Project ID, for a workspace on a host. Required with --local or --host unless --session",
-		),
+		project: string().desc("Project ID. Required unless --session"),
 		session: boolean().desc(
-			"Create a project-less session (a managed scratch folder) on a host. Cannot be combined with --project",
+			"Create a project-less session (a managed scratch folder). Cannot be combined with --project",
 		),
 		name: string().desc("Workspace name"),
 		checkout: string().desc(
 			"Where the files live: `worktree` (default) checks out --branch in its own worktree; `local` uses the project's checkout as it is — no branch switch, files shared with the project's other local workspaces",
 		),
 		branch: string().desc(
-			"Git branch the workspace works on, for a workspace on a host (required there unless --pr, --task, or --checkout local is set). A cloud workspace always gets a new branch of its own; use --base-branch",
+			"Git branch the workspace works on (required unless --pr, --task, or --checkout local is set)",
 		),
 		pr: number().desc("PR number — checks out the verified PR head"),
 		task: string().desc(
 			"Task ID to link. When --branch is omitted, the task's provider branch name (e.g. Linear's) is used verbatim",
 		),
 		baseBranch: string().desc(
-			"Branch to start from. On a host: used when --branch does not exist (defaults to the project default). In the cloud: the branch the workspace's new branch is cut from (defaults to the repository default)",
+			"Branch to start from when --branch does not exist (defaults to the project default)",
 		),
 		skipBranchPrefix: boolean().desc(
 			"Use --branch exactly as given instead of namespacing it under the project branch prefix",
@@ -73,32 +61,16 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: organon auth login");
+			throw new CLIError(
+				"No active organization",
+				"Run: organon organization switch <id-or-slug>",
+			);
 		}
 
-		const defaultHostId = await resolveWorkspaceHost({
+		const hostId = await resolveWorkspaceHost({
 			host: options.host,
 			local: options.local,
 		});
-		if (!defaultHostId) {
-			return await createCloudWorkspace({
-				api: ctx.api,
-				organizationId,
-				options,
-			});
-		}
-		if (options.environment) {
-			throw new CLIError(
-				"--environment applies to cloud workspaces",
-				"Drop --local/--host to create in the cloud, or drop --environment for a workspace on a host",
-			);
-		}
-		if (options.machineSize) {
-			throw new CLIError(
-				"--machine-size applies to cloud workspaces",
-				"Drop --local/--host to create in the cloud, or drop --machine-size for a workspace on a host",
-			);
-		}
 
 		const projectId = options.project;
 		if (options.session && projectId !== undefined) {
@@ -199,8 +171,6 @@ export default command({
 				"Attachments are only meaningful when launching an agent",
 			);
 		}
-
-		const hostId = defaultHostId;
 
 		const target = await resolveHostTarget({
 			requestedHostId: hostId,

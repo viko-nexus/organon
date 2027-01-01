@@ -1,6 +1,6 @@
 import { CLIError } from "@organon/cli-framework";
-import { resolveWorkspaceHost } from "../cloud-workspaces";
 import { type ResolvedHostTarget, resolveHostTarget } from "../host-target";
+import { resolveWorkspaceHost } from "./resolveWorkspaceHost";
 import {
 	type HostWorkspaceRow,
 	type HostWorkspacesOptions,
@@ -15,8 +15,7 @@ export interface ResolvedWorkspaceTarget {
 
 /**
  * Where a workspace lives and a client for it: `--local` or `--host` names a
- * host; otherwise the account's default location (see resolveWorkspaceHost).
- * Never guessed from the id.
+ * host; otherwise this machine. Never guessed from the id.
  */
 export async function resolveWorkspaceTarget(
 	options: Omit<HostWorkspacesOptions, "hostId"> & {
@@ -29,12 +28,6 @@ export async function resolveWorkspaceTarget(
 		host: options.host,
 		local: options.local,
 	});
-	if (!hostId) {
-		throw new CLIError(
-			"Organon has no cloud workspaces",
-			"Pass --local, or --host <id> for another machine",
-		);
-	}
 	return onHost(options, hostId, workspaceId);
 }
 

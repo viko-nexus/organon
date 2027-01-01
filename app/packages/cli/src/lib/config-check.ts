@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { AUTH_REFRESH_LEEWAY_MS, type OrganonConfig } from "./config";
+import type { OrganonConfig } from "./config";
 
 // `settings get/set` validates at write time; config.json is plain JSON a
 // person can hand-edit or a restore can truncate, so it is checked on read.
@@ -40,85 +40,6 @@ function isNonEmptyString(value: unknown): value is string {
 	return typeof value === "string" && value.trim().length > 0;
 }
 
-// Exhaustive over the auth block for the same reason as CHECKS below.
-const AUTH_KEYS: { [K in keyof NonNullable<OrganonConfig["auth"]>]-?: true } = {
-	accessToken: true,
-	refreshToken: true,
-	expiresAt: true,
-	refreshStartedAt: true,
-};
-
-function checkAuth(value: unknown, now: number): FieldCheck {
-	if (!isPlainObject(value)) {
-		return { issues: [error("`auth` must be an object")], credential: false };
-	}
-	const issues: ConfigCheckIssue[] = [];
-	const hasToken = isNonEmptyString(value.accessToken);
-	if (!hasToken) {
-		issues.push(error("`auth.accessToken` must be a non-empty string"));
-	}
-	const hasRefresh = isNonEmptyString(value.refreshToken);
-	if (value.refreshToken !== undefined && !hasRefresh) {
-		issues.push(error("`auth.refreshToken` must be a non-empty string"));
-	}
-	if (
-		value.refreshStartedAt !== undefined &&
-		(typeof value.refreshStartedAt !== "number" ||
-			!Number.isFinite(value.refreshStartedAt))
-	) {
-		issues.push(
-			error(
-				"`auth.refreshStartedAt` must be a finite number (ms since the epoch)",
-			),
-		);
-	} else if (
-		typeof value.refreshStartedAt === "number" &&
-		value.refreshStartedAt > now
-	) {
-		issues.push(
-			warning(
-				"`auth.refreshStartedAt` is in the future: if it is more than 5 minutes ahead, the next command drops the refresh token (run: organon auth login)",
-			),
-		);
-	}
-	for (const key of Object.keys(value)) {
-		if (!Object.hasOwn(AUTH_KEYS, key)) {
-			issues.push(
-				warning(`Unknown key "auth.${key}" (this CLI version ignores it)`),
-			);
-		}
-	}
-	let usable = true;
-	if (
-		typeof value.expiresAt !== "number" ||
-		!Number.isFinite(value.expiresAt)
-	) {
-		issues.push(
-			error("`auth.expiresAt` must be a finite number (ms since the epoch)"),
-		);
-	} else if (value.expiresAt - AUTH_REFRESH_LEEWAY_MS < now) {
-		const when =
-			value.expiresAt < now
-				? "is in the past"
-				: `is less than ${Math.round(AUTH_REFRESH_LEEWAY_MS / 60_000)} minutes away`;
-		if (hasRefresh) {
-			issues.push(
-				warning(
-					`\`auth.expiresAt\` ${when}: the next command refreshes the token`,
-				),
-			);
-		} else {
-			usable = false;
-			issues.push(
-				warning(
-					`\`auth.expiresAt\` ${when} and there is no refresh token: the next command fails with "Session expired" (run: organon auth login)`,
-				),
-			);
-		}
-	}
-	return { issues, credential: hasToken && usable };
-}
-
 function checkApiKey(value: unknown): FieldCheck {
 	if (!isNonEmptyString(value)) {
 		return {
@@ -150,9 +71,8 @@ function checkOrganizationId(value: unknown): FieldCheck {
 // Exhaustive over OrganonConfig: a field added to the type does not compile
 // here until it has a check, and a check for a removed field is an excess key.
 const CHECKS: {
-	[K in keyof OrganonConfig]-?: (value: unknown, now: number) => FieldCheck;
+	[K in keyof OrganonConfig]-?: (value: unknown) => FieldCheck;
 } = {
-	auth: checkAuth,
 	apiKey: checkApiKey,
 	organizationId: checkOrganizationId,
 };
@@ -165,7 +85,6 @@ function isKnownKey(key: string): key is keyof OrganonConfig {
 export function checkConfig(
 	raw: string | undefined,
 	path: string,
-	now: number = Date.now(),
 ): ConfigCheckResult {
 	if (raw === undefined) {
 		return { path, exists: false, valid: true, loggedIn: false, issues: [] };
@@ -198,16 +117,12 @@ export function checkConfig(
 			);
 			continue;
 		}
-		const field = CHECKS[key](value, now);
+		const field = CHECKS[key](value);
 		issues.push(...field.issues);
 		loggedIn ||= field.credential;
 	}
-	if (!loggedIn && parsed.auth === undefined && parsed.apiKey === undefined) {
-		issues.push(
-			warning(
-				"No `auth` or `apiKey`: this file holds no login (run: organon auth login)",
-			),
-		);
+	if (!loggedIn && parsed.apiKey === undefined) {
+		issues.push(warning("No `apiKey`: this file holds no login"));
 	}
 
 	return {
@@ -219,10 +134,7 @@ export function checkConfig(
 	};
 }
 
-export function checkConfigFile(
-	path: string,
-	now: number = Date.now(),
-): ConfigCheckResult {
+export function checkConfigFile(path: string): ConfigCheckResult {
 	let raw: string | undefined;
 	try {
 		raw = readFileSync(path, "utf-8");
@@ -238,5 +150,5 @@ export function checkConfigFile(
 			};
 		}
 	}
-	return checkConfig(raw, path, now);
+	return checkConfig(raw, path);
 }

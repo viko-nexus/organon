@@ -12,13 +12,9 @@ import {
 import { dirname, join } from "node:path";
 import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import { resolveWriteTarget } from "@organon/agent-setup/write-file-if-changed";
-import type { StoredOAuth } from "@organon/shared/oauth-refresh";
 import { env } from "./env";
 
-export { AUTH_REFRESH_LEEWAY_MS } from "@organon/shared/oauth-refresh";
-
 export type OrganonConfig = {
-	auth?: StoredOAuth;
 	apiKey?: string;
 	organizationId?: string;
 };

@@ -468,10 +468,6 @@
 			"types": "./src/verify-jwt.ts",
 			"default": "./src/verify-jwt.ts"
 		},
-		"./install-update-lock": {
-			"types": "./src/install-update-lock.ts",
-			"default": "./src/install-update-lock.ts"
-		},
 		"./host-version": {
 			"types": "./src/host-version.ts",
 			"default": "./src/host-version.ts"

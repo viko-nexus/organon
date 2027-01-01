@@ -14,9 +14,22 @@ export default command({
 			["NAME", "EMAIL", "ROLE", "ID"],
 		),
 	run: async ({ ctx, options }) => {
-		return ctx.api.organization.members.list.query({
-			search: options.search ?? undefined,
-			limit: options.limit,
-		});
+		const search = options.search?.toLowerCase();
+		const members = await ctx.api.organization.listMembers.query();
+		return members
+			.filter(
+				({ user }) =>
+					!search ||
+					user.name.toLowerCase().includes(search) ||
+					user.email.toLowerCase().includes(search),
+			)
+			.slice(0, options.limit)
+			.map(({ role, user }) => ({
+				id: user.id,
+				name: user.name,
+				email: user.email,
+				image: user.image,
+				role,
+			}));
 	},
 });
