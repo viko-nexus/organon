@@ -109,7 +109,7 @@ pub fn format_error(failure: &Failure) -> (String, Option<String>) {
         Failure::Trpc(error) => error,
     };
     let (message, data, status) = match error {
-        trpc::Error::Transport(_) => {
+        trpc::Error::Transport(_) | trpc::Error::Timeout(_) => {
             return (
                 "Could not connect to API".into(),
                 Some("Is the API running?".into()),

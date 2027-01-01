@@ -8,6 +8,7 @@ import {
 import { createLocalAutomations, relayAutomationSignals } from "../automations";
 import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
 import { attachNudgeSocket } from "./nudges";
+import { createPluginProcedures } from "./plugins";
 import { createProfileProcedures } from "./profile";
 import { startLocalApiServer } from "./server";
 import { createAvatarShrinker } from "./shrink-avatar";
@@ -62,6 +63,7 @@ export async function startLocalApi({
 		let nudge: ReturnType<typeof attachNudgeSocket>["nudge"] = () => {};
 		const server = await startLocalApiServer(identity, apiUrl, persist, {
 			...createLocalAutomations(identity, () => nudge(["automation_runs"])),
+			...createPluginProcedures(),
 			...createProfileProcedures(
 				identity,
 				persist,

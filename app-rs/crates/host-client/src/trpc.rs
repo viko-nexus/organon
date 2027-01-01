@@ -47,6 +47,8 @@ pub enum Error {
     },
     /// The request never got an answer (`fetch failed`).
     Transport(String),
+    /// The request was sent but got no answer within its timeout; the server may still act on it.
+    Timeout(String),
 }
 
 impl Error {
@@ -62,7 +64,9 @@ impl Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Trpc { message, .. } | Self::Transport(message) => f.write_str(message),
+            Self::Trpc { message, .. } | Self::Transport(message) | Self::Timeout(message) => {
+                f.write_str(message)
+            }
             Self::Http {
                 status,
                 status_text,
@@ -73,6 +77,14 @@ impl std::fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+fn unanswered(error: reqwest::Error) -> Error {
+    if error.is_timeout() {
+        Error::Timeout(error.to_string())
+    } else {
+        Error::Transport(error.to_string())
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct Client {
@@ -155,20 +167,14 @@ impl Client {
         if let Some(timeout) = timeout {
             request = request.timeout(timeout);
         }
-        let response = request
-            .send()
-            .await
-            .map_err(|error| Error::Transport(error.to_string()))?;
+        let response = request.send().await.map_err(unanswered)?;
         let status = response.status();
         let json_type = response
             .headers()
             .get("content-type")
             .and_then(|v| v.to_str().ok())
             .is_some_and(|v| v.contains("json"));
-        let text = response
-            .text()
-            .await
-            .map_err(|error| Error::Transport(error.to_string()))?;
+        let text = response.text().await.map_err(unanswered)?;
         if self.reject_non_json && !status.is_success() && !json_type {
             let body: Vec<&str> = text
                 .lines()
@@ -337,6 +343,10 @@ mod tests {
                 "plain.unauthorized" => {
                     (StatusCode::UNAUTHORIZED, json, r#"{"message":"Unauthorized"}"#).into_response()
                 }
+                "slow.answer" => {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                    (json, "[]").into_response()
+                }
                 "nothing.back" => (
                     json,
                     r#"[{"result":{"data":{"json":null,"meta":{"values":["undefined"],"v":1}}}}]"#,
@@ -453,6 +463,12 @@ mod tests {
         assert!(matches!(
             closed.query("health.check", None, None).await,
             Err(Error::Transport(_))
+        ));
+        assert!(matches!(
+            client(&url)
+                .mutation("slow.answer", None, Some(Duration::from_millis(50)))
+                .await,
+            Err(Error::Timeout(_))
         ));
     }
 

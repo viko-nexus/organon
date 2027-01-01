@@ -77,6 +77,10 @@ fn serve(answers: Value, unknown: Unknown, calls: Calls) -> String {
                                 input_of(&inputs[i.to_string()]),
                             ));
                             match answers[table].get(path) {
+                                // `{"<error>": shape}` answers with that tRPC error.
+                                Some(data) if data.get("<error>").is_some() => {
+                                    json!({ "error": data["<error>"] })
+                                }
                                 Some(data) => json!({ "result": { "data": data } }),
                                 None => {
                                     unknown.lock().unwrap().insert(format!("{table} {path}"));

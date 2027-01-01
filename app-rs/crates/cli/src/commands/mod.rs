@@ -13,6 +13,7 @@ mod notifications;
 mod organization;
 mod pane_ops;
 mod panes;
+mod plugins;
 mod projects;
 mod scripts;
 mod sessions;
@@ -132,6 +133,12 @@ pub fn tree() -> Cmd {
             "Script the pane layout of a workspace in the desktop app",
             panes::specs(),
         ),
+        Cmd::group(
+            "plugins",
+            "Manage installed plugins, and author them in a marketplace repo",
+            plugins::specs(),
+        )
+        .alias("plugin"),
         Cmd::group("projects", "Manage projects", projects::specs()),
         Cmd::group("scripts", "Manage terminal scripts", scripts::specs()).alias("presets"),
         Cmd::group(
@@ -237,6 +244,7 @@ pub async fn run(
         ["notifications", "show"] => notifications::show(invocation, env).await,
         ["panes", "list"] => panes::list(invocation, env).await,
         ["panes", ref rest @ ..] => pane_ops::run(rest, invocation, env).await,
+        ["plugins", ref rest @ ..] => plugins::run(rest, invocation, env).await,
         ["browser", ref rest @ ..] => browser::run(rest, invocation, env).await,
         ["projects", "create"] => projects::create(invocation, env).await,
         ["projects", "list"] => projects::list(invocation, env).await,
