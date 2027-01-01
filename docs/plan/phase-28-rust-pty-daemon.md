@@ -68,7 +68,11 @@ the Rust client and supervisor barely change.
   shells within 1 s. A plain Quit keeps them by design (unchanged from before), and the next start
   adopts them. "An install over the old build keeps shell PIDs" is N/A (28-4 dropped, D-133).
   Evidence: `~/.organon/evidence/phase-28-e2e/summary.md` (local, not in git).
-- [ ] Install: one build and install at the end. Rollback: install-700.
+- [x] Install: one build and install at the end. Rollback: install-700. Installed and verified
+  2027-01-01 09:27 as install-708 (merge `83474676f3`, [#708](https://github.com/viko-nexus/organon/pull/708)): signature, bundle hash,
+  local API, chat sessions and profile migration PASS; the daemon runs as
+  `organon-next-host pty-daemon` under the Rust host; `/next/stats` 113 Rust calls, 0 fallback.
+  Installed UI not exercised. Rollback copy: `~/.organon/install-708/Organon-prev.app` (install-700).
 
 ## Risks
 
