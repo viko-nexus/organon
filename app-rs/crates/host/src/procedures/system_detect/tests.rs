@@ -217,8 +217,9 @@ async fn brew_reports_its_version() {
         detect_brew(&fake.run()).await,
         json!({ "installed": true, "version": "4.4.9" })
     );
+    let missing = Fake::new(vec![]);
     assert_eq!(
-        detect_brew(&Fake::new(vec![]).run()).await,
+        detect_brew(&missing.run()).await,
         json!({ "installed": false, "version": null })
     );
 }

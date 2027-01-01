@@ -30,7 +30,9 @@ pub(super) struct RunError {
     pub message: String,
 }
 
-type Run<'a> = dyn Fn(&'a str, &'a [&'a str]) -> BoxFuture<'a, Result<String, RunError>> + Sync;
+type Run<'r> = dyn Fn(&'static str, &'static [&'static str]) -> BoxFuture<'static, Result<String, RunError>>
+    + Sync
+    + 'r;
 
 fn version(pattern: &str) -> Option<Regex> {
     Regex::new(pattern).ok()
@@ -82,7 +84,11 @@ async fn run_with(env: &Env, command: &str, args: &[&str]) -> Result<String, Run
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-async fn run_or_null<'a>(run: &Run<'a>, command: &'a str, args: &'a [&'a str]) -> Option<String> {
+async fn run_or_null(
+    run: &Run<'_>,
+    command: &'static str,
+    args: &'static [&'static str],
+) -> Option<String> {
     let stdout = run(command, args).await.ok()?;
     let trimmed = crate::js::trim(&stdout);
     (!trimmed.is_empty()).then(|| trimmed.to_owned())
@@ -120,9 +126,9 @@ fn git_result(
 
 /// `detectGit`: on macOS Apple's `/usr/bin/git` stub opens the "install command line developer
 /// tools" prompt when the tools are missing, so they are checked before git runs.
-pub(super) async fn detect_git<'a>(
+pub(super) async fn detect_git(
     darwin: bool,
-    run: &Run<'a>,
+    run: &Run<'_>,
     file_exists: &(dyn Fn(&Path) -> bool + Sync),
 ) -> Value {
     if darwin {
@@ -147,7 +153,7 @@ pub(super) async fn detect_git<'a>(
 }
 
 /// `detectGhCli`: `gh` on the shell's `PATH`, and whether it is signed in to github.com.
-pub(super) async fn detect_gh<'a>(run: &Run<'a>) -> Value {
+pub(super) async fn detect_gh(run: &Run<'_>) -> Value {
     let Ok(stdout) = run("gh", &["--version"]).await else {
         return json!({ "installed": false, "authenticated": false, "version": null, "path": null });
     };
@@ -163,7 +169,7 @@ pub(super) async fn detect_gh<'a>(run: &Run<'a>) -> Value {
     json!({ "installed": true, "authenticated": authenticated, "version": version, "path": "gh" })
 }
 
-pub(super) async fn detect_brew<'a>(run: &Run<'a>) -> Value {
+pub(super) async fn detect_brew(run: &Run<'_>) -> Value {
     match run("brew", &["--version"]).await {
         Ok(stdout) => json!({ "installed": true, "version": first_capture(&BREW_VERSION, &stdout) }),
         Err(_) => json!({ "installed": false, "version": null }),
