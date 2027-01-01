@@ -2708,3 +2708,20 @@ the served `organization.listMembers`, and the Rust CLI replaces `packages/cli-f
 - **Why:** those commands always fail today (local-api answers NOT_FOUND), and the bundled CLI
   already refuses to self-update; porting them is about 4K lines of dead code.
 - **Evidence:** [phase 30](../plan/phase-30-rust-cli.md) survey.
+- **Amended 2027-01-02** (step 30-3, [#720](https://github.com/viko-nexus/organon/pull/720)): no clap. The crate ports the cli-framework
+  parser, help and schema by hand, because clap's help and errors could not match the goldens byte
+  for byte.
+
+## D-136 · 2027-01-02 · Phase 30 plugins: machine commands go through the desktop app
+
+**Accepted 2027-01-02** by the owner (step 30-10).
+
+`organon plugins enable|disable|uninstall|sync` call three new local-api procedures in Electron
+main (`plugins.setEnabled`, `plugins.uninstall`, `plugins.sync`). Those procedures reuse the
+agent-setup code the desktop already runs, inside the same change queue. With the desktop closed,
+the commands fail with a clear message. `plugins create|validate|publish` are ported to Rust as
+local file and git work.
+
+- **Why:** one writer of `~/.claude.json`, the Codex config and the plugin ledger. Porting the
+  provisioning code to Rust would mean two writers that could drift.
+- **Evidence:** [#730](https://github.com/viko-nexus/organon/pull/730).
