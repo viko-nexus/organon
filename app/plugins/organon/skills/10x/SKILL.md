@@ -32,7 +32,7 @@ For each recommendation in order: a two-sentence pitch, then ask (use the ask_us
 | Automations | Scheduled agents: triage, changelogs, standups run while you sleep | `organon automations create`, then `organon automations logs` to review runs |
 | Parallel workspaces | Every task gets an isolated worktree; run several agents at once instead of queueing | `organon workspaces create --local --project <id> --name "<task>" --branch <branch> --agent claude --prompt "..."` |
 | PR review workspaces | Check out any PR into its own workspace in one command | `organon workspaces create --local --project <id> --pr <number> --name "PR <number>"` |
-| Multi-host | Run agents on your desktop from your laptop; wake offline machines | `organon hosts list`, `organon hosts wake <id>` |
+| Multi-host | Run agents on another host | `organon hosts list`, then `--host <id>` |
 | Terminal remote-control | Read and drive any agent's terminal from anywhere | `organon terminals list / read / send` |
 | Custom slash commands | Your repo's own workflows as commands every agent can run | create `.agents/commands/<name>.md` in their repo |
 | MCP servers | Give every workspace agent the same extra tools | add servers to `.mcp.json` at their repo root |

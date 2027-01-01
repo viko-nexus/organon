@@ -3,7 +3,6 @@ import type { AppRouter as HostServiceRouter } from "@organon/host-service/trpc"
 import { getHostId } from "@organon/shared/host-info";
 import {
 	buildHostRoutingKey,
-	CLOUD_HOST_ID,
 	ORGANON_USER_ID_HEADER,
 } from "@organon/shared/host-routing";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
@@ -92,13 +91,6 @@ export async function resolveHostTarget(
 				token: manifest.authToken,
 			},
 		};
-	}
-
-	if (targetHostId.toLowerCase() === CLOUD_HOST_ID) {
-		throw new CLIError(
-			"Organon has no cloud workspaces",
-			"Pass --local, or --host <id> for another machine",
-		);
 	}
 
 	const routingKey = buildHostRoutingKey(options.organizationId, targetHostId);

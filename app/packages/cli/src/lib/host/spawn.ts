@@ -149,9 +149,7 @@ export async function spawnHostService(
 	const port = options.port ?? (await findFreePort());
 	const secret = randomBytes(32).toString("hex");
 
-	// Daemon output goes to the same per-org host-service.log the desktop
-	// writes — with stdio ignored, a failed cloud registration was logged
-	// nowhere on CLI-only installs (issue #6415).
+	// Daemon output goes to the same per-org host-service.log the desktop writes.
 	if (options.daemon) ensureManifestDir(options.organizationId);
 	const logFd = options.daemon
 		? openRotatingLogFd(

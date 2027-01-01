@@ -45,7 +45,7 @@ the pane verbs already cover those.
    `cdp`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and
    a machine without `jq`. The app-bundled CLI (`~/.organon/bin/organon`) updates only
    with the desktop app, so if it lacks `browser`, updating the app is the fix;
-   check `type -a superset` for another install before giving up.
+   check `type -a organon` for another install before giving up.
 2. Resolve the workspace. Inside a workspace, use `$ORGANON_WORKSPACE_ID`;
    otherwise `organon workspaces list --local --json` and pick the target.
    Pass `--host <id>` for a remote host.

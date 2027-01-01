@@ -12,7 +12,7 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 1
 fi
 
-# Writes a superset command's JSON to $DIR/<key>.json, or null with the error on stderr.
+# Writes an organon command's JSON to $DIR/<key>.json, or null with the error on stderr.
 # stdout goes to a file, not a pipe: the CLI can drop output past ~64KB when it
 # exits before a slow pipe reader drains it. Files, not --argjson: a large
 # account's lists overflow the argument limit.

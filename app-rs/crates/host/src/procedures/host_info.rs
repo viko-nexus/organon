@@ -594,8 +594,7 @@ pub async fn api_token(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     Answer::Value(Output::json(json!({ "token": token })))
 }
 
-/// `getSelfUpdater()` for a host the desktop started: a standalone (`cli`) host may have an
-/// updater configured, which is the original's to answer.
+/// The install source of a host the desktop started; None for a host `organon start` ran (`cli`).
 fn embedded_install_source(ctx: &Ctx) -> Option<&str> {
     (ctx.install_source != "cli").then_some(ctx.install_source.as_str())
 }

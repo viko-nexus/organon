@@ -15,7 +15,7 @@ Coordinate terminal agents with Organon's workspace, agent, and terminal command
 
 1. Run `organon auth whoami --json`.
 2. Run `organon schema 2>/dev/null | jq -re '.commands[] | select(.path==["terminals"]) | .commands[].path[1]' || organon terminals --help` and require `list`, `read`, `send`, and `close`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and a machine without `jq`.
-3. If those commands are absent, the Organon app needs an update: its bundled CLI updates with it. Do not invent or substitute unsupported orchestration commands. `hosts add`, `terminals send --keys`, `terminals wait`, `terminals attach`, `panes`, and `notifications show` are newer than CLI 1.37.0; when one is still missing, skip it and fall back to `terminals read` and `send`.
+3. If those commands are absent, the Organon app needs an update: its bundled CLI updates with it. Do not invent or substitute unsupported orchestration commands. `terminals send --keys`, `terminals wait`, `terminals attach`, `panes`, and `notifications show` are newer than CLI 1.37.0; when one is still missing, skip it and fall back to `terminals read` and `send`.
 4. Resolve the workspace, host, and terminal-capable agent before dispatching:
 
 ```bash
@@ -24,7 +24,7 @@ organon agents list --local --json
 organon workspaces list --local --json
 ```
 
-When coordinating from inside the target workspace, pass `--workspace "$ORGANON_WORKSPACE_ID" --local` explicitly to agent and terminal commands; they never default `--workspace`. Without `--host`, agent, terminal, and workspace commands target this machine; `agents list` needs `--local` or `--host`. Pass `--host <id>` consistently for a remote host. If the target host is offline, use `hosts wake <id>` and confirm it is online before dispatching. To run workers on a machine that is not a host yet but that the user can SSH into, `organon hosts add <ssh-target>` installs the CLI there, signs it in, and keeps it running as a user service. It changes that machine, so get the user's go-ahead first and pass `--yes` only after they agree. It needs `ssh <ssh-target>` to already work from here, and on the remote: macOS or glibc Linux (x64 or arm64, not Alpine or Windows), `curl`, and on Linux a valid `/etc/machine-id` and systemd user services. Without `gh` signed in there, private repos will not clone on that host. Running it again on the same target repairs a broken setup, and `organon hosts remove <ssh-target>` undoes it. Do not use `--agent organon`: it creates a chat session, and terminal read/send cannot control it.
+When coordinating from inside the target workspace, pass `--workspace "$ORGANON_WORKSPACE_ID" --local` explicitly to agent and terminal commands; they never default `--workspace`. Without `--host`, agent, terminal, and workspace commands target this machine; `agents list` needs `--local` or `--host`. Pass `--host <id>` consistently for a remote host. If the target host is offline, do not dispatch to it. Do not use `--agent organon`: it creates a chat session, and terminal read/send cannot control it.
 
 ## Plan the work
 

@@ -2,7 +2,7 @@ import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveHostClient } from "../../../lib/resolve-host-client";
 
-/** Inside a Superset terminal, a click on the notification opens that terminal. */
+/** Inside an Organon terminal, a click on the notification opens that terminal. */
 function clickTarget(options: {
 	host?: string | null;
 	workspace?: string | null;

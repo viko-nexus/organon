@@ -98,8 +98,7 @@ exists only in this worktree, read the from-source CLI with
 CLI does not have yet.
 
 `organon sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
-chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
-API instead. The host accepts only supported chat providers, with
+chat-only namespace targeting `sessions.*` on the host. The host accepts only supported chat providers, with
 no fallback to `agents.run` or `terminal.*`; `organon agents` and
 `organon terminals` remain unchanged for terminal-backed agent runs.
 
@@ -134,13 +133,7 @@ organon sessions open --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions close --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions resume --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 organon sessions import --local --workspace WORKSPACE_ID --agent claude --native-session PROVIDER_SESSION_ID
-organon sessions search "acpAdapter upload" --limit 10
 ```
-
-`sessions search` asks the cloud API, not a host: it finds your chats that are stored in the cloud,
-which are every chat on a cloud workspace, every chat moved there, and every chat whose move started
-but did not finish, one row per conversation.
-It takes no `--workspace`.
 
 The host resolves the selected agent to an installed ACP harness. It does not check the `acp-chat`
 rollout flag: the desktop gates the chat UI and the API gates automation dispatch. Unsupported

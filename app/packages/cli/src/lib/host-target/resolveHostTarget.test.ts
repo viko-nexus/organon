@@ -63,15 +63,4 @@ describe("resolveHostTarget", () => {
 		expect(seen.at(-1)?.get("authorization")).toBe("Bearer minted.jwt.token");
 		expect(target.ws.token).toBe("minted.jwt.token");
 	});
-
-	test("rejects the cloud host", async () => {
-		await expect(
-			resolveHostTarget({
-				requestedHostId: "cloud",
-				organizationId: "1c0587c9-a74c-423c-ae40-b97296ad9b27",
-				userJwt: "a.b.c",
-				api,
-			}),
-		).rejects.toThrow("Organon has no cloud workspaces");
-	});
 });

@@ -23,7 +23,7 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 1
 fi
 
-# Runs a superset command and prints its JSON, or null with the error on stderr.
+# Runs an organon command and prints its JSON, or null with the error on stderr.
 # stdout goes to a file, not a pipe: the CLI can drop output past ~64KB when it
 # exits before a slow pipe reader drains it.
 run_json() {
