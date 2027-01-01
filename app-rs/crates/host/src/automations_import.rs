@@ -12,10 +12,6 @@ use std::time::Duration;
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior};
 
-/// Set to `1` to run the import at host start. Off until the host serves `automation.*`
-/// (step 29-4): until then the desktop still writes automations to `local.db`.
-pub const SWITCH: &str = "ORGANON_NEXT_AUTOMATIONS_IMPORT";
-
 /// The copy of `local.db` made before the import, beside it.
 pub const BACKUP_NAME: &str = "local.db.pre-29.bak";
 

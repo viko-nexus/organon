@@ -1,8 +1,8 @@
 import superjson from "superjson";
 
 export interface HostCaller {
-	query<T>(procedure: string, input: object): Promise<T>;
-	mutation<T>(procedure: string, input: object): Promise<T>;
+	query<T>(procedure: string, input: unknown): Promise<T>;
+	mutation<T>(procedure: string, input: unknown): Promise<T>;
 }
 
 /** A failed host-service call, with the HTTP status and tRPC code it answered. */
@@ -12,6 +12,8 @@ export class HostCallError extends Error {
 		readonly status: number,
 		readonly code: string | null,
 		message: string,
+		/** The failed run's reason, which the renderer shows. */
+		readonly automationErrorCode: string | null = null,
 	) {
 		super(message);
 		this.name = "HostCallError";
@@ -27,7 +29,7 @@ export function createLocalHostCaller(
 ): HostCaller {
 	const call = async <T>(
 		procedure: string,
-		input: object,
+		input: unknown,
 		method: "GET" | "POST",
 	): Promise<T> => {
 		const base = `http://127.0.0.1:${connection.port}/trpc/${procedure}`;
@@ -56,7 +58,10 @@ export function createLocalHostCaller(
 		const payload = (await response.json().catch(() => null)) as {
 			result?: { data?: { json: unknown; meta?: unknown } };
 			error?: {
-				json?: { message?: string; data?: { code?: string } };
+				json?: {
+					message?: string;
+					data?: { code?: string; automationErrorCode?: string };
+				};
 			};
 		} | null;
 		if (!response.ok || payload?.error || !payload?.result?.data) {
@@ -66,6 +71,7 @@ export function createLocalHostCaller(
 				response.status,
 				error?.data?.code ?? null,
 				error?.message ?? `${procedure} failed with HTTP ${response.status}`,
+				error?.data?.automationErrorCode ?? null,
 			);
 		}
 		return superjson.deserialize(

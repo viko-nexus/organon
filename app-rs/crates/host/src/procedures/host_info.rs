@@ -440,6 +440,71 @@ pub async fn info(ctx: Ctx, call: Call) -> Answer {
     })))
 }
 
+/// The local user the minted JWT names (`sub` and `name`), for the automations this host keeps
+/// for them (phase 29). `None` without a local API to mint from.
+pub(crate) async fn local_user(ctx: &Ctx) -> Option<(String, String)> {
+    use base64::Engine as _;
+    let token = jwt(ctx).await.ok()?;
+    let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(token.split('.').nth(1)?.trim_end_matches('='))
+        .ok()?;
+    let claims: Value = serde_json::from_slice(&payload).ok()?;
+    let id = claims.get("sub")?.as_str()?.to_owned();
+    let name = claims
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    Some((id, name.to_owned()))
+}
+
+/// The local user's chat setting (`userSettings.get`'s `experimentalChat`); off when unread.
+pub(crate) async fn experimental_chat(ctx: &Ctx) -> bool {
+    api_query(
+        ctx,
+        "userSettings.get",
+        Value::Null,
+        Some(Duration::from_secs(10)),
+    )
+    .await
+    .ok()
+    .and_then(|data| data.get("json")?.get("experimentalChat")?.as_bool())
+    .unwrap_or(false)
+}
+
+/// `host.list` for this machine alone: the one host of the organization, online as it answers.
+/// The CLI's local create path checks its own host id here (phase 29).
+pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    if caller.relayed {
+        return error(
+            "FORBIDDEN",
+            "The host list is only given to callers on this machine.",
+            &call.path,
+        );
+    }
+    let asked = call
+        .input_json()
+        .and_then(|i| i.get("organizationId"))
+        .and_then(Value::as_str);
+    let Some(organization) = ctx.organization_id.clone() else {
+        return Answer::Refused;
+    };
+    if asked != Some(organization.as_str()) {
+        return error("FORBIDDEN", "Not a member of this organization", &call.path);
+    }
+    let (platform, _) = platform_and_arch();
+    Answer::Value(Output::json(json!([{
+        "id": ctx.host_id(),
+        "name": host_name(),
+        "online": true,
+        "wakeCommand": null,
+        "organizationId": organization,
+        "version": ctx.host_version(),
+        "platform": platform,
+        "installSource": ctx.install_source,
+        "allowCloudWorkspaces": false,
+    }])))
+}
+
 /// `outlivesCommand`: a token whose `exp` is more than five minutes away, or that has none.
 fn outlives_command(token: &str) -> bool {
     use base64::Engine as _;

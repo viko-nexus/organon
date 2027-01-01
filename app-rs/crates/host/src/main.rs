@@ -129,6 +129,7 @@ async fn serve() -> Result<()> {
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
     door.start_host_manifest(listener.local_addr()?.port());
+    door.start_automations(listener.local_addr()?.port());
     if !new_chats.is_empty() {
         let harnesses: Vec<&str> = new_chats
             .iter()
@@ -200,9 +201,8 @@ async fn migrate_host_db(ctx: procedures::Ctx) {
                 Err(error) => eprintln!("[front-door] roles were not made agents: {error:#}"),
             }
         }
-        let import = env(automations_import::SWITCH).as_deref() == Some("1");
-        if let (true, Some(home), Some(organization)) =
-            (import, env("ORGANON_HOME_DIR"), organization.as_deref())
+        // The host serves `automation.*` since 29-4, so the desktop's rows move here at start.
+        if let (Some(home), Some(organization)) = (env("ORGANON_HOME_DIR"), organization.as_deref())
         {
             let local_db = Path::new(&home).join("local.db");
             match automations_import::import(Path::new(&db), &local_db, organization, now) {

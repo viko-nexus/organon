@@ -30,7 +30,11 @@ beforeAll(async () => {
 						error: {
 							json: {
 								message: "Workspace w-1 not found on this host",
-								data: { code: "NOT_FOUND", httpStatus: 404 },
+								data: {
+									code: "NOT_FOUND",
+									httpStatus: 404,
+									automationErrorCode: "workspace_not_found",
+								},
 							},
 						},
 					}),
@@ -90,6 +94,7 @@ describe("local host caller", () => {
 			status: 404,
 			code: "NOT_FOUND",
 			message: "Workspace w-1 not found on this host",
+			automationErrorCode: "workspace_not_found",
 		});
 	});
 });
