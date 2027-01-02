@@ -188,6 +188,11 @@ fn imports_into_an_empty_host_db_and_empties_local_db() {
         r#"{"automations":2,"automation_triggers":1,"automation_runs":2,"automation_prompt_versions":1,"orphans_left":1}"#
     );
     let backup = dbs.local.with_file_name(BACKUP_NAME);
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&backup).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
     assert_eq!(count(&backup, "automations"), 2);
     assert_eq!(count(&backup, "automation_runs"), 3);
 }

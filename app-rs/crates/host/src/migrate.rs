@@ -115,6 +115,53 @@ fn violations(conn: &Connection) -> Result<BTreeMap<String, usize>> {
     Ok(counts)
 }
 
+/// Creates `path` empty with mode 0600 when it is missing, so SQLite (which gives a database it
+/// creates 0644, and its `-wal` and `-shm` the database's mode) never makes it readable by others.
+/// An existing file is left as it is.
+pub(crate) fn create_private(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+    {
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+        other => other.map(drop),
+    }
+}
+
+/// Drops the group and other bits of `path` when it is a regular file: only the mode changes,
+/// never the owner or the content. A missing file or a symlink is left alone.
+pub(crate) fn make_private(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let meta = match std::fs::symlink_metadata(path) {
+        Ok(meta) => meta,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    let mode = meta.permissions().mode();
+    if !meta.file_type().is_file() || mode & 0o077 == 0 {
+        return Ok(());
+    }
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode & !0o077))
+}
+
+/// `db_path` and its `-wal` and `-shm` made 0600 (32-1): files from older builds are 0644. A
+/// failure is logged and the start goes on: the host must not stop over a file's mode.
+fn make_database_private(db_path: &Path) {
+    for suffix in ["", "-wal", "-shm"] {
+        let mut name = db_path.as_os_str().to_owned();
+        name.push(suffix);
+        if let Err(error) = make_private(Path::new(&name)) {
+            eprintln!(
+                "[front-door] could not make {} private: {error}",
+                Path::new(&name).display()
+            );
+        }
+    }
+}
+
 /// A copy of the database in `dir` before migrating, keeping the newest few.
 fn back_up(conn: &Connection, dir: &Path, now_ms: i64) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
@@ -123,9 +170,13 @@ fn back_up(conn: &Connection, dir: &Path, now_ms: i64) -> Result<PathBuf> {
     // never taken for the newest backup.
     let partial = dir.join(format!("host-{now_ms}.db.partial"));
     let _ = std::fs::remove_file(&partial);
-    let copied = conn
-        .execute("VACUUM INTO ?1", [partial.to_string_lossy()])
+    // `VACUUM INTO` accepts an empty file, and keeps its mode.
+    let copied = create_private(&partial)
         .map_err(anyhow::Error::from)
+        .and_then(|()| {
+            conn.execute("VACUUM INTO ?1", [partial.to_string_lossy()])
+                .map_err(anyhow::Error::from)
+        })
         .and_then(|_| std::fs::rename(&partial, &target).map_err(anyhow::Error::from));
     if let Err(error) = copied {
         let _ = std::fs::remove_file(&partial);
@@ -159,6 +210,8 @@ pub fn migrate(
     if let Some(dir) = db_path.parent() {
         std::fs::create_dir_all(dir)?;
     }
+    create_private(db_path).with_context(|| format!("could not create {}", db_path.display()))?;
+    make_database_private(db_path);
     let conn = Connection::open_with_flags(
         db_path,
         OpenFlags::SQLITE_OPEN_READ_WRITE
@@ -325,6 +378,75 @@ mod tests {
             &migrate(&path, folder(&[parent, orphan])?.path(), None, 1).unwrap_err()
         ));
         assert_eq!(migrate(&path, folder(&[parent])?.path(), None, 2)?, 1);
+        Ok(())
+    }
+
+    fn mode(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn a_new_database_and_its_backups_are_private() -> Result<()> {
+        let db = tempfile::tempdir()?;
+        let path = db.path().join("host.db");
+        let backups = db.path().join("backups");
+        migrate(&path, folder(&[TABLE])?.path(), Some(&backups), 1)?;
+        assert_eq!(mode(&path), 0o600);
+        migrate(&path, folder(&[TABLE, COLUMN])?.path(), Some(&backups), 2)?;
+        let copies: Vec<_> = std::fs::read_dir(&backups)?.flatten().collect();
+        assert_eq!(copies.len(), 2);
+        for copy in copies {
+            assert_eq!(mode(&copy.path()), 0o600);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn an_existing_open_database_is_made_private_without_other_changes() -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let db = tempfile::tempdir()?;
+        let path = db.path().join("chat.db");
+        migrate(&path, folder(&[TABLE])?.path(), None, 1)?;
+        // Another connection keeps `-wal` and `-shm` there, as a running desktop does.
+        let other = Connection::open(&path)?;
+        other.pragma_update(None, "journal_mode", "WAL")?;
+        other.execute("INSERT INTO t (id) VALUES ('kept')", [])?;
+        let wal = db.path().join("chat.db-wal");
+        let shm = db.path().join("chat.db-shm");
+        for file in [&path, &wal, &shm] {
+            std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o644))?;
+        }
+        let bystander = db.path().join("other.db");
+        std::fs::write(&bystander, "x")?;
+        std::fs::set_permissions(&bystander, std::fs::Permissions::from_mode(0o644))?;
+        assert_eq!(migrate(&path, folder(&[TABLE])?.path(), None, 2)?, 0);
+        for file in [&path, &wal, &shm] {
+            assert_eq!(mode(file), 0o600, "{}", file.display());
+        }
+        assert_eq!(mode(&bystander), 0o644);
+        let kept: String = other.query_row("SELECT id FROM t", [], |r| r.get(0))?;
+        assert_eq!(kept, "kept");
+        Ok(())
+    }
+
+    #[test]
+    fn make_private_only_drops_bits_and_skips_symlinks() -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir()?;
+        let owner_only = dir.path().join("a");
+        std::fs::write(&owner_only, "")?;
+        std::fs::set_permissions(&owner_only, std::fs::Permissions::from_mode(0o400))?;
+        make_private(&owner_only)?;
+        assert_eq!(mode(&owner_only), 0o400);
+        let target = dir.path().join("target");
+        std::fs::write(&target, "")?;
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o644))?;
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&target, &link)?;
+        make_private(&link)?;
+        assert_eq!(mode(&target), 0o644);
+        make_private(&dir.path().join("missing"))?;
         Ok(())
     }
 
