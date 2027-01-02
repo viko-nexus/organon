@@ -52,6 +52,54 @@ pub(crate) fn rust_owned(id: &str) -> bool {
     id.strip_prefix("rust:").is_some_and(uuid_shape)
 }
 
+/// [`ChatJournal::any_on_agent_session`] on any connection.
+fn chats_on_agent_session(
+    conn: &Connection,
+    scope: &str,
+    harness: &str,
+    native_id: &str,
+) -> rusqlite::Result<Vec<chat_db::ChatSessionRow>> {
+    let ids: Vec<String> = conn
+        .prepare(
+            "select session_id from chat_sessions_local
+              where scope_id = ?1 and harness = ?2 and harness_session_id = ?3
+              order by coalesce(closed_at, 0) = 0 desc, updated_at desc, rowid desc",
+        )?
+        .query_map([scope, harness, native_id], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    ids.iter()
+        .filter_map(|id| chat_db::read_session_row(conn, id).transpose())
+        .collect()
+}
+
+/// [`ChatJournal::newest`] on any connection.
+fn newest_chat(
+    conn: &Connection,
+    row: chat_db::ChatSessionRow,
+) -> rusqlite::Result<chat_db::ChatSessionRow> {
+    let Some(native_id) = row
+        .harness_session_id
+        .as_deref()
+        .filter(|_| row.is_closed())
+    else {
+        return Ok(row);
+    };
+    let newest = chats_on_agent_session(conn, &row.scope_id, &row.harness, native_id)?
+        .into_iter()
+        .find(|chat| rust_owned(&chat.session_id) && chat.agent_profile_id == row.agent_profile_id);
+    Ok(newest.unwrap_or(row))
+}
+
+/// The chat whose journal holds `id`'s history: `id`, or the chat a resume moved its journal to.
+pub(crate) fn history_holder(conn: &Connection, id: &str) -> rusqlite::Result<String> {
+    match chat_db::read_session_row(conn, id)? {
+        Some(row) if row.is_closed() && chat_db::latest_seq(conn, id, &row.epoch)? == 0 => {
+            Ok(newest_chat(conn, row)?.session_id)
+        }
+        _ => Ok(id.to_owned()),
+    }
+}
+
 /// Whether this host ever ran a chat. A chat database that is missing or unreadable has none.
 pub(crate) fn has_rust_chats(host_db: &Path) -> bool {
     let Some(path) = chat_db::chat_db_path(host_db).filter(|path| path.is_file()) else {
@@ -436,35 +484,12 @@ impl ChatJournal {
         harness: &str,
         native_id: &str,
     ) -> Result<Vec<chat_db::ChatSessionRow>> {
-        let ids: Vec<String> = self
-            .0
-            .prepare(
-                "select session_id from chat_sessions_local
-                  where scope_id = ?1 and harness = ?2 and harness_session_id = ?3
-                  order by coalesce(closed_at, 0) = 0 desc, updated_at desc, rowid desc",
-            )?
-            .query_map([scope, harness, native_id], |row| row.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
-        ids.iter()
-            .filter_map(|id| chat_db::read_session_row(&self.0, id).transpose())
-            .map(|row| Ok(row?))
-            .collect()
+        Ok(chats_on_agent_session(&self.0, scope, harness, native_id)?)
     }
 
     /// The chat that goes on with `row`'s conversation: `row`, or the one a resume made of it.
     pub(crate) fn newest(&self, row: chat_db::ChatSessionRow) -> Result<chat_db::ChatSessionRow> {
-        let Some(native_id) = row
-            .harness_session_id
-            .as_deref()
-            .filter(|_| row.is_closed())
-        else {
-            return Ok(row);
-        };
-        let chats = self.on_agent_session(&row.scope_id, &row.harness, native_id)?;
-        let newest = chats
-            .into_iter()
-            .find(|chat| chat.agent_profile_id == row.agent_profile_id);
-        Ok(newest.unwrap_or(row))
+        Ok(newest_chat(&self.0, row)?)
     }
 
     /// Whether the host cut off the chat's last turn after `since`. Not when a person paused its

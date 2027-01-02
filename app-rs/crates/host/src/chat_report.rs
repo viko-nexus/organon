@@ -297,14 +297,14 @@ impl Report {
                     let _ = chat.send(Work::Notice { turn, item }).await;
                 }
             };
-            match reviewer.due(&session, &prompt, seq).await {
-                Ok(true) => {}
-                Ok(false) => return,
+            let session = match reviewer.due(&session, &prompt, seq).await {
+                Ok(Some(session)) => session,
+                Ok(None) => return,
                 Err(error) => {
                     eprintln!("[memory] {session} could not be read: {error:#}");
                     return;
                 }
-            }
+            };
             match reviewer.review(&session).await {
                 Ok(0) => {}
                 Ok(updates) => tell(json!({"memoryUpdates":updates})).await,

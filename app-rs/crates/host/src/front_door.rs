@@ -829,8 +829,13 @@ async fn native_ws(
     let text_deltas = query
         .get("deltas")
         .is_some_and(|value| value.split(',').any(|v| v == "text"));
-    let mut live = native.subscribe(&id).await;
-    let session = id.clone();
+    let asked = id.clone();
+    let session = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
+        crate::chat_journal::history_holder(conn, &asked)
+    })
+    .await
+    .unwrap_or_else(|| id.clone());
+    let mut live = native.subscribe(&session).await;
     let replay = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
         if let Some(cursor) = since {
             return match chat_db::read_since(conn, &session, &cursor)? {
