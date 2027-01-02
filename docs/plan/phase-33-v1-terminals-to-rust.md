@@ -1,6 +1,6 @@
 # Phase 33 · v1 command terminals to the Rust host, node-pty removed
 
-**Status: approved 2027-01-02 (D-138) after its survey. The step list below is fixed (D-129).**
+**Status: done 2027-01-02, installed as install-754 (D-138, D-139).** Phase 31 (Codex app-server) waits for the Codex quota on 2027-01-21.
 
 ## Survey (2027-01-02, main `5ffddc6aa7`)
 
@@ -63,7 +63,14 @@
   - A fake v1 daemon from the app's own binary is stopped at boot; one from another binary is left.
   - No `node-pty` or terminal-host in the production electron-vite output (not a packaged `.app`).
   - Relayed create and kill get 403, a relayed attach closes with 1011.
-- [ ] Install: one build and install at the end. Rollback: install-742.
+- [x] Install: one build and install at the end. Rollback: install-742.
+  Done 2027-01-02 17:14 as install-754 (merge `1f1a69aab3`, [#754](https://github.com/viko-nexus/organon/pull/754)): signature, bundle and
+  CLI hashes, local API, chats, profile migration, CLI and the D-139 prune PASS.
+  - Prune: 285 chats emptied, 1,068,095 of 2,254,045 journal rows removed, chat.db 10.14 GB to
+    4.26 GB in 177 s with the app quit; all 59 open chats unchanged, `integrity_check` ok.
+  - `/next/stats` after reopen: 133 Rust calls, 1 original (`health.check`).
+  - Rollback: `~/.organon/install-754/Organon-prev.app` (the install-742 app). The pre-prune
+    chat.db is kept on the external drive with its SHA-256 until the owner confirms.
 
 ## Bug fixed in this phase: chat.db growth (D-139)
 
@@ -86,6 +93,10 @@ APFS clone while the app is quit and swaps the shrunk file in; the untouched clo
 - 33-6 is on the quit and update path.
 
 ## Follow-ups
+
+- After install: one `health.check` was answered outside Rust right after reopen (1 of 133
+  calls); earlier installs showed 0. Check whether it is the desktop's first probe before the host
+  is ready.
 
 - From E2E: a stale comment in `terminalInputModeReclaimer.ts` L13 still names the terminal-host
   daemon; command sessions do not get `GH_TOKEN` from the desktop, so E2E briefs must use a fake

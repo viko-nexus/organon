@@ -16,17 +16,6 @@ retired (D-130) and every chat runs in Rust (D-128).
 
 ## Active
 
-- [ ] **33 · [v1 command terminals to the Rust host](phase-33-v1-terminals-to-rust.md)** — approved 2027-01-02 (D-138).
-  - [x] 33-1 Rust command sessions ([#746](https://github.com/viko-nexus/organon/pull/746))
-  - [x] 33-2 `<CommandTerminal>` on the Rust host ([#750](https://github.com/viko-nexus/organon/pull/750))
-  - [x] 33-3 Stop leftover v1 daemons at boot ([#745](https://github.com/viko-nexus/organon/pull/745))
-  - [x] 33-4 Delete the v1 terminal host ([#751](https://github.com/viko-nexus/organon/pull/751))
-  - [x] 33-5 Drop `node-pty`, `@xterm/headless`, `tree-kill` ([#752](https://github.com/viko-nexus/organon/pull/752))
-  - [x] 33-6 `stop-pty-daemons` in Rust ([#748](https://github.com/viko-nexus/organon/pull/748))
-  - [x] 33-7 Remove the Node pty daemon source ([#747](https://github.com/viko-nexus/organon/pull/747))
-  - [x] E2E in the dev app: 9/9 PASS (2027-01-02)
-  - [x] Bug: chat.db growth from resume copies fixed, cleanup at install ([#753](https://github.com/viko-nexus/organon/pull/753), D-139)
-  - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
 
@@ -81,6 +70,17 @@ Built and installed; what stays open are checks with real accounts or devices.
 
 Newest first.
 
+- [x] **33 · [v1 command terminals to the Rust host](phase-33-v1-terminals-to-rust.md)** — done 2027-01-02, install-754 (D-138, D-139).
+  - [x] 33-1 Rust command sessions ([#746](https://github.com/viko-nexus/organon/pull/746))
+  - [x] 33-2 `<CommandTerminal>` on the Rust host ([#750](https://github.com/viko-nexus/organon/pull/750))
+  - [x] 33-3 Stop leftover v1 daemons at boot ([#745](https://github.com/viko-nexus/organon/pull/745))
+  - [x] 33-4 Delete the v1 terminal host ([#751](https://github.com/viko-nexus/organon/pull/751))
+  - [x] 33-5 Drop `node-pty`, `@xterm/headless`, `tree-kill` ([#752](https://github.com/viko-nexus/organon/pull/752))
+  - [x] 33-6 `stop-pty-daemons` in Rust ([#748](https://github.com/viko-nexus/organon/pull/748))
+  - [x] 33-7 Remove the Node pty daemon source ([#747](https://github.com/viko-nexus/organon/pull/747))
+  - [x] E2E in the dev app: 9/9 PASS (2027-01-02)
+  - [x] Bug: chat.db growth from resume copies fixed, cleanup at install ([#753](https://github.com/viko-nexus/organon/pull/753), D-139)
+  - [x] Install: install-754, chat.db 10.14 GB to 4.26 GB ([#754](https://github.com/viko-nexus/organon/pull/754))
 - [x] **32 · [Follow-ups from phases 28 to 30](phase-32-follow-ups.md)** — done 2027-01-02 (D-137).
   - [x] 32-1 DB file permissions 0600 ([#735](https://github.com/viko-nexus/organon/pull/735))
   - [x] 32-2 `organon start` from the packaged app ([#737](https://github.com/viko-nexus/organon/pull/737))
