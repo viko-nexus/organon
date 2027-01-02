@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
+import { useSettingsHosts } from "./hooks/useSettingsHosts";
 
 export const Route = createFileRoute("/_authenticated/settings/hosts/")({
 	component: HostsIndexPage,
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/settings/hosts/")({
 function HostsIndexPage() {
 	const navigate = useNavigate();
 
-	const { hosts, settled } = useKnownHosts();
+	const { hosts, settled } = useSettingsHosts();
 	const isPending = !settled;
 
 	const firstHostId = useMemo(() => {

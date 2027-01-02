@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { toast } from "@organon/ui/sonner";
 import { useMemo } from "react";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useIsOrganizationOwner } from "renderer/routes/_authenticated/hooks/useIsOrganizationOwner";
@@ -14,6 +13,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { ExposeViaRelaySection } from "renderer/routes/_authenticated/settings/components/ExposeViaRelaySection";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import { useSettingsHosts } from "../../../hooks/useSettingsHosts";
 import type { CandidateRow } from "./components/AddMemberDropdown";
 import { AddMemberDropdown } from "./components/AddMemberDropdown";
 import { DeleteHostSection } from "./components/DeleteHostSection";
@@ -47,7 +47,7 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 	const { machineId } = useLocalHostService();
 	const hostUrl = useHostUrl(hostId);
 
-	const { hosts, settled: hostsSettled } = useKnownHosts();
+	const { hosts, settled: hostsSettled } = useSettingsHosts();
 	const hostsPending = !hostsSettled;
 	const host = useMemo(
 		() => hosts.find((row) => row.machineId === hostId),
