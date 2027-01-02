@@ -4408,10 +4408,24 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     // The pane closes the stopped chat first, as it does for Node.
     let (status, closed) = call(&host, "closeSession", json!({"sessionId":first})).await;
     assert_eq!(status, StatusCode::OK, "{closed}");
+    let before = events(&first);
     let (status, created) = call(&host, "createSession", resume(5, "native", Some(&first))).await;
     assert_eq!(status, StatusCode::OK, "{created}");
     let second = session_of(&created);
     assert!(second.starts_with("rust:") && second != first);
+    // The journal moved: the old chat keeps none of it, the new one has it once, in order.
+    assert!(events(&first).is_empty());
+    assert_eq!(events(&second)[..before.len()], before[..]);
+    // Its closed row stays on the agent session, which leads a pane that reopens it here (below).
+    let closed: i64 = chat
+        .query_row(
+            "select coalesce(closed_at, 0) from chat_sessions_local
+              where session_id = ?1 and harness_session_id = 'native'",
+            [&first],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(closed > 0);
     let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
     let load: Value = log
         .lines()
@@ -4503,6 +4517,8 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     assert_eq!(status, StatusCode::OK, "{created}");
     let third = events(&session_of(&created));
     assert!(third.iter().any(|e| e["item"]["kind"] == "notice"));
+    // Nothing leads from a chat whose agent lost it to the new one, so it keeps its history.
+    assert!(!events(&second).is_empty());
     let kid = third.iter().rfind(|e| e["item"]["id"] == "subagent:kid");
     assert_eq!(kid.unwrap()["item"]["status"], "canceled");
     assert_eq!(

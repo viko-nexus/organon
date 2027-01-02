@@ -9,7 +9,8 @@ use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH \
 [--buffer-bytes=N] [--outbound-buffer-cap=N] [--outbound-pause-threshold=N] \
-[--paused-conn-timeout-ms=N] | stop-daemons --home=PATH [--wait-pid=N]...]";
+[--paused-conn-timeout-ms=N] | stop-daemons --home=PATH [--wait-pid=N]... \
+| prune-resume-copies --db=PATH [--dry-run] [--vacuum-into=PATH | --vacuum]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -47,6 +48,7 @@ async fn run(args: Vec<String>) -> Result<()> {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
         Some("stop-daemons") => stop_daemons(&args[1..]).await,
+        Some("prune-resume-copies") => prune_resume_copies(&args[1..]),
         Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
 }
@@ -174,6 +176,14 @@ async fn stop_daemons(args: &[String]) -> Result<()> {
     if !result.failed.is_empty() {
         bail!("{}", result.failed.join("; "));
     }
+    Ok(())
+}
+
+/// One-time cleanup of the journal copies old resumes left in `chat.db`, with the app quit.
+fn prune_resume_copies(args: &[String]) -> Result<()> {
+    use organon_next_host::chat_prune;
+    let options = chat_prune::parse_args(args).map_err(|e| anyhow::anyhow!("{e}\n{USAGE}"))?;
+    println!("{}", chat_prune::run(&options)?);
     Ok(())
 }
 
