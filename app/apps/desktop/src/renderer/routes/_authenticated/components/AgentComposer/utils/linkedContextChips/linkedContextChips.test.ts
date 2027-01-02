@@ -63,10 +63,10 @@ describe("linked context chips", () => {
 			),
 		).toEqual({ kind: "linear", identifier: "SUPER-2788" });
 		expect(
-			linkedRefFromText("https://github.com/superset-sh/superset/pull/8085"),
+			linkedRefFromText("https://github.com/viko-nexus/organon/pull/8085"),
 		).toEqual({ kind: "github-pr", number: 8085 });
 		expect(
-			linkedRefFromText("https://github.com/superset-sh/superset/issues/42"),
+			linkedRefFromText("https://github.com/viko-nexus/organon/issues/42"),
 		).toEqual({ kind: "github-issue", number: 42 });
 		expect(linkedRefFromText("fix the mic")).toBeNull();
 	});

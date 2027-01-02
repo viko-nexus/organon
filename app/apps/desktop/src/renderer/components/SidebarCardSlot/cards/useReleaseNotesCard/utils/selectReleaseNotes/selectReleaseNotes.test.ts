@@ -11,7 +11,7 @@ function release(version: string): ReleaseNote {
 		version,
 		date: "2026-10-11",
 		title: version,
-		url: `https://superset.sh/changelog/${version}`,
+		url: `https://example.com/changelog/${version}`,
 		highlights: [{ icon: "sparkles", title: "T", description: "D" }],
 	};
 }

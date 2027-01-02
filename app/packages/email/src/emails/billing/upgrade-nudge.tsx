@@ -17,7 +17,7 @@ interface UpgradeNudgeEmailProps {
 
 export function UpgradeNudgeEmail({
 	featureName = "Organon Mobile",
-	upgradeUrl = "https://app.paradev.com/settings/billing",
+	upgradeUrl = "https://app.example.com/settings/billing",
 	unsubscribeUrl,
 }: UpgradeNudgeEmailProps) {
 	return (

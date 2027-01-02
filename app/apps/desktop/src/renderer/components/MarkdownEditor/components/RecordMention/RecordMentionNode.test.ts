@@ -37,14 +37,14 @@ function load(markdown: string) {
 describe("RecordMentionNode", () => {
 	it("reads saved mentions back as mentions and writes them unchanged", () => {
 		const markdown =
-			"Ask [@Avi Peltz](organon://users/u1) about [SUPER-12 Fix the sidebar](organon://tasks/t1) and [#7888 feat: rows](https://github.com/superset-sh/superset/pull/7888)";
+			"Ask [@Avi Peltz](organon://users/u1) about [SUPER-12 Fix the sidebar](organon://tasks/t1) and [#7888 feat: rows](https://github.com/viko-nexus/organon/pull/7888)";
 		const { mentions, saved } = load(markdown);
 		expect(mentions).toEqual([
 			{ kind: "person", id: "u1", label: "Avi Peltz" },
 			{ kind: "task", id: "t1", label: "SUPER-12 Fix the sidebar" },
 			{
 				kind: "pull_request",
-				id: "https://github.com/superset-sh/superset/pull/7888",
+				id: "https://github.com/viko-nexus/organon/pull/7888",
 				label: "#7888 feat: rows",
 			},
 		]);
@@ -62,7 +62,7 @@ describe("RecordMentionNode", () => {
 
 	it("leaves an ordinary link to a pull request as a link", () => {
 		const markdown =
-			"See [the fix](https://github.com/superset-sh/superset/pull/7888)";
+			"See [the fix](https://github.com/viko-nexus/organon/pull/7888)";
 		const { mentions, saved } = load(markdown);
 		expect(mentions).toEqual([]);
 		expect(saved).toBe(markdown);

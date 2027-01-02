@@ -38,7 +38,7 @@ function linkedText(editor: InstanceType<typeof Editor>) {
 
 describe("SafeLink", () => {
 	it("does not grow a pasted link over the text typed after it", () => {
-		const url = "https://github.com/superset-sh/superset";
+		const url = "https://github.com/viko-nexus/organon";
 		const editor = createEditor();
 		editor.view.pasteText(url);
 		typeText(editor, " to the prompt input");

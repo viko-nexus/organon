@@ -752,7 +752,7 @@ describe("deep links from guest pages", () => {
 		return { urls, stop: () => browserManager.off("deep-link", listener) };
 	}
 
-	test("a superset:// link click is cancelled in the guest and handed to the app", () => {
+	test("an organon:// link click is cancelled in the guest and handed to the app", () => {
 		const wc = register("pane-deep-link");
 		const { urls, stop } = collectDeepLinks();
 		expect(navigate(wc, "organon://pages/my-page")).toBe(true);

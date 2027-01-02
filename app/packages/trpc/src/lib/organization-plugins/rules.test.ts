@@ -30,13 +30,13 @@ describe("organizationPluginProblem", () => {
 		).toContain("not a connector");
 	});
 
-	test("a Superset plugin's name is refused", () => {
+	test("a built-in plugin's name is refused", () => {
 		expect(
 			organizationPluginProblem({
 				...manifest({ connector: { slug: "neon_mcp" } }),
 				name: "neon",
 			}),
-		).toContain("name of a Superset plugin");
+		).toContain("name of a built-in plugin");
 	});
 
 	test("a plugin with only skills is allowed", () => {

@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import { CloudPullRequestRow } from "./CloudPullRequestRow";
 
 const pullRequest: CloudPullRequest = {
-	url: "https://github.com/superset-sh/superset/pull/7866",
+	url: "https://github.com/viko-nexus/organon/pull/7866",
 	number: 7866,
 	title: "Cloud workspace presence in the sidebar",
 	state: "open",

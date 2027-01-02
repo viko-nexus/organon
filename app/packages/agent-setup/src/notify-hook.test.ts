@@ -14,7 +14,7 @@ function readNotifyHookTemplate(): string {
 
 // The script scans ${ORGANON_HOME_DIR:-$HOME/.organon}/host/*/manifest.json
 // at call time. Tests must never resolve the developer's real manifests (this
-// test process can itself run inside a Superset terminal), so the default env
+// test process can itself run inside an Organon terminal), so the default env
 // points at an empty home.
 const emptyHome = mkdtempSync(path.join(tmpdir(), "notify-hook-empty-home-"));
 

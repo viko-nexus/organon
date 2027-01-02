@@ -44,13 +44,13 @@ describe("isProtectedCookieHost", () => {
 	});
 
 	it("protects both the configured and the legacy domain after a change", () => {
-		const domains = ["example.org", "superset.sh"];
+		const domains = ["example.org", "example.net"];
 		for (const host of [
 			"example.org",
 			".example.org",
 			"app.example.org",
-			".superset.sh",
-			"api.superset.sh",
+			".example.net",
+			"api.example.net",
 		]) {
 			expect(isProtectedCookieHost(host, domains)).toBe(true);
 		}

@@ -10,7 +10,7 @@ test("returns null (no probe) for non-/hosts URLs without fetching", async () =>
 	globalThis.fetch = (() => {
 		throw new Error("should not fetch");
 	}) as unknown as typeof fetch;
-	expect(await probeRelayHost("wss://relay.superset.sh/ws")).toBeNull();
+	expect(await probeRelayHost("wss://relay.example.com/ws")).toBeNull();
 });
 
 test("probes /_whoowns keeping the token and reports the status", async () => {
@@ -21,7 +21,7 @@ test("probes /_whoowns keeping the token and reports the status", async () => {
 	}) as unknown as typeof fetch;
 
 	const probe = await probeRelayHost(
-		"wss://relay.superset.sh/hosts/org:host/terminal/t1?token=abc",
+		"wss://relay.example.com/hosts/org:host/terminal/t1?token=abc",
 	);
 
 	expect(probe).toEqual({ status: 200 });
@@ -36,7 +36,7 @@ test("surfaces a 503 as the host-offline signal", async () => {
 			status: 503,
 		})) as unknown as typeof fetch;
 	expect(
-		await probeRelayHost("wss://relay.superset.sh/hosts/h/events?token=x"),
+		await probeRelayHost("wss://relay.example.com/hosts/h/events?token=x"),
 	).toEqual({ status: 503 });
 });
 
@@ -45,6 +45,6 @@ test("returns null when the relay is unreachable", async () => {
 		throw new Error("network down");
 	}) as unknown as typeof fetch;
 	expect(
-		await probeRelayHost("wss://relay.superset.sh/hosts/h/terminal/t?token=x"),
+		await probeRelayHost("wss://relay.example.com/hosts/h/terminal/t?token=x"),
 	).toBeNull();
 });

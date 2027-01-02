@@ -671,13 +671,13 @@ describe("agent-wrappers opencode tui plugin", () => {
 		await t.cleanup?.();
 	});
 
-	it("does nothing outside a Superset terminal", async () => {
+	it("does nothing outside an Organon terminal", async () => {
 		delete process.env.ORGANON_TERMINAL_ID;
 		const t = await startPlugin();
 		expect(t.handlers.size).toBe(0);
 	});
 
-	it("removes only a Superset-written plugin on teardown", () => {
+	it("removes only an Organon-written plugin on teardown", () => {
 		const pluginPath = getOpenCodeTuiPluginPath();
 		mkdirSync(path.dirname(pluginPath), { recursive: true });
 		writeFileSync(pluginPath, "export default {};\n");

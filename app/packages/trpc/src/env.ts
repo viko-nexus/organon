@@ -73,7 +73,7 @@ export const env = createEnv({
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),
 		// The gate with `*` where a workspace's `<id>-<port>` label goes, e.g.
-		// https://*.sandbox.supersetusercontent.com; a local wrangler dev has no `*`.
+		// https://*.sandbox.usercontent.example.com; a local wrangler dev has no `*`.
 		SANDBOX_GATE_ORIGIN: z
 			.string()
 			.url()
@@ -96,8 +96,9 @@ export const env = createEnv({
 		// wherever this is unset, and everything else keeps booting. Prefixed like the
 		// Anthropic key: a plain OPENAI_API_KEY never reaches a cloud box.
 		SERVER_OPENAI_API_KEY: z.string().min(1).optional(),
-		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		// Required, with no default: there is no hosted relay or realtime service to fall back to.
+		RELAY_URL: z.string().url(),
+		REALTIME_URL: z.string().url(),
 		REALTIME_NUDGE_SECRET: z.string().min(1),
 		LINEAR_CLIENT_ID: z.string().min(1),
 		LINEAR_CLIENT_SECRET: z.string().min(1),

@@ -250,7 +250,7 @@ export function getCodexGlobalHooksJsonContent(
  * Writes Organon hook definitions directly into ~/.codex/hooks.json.
  * This provides a fallback notification path that works even when the
  * binary wrapper is not in PATH (e.g. user runs codex from outside
- * a Superset terminal).
+ * an Organon terminal).
  */
 export function createCodexHooksJson(): void {
 	ensureManagedJsonHooks(codexHooksSpec(getNotifyScriptPath()));

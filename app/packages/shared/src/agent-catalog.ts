@@ -16,7 +16,7 @@ export type AgentDefinitionId = BuiltinAgentId | `custom:${string}`;
 
 /**
  * Agents Organon can identify via lifecycle hooks but cannot launch —
- * they run in an external app whose hooks land on a Superset terminal.
+ * they run in an external app whose hooks land on an Organon terminal.
  */
 export const EXTERNAL_AGENT_IDS = ["cursor-composer"] as const;
 

@@ -30,7 +30,7 @@ json_escape() {
 }
 
 # This script only fires for Cursor sessions, so an unset ORGANON_AGENT_ID
-# means Cursor ran outside a Superset wrapper: the cursor-agent CLI stamps
+# means Cursor ran outside an Organon wrapper: the cursor-agent CLI stamps
 # CURSOR_AGENT/CURSOR_CLI into its env; anything else is the IDE Composer.
 # Another agent's identity means cursor-agent is running under it (a tool
 # call), which is not this terminal's lifecycle.

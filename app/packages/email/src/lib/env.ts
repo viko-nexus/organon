@@ -4,7 +4,7 @@ import { z } from "zod";
 export const env = createEnv({
 	server: {
 		NEXT_PUBLIC_MARKETING_URL: z.string(),
-		EMAIL_SENDING_DOMAIN: z.string().default("superset.sh"),
+		EMAIL_SENDING_DOMAIN: z.string().default("example.com"),
 	},
 
 	clientPrefix: "PUBLIC_",
