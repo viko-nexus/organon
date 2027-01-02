@@ -40,6 +40,27 @@ async fn interrupted() {
     }
 }
 
+/// `<dir>/start.lock`, taken without waiting: `None` while another start holds it. The host does
+/// not inherit it, as Rust opens files close-on-exec.
+fn start_lock(dir: &std::path::Path) -> std::io::Result<Option<std::fs::File>> {
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(dir)?;
+    let file = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(dir.join("start.lock"))?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(std::fs::TryLockError::WouldBlock) => Ok(None),
+        Err(std::fs::TryLockError::Error(error)) => Err(error),
+    }
+}
+
 pub async fn run(
     invocation: &Invocation<'_>,
     env: &Env,
@@ -55,6 +76,18 @@ pub async fn run(
     let org = crate::org::resolve(&orgs, option, None)?;
 
     let dir = manifest::dir(&ctx.app_home, &org.id);
+    // Held over the check and the spawn, so two starts at once cannot spawn two hosts.
+    let lock = start_lock(&dir)
+        .map_err(|e| CliError::new(format!("Could not lock {}: {e}", dir.display()), None))?
+        .ok_or_else(|| {
+            CliError::new(
+                format!(
+                    "Another organon start is already starting the host for {}",
+                    org.name
+                ),
+                None,
+            )
+        })?;
     if let Some(existing) = manifest::read(&dir) {
         if host::is_manifest_live(&existing).await {
             return Ok(Outcome::Data {
@@ -90,6 +123,7 @@ pub async fn run(
         },
     )
     .await;
+    drop(lock);
     let mut running = match spawned {
         Ok(running) => running,
         Err(message) => {

@@ -393,6 +393,48 @@ fn foreground_start_stops_the_host_on_sigterm_and_reports_an_exit() {
 }
 
 #[test]
+fn a_host_that_exits_at_start_is_reported_as_an_exit() {
+    let home = Home::new();
+    let (code, _, err) = home.run(&["start", "--daemon"], &[("FAKE_HOST_FAIL", "5")]);
+    assert_eq!(code, 1);
+    let log = home
+        .app_home()
+        .join("host")
+        .join(ORG)
+        .join("host-service.log");
+    assert_eq!(
+        err,
+        format!(
+            "Error: Host service exited: exit code 5. See {}\n",
+            log.display()
+        )
+    );
+    assert!(home.manifest().is_none());
+}
+
+#[test]
+fn a_start_while_another_start_holds_the_lock_is_refused() {
+    let home = Home::new();
+    let dir = home.app_home().join("host").join(ORG);
+    std::fs::create_dir_all(&dir).unwrap();
+    let held = std::fs::File::create(dir.join("start.lock")).unwrap();
+    held.try_lock().unwrap();
+    let (code, _, err) = home.run(&["start", "--daemon"], &[]);
+    assert_eq!(code, 1);
+    assert_eq!(
+        err,
+        "Error: Another organon start is already starting the host for Golden Org\n"
+    );
+    assert!(home.manifest().is_none());
+    drop(held);
+    let (code, _, err) = home.run(&["start", "--daemon"], &[]);
+    assert_eq!((code, err.as_str()), (0, ""));
+    let pid = home.manifest().unwrap()["pid"].as_u64().unwrap();
+    home.run(&["stop"], &[]);
+    wait_for("the host to stop", || !alive(pid));
+}
+
+#[test]
 fn stop_terminals_signals_the_pid_the_daemon_reports() {
     let home = Home::new();
     // Not our child, so it is reaped once signalled, as a real daemon is.
@@ -458,6 +500,9 @@ fn fake_host() {
     };
     if let Ok(path) = std::env::var("FAKE_HOST_RECORD") {
         record_env(Path::new(&path));
+    }
+    if let Ok(code) = std::env::var("FAKE_HOST_FAIL") {
+        std::process::exit(code.parse().unwrap());
     }
     let secret = std::env::var("HOST_SERVICE_SECRET").unwrap();
     let exit = std::env::var("FAKE_HOST_EXIT").ok();
