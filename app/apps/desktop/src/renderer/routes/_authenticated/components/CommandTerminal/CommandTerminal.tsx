@@ -1,16 +1,21 @@
 import "@xterm/xterm/css/xterm.css";
+import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@organon/i18n/errors";
 import { toast } from "@organon/ui/sonner";
 import { useEffect, useRef } from "react";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
+import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import {
 	attachToContainer,
 	createRuntime,
 	disposeRuntime,
 } from "renderer/lib/terminal/terminal-runtime";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { COMMAND_TERMINAL_ID_PREFIX } from "shared/command-terminal";
 import { createCommandSession } from "./utils/createCommandSession";
+import { hostCommandTransport } from "./utils/hostCommandTransport";
 import { installCommandTerminalLinks } from "./utils/installCommandTerminalLinks";
 
 interface CommandTerminalProps {
@@ -31,9 +36,14 @@ export function CommandTerminal({
 	onOutput,
 	onWriterReady,
 }: CommandTerminalProps) {
+	const { t } = useLingui();
 	const appearance = useTerminalAppearance();
+	const { waitForHostReady } = useLocalHostService();
+	const hostDownMessage = t({ message: "Host service is not running" });
 	const latest = useRef({
 		appearance,
+		hostDownMessage,
+		waitForHostReady,
 		command,
 		cwd,
 		onExit,
@@ -42,6 +52,8 @@ export function CommandTerminal({
 	});
 	latest.current = {
 		appearance,
+		hostDownMessage,
+		waitForHostReady,
 		command,
 		cwd,
 		onExit,
@@ -66,31 +78,28 @@ export function CommandTerminal({
 					});
 			},
 		);
-		const terminal = electronTrpcClient.terminal;
 		const session = createCommandSession({
 			size: { cols: runtime.terminal.cols, rows: runtime.terminal.rows },
-			transport: {
-				subscribe: (handlers) => terminal.stream.subscribe(paneId, handlers),
-				create: (size) =>
-					terminal.createOrAttach.mutate({
-						paneId,
-						tabId: paneId,
-						workspaceId: paneId,
-						command: latest.current.command,
-						cwd: latest.current.cwd,
-						...size,
-						skipColdRestore: true,
-					}),
-				write: (data) => terminal.write.mutate({ paneId, data }),
-				resize: (size) => terminal.resize.mutate({ paneId, ...size }),
-				kill: () => terminal.kill.mutate({ paneId }),
-			},
+			transport: hostCommandTransport({
+				command: latest.current.command,
+				cwd: latest.current.cwd,
+				deps: {
+					waitForHostUrl: () => latest.current.waitForHostReady(),
+					sessions: (hostUrl) => getHostServiceClientByUrl(hostUrl).terminal,
+					wsToken: getHostServiceWsToken,
+					createSocket: (url) => new WebSocket(url),
+					hostDownMessage: latest.current.hostDownMessage,
+				},
+			}),
 			onOutput: (data) => {
 				runtime.terminal.write(data);
 				latest.current.onOutput?.(data);
 			},
 			onExit: (code) => latest.current.onExit(code),
-			onError: (error) => toast.error(errorMessage(error)),
+			onError: (error) => {
+				runtime.terminal.write(`\r\n${errorMessage(error)}\r\n`);
+				toast.error(errorMessage(error));
+			},
 		});
 		const input = runtime.terminal.onData(session.write);
 		attachToContainer(runtime, container, () =>
