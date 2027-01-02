@@ -42,7 +42,10 @@ jobs:
       - name: Test the worktree delete guard and system detection
         run: cargo +stable test --locked -p organon-next-host --lib -- workspace_cleanup::ops::tests::canonical workspace_cleanup::ops::tests::the_guarded_deletes system_detect
       - name: Test command sessions on the real pty daemon
-        run: cargo +stable test --locked -p organon-next-host --lib -- command_session
+        # The tests spawn the host binary as their pty daemon: build it here.
+        run: |
+          cargo +stable build --locked -p organon-next-host --bin organon-next-host
+          cargo +stable test --locked -p organon-next-host --lib -- command_session
       - name: Test the Rust CLI and its host client
         run: cargo +stable test --locked -p organon-host-client -p organon-cli
       - name: Clippy on the Rust CLI crates and their tests

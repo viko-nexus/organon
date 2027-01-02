@@ -136,13 +136,12 @@ export const terminalRouter = router({
 		.mutation(createTerminalSessionFromInput),
 
 	// Answered by the Rust host (app-rs terminal/mod.rs, phase 33), for callers on
-	// this machine: a one-off command, or a login shell, with no workspace. Attach
-	// at `/terminal/{terminalId}` without a workspaceId; the last socket to close
-	// kills it.
+	// this machine: a one-off command, or a login shell, with no workspace. The
+	// host makes the `cmd-` id. Attach at `/terminal/{terminalId}` without a
+	// workspaceId within 60 s; the last socket to close kills it.
 	createCommandSession: protectedProcedure
 		.input(
 			z.object({
-				terminalId: z.string().optional(),
 				command: z.string().optional(),
 				cwd: z.string().optional(),
 				themeType: z.string().optional(),

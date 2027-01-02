@@ -188,7 +188,6 @@ pub(super) async fn create_command_session(ctx: Ctx, call: Call, caller: super::
             .map(|c| colors(c).ok_or(()))
             .transpose()?;
         Ok((
-            optional_string(&input, "terminalId")?,
             command,
             optional_string(&input, "cwd")?,
             optional_string(&input, "themeType")?,
@@ -197,10 +196,13 @@ pub(super) async fn create_command_session(ctx: Ctx, call: Call, caller: super::
             optional_positive(&input, "rows")?,
         ))
     };
-    let Ok((terminal, command, cwd, theme, colors, cols, rows)) = read() else {
+    let Ok((command, cwd, theme, colors, cols, rows)) = read() else {
         return Answer::Refused;
     };
-    let Some(terminal) = terminal.or_else(crate::js::random_uuid) else {
+    // The host makes the id, so a caller cannot name a workspace terminal.
+    let Some(terminal) =
+        crate::js::random_uuid().map(|id| format!("{}{id}", crate::terminal::COMMAND_PREFIX))
+    else {
         return internal("no random id", &call.path);
     };
     let mut opts = CreateOptions::command(&terminal, command, cwd);

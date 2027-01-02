@@ -279,6 +279,35 @@ impl Host {
     }
 }
 
+/// The host makes a command session's id: one the caller names is ignored, so it cannot reach a
+/// workspace terminal.
+#[tokio::test]
+async fn command_sessions_get_a_host_made_id_and_are_killed_by_id() {
+    let h = host().await;
+    let created = h
+        .call(
+            "terminal.createCommandSession",
+            json!({"terminalId":"t1","command":"sleep 30"}),
+        )
+        .await
+        .unwrap();
+    let id = created["terminalId"].as_str().unwrap().to_owned();
+    assert!(id.starts_with("cmd-") && id != "t1", "{created}");
+    assert!(h.layer.terminals.session(&id).is_some_and(|s| s.command));
+    let killed = h
+        .call("terminal.killCommandSession", json!({"terminalId": id}))
+        .await
+        .unwrap();
+    assert_eq!(killed["status"], "disposed");
+    assert!(h.layer.terminals.session(&id).is_none());
+    let missing = h
+        .call("terminal.killCommandSession", json!({"terminalId":"t1"}))
+        .await
+        .unwrap_err();
+    assert_eq!(missing["data"]["code"], "NOT_FOUND");
+    h.layer.stop().await;
+}
+
 /// The layer on a real daemon, through the procedures: a terminal, its screen, an agent's hook,
 /// a send to that agent, the kill that ends it, ports and the daemon's health:
 /// `cargo test procedures::terminals -- --ignored`.

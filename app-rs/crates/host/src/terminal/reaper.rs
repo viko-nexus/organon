@@ -284,6 +284,10 @@ impl Reaper {
                     .terminals
                     .session(&session.id)
                     .is_some_and(|s| s.command) => {}
+                // One a crashed host left: nothing restores it, so it goes at once.
+                None if session.id.starts_with(super::COMMAND_PREFIX) => {
+                    orphans.push((session.id.clone(), true));
+                }
                 None if pending.contains(&session.id) => orphans.push((session.id.clone(), true)),
                 None => {
                     still_rowless.insert(session.id.clone());

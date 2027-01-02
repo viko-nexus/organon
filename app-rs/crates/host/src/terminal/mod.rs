@@ -38,6 +38,12 @@ use std::time::Duration;
 
 const FOLLOW_UP_ENTER_DELAY: Duration = Duration::from_millis(500);
 
+/// Every command session's id starts so (phase 33): the host makes them, so none names a
+/// workspace terminal, and the reaper knows a leftover one at once.
+pub const COMMAND_PREFIX: &str = "cmd-";
+/// A command session nothing attached to by then is killed.
+pub const COMMAND_ATTACH_TIMEOUT: Duration = Duration::from_secs(60);
+
 /// `sanitizePromptForPty` (agent-prompt-launch.ts): CSI and terminated OSC sequences and other
 /// controls out, line ends as `\n`, tabs as four spaces.
 pub fn sanitize_prompt_for_pty(prompt: &str) -> String {
@@ -311,6 +317,7 @@ pub struct Terminals {
     adoptions: Mutex<HashMap<String, Adoption>>,
     ping_interval: Duration,
     sweeping: AtomicBool,
+    command_attach_ms: std::sync::atomic::AtomicU64,
 }
 
 pub fn now() -> i64 {
@@ -458,7 +465,18 @@ impl Terminals {
             adoptions: Mutex::default(),
             ping_interval,
             sweeping: AtomicBool::new(false),
+            command_attach_ms: std::sync::atomic::AtomicU64::new(
+                u64::try_from(COMMAND_ATTACH_TIMEOUT.as_millis()).unwrap_or(u64::MAX),
+            ),
         })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_command_attach_timeout(&self, timeout: Duration) {
+        self.command_attach_ms.store(
+            u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX),
+            Ordering::Relaxed,
+        );
     }
 
     fn map(&self) -> std::sync::MutexGuard<'_, HashMap<String, Arc<Session>>> {
@@ -915,6 +933,12 @@ impl Terminals {
         if let Some(error) = wrong_workspace(id, owner, &opts.workspace_id) {
             return Err(error);
         }
+        if opts.command_session && !id.starts_with(COMMAND_PREFIX) {
+            return Err(fail(
+                ErrorKind::SessionWrongWorkspace,
+                format!("A command session id starts with \"{COMMAND_PREFIX}\"."),
+            ));
+        }
         let (worktree, root_path, cwd) = if opts.command_session {
             let home = std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from);
             let cwd = command_cwd(opts.cwd.as_deref(), &home);
@@ -1042,8 +1066,12 @@ impl Terminals {
             }
             match daemon.open(id, meta).await {
                 Ok(pid) => Some(pid),
-                // After a host restart the daemon may own this session already: adopt it.
-                Err(error) if error.to_string().contains("session already exists") => {
+                // After a host restart the daemon may own this session already: adopt it. Never
+                // for a command session, whose socket close would kill what it adopted.
+                Err(error)
+                    if !opts.command_session
+                        && error.to_string().contains("session already exists") =>
+                {
                     let found = find(daemon.list().await.map_err(|e| daemon_error(&e))?);
                     adopted = Some(found.ok_or_else(|| daemon_error(&error))?);
                     None
@@ -1127,6 +1155,24 @@ impl Terminals {
         }
         // Sized to this machine: where the profile never prints the marker, the full wait would
         // be every launch's delay.
+        if opts.command_session {
+            let weak = Arc::downgrade(self);
+            let waiting = Arc::downgrade(&session);
+            let wait = Duration::from_millis(self.command_attach_ms.load(Ordering::Relaxed));
+            tokio::spawn(async move {
+                tokio::time::sleep(wait).await;
+                let (Some(me), Some(session)) = (weak.upgrade(), waiting.upgrade()) else {
+                    return;
+                };
+                if me
+                    .session(&session.terminal_id)
+                    .is_some_and(|s| Arc::ptr_eq(&s, &session))
+                    && !session.summary().attached
+                {
+                    me.dispose(&session.terminal_id);
+                }
+            });
+        }
         if let Some(wait) = session.shell.timeout() {
             let waiting = Arc::downgrade(&session);
             tokio::spawn(async move {
