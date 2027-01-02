@@ -1530,9 +1530,6 @@ msgstr "Ещё один аккаунт {name}"
 msgid "another device"
 msgstr "другое устройство"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Отвечайте на вопросы в терминале ниже, например введите пароль."
-
 msgid "Answered"
 msgstr "Отвечено"
 
@@ -5918,9 +5915,6 @@ msgstr "Установлено через"
 msgid "Installing..."
 msgstr "Установка..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Устанавливает Organon на машину, доступную по ssh, выполняет вход Organon в вашу учётную запись и держит Organon запущенным как службу."
-
 msgid "Instructions"
 msgstr "Инструкции"
 
@@ -7925,9 +7919,6 @@ msgstr "Открыть из папки"
 
 msgid "Open full screen"
 msgstr "Открыть во весь экран"
-
-msgid "Open host"
-msgstr "Открыть хост"
 
 msgid "Open importer"
 msgstr "Открыть импортёр"
@@ -10345,12 +10336,6 @@ msgstr "Установить иконку {0}"
 msgid "Set Run"
 msgstr "Задать запуск"
 
-msgid "Set up"
-msgstr "Настроить"
-
-msgid "Set up a host over SSH"
-msgstr "Настроить хост по SSH"
-
 msgid "Set up as an agent"
 msgstr "Настроен как агент"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Установка"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Настройка остановлена. Причина указана в выводе ниже."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Подключено несколько аккаунтов GitHub. Выберите, какой отключить, в веб-приложении или обновите CLI."
@@ -10621,6 +10603,9 @@ msgstr "Войдите, чтобы продолжить"
 
 msgid "Sign in to GitHub"
 msgstr "Войти в GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Войдите в GitHub на этом компьютере (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Войдите в агент в терминале, затем продолжите."
@@ -10861,9 +10846,6 @@ msgstr "Распределять"
 
 msgid "Squash and merge"
 msgstr "Сжать и объединить"
-
-msgid "SSH destination"
-msgstr "Адрес SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent и ключи по умолчанию"
@@ -11512,9 +11494,6 @@ msgstr "Хост вернулся с версией {0}, а не {targetVersion}
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Хост не восстановил работу в течение пятнадцати минут."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Хост в сети. Выберите его при создании рабочей области."
 
 msgid "The host reported a failed update."
 msgstr "Хост сообщил о неудачном обновлении."
@@ -12654,9 +12633,6 @@ msgstr "Сообщения пользователя"
 
 msgid "User not found"
 msgstr "Пользователь не найден"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host, ssh://user@host:2222 или псевдоним из конфигурации ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

@@ -1530,9 +1530,6 @@ msgstr "Nog een {name}-account"
 msgid "another device"
 msgstr "een ander apparaat"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Beantwoord vragen in de terminal hieronder, zoals een wachtwoord."
-
 msgid "Answered"
 msgstr "Beantwoord"
 
@@ -5918,9 +5915,6 @@ msgstr "Geïnstalleerd via"
 msgid "Installing..."
 msgstr "Installeren..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Installeert Organon op een machine die je via ssh bereikt, meldt Organon aan bij je account en houdt Organon actief als service."
-
 msgid "Instructions"
 msgstr "Instructies"
 
@@ -7925,9 +7919,6 @@ msgstr "Openen vanuit map"
 
 msgid "Open full screen"
 msgstr "Openen op volledig scherm"
-
-msgid "Open host"
-msgstr "Host openen"
 
 msgid "Open importer"
 msgstr "Importer openen"
@@ -10345,12 +10336,6 @@ msgstr "Icoon instellen op {0}"
 msgid "Set Run"
 msgstr "Run instellen"
 
-msgid "Set up"
-msgstr "Instellen"
-
-msgid "Set up a host over SSH"
-msgstr "Host instellen via SSH"
-
 msgid "Set up as an agent"
 msgstr "Ingesteld als agent"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Setup"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Instellen is gestopt. De reden staat in de uitvoer hieronder."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Er zijn meerdere GitHub-accounts gekoppeld. Kies in de web-app welk account je wilt ontkoppelen, of werk de CLI bij."
@@ -10621,6 +10603,9 @@ msgstr "Log in om verder te gaan"
 
 msgid "Sign in to GitHub"
 msgstr "Aanmelden bij GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Log op deze computer in bij GitHub (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Log in een terminal in bij de agent en ga dan verder."
@@ -10861,9 +10846,6 @@ msgstr "Verdelen"
 
 msgid "Squash and merge"
 msgstr "Squashen en mergen"
-
-msgid "SSH destination"
-msgstr "SSH-bestemming"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent en de standaardsleutels"
@@ -11512,9 +11494,6 @@ msgstr "De host kwam terug op {0}, niet op {targetVersion}."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "De host was na vijftien minuten nog niet terug."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "De host is online. Kies hem wanneer je een werkruimte aanmaakt."
 
 msgid "The host reported a failed update."
 msgstr "De host meldde een mislukte update."
@@ -12654,9 +12633,6 @@ msgstr "Gebruikersberichten"
 
 msgid "User not found"
 msgstr "Gebruiker niet gevonden"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "gebruiker@host, ssh://gebruiker@host:2222 of een alias uit je ssh-configuratie"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

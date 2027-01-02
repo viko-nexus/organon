@@ -1530,9 +1530,6 @@ msgstr "Otra cuenta de {name}"
 msgid "another device"
 msgstr "otro dispositivo"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Responde las preguntas en la terminal de abajo, como una contraseña."
-
 msgid "Answered"
 msgstr "Respondido"
 
@@ -5918,9 +5915,6 @@ msgstr "Instalado mediante"
 msgid "Installing..."
 msgstr "Instalando..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Instala Organon en una máquina a la que puedes acceder con ssh, conecta Organon a tu cuenta y lo mantiene en ejecución como servicio."
-
 msgid "Instructions"
 msgstr "Instrucciones"
 
@@ -7925,9 +7919,6 @@ msgstr "Abrir desde una carpeta"
 
 msgid "Open full screen"
 msgstr "Abrir en pantalla completa"
-
-msgid "Open host"
-msgstr "Abrir host"
 
 msgid "Open importer"
 msgstr "Abrir el importador"
@@ -10345,12 +10336,6 @@ msgstr "Establecer el icono en {0}"
 msgid "Set Run"
 msgstr "Definir comando"
 
-msgid "Set up"
-msgstr "Configurar"
-
-msgid "Set up a host over SSH"
-msgstr "Configurar un host por SSH"
-
 msgid "Set up as an agent"
 msgstr "Configurado como agente"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Setup"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "La configuración se detuvo. El motivo aparece en la salida de abajo."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Hay varias cuentas de GitHub conectadas. Elige cuál desconectar en la aplicación web o actualiza la CLI."
@@ -10621,6 +10603,9 @@ msgstr "Inicia sesión para continuar"
 
 msgid "Sign in to GitHub"
 msgstr "Iniciar sesión en GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Inicia sesión en GitHub en este equipo (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Inicia sesión en el agente desde una terminal y luego continúa."
@@ -10861,9 +10846,6 @@ msgstr "Repartir"
 
 msgid "Squash and merge"
 msgstr "Squash y fusión"
-
-msgid "SSH destination"
-msgstr "Destino SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent y las claves predeterminadas"
@@ -11512,9 +11494,6 @@ msgstr "El host volvió con {0}, no con {targetVersion}."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "El host no volvió a estar disponible en quince minutos."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "El host está en línea. Elígelo al crear un espacio de trabajo."
 
 msgid "The host reported a failed update."
 msgstr "El host informó de una actualización fallida."
@@ -12654,9 +12633,6 @@ msgstr "Mensajes del usuario"
 
 msgid "User not found"
 msgstr "Usuario no encontrado"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "usuario@host, ssh://usuario@host:2222 o un alias de la configuración de ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

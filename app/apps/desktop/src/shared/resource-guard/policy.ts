@@ -95,12 +95,11 @@ export function guardStep(
 	};
 
 	if (reading.level !== "normal") {
-		if (before.level === "normal") {
-			actions.push({ kind: "sleep_messages" });
-			if (!state.holding) {
-				actions.push({ kind: "hold_automations" });
-				state.holding = true;
-			}
+		if (before.level === "normal") actions.push({ kind: "sleep_messages" });
+		// Only critical holds automations (D-137): warn is common on a 16 GB Mac.
+		if (reading.level === "critical" && !state.holding) {
+			actions.push({ kind: "hold_automations" });
+			state.holding = true;
 		}
 		const report =
 			!state.episode ||
@@ -137,6 +136,17 @@ export function guardStep(
 			state.paused = [...state.paused, { ...target, pausedAt: reading.at }];
 			state.lastPauseAt = reading.at;
 		}
+	}
+
+	// Below critical but not yet normal: the hold ends after the same calm period.
+	if (
+		state.holding &&
+		reading.level === "warn" &&
+		before.level === "warn" &&
+		reading.at - state.levelSince >= CALM_MS
+	) {
+		actions.push({ kind: "release_automations" });
+		state.holding = false;
 	}
 
 	if (

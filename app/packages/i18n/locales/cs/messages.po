@@ -1530,9 +1530,6 @@ msgstr "Další účet {name}"
 msgid "another device"
 msgstr "jiné zařízení"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Odpovězte na dotazy v terminálu níže, například heslo."
-
 msgid "Answered"
 msgstr "Zodpovězeno"
 
@@ -5918,9 +5915,6 @@ msgstr "Nainstalováno přes"
 msgid "Installing..."
 msgstr "Instaluji..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Nainstaluje Organon na počítač dostupný přes ssh, přihlásí Organon k vašemu účtu a udržuje Organon spuštěný jako službu."
-
 msgid "Instructions"
 msgstr "Instrukce"
 
@@ -7925,9 +7919,6 @@ msgstr "Otevřít ze složky"
 
 msgid "Open full screen"
 msgstr "Otevřít na celou obrazovku"
-
-msgid "Open host"
-msgstr "Otevřít host"
 
 msgid "Open importer"
 msgstr "Otevřít import"
@@ -10345,12 +10336,6 @@ msgstr "Nastavit ikonu na {0}"
 msgid "Set Run"
 msgstr "Nastavit spuštění"
 
-msgid "Set up"
-msgstr "Nastavit"
-
-msgid "Set up a host over SSH"
-msgstr "Nastavit host přes SSH"
-
 msgid "Set up as an agent"
 msgstr "Nastaveno jako agent"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Setup"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Nastavení se zastavilo. Důvod je ve výstupu níže."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Je připojeno více účtů GitHub. Ve webové aplikaci vyberte účet, který chcete odpojit, nebo aktualizujte CLI."
@@ -10621,6 +10603,9 @@ msgstr "Pro pokračování se přihlaste"
 
 msgid "Sign in to GitHub"
 msgstr "Přihlásit se ke GitHubu"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Přihlaste se na tomto počítači do GitHubu (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Přihlaste se k agentovi v terminálu a pak pokračujte."
@@ -10861,9 +10846,6 @@ msgstr "Rozložit"
 
 msgid "Squash and merge"
 msgstr "Squash a sloučit"
-
-msgid "SSH destination"
-msgstr "Cíl SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent a výchozí klíče"
@@ -11512,9 +11494,6 @@ msgstr "Hostitel se vrátil s verzí {0}, ne {targetVersion}."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Hostitel se neobnovil do patnácti minut."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Host je online. Vyberte ho při vytváření pracovního prostoru."
 
 msgid "The host reported a failed update."
 msgstr "Hostitel nahlásil neúspěšnou aktualizaci."
@@ -12654,9 +12633,6 @@ msgstr "Zprávy uživatele"
 
 msgid "User not found"
 msgstr "Uživatel nenalezen"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "uživatel@host, ssh://uživatel@host:2222 nebo alias z konfigurace ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"
