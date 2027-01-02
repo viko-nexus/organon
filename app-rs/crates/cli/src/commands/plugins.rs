@@ -1116,19 +1116,21 @@ fn render_generated(market: &Marketplace) -> Result<Option<(PathBuf, String)>, C
     }
     let contents = format!(
         "{GENERATED_HEADER}
-export const FIRST_PARTY_MANIFESTS = {{
+/** What every bundled manifest has, so an empty bundle still types as manifests, not `never`. */
+export interface FirstPartyManifest {{
+\treadonly name: string;
+\treadonly version: string;
+\treadonly [key: string]: unknown;
+}}
+
+export const FIRST_PARTY_MANIFESTS: Record<string, FirstPartyManifest> = {{
 {}
-}} as const;
+}};
 
-export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
-
-export function firstPartyManifest(
-\tname: string,
-): (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName] | null {{
-\tif (!Object.hasOwn(FIRST_PARTY_MANIFESTS, name)) return null;
-\treturn (FIRST_PARTY_MANIFESTS as Record<string, unknown>)[
-\t\tname
-\t] as (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName];
+export function firstPartyManifest(name: string): FirstPartyManifest | null {{
+\treturn Object.hasOwn(FIRST_PARTY_MANIFESTS, name)
+\t\t? (FIRST_PARTY_MANIFESTS[name] ?? null)
+\t\t: null;
 }}
 ",
         entries.join("\n")

@@ -5,17 +5,19 @@
 // client-supplied: a manifest drives token_url and the proxy target, so
 // trusting one from a request would be an exfiltration path.
 
-export const FIRST_PARTY_MANIFESTS = {
+/** What every bundled manifest has, so an empty bundle still types as manifests, not `never`. */
+export interface FirstPartyManifest {
+	readonly name: string;
+	readonly version: string;
+	readonly [key: string]: unknown;
+}
 
-} as const;
+export const FIRST_PARTY_MANIFESTS: Record<string, FirstPartyManifest> = {
 
-export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;
+};
 
-export function firstPartyManifest(
-	name: string,
-): (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName] | null {
-	if (!Object.hasOwn(FIRST_PARTY_MANIFESTS, name)) return null;
-	return (FIRST_PARTY_MANIFESTS as Record<string, unknown>)[
-		name
-	] as (typeof FIRST_PARTY_MANIFESTS)[FirstPartyPluginName];
+export function firstPartyManifest(name: string): FirstPartyManifest | null {
+	return Object.hasOwn(FIRST_PARTY_MANIFESTS, name)
+		? (FIRST_PARTY_MANIFESTS[name] ?? null)
+		: null;
 }

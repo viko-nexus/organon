@@ -30,6 +30,8 @@ ORGANON_RELEASE_DIR=release-candidate bun run build:organon
   `--install` stops it only if it holds no terminals and refuses to proceed otherwise.
 - `--install` rebuilds, replaces the installed app, and removes the build copy. It does not install
   an already verified candidate or make a rollback copy. Do not use it for the gated rollout below.
+- Give each git worktree its own `CARGO_TARGET_DIR`: a target folder shared between worktrees can
+  link another worktree's rlib into the build.
 - Use a separate `ORGANON_RELEASE_DIR` to build while the installed app runs. The build replaces
   that output directory, so do not reuse a directory containing a candidate you still need.
 - `compile:app` also builds the Rust host (`organon-next-host`, D-60) from `app-rs/` in
@@ -97,6 +99,9 @@ A build must not carry this Mac's home folder or user name to another machine.
   debug symbols (`strip -S`), whose debug map names source and object files by absolute path
   ([scripts/strip-native-debug-info.ts](../../app/apps/desktop/scripts/strip-native-debug-info.ts)).
 - The bundled CLI names its generated commands module `commands/index.ts`, not its absolute path.
+- The Rust builds (the host and the CLI) remap the home folder to `/home` and the checkout to
+  `/organon` (`--remap-path-prefix` and `-ffile-prefix-map`), since the checkout may sit outside
+  the home folder, as on `/Volumes/Storage`.
 - Check a build outside the repo, where no ignore rules apply:
   `grep -r -a -l "$HOME" /Applications/Organon.app` must print nothing. Inside the repo, `rg`
   skips git-ignored folders, so use `rg -uuu` or `grep`.

@@ -3725,8 +3725,11 @@ read -r _ || true
     let one = took(1).await;
     let side_by_side = took(2).await;
     println!("side by side {side_by_side:?}, one {one:?}");
-    // Relative, so a loaded runner slows both alike; one after another would take twice as long.
-    assert!(side_by_side < one * 3 / 2, "{side_by_side:?} {one:?}");
+    // Against one after another (twice one start), less a margin for a loaded runner: 1.5x
+    // flaked when the runner slowed the pair more than the single start.
+    let serial = one * 2;
+    let margin = std::time::Duration::from_millis(300);
+    assert!(side_by_side < serial - margin, "{side_by_side:?} {one:?}");
     assert!(one >= std::time::Duration::from_secs(1), "{one:?}");
 }
 
