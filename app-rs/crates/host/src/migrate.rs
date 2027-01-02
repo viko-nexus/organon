@@ -147,15 +147,19 @@ pub(crate) fn make_private(path: &Path) -> std::io::Result<()> {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode & !0o077))
 }
 
-/// `db_path` and its `-wal` and `-shm` made 0600 (32-1): files from older builds are 0644.
-fn make_database_private(db_path: &Path) -> std::io::Result<()> {
-    make_private(db_path)?;
-    for suffix in ["-wal", "-shm"] {
+/// `db_path` and its `-wal` and `-shm` made 0600 (32-1): files from older builds are 0644. A
+/// failure is logged and the start goes on: the host must not stop over a file's mode.
+fn make_database_private(db_path: &Path) {
+    for suffix in ["", "-wal", "-shm"] {
         let mut name = db_path.as_os_str().to_owned();
         name.push(suffix);
-        make_private(Path::new(&name))?;
+        if let Err(error) = make_private(Path::new(&name)) {
+            eprintln!(
+                "[front-door] could not make {} private: {error}",
+                Path::new(&name).display()
+            );
+        }
     }
-    Ok(())
 }
 
 /// A copy of the database in `dir` before migrating, keeping the newest few.
@@ -207,8 +211,7 @@ pub fn migrate(
         std::fs::create_dir_all(dir)?;
     }
     create_private(db_path).with_context(|| format!("could not create {}", db_path.display()))?;
-    make_database_private(db_path)
-        .with_context(|| format!("could not make {} private", db_path.display()))?;
+    make_database_private(db_path);
     let conn = Connection::open_with_flags(
         db_path,
         OpenFlags::SQLITE_OPEN_READ_WRITE
