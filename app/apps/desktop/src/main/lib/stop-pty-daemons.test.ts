@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { type StopPtyDaemonsDeps, stopPtyDaemons } from "./stop-pty-daemons";
 
 function harness(overrides: Partial<StopPtyDaemonsDeps> = {}) {
@@ -51,5 +54,35 @@ describe("stopPtyDaemons", () => {
 		await stopPtyDaemons([], missing.deps);
 		expect(missing.calls).toEqual([]);
 		expect(missing.errors).toHaveLength(1);
+	});
+
+	test("waits for the real process with no timeout of its own and reports its stderr", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "stop-daemons-"));
+		const script = (name: string, body: string) => {
+			const file = join(dir, name);
+			writeFileSync(file, `#!/bin/sh\n${body}\n`);
+			chmodSync(file, 0o755);
+			return file;
+		};
+		try {
+			const slow = script("slow", 'sleep 0.3; [ "$1" = stop-daemons ]');
+			const errors: unknown[] = [];
+			const started = Date.now();
+			await stopPtyDaemons([], {
+				hostBinary: () => slow,
+				logError: (_message, error) => errors.push(error),
+			});
+			expect(Date.now() - started).toBeGreaterThanOrEqual(250);
+			expect(errors).toEqual([]);
+
+			const failing = script("failing", "echo survived SIGKILL >&2; exit 1");
+			await stopPtyDaemons([], {
+				hostBinary: () => failing,
+				logError: (_message, error) => errors.push(error),
+			});
+			expect(String(errors[0])).toContain("survived SIGKILL");
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

@@ -1,16 +1,13 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { app } from "electron";
 import { ORGANON_HOME_DIR } from "./app-environment";
 import { resolveHostBinary } from "./next-front-door";
 
-/** The host waits up to 6 s for the hosts, then 3 s probe and 3 + 3 s per daemon. */
-const STOP_TIMEOUT_MS = 14_000;
-
 export interface StopPtyDaemonsDeps {
 	hostBinary: () => string;
 	home: string;
-	run: (file: string, args: string[], timeoutMs: number) => Promise<void>;
+	run: (file: string, args: string[]) => Promise<void>;
 	logError: (message: string, error: unknown) => void;
 }
 
@@ -23,10 +20,20 @@ const defaultDeps: StopPtyDaemonsDeps = {
 			exists: existsSync,
 		}),
 	home: ORGANON_HOME_DIR,
-	run: (file, args, timeoutMs) =>
+	// No timeout of its own: quit-sequence bounds the wait, and the child outlives
+	// the app, so it can still remove the manifests after the quit.
+	run: (file, args) =>
 		new Promise((resolve, reject) => {
-			execFile(file, args, { timeout: timeoutMs }, (error) =>
-				error ? reject(error) : resolve(),
+			const child = spawn(file, args, { stdio: ["ignore", "ignore", "pipe"] });
+			let stderr = "";
+			child.stderr.on("data", (chunk) => {
+				stderr += chunk;
+			});
+			child.on("error", reject);
+			child.on("exit", (code) =>
+				code === 0
+					? resolve()
+					: reject(new Error(stderr.trim() || `stop-daemons exited ${code}`)),
 			);
 		}),
 	logError: (message, error) => console.error(message, error),
@@ -45,15 +52,11 @@ export async function stopPtyDaemons(
 ): Promise<void> {
 	const deps = { ...defaultDeps, ...overrides };
 	try {
-		await deps.run(
-			deps.hostBinary(),
-			[
-				"stop-daemons",
-				`--home=${deps.home}`,
-				...stoppedHostServicePids.map((pid) => `--wait-pid=${pid}`),
-			],
-			STOP_TIMEOUT_MS,
-		);
+		await deps.run(deps.hostBinary(), [
+			"stop-daemons",
+			`--home=${deps.home}`,
+			...stoppedHostServicePids.map((pid) => `--wait-pid=${pid}`),
+		]);
 	} catch (error) {
 		deps.logError("[quit] pty-daemon stop failed:", error);
 	}

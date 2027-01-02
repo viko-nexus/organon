@@ -79,9 +79,14 @@ async fn stop_one(dir: &Path, timeouts: Timeouts) -> Result<Option<i32>, String>
             ));
         }
     }
-    manifest::remove(dir);
-    // A fresh daemon unlinks a stale socket on bind anyway.
-    let _ = std::fs::remove_file(&socket);
+    // A daemon started meanwhile owns the manifest and the same socket path now.
+    if manifest::read(dir)
+        .is_some_and(|now| now.pid == found.pid && now.started_at == found.started_at)
+    {
+        manifest::remove(dir);
+        // A fresh daemon unlinks a stale socket on bind anyway.
+        let _ = std::fs::remove_file(&socket);
+    }
     Ok(Some(pid))
 }
 
