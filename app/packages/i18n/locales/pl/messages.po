@@ -1458,9 +1458,6 @@ msgstr "Zezwól na czas sesji"
 msgid "Allow microphone access to use dictation"
 msgstr "Zezwól na dostęp do mikrofonu, aby korzystać z dyktowania"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Zezwól na zdalny dostęp do tego urządzenia przez przekaźnik"
-
 msgid "Allow this action?"
 msgstr "Zezwolić na tę akcję?"
 
@@ -4909,9 +4906,6 @@ msgstr "Nie udało się zaktualizować nazwy"
 
 msgid "Failed to update role"
 msgstr "Nie udało się zmienić roli"
-
-msgid "Failed to update setting"
-msgstr "Nie udało się zaktualizować ustawienia"
 
 msgid "Failed to update task assignee"
 msgstr "Nie udało się zmienić osoby przypisanej"
@@ -9125,9 +9119,6 @@ msgstr "zdalny"
 msgid "Remote"
 msgstr "Zdalny"
 
-msgid "Remote access"
-msgstr "Dostęp zdalny"
-
 msgid "Remote Access"
 msgstr "Dostęp zdalny"
 
@@ -9538,12 +9529,6 @@ msgstr "Zrestartować demona terminala?"
 msgid "Restart terminals"
 msgstr "Zrestartuj terminale"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "Zrestartowano usługi hosta: {restartedOrgCount}"
-
-msgid "Restarted 1 host service"
-msgstr "Zrestartowano 1 usługę hosta"
-
 msgid "Restarting"
 msgstr "Ponowne uruchamianie"
 
@@ -9552,9 +9537,6 @@ msgstr "Ponowne uruchamianie {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Ponowne uruchamianie agentów na {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Restartowanie usług hosta…"
 
 msgid "Restarting the agent…"
 msgstr "Ponowne uruchamianie agenta…"
@@ -10350,9 +10332,6 @@ msgstr "Skonfiguruj ten projekt pod Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Przywrócenie zainstalowanej wtyczki do stanu Dostępna zostawia wszystkim ich kopię; mogą ją potem usunąć. Niedostępna ją usuwa."
-
-msgid "Setting saved"
-msgstr "Ustawienie zapisane"
 
 msgid "Settings"
 msgstr "Ustawienia"
@@ -12846,9 +12825,6 @@ msgstr "Gdy konto budzi się z większą pamięcią podręczną, najpierw zostaj
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Gdy kończy się pamięć, usypiaj Wiadomości, wstrzymuj automatyzacje i pauzuj ciężkie procesy agentów, aż pamięć się zwolni."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Gdy wyłączone, nic innego nie ma dostępu do plików i narzędzi na tym urządzeniu. Nadal możesz łączyć się stąd ze zdalnymi sandboxami. <0>Dowiedz się więcej<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Gdzie otwiera się link z e-maila lub czatu po kliknięciu."

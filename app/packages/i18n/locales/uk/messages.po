@@ -1452,9 +1452,6 @@ msgstr "Дозволити на сеанс"
 msgid "Allow microphone access to use dictation"
 msgstr "Дозвольте доступ до мікрофона, щоб використовувати диктування"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Дозволити віддалений доступ до цього пристрою через релей"
-
 msgid "Allow this action?"
 msgstr "Дозволити цю дію?"
 
@@ -4903,9 +4900,6 @@ msgstr "Не вдалося оновити ім'я"
 
 msgid "Failed to update role"
 msgstr "Не вдалося змінити роль"
-
-msgid "Failed to update setting"
-msgstr "Не вдалося оновити налаштування"
 
 msgid "Failed to update task assignee"
 msgstr "Не вдалося змінити виконавця завдання"
@@ -9119,9 +9113,6 @@ msgstr "віддалений"
 msgid "Remote"
 msgstr "Віддалений"
 
-msgid "Remote access"
-msgstr "Віддалений доступ"
-
 msgid "Remote Access"
 msgstr "Віддалений доступ"
 
@@ -9532,12 +9523,6 @@ msgstr "Перезапустити демон термінала?"
 msgid "Restart terminals"
 msgstr "Перезапустити термінали"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "Служби хоста перезапущено: {restartedOrgCount}"
-
-msgid "Restarted 1 host service"
-msgstr "Перезапущено 1 службу хоста"
-
 msgid "Restarting"
 msgstr "Перезапуск"
 
@@ -9546,9 +9531,6 @@ msgstr "Перезапуск {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Перезапускаємо агентів на {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Перезапускаємо служби хоста…"
 
 msgid "Restarting the agent…"
 msgstr "Перезапускаємо агента…"
@@ -10344,9 +10326,6 @@ msgstr "Налаштуй цей проєкт для Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Якщо повернути встановлений плагін у стан «Доступний», у всіх залишиться їхня копія, і її можна буде видалити. «Недоступний» видаляє його."
-
-msgid "Setting saved"
-msgstr "Налаштування збережено"
 
 msgid "Settings"
 msgstr "Налаштування"
@@ -12840,9 +12819,6 @@ msgstr "Якщо під час пробудження в облікового з
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Коли пам'яті мало, присипляти Повідомлення, затримувати автоматизації та призупиняти важкі процеси агентів, доки пам'ять не звільниться."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Де відкривається посилання з листа або чату після натискання."

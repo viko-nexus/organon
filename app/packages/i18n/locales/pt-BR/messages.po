@@ -1458,9 +1458,6 @@ msgstr "Permitir nesta sessão"
 msgid "Allow microphone access to use dictation"
 msgstr "Permita o acesso ao microfone para usar o ditado"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Permitir acesso remoto a este dispositivo via relay"
-
 msgid "Allow this action?"
 msgstr "Permitir esta ação?"
 
@@ -4909,9 +4906,6 @@ msgstr "Falha ao atualizar o nome"
 
 msgid "Failed to update role"
 msgstr "Falha ao atualizar a função"
-
-msgid "Failed to update setting"
-msgstr "Falha ao atualizar a configuração"
 
 msgid "Failed to update task assignee"
 msgstr "Falha ao atualizar o responsável pela tarefa"
@@ -9125,9 +9119,6 @@ msgstr "remoto"
 msgid "Remote"
 msgstr "Remoto"
 
-msgid "Remote access"
-msgstr "Acesso remoto"
-
 msgid "Remote Access"
 msgstr "Acesso remoto"
 
@@ -9538,12 +9529,6 @@ msgstr "Reiniciar o daemon de terminal?"
 msgid "Restart terminals"
 msgstr "Reiniciar os terminais"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "{restartedOrgCount} serviços de host reiniciados"
-
-msgid "Restarted 1 host service"
-msgstr "1 serviço de host reiniciado"
-
 msgid "Restarting"
 msgstr "Reiniciando"
 
@@ -9552,9 +9537,6 @@ msgstr "Reiniciando {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Reiniciando agentes em {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Reiniciando os serviços do host…"
 
 msgid "Restarting the agent…"
 msgstr "Reiniciando o agente…"
@@ -10350,9 +10332,6 @@ msgstr "Configurar este projeto para o Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Voltar um plugin instalado para Disponível mantém a cópia de cada um; depois eles podem removê-la. Indisponível o remove."
-
-msgid "Setting saved"
-msgstr "Configuração salva"
 
 msgid "Settings"
 msgstr "Configurações"
@@ -12846,9 +12825,6 @@ msgstr "Quando uma conta desperta com mais cache do que isso, o cache é limpo p
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Quando a memória ficar baixa, suspender Mensagens, segurar automações e pausar processos pesados de agentes até haver memória livre."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Quando desativado, nada mais consegue acessar os arquivos e ferramentas deste dispositivo. Você ainda pode se conectar a sandboxes remotos daqui. <0>Saiba mais<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Onde um link de um e-mail ou chat abre ao ser clicado."

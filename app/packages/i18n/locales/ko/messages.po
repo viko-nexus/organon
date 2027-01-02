@@ -1458,9 +1458,6 @@ msgstr "세션 동안 허용"
 msgid "Allow microphone access to use dictation"
 msgstr "받아쓰기를 사용하려면 마이크 접근을 허용하세요"
 
-msgid "Allow remote access to this device via relay"
-msgstr "릴레이를 통해 이 기기에 원격 액세스 허용"
-
 msgid "Allow this action?"
 msgstr "이 작업을 허용할까요?"
 
@@ -4909,9 +4906,6 @@ msgstr "이름을 업데이트하지 못했습니다"
 
 msgid "Failed to update role"
 msgstr "역할을 업데이트하지 못했습니다"
-
-msgid "Failed to update setting"
-msgstr "설정을 업데이트하지 못했습니다"
 
 msgid "Failed to update task assignee"
 msgstr "작업 담당자를 업데이트하지 못했습니다"
@@ -9125,9 +9119,6 @@ msgstr "원격"
 msgid "Remote"
 msgstr "원격"
 
-msgid "Remote access"
-msgstr "원격 접속"
-
 msgid "Remote Access"
 msgstr "원격 액세스"
 
@@ -9538,12 +9529,6 @@ msgstr "터미널 데몬을 다시 시작할까요?"
 msgid "Restart terminals"
 msgstr "터미널 다시 시작"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "호스트 서비스 {restartedOrgCount}개를 재시작했습니다"
-
-msgid "Restarted 1 host service"
-msgstr "호스트 서비스 1개를 재시작했습니다"
-
 msgid "Restarting"
 msgstr "다시 시작 중"
 
@@ -9552,9 +9537,6 @@ msgstr "{label} 다시 시작하는 중…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "{accountLabel}에서 에이전트를 다시 시작하는 중입니다."
-
-msgid "Restarting host services…"
-msgstr "호스트 서비스를 재시작하는 중…"
 
 msgid "Restarting the agent…"
 msgstr "에이전트를 다시 시작하는 중…"
@@ -10350,9 +10332,6 @@ msgstr "이 프로젝트를 Organon에 맞게 설정하기"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "설치된 플러그인을 다시 사용 가능으로 바꾸면 모두의 사본은 그대로 남고, 이후 각자 제거할 수 있습니다. 사용 불가로 바꾸면 제거됩니다."
-
-msgid "Setting saved"
-msgstr "설정이 저장되었습니다"
 
 msgid "Settings"
 msgstr "설정"
@@ -12846,9 +12825,6 @@ msgstr "계정이 깨어날 때 캐시가 이보다 크면 먼저 캐시를 지�
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "메모리가 부족해지면 메시지를 절전시키고, 자동화를 보류하고, 무거운 에이전트 프로세스를 메모리가 확보될 때까지 일시 중지합니다."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "이메일이나 채팅의 링크를 클릭했을 때 열리는 위치입니다."

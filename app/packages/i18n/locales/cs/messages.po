@@ -1458,9 +1458,6 @@ msgstr "Povolit pro relaci"
 msgid "Allow microphone access to use dictation"
 msgstr "Pro diktování povolte přístup k mikrofonu"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Povolit vzdálený přístup k tomuto zařízení přes relay"
-
 msgid "Allow this action?"
 msgstr "Povolit tuto akci?"
 
@@ -4909,9 +4906,6 @@ msgstr "Nepodařilo se aktualizovat jméno"
 
 msgid "Failed to update role"
 msgstr "Roli se nepodařilo změnit"
-
-msgid "Failed to update setting"
-msgstr "Nepodařilo se změnit nastavení"
 
 msgid "Failed to update task assignee"
 msgstr "Řešitele úkolu se nepodařilo změnit"
@@ -9125,9 +9119,6 @@ msgstr "vzdálený"
 msgid "Remote"
 msgstr "Vzdálený"
 
-msgid "Remote access"
-msgstr "Vzdálený přístup"
-
 msgid "Remote Access"
 msgstr "Vzdálený přístup"
 
@@ -9538,12 +9529,6 @@ msgstr "Restartovat terminálového démona?"
 msgid "Restart terminals"
 msgstr "Restartovat terminály"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "Restartováno {restartedOrgCount} host services"
-
-msgid "Restarted 1 host service"
-msgstr "Restartována 1 host service"
-
 msgid "Restarting"
 msgstr "Restartování"
 
@@ -9552,9 +9537,6 @@ msgstr "Restartuje se {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Restartuji agenty na {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Restartuji služby hosta…"
 
 msgid "Restarting the agent…"
 msgstr "Restartuje se agent…"
@@ -10350,9 +10332,6 @@ msgstr "Připravit tento projekt pro Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Když nainstalovaný plugin vrátíte na Dostupné, všem zůstane jejich kopie; pak ji mohou odebrat. Nedostupné ho odebere."
-
-msgid "Setting saved"
-msgstr "Nastavení uloženo"
 
 msgid "Settings"
 msgstr "Nastavení"
@@ -12846,9 +12825,6 @@ msgstr "Když se účet probudí s větší mezipamětí, nejdřív se vyčistí
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Když dochází paměť, uspat Zprávy, podržet automatizace a pozastavit náročné procesy agentů, dokud se paměť neuvolní."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Kde se otevře odkaz z e-mailu nebo chatu po kliknutí."

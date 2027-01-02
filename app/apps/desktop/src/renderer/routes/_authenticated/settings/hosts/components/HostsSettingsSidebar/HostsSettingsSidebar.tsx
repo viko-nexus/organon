@@ -7,13 +7,13 @@ import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useAppVersion } from "renderer/hooks/host-version/useHostVersionState";
-import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { hostVersionDotClass } from "renderer/routes/_authenticated/components/HostVersionBadge";
 import {
 	type SettingsListGroup,
 	SettingsListSidebar,
 	settingsListItemClass,
 } from "../../../components/SettingsListSidebar";
+import { useSettingsHosts } from "../../hooks/useSettingsHosts";
 
 interface HostRow {
 	id: string;
@@ -33,7 +33,7 @@ export function HostsSettingsSidebar({
 }: HostsSettingsSidebarProps) {
 	const { t } = useLingui();
 	const appVersion = useAppVersion();
-	const { hosts } = useKnownHosts();
+	const { hosts } = useSettingsHosts();
 
 	const listGroups = useMemo<Array<SettingsListGroup<HostRow>>>(() => {
 		const sorted = hosts

@@ -1458,9 +1458,6 @@ msgstr "本次會話內允許"
 msgid "Allow microphone access to use dictation"
 msgstr "請允許麥克風存取以使用語音輸入"
 
-msgid "Allow remote access to this device via relay"
-msgstr "允許透過中繼遠端存取此裝置"
-
 msgid "Allow this action?"
 msgstr "允許此操作？"
 
@@ -4909,9 +4906,6 @@ msgstr "更新姓名失敗"
 
 msgid "Failed to update role"
 msgstr "更新角色失敗"
-
-msgid "Failed to update setting"
-msgstr "更新設定失敗"
 
 msgid "Failed to update task assignee"
 msgstr "更新任務負責人失敗"
@@ -9125,9 +9119,6 @@ msgstr "遠端"
 msgid "Remote"
 msgstr "遠端"
 
-msgid "Remote access"
-msgstr "遠端存取"
-
 msgid "Remote Access"
 msgstr "遠端存取"
 
@@ -9538,12 +9529,6 @@ msgstr "重啟終端守護程式？"
 msgid "Restart terminals"
 msgstr "重啟終端"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "已重啟{restartedOrgCount}個主機服務"
-
-msgid "Restarted 1 host service"
-msgstr "已重啟1個主機服務"
-
 msgid "Restarting"
 msgstr "重新啟動中"
 
@@ -9552,9 +9537,6 @@ msgstr "正在重新啟動 {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "正在{accountLabel}上重新啟動代理程式。"
-
-msgid "Restarting host services…"
-msgstr "正在重啟主機服務…"
 
 msgid "Restarting the agent…"
 msgstr "正在重新啟動代理…"
@@ -10350,9 +10332,6 @@ msgstr "為Organon配置這個專案"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安裝的外掛改回「可用」後，每個人的副本仍會保留，之後可以自行移除。改為「不可用」會將其移除。"
-
-msgid "Setting saved"
-msgstr "設定已儲存"
 
 msgid "Settings"
 msgstr "設定"
@@ -12846,9 +12825,6 @@ msgstr "帳號喚醒時如果快取超過此值，會先清除快取。登入和
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "記憶體不足時，讓訊息休眠、暫緩自動化，並暫停占用大的代理程式程序，直到記憶體空出。"
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "點擊郵件或聊天中的連結時在哪裡開啟。"
