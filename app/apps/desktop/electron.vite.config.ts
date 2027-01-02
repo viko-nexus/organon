@@ -97,10 +97,6 @@ export default defineConfig(({ command }) => ({
 			rollupOptions: {
 				input: {
 					index: resolve("src/main/index.ts"),
-					// Terminal host daemon process - runs separately for terminal persistence
-					"terminal-host": resolve("src/main/terminal-host/index.ts"),
-					// PTY subprocess - spawned by terminal-host for each terminal
-					"pty-subprocess": resolve("src/main/terminal-host/pty-subprocess.ts"),
 				},
 				output: {
 					dir: resolve(devPath, "main"),
@@ -110,11 +106,6 @@ export default defineConfig(({ command }) => ({
 		},
 		resolve: {
 			tsconfigPaths: true,
-			alias: {
-				// @xterm/headless 6.0.0 has a packaging bug: `module` field points to
-				// non-existent `lib/xterm.mjs`. Force Vite to use the CJS entry instead.
-				"@xterm/headless": "@xterm/headless/lib-headless/xterm-headless.js",
-			},
 		},
 	},
 

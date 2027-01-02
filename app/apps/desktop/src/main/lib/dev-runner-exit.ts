@@ -17,7 +17,6 @@
  * booting the main process.
  */
 
-export const DEV_EXIT_DEADLINE_MS = 5_000;
 export const DEV_PARENT_POLL_MS = 1_000;
 
 type DevExitReason = "SIGTERM" | "SIGINT" | "parent-exit" | "stdio-closed";
@@ -33,10 +32,8 @@ interface DevRunnerExitDeps {
 	/** Flip the main-process quitting flag so exception handlers stop logging. */
 	markQuitting: () => void;
 	stopHostServices: () => void;
-	teardownTerminalHost: () => Promise<void>;
 	exit: (code: number) => void;
 	isProcessAlive?: (pid: number) => boolean;
-	scheduleTimer?: (callback: () => void, delayMs: number) => void;
 	/** Returns a function that stops the interval. */
 	scheduleInterval?: (callback: () => void, intervalMs: number) => () => void;
 	log?: (message: string) => void;
@@ -49,12 +46,8 @@ export function installDevRunnerExit(deps: DevRunnerExitDeps): void {
 		subscribeSignal,
 		markQuitting,
 		stopHostServices,
-		teardownTerminalHost,
 		exit,
 		isProcessAlive = defaultIsProcessAlive,
-		scheduleTimer = (callback, delayMs) => {
-			setTimeout(callback, delayMs);
-		},
 		scheduleInterval = defaultScheduleInterval,
 		log = (message) => console.log(message),
 	} = deps;
@@ -73,16 +66,8 @@ export function installDevRunnerExit(deps: DevRunnerExitDeps): void {
 		quitting = true;
 		markQuitting();
 		log(`[main] Received ${reason}, quitting...`);
-		// Teardown can hang on a dead daemon socket; never let that keep an
-		// orphaned dev Electron alive.
-		scheduleTimer(
-			() => exitOnce("[main] Teardown deadline reached, exiting"),
-			DEV_EXIT_DEADLINE_MS,
-		);
 		stopHostServices();
-		void Promise.allSettled([teardownTerminalHost()]).finally(() =>
-			exitOnce("[main] Teardown complete, exiting"),
-		);
+		exitOnce("[main] Teardown complete, exiting");
 	};
 
 	subscribeSignal("SIGTERM", () => quit("SIGTERM"));

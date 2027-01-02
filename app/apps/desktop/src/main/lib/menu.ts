@@ -4,7 +4,6 @@ import { COMPANY } from "@organon/shared/constants";
 import { app, BrowserWindow, Menu } from "electron";
 import { env } from "main/env.main";
 import { safeOpenExternal } from "main/lib/safe-url";
-import { resetTerminalStateDev } from "main/lib/terminal/dev-reset";
 import { getAppDisplayName } from "./app-display-name";
 import {
 	checkForUpdatesInteractive,
@@ -255,21 +254,6 @@ export function createApplicationMenu() {
 		template.push({
 			label: "Dev",
 			submenu: [
-				{
-					label: "Reset Terminal State",
-					click: () => {
-						resetTerminalStateDev()
-							.then(() => {
-								for (const window of BrowserWindow.getAllWindows()) {
-									window.reload();
-								}
-							})
-							.catch((error) => {
-								console.error("[menu] Failed to reset terminal state:", error);
-							});
-					},
-				},
-				{ type: "separator" },
 				{
 					label: "Simulate Update Downloading",
 					click: () => simulateDownloading(),

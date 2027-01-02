@@ -13,16 +13,13 @@ export const UPDATE_INSTALL_EXIT_GRACE_MS = 15_000;
 export const FULL_CLEANUP_TIMEOUT_MS = 15_000;
 
 export interface QuitCleanupDeps {
-	isDev: boolean;
 	/** Tray "Quit Completely": stop background services too. */
 	forceFullCleanup: boolean;
 	/** An update is downloaded/installing, so this quit hands off to Squirrel. */
 	isUpdateInstalling: boolean;
 	/** Returns the pids of the host-services it sent SIGTERM to. */
 	stopHostServices: () => number[];
-	teardownTerminalHost: () => Promise<void>;
 	stopPtyDaemons: (stoppedHostServicePids: number[]) => Promise<void>;
-	disposeTerminalHostClient: () => void;
 	disposeTray: () => void;
 	forceExit: (code: number) => void;
 	scheduleTimer?: (callback: () => void, delayMs: number) => void;
@@ -31,13 +28,10 @@ export interface QuitCleanupDeps {
 
 export async function runQuitCleanup(deps: QuitCleanupDeps): Promise<void> {
 	const {
-		isDev,
 		forceFullCleanup,
 		isUpdateInstalling,
 		stopHostServices,
-		teardownTerminalHost,
 		stopPtyDaemons,
-		disposeTerminalHostClient,
 		disposeTray,
 		forceExit,
 		scheduleTimer = (callback, delayMs) => {
@@ -51,10 +45,7 @@ export async function runQuitCleanup(deps: QuitCleanupDeps): Promise<void> {
 		if (forceFullCleanup) {
 			let settled = false;
 			await Promise.race([
-				Promise.all([
-					teardownTerminalHost(),
-					stopPtyDaemons(stoppedHostServicePids),
-				]).finally(() => {
+				stopPtyDaemons(stoppedHostServicePids).finally(() => {
 					settled = true;
 				}),
 				new Promise<void>((resolve) => {
@@ -69,10 +60,6 @@ export async function runQuitCleanup(deps: QuitCleanupDeps): Promise<void> {
 					}, FULL_CLEANUP_TIMEOUT_MS);
 				}),
 			]);
-		} else if (isDev) {
-			await teardownTerminalHost();
-		} else if (isUpdateInstalling) {
-			disposeTerminalHostClient();
 		}
 		disposeTray();
 	} catch (error) {

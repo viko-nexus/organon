@@ -1,4 +1,3 @@
-import "../../../main/terminal-host/xterm-env-polyfill";
 import { describe, expect, it } from "bun:test";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { Terminal } from "@xterm/headless";
