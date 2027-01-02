@@ -63,14 +63,27 @@ fn is_inside_sessions_root(path: &str, app_home: &str) -> bool {
         .is_some_and(|(root, resolved)| strictly_inside(&resolved, &root))
 }
 
-/// `normalizePath` (shared/worktree-paths.ts): `realpath`, else the real parent with the leaf.
-fn canonical(abs: PathBuf) -> PathBuf {
-    if let Some(real) = realpath(&abs) {
-        return real;
-    }
-    match (abs.parent(), abs.file_name()) {
-        (Some(parent), Some(leaf)) => realpath(parent).map_or(abs.clone(), |p| p.join(leaf)),
-        _ => abs,
+/// `normalizePath` (shared/worktree-paths.ts): `realpath` of the nearest folder on disk, with the
+/// missing rest joined as written. `abs` has no `.` or `..` left, so the rest cannot climb out.
+/// Node resolves only one missing level; this walks every one (32-4). `None`, taken as outside,
+/// when a link on the way does not resolve (dangling, a loop): it could point anywhere later.
+fn canonical(abs: &Path) -> Option<PathBuf> {
+    let mut missing = Vec::new();
+    let mut at = abs;
+    loop {
+        if let Some(real) = realpath(at) {
+            return Some(
+                missing
+                    .iter()
+                    .rev()
+                    .fold(real, |path, leaf| path.join(leaf)),
+            );
+        }
+        if std::fs::symlink_metadata(at).is_ok() {
+            return None;
+        }
+        missing.push(at.file_name()?);
+        at = at.parent()?;
     }
 }
 
@@ -157,13 +170,15 @@ pub(in crate::procedures) fn is_inside_project_worktrees_root(
     let (Some(base_dir), Some(resolved)) = (absolute(&base_dir), absolute(path)) else {
         return false;
     };
-    let base = canonical(base_dir.clone());
-    let resolved = canonical(resolved);
+    let (Some(base), Some(resolved)) = (canonical(&base_dir), canonical(&resolved)) else {
+        return false;
+    };
     folder_candidates(&project.project_id, &project.project_name)
         .iter()
         .any(|folder| {
-            let root = canonical(js::resolve(&base_dir, folder));
-            strictly_inside(&root, &base) && strictly_inside(&resolved, &root)
+            canonical(&js::resolve(&base_dir, folder)).is_some_and(|root| {
+                strictly_inside(&root, &base) && strictly_inside(&resolved, &root)
+            })
         })
 }
 

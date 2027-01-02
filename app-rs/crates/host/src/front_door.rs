@@ -63,6 +63,7 @@ impl FrontDoor {
     pub fn new(secret: String, mut ctx: Ctx, allowed_origins: Vec<String>) -> Arc<Self> {
         let client = reqwest::Client::builder()
             .connect_timeout(std::time::Duration::from_secs(5))
+            .no_proxy()
             .build()
             .unwrap_or_default();
         let events = tokio::sync::broadcast::channel(EVENTS_QUEUE).0;

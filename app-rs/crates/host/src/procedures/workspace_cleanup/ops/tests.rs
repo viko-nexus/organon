@@ -181,6 +181,42 @@ fn the_sessions_root_guard_refuses_anything_outside() {
     assert!(!inside(&dir.path().join("sessions-other/s1")));
 }
 
+/// A home reached through a link, with the base and the worktree not made yet (F-A).
+#[test]
+fn canonical_guard_takes_a_linked_home_with_missing_levels() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let real_home = dir.path().join("real-home");
+    std::fs::create_dir_all(&real_home).expect("dir");
+    let home = dir.path().join("home");
+    symlink(&real_home, &home).expect("link");
+    let root = project("My Repo", None, &home);
+    let inside = |p: &Path| is_inside_project_worktrees_root(&s(p), &root);
+    // `worktrees`, `My Repo` and `feat/deep` are all missing.
+    assert!(inside(&home.join("worktrees/My Repo/feat")));
+    assert!(inside(&home.join("worktrees/My Repo/feat/deep")));
+    assert!(inside(&real_home.join("worktrees/My Repo/feat")));
+    assert!(!inside(&home.join("worktrees/My Repo")));
+    assert!(!inside(&home.join("worktrees/Other/feat")));
+}
+
+#[test]
+fn canonical_guard_refuses_a_link_out_under_missing_levels() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let outside = dir.path().join("outside");
+    std::fs::create_dir_all(&outside).expect("dir");
+    let repo = home.join("worktrees/My Repo");
+    std::fs::create_dir_all(&repo).expect("dir");
+    symlink(&outside, repo.join("escape")).expect("link");
+    symlink(dir.path().join("absent"), repo.join("dangling")).expect("link");
+    let root = project("My Repo", None, &home);
+    let inside = |p: &Path| is_inside_project_worktrees_root(&s(p), &root);
+    assert!(!inside(&repo.join("escape/a/b")));
+    assert!(!inside(&repo.join("dangling/a/b")));
+    assert!(!inside(&repo.join("dangling")));
+    assert!(inside(&repo.join("feat/a/b")));
+}
+
 #[test]
 fn the_worktrees_root_guard_takes_only_the_project_folders() {
     let dir = tempfile::tempdir().expect("tempdir");

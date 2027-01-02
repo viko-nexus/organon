@@ -252,3 +252,37 @@ async fn a_relayed_caller_is_refused() {
     };
     assert_eq!(shape["data"]["code"], "FORBIDDEN");
 }
+
+#[tokio::test]
+async fn run_with_kills_the_whole_group_at_its_timeout() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let pid_file = dir.path().join("pid");
+    let script = format!("sleep 30 & echo $! > '{}'; wait", pid_file.display());
+    let env: crate::git_env::Env = std::env::vars().collect();
+    let started = std::time::Instant::now();
+    let result = super::run_with(
+        &env,
+        "/bin/sh",
+        &["-c", &script],
+        std::time::Duration::from_millis(500),
+    )
+    .await;
+    assert!(result.is_err());
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    let pid = std::fs::read_to_string(&pid_file).expect("pid");
+    let alive = || {
+        std::process::Command::new("kill")
+            .args(["-0", pid.trim()])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    };
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while alive() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "sleep {pid} outlived the timeout"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}

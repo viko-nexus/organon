@@ -53,8 +53,14 @@ fn first_capture(pattern: &LazyLock<Option<Regex>>, text: &str) -> Option<String
     )
 }
 
-/// `execWithShellEnv`: `command` found on the login shell's `PATH`, stdout on a zero exit.
-async fn run_with(env: &Env, command: &str, args: &[&str]) -> Result<String, RunError> {
+/// `execWithShellEnv`: `command` found on the login shell's `PATH`, stdout on a zero exit. It runs
+/// in its own process group, killed whole at `timeout` with anything it started.
+async fn run_with(
+    env: &Env,
+    command: &str,
+    args: &[&str],
+    timeout: Duration,
+) -> Result<String, RunError> {
     let failed = || RunError {
         message: format!("Command failed: {command} {}", args.join(" ")),
         ..RunError::default()
@@ -65,14 +71,37 @@ async fn run_with(env: &Env, command: &str, args: &[&str]) -> Result<String, Run
         .env_clear()
         .envs(env)
         .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0)
         .kill_on_drop(true);
-    let output = match tokio::time::timeout(RUN_TIMEOUT, child.output()).await {
-        Err(_) => return Err(failed()),
-        Ok(Err(error)) if error.kind() == std::io::ErrorKind::NotFound => {
+    let child = match child.spawn() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             return Err(RunError {
                 not_found: true,
                 ..failed()
             });
+        }
+        Err(error) => {
+            return Err(RunError {
+                message: error.to_string(),
+                ..failed()
+            });
+        }
+        Ok(child) => child,
+    };
+    let group = child
+        .id()
+        .and_then(|id| rustix::process::Pid::from_raw(i32::try_from(id).ok()?));
+    // Kept until the group is killed: the child is not reaped meanwhile, so its id stays ours.
+    let output = child.wait_with_output();
+    tokio::pin!(output);
+    let output = match tokio::time::timeout(timeout, &mut output).await {
+        Err(_) => {
+            if let Some(group) = group {
+                let _ = rustix::process::kill_process_group(group, rustix::process::Signal::KILL);
+            }
+            return Err(failed());
         }
         Ok(Err(error)) => {
             return Err(RunError {
@@ -212,7 +241,7 @@ pub async fn detect(tool: Tool, call: Call, caller: Caller) -> Answer {
     let env = crate::git_env::tool_env().await;
     let run = |command: &'static str, args: &'static [&'static str]| -> BoxFuture<'static, _> {
         let env = env.clone();
-        Box::pin(async move { run_with(&env, command, args).await })
+        Box::pin(async move { run_with(&env, command, args, RUN_TIMEOUT).await })
     };
     let value = match tool {
         Tool::Git => detect_git(cfg!(target_os = "macos"), &run, &|path| path.exists()).await,
