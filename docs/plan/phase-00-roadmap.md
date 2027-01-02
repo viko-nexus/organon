@@ -16,6 +16,16 @@ retired (D-130) and every chat runs in Rust (D-128).
 
 ## Active
 
+- [ ] **33 · [v1 command terminals to the Rust host](phase-33-v1-terminals-to-rust.md)** — approved 2027-01-02 (D-138).
+  - [ ] 33-1 Rust command sessions
+  - [ ] 33-2 `<CommandTerminal>` on the Rust host
+  - [ ] 33-3 Stop leftover v1 daemons at boot
+  - [ ] 33-4 Delete the v1 terminal host
+  - [ ] 33-5 Drop `node-pty`, `@xterm/headless`, `tree-kill`
+  - [ ] 33-6 `stop-pty-daemons` in Rust
+  - [ ] 33-7 Remove the Node pty daemon source
+  - [ ] E2E in the dev app
+  - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
 
