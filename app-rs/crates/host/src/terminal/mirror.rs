@@ -379,8 +379,8 @@ mod tests {
     }
 
     /// tests/terminal: host-service's mirror (xterm) ran mirror_scenario.json for
-    /// mirror_recording.json (re-record: `cd app/packages/host-service &&
-    /// bun ../../../app-rs/crates/host/tests/terminal/record_mirror.ts`).
+    /// mirror_recording.json. The recording is frozen: its recorder went with
+    /// host-service's terminal runtime in phase 33 (D-138).
     #[test]
     fn the_mirror_matches_host_service_s_recording() {
         let scenario: Value =

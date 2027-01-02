@@ -2552,7 +2552,8 @@ Tests: 32 without a daemon, all pass, and the real daemon test. A second recordi
 (a shell with colours, scrollback past the screen, an alternate screen TUI, a pending wrap, wide
 CJK and emoji, line wrap, a resize, erase, every mode family, and a restore from a daemon
 snapshot), five transcripts (scrolling, repainted frames, a pager, CJK, colours), four bounds and
-three screen transcripts; the Rust test matches all of them. The real daemon test now reads a
+three screen transcripts; the Rust test matches all of them. (The recording is frozen since
+phase 33: `record_mirror.ts` was deleted with host-service's tracker, D-138.) The real daemon test now reads a
 snapshot and a stream transcript before and after a host restart; it passed three runs in a row
 with no daemon left behind. Not tested: real TUIs (vim, htop, Claude Code) against the mirror,
 which 6-4d-4's E2E covers.
