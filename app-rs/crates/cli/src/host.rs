@@ -168,8 +168,8 @@ fn host_binary(env: &Env, exe: &Path) -> PathBuf {
         .unwrap_or_else(|| sibling(HOST_PROCESS_NAMES[0]))
 }
 
-/// `bundlePath`: a path in the dist around `<bundle>/bin/organon`, unless the environment names
-/// it.
+/// `bundlePath`: a path in the app around `Contents/Resources/resources/bin/organon`, unless the
+/// environment names it. A `..` part goes up a folder.
 fn bundle_path(env: &Env, exe: &Path, key: &str, parts: &[&str]) -> String {
     if let Some(path) = env.get(key).filter(|v| !v.is_empty()) {
         return path.to_owned();
@@ -178,11 +178,15 @@ fn bundle_path(env: &Env, exe: &Path, key: &str, parts: &[&str]) -> String {
         .parent()
         .and_then(Path::parent)
         .unwrap_or(Path::new("/"));
-    parts
-        .iter()
-        .fold(root.to_path_buf(), |path, part| path.join(part))
-        .display()
-        .to_string()
+    let mut path = root.to_path_buf();
+    for part in parts {
+        if *part == ".." {
+            path.pop();
+        } else {
+            path.push(part);
+        }
+    }
+    path.display().to_string()
 }
 
 /// 32 random bytes as hex (`randomBytes(32).toString("hex")`).
@@ -242,10 +246,11 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
     let app_home = env.app_home();
     let dir = manifest::dir(&app_home, options.organization_id);
 
+    let log_path = dir.join("host-service.log");
     let mut command = tokio::process::Command::new(&host_bin);
     command.arg("serve").envs(env.vars());
     if options.daemon {
-        let log = open_log(&dir.join("host-service.log"));
+        let log = open_log(&log_path);
         let (out, err) = match log.and_then(|f| Some((f.try_clone().ok()?, f))) {
             Some((out, err)) => (out.into(), err.into()),
             None => (std::process::Stdio::null(), std::process::Stdio::null()),
@@ -270,21 +275,26 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
         .env("HOST_SERVICE_SECRET", &secret)
         .env("HOST_DB_PATH", dir.join("host.db"))
         .env("ORGANON_NEXT_HOST_PORT", &port_text)
+        // What the desktop gives the host: Electron as Node, the app's `node_modules` for the
+        // Claude and Codex translators, and the migrations of `electron-builder.ts`.
         .env(
             "ORGANON_NEXT_NODE",
-            bundle("ORGANON_NEXT_NODE", &["lib", "node"]),
+            bundle("ORGANON_NEXT_NODE", &["..", "..", "MacOS", "Organon"]),
         )
         .env(
             "ORGANON_NEXT_NODE_MODULES",
-            bundle("ORGANON_NEXT_NODE_MODULES", &["lib", "node_modules"]),
+            bundle(
+                "ORGANON_NEXT_NODE_MODULES",
+                &["..", "app.asar", "node_modules"],
+            ),
         )
         .env(
             "HOST_MIGRATIONS_FOLDER",
-            bundle("HOST_MIGRATIONS_FOLDER", &["share", "migrations"]),
+            bundle("HOST_MIGRATIONS_FOLDER", &["host-migrations"]),
         )
         .env(
             "ORGANON_CHAT_V3_MIGRATIONS",
-            bundle("ORGANON_CHAT_V3_MIGRATIONS", &["lib", "chat-migrations"]),
+            bundle("ORGANON_CHAT_V3_MIGRATIONS", &["chat-migrations"]),
         )
         // A host the CLI started: the host reports it, and it never updates itself.
         .env("ORGANON_HOST_INSTALL_SOURCE", "cli")
@@ -294,11 +304,22 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
     let Some(pid) = child.id() else {
         return Err("Failed to spawn the Organon host".into());
     };
-    if !poll_health(port, &secret, &mut child).await {
-        let _ = terminate(pid, Some(&mut child)).await;
+    if let Err(exit) = poll_health(port, &secret, &mut child).await {
+        let Some(status) = exit else {
+            let _ = terminate(pid, Some(&mut child)).await;
+            return Err(format!(
+                "Host service failed to start within {}ms",
+                HEALTH_POLL_TIMEOUT.as_millis()
+            ));
+        };
+        let log = if options.daemon {
+            log_path.display().to_string()
+        } else {
+            "its output above".into()
+        };
         return Err(format!(
-            "Host service failed to start within {}ms",
-            HEALTH_POLL_TIMEOUT.as_millis()
+            "Host service exited: {}. See {log}",
+            describe_exit(status)
         ));
     }
     let held = Manifest {
@@ -320,17 +341,27 @@ pub async fn spawn(env: &Env, options: SpawnOptions<'_>) -> Result<Spawned, Stri
     })
 }
 
-/// `pollHealth`: until the host answers, exits, or 10 minutes pass.
-async fn poll_health(port: u16, secret: &str, child: &mut Child) -> bool {
+/// `pollHealth`: until the host answers, exits, or 10 minutes pass. The error is the host's exit,
+/// or `None` when it did not answer in time.
+async fn poll_health(
+    port: u16,
+    secret: &str,
+    child: &mut Child,
+) -> Result<(), Option<std::process::ExitStatus>> {
     let deadline = Instant::now() + HEALTH_POLL_TIMEOUT;
     let endpoint = format!("http://127.0.0.1:{port}");
-    while Instant::now() < deadline && matches!(child.try_wait(), Ok(None)) {
+    while Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(None) => {}
+            Ok(Some(status)) => return Err(Some(status)),
+            Err(_) => break,
+        }
         if check_health(&endpoint, secret).await.healthy {
-            return true;
+            return Ok(());
         }
         tokio::time::sleep(HEALTH_POLL_INTERVAL).await;
     }
-    false
+    Err(None)
 }
 
 /// `describeHostExit`.
@@ -421,6 +452,25 @@ pub async fn stop_terminal_daemon(env: &Env, organization_id: &str) -> Result<Ve
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundle_paths_are_the_packaged_apps() {
+        let exe = Path::new("/A/Organon.app/Contents/Resources/resources/bin/organon");
+        let env = Env::default();
+        let at = |parts: &[&str]| bundle_path(&env, exe, "UNSET_KEY", parts);
+        assert_eq!(
+            at(&["..", "..", "MacOS", "Organon"]),
+            "/A/Organon.app/Contents/MacOS/Organon"
+        );
+        assert_eq!(
+            at(&["..", "app.asar", "node_modules"]),
+            "/A/Organon.app/Contents/Resources/app.asar/node_modules"
+        );
+        assert_eq!(
+            at(&["host-migrations"]),
+            "/A/Organon.app/Contents/Resources/resources/host-migrations"
+        );
+    }
 
     #[test]
     fn the_host_is_known_by_its_argv0_file_name() {
