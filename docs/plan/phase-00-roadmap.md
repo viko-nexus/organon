@@ -17,14 +17,15 @@ retired (D-130) and every chat runs in Rust (D-128).
 ## Active
 
 - [ ] **33 · [v1 command terminals to the Rust host](phase-33-v1-terminals-to-rust.md)** — approved 2027-01-02 (D-138).
-  - [ ] 33-1 Rust command sessions
-  - [ ] 33-2 `<CommandTerminal>` on the Rust host
-  - [ ] 33-3 Stop leftover v1 daemons at boot
-  - [ ] 33-4 Delete the v1 terminal host
-  - [ ] 33-5 Drop `node-pty`, `@xterm/headless`, `tree-kill`
-  - [ ] 33-6 `stop-pty-daemons` in Rust
-  - [ ] 33-7 Remove the Node pty daemon source
-  - [ ] E2E in the dev app
+  - [x] 33-1 Rust command sessions ([#746](https://github.com/viko-nexus/organon/pull/746))
+  - [x] 33-2 `<CommandTerminal>` on the Rust host ([#750](https://github.com/viko-nexus/organon/pull/750))
+  - [x] 33-3 Stop leftover v1 daemons at boot ([#745](https://github.com/viko-nexus/organon/pull/745))
+  - [x] 33-4 Delete the v1 terminal host ([#751](https://github.com/viko-nexus/organon/pull/751))
+  - [x] 33-5 Drop `node-pty`, `@xterm/headless`, `tree-kill` ([#752](https://github.com/viko-nexus/organon/pull/752))
+  - [x] 33-6 `stop-pty-daemons` in Rust ([#748](https://github.com/viko-nexus/organon/pull/748))
+  - [x] 33-7 Remove the Node pty daemon source ([#747](https://github.com/viko-nexus/organon/pull/747))
+  - [x] E2E in the dev app: 9/9 PASS (2027-01-02)
+  - [x] Bug: chat.db growth from resume copies fixed, cleanup at install ([#753](https://github.com/viko-nexus/organon/pull/753), D-139)
   - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.

@@ -2755,3 +2755,14 @@ v1 daemons are stopped at boot.
 - **Why:** hard rule 7. It is the last `node-pty` and Node terminal code in the app, about 10K lines.
 - **Evidence:** [phase 33](../plan/phase-33-v1-terminals-to-rust.md) survey.
 
+## D-139 · 2027-01-02 · Resume moves the chat journal; the install prunes old resume copies
+
+**Accepted 2027-01-02** by the owner ("boleh, perbaiki lalu bersihkan saat install").
+
+Resume moves a chat's journal to the new session instead of copying it. The phase 33 install runs
+`organon-next-host prune-resume-copies` once, with the app quit, on an APFS clone of chat.db, checks
+the shrunk copy and swaps it in. The untouched clone stays as the backup until the owner confirms.
+
+- **Why:** chat.db reached 9.97 GB with the internal disk at 8 GB free; about 5.9 GB of it was
+  closed resume copies that retention would keep for 90 days.
+- **Evidence:** [#753](https://github.com/viko-nexus/organon/pull/753), [phase 33](../plan/phase-33-v1-terminals-to-rust.md#bug-fixed-in-this-phase-chatdb-growth-d-139).
