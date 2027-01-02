@@ -4477,6 +4477,27 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     let (_, retried) = call(&host, "createSession", resume(5, "native", Some(&first))).await;
     assert_eq!(session_of(&retried), second);
 
+    // A pane still on the old ID streams the chat that holds its history, live as well.
+    let url = format!("ws://{host}/chat-v3/sessions/{first}/stream?token=s3cret");
+    let (mut old_stream, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+    let mut next_of_old = async || -> Value {
+        let message = tokio::time::timeout(std::time::Duration::from_secs(5), old_stream.next());
+        let text = message
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap()
+            .into_text()
+            .unwrap();
+        serde_json::from_str(&text).unwrap()
+    };
+    let mut high = 0;
+    for _ in 0..events(&second).len() {
+        let replayed = next_of_old().await;
+        assert_eq!(replayed["sessionId"], second.as_str(), "{replayed}");
+        high = replayed["cursor"]["seq"].as_u64().unwrap();
+    }
+
     let (status, resumed) = call(
         &host,
         "resumeQueue",
@@ -4484,6 +4505,9 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{resumed}");
+    let live = next_of_old().await;
+    assert_eq!(live["sessionId"], second.as_str(), "{live}");
+    assert!(live["cursor"]["seq"].as_u64().unwrap() > high, "{live}");
     wait!(completed(&second) == 2);
     assert!(
         std::fs::read_to_string(cwd.join("child-log"))
