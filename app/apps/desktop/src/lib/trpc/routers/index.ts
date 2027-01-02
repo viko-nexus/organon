@@ -32,7 +32,6 @@ import { createScreenshotsRouter } from "./screenshots";
 import { createServersRouter } from "./servers";
 import { createSettingsRouter } from "./settings";
 import { createSystemRouter } from "./system";
-import { createTerminalRouter } from "./terminal";
 import { createUiStateRouter } from "./ui-state";
 import { createWindowRouter } from "./window";
 
@@ -46,7 +45,6 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		auth: createAuthRouter(),
 		autoUpdate: createAutoUpdateRouter(),
 		window: createWindowRouter(),
-		terminal: createTerminalRouter(),
 		notifications: createNotificationsRouter(getWindow),
 		paneLayout: createPaneLayoutRouter(),
 		permissions: createPermissionsRouter(),

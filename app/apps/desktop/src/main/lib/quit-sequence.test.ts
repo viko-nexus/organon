@@ -9,8 +9,6 @@ import {
 interface Harness {
 	deps: QuitCleanupDeps;
 	forceExit: ReturnType<typeof mock>;
-	teardownTerminalHost: ReturnType<typeof mock>;
-	disposeTerminalHostClient: ReturnType<typeof mock>;
 	stopHostServices: ReturnType<typeof mock>;
 	stopPtyDaemons: ReturnType<typeof mock>;
 	scheduled: Array<{ callback: () => void; delayMs: number }>;
@@ -18,20 +16,15 @@ interface Harness {
 
 function createHarness(overrides: Partial<QuitCleanupDeps> = {}): Harness {
 	const forceExit = mock((_code: number) => {});
-	const teardownTerminalHost = mock(async () => {});
-	const disposeTerminalHostClient = mock(() => {});
 	const stopHostServices = mock((): number[] => [101, 102]);
 	const stopPtyDaemons = mock(async (_pids: number[]) => {});
 	const scheduled: Array<{ callback: () => void; delayMs: number }> = [];
 
 	const deps: QuitCleanupDeps = {
-		isDev: false,
 		forceFullCleanup: false,
 		isUpdateInstalling: false,
 		stopHostServices,
-		teardownTerminalHost,
 		stopPtyDaemons,
-		disposeTerminalHostClient,
 		disposeTray: () => {},
 		forceExit,
 		scheduleTimer: (callback, delayMs) => {
@@ -44,8 +37,6 @@ function createHarness(overrides: Partial<QuitCleanupDeps> = {}): Harness {
 	return {
 		deps,
 		forceExit,
-		teardownTerminalHost,
-		disposeTerminalHostClient,
 		stopHostServices,
 		stopPtyDaemons,
 		scheduled,
@@ -94,10 +85,7 @@ describe("runQuitCleanup", () => {
 		await runQuitCleanup(h.deps);
 
 		expect(h.stopHostServices).toHaveBeenCalled();
-		// terminal-host owns the PTY subprocesses: detach, never tear down, so
-		// sessions can be reattached after the update relaunch.
-		expect(h.disposeTerminalHostClient).toHaveBeenCalled();
-		expect(h.teardownTerminalHost).not.toHaveBeenCalled();
+		expect(h.stopPtyDaemons).not.toHaveBeenCalled();
 	});
 
 	test("keeps the pty-daemons alive on a normal quit", async () => {
@@ -106,7 +94,6 @@ describe("runQuitCleanup", () => {
 		await runQuitCleanup(h.deps);
 
 		expect(h.stopPtyDaemons).not.toHaveBeenCalled();
-		expect(h.teardownTerminalHost).not.toHaveBeenCalled();
 	});
 
 	test("stops every terminal process for a quit-completely", async () => {
@@ -114,7 +101,6 @@ describe("runQuitCleanup", () => {
 
 		await runQuitCleanup(h.deps);
 
-		expect(h.teardownTerminalHost).toHaveBeenCalled();
 		expect(h.stopPtyDaemons).toHaveBeenCalledWith([101, 102]);
 		expect(h.forceExit).toHaveBeenCalledWith(0);
 	});
@@ -122,7 +108,7 @@ describe("runQuitCleanup", () => {
 	test("exits a quit-completely whose cleanup hangs once the deadline passes", async () => {
 		const h = createHarness({
 			forceFullCleanup: true,
-			teardownTerminalHost: () => new Promise<void>(() => {}),
+			stopPtyDaemons: () => new Promise<void>(() => {}),
 		});
 
 		const done = runQuitCleanup(h.deps);

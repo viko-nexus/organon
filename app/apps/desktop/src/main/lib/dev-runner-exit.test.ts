@@ -1,16 +1,11 @@
 import { describe, expect, mock, test } from "bun:test";
-import {
-	DEV_EXIT_DEADLINE_MS,
-	DEV_PARENT_POLL_MS,
-	installDevRunnerExit,
-} from "./dev-runner-exit";
+import { DEV_PARENT_POLL_MS, installDevRunnerExit } from "./dev-runner-exit";
 
 type Listener<T> = (arg: T) => void;
 
-function setup(overrides: { teardown?: () => Promise<void> } = {}) {
+function setup() {
 	const signalHandlers = new Map<string, () => void>();
 	const stdioHandlers: Listener<NodeJS.ErrnoException>[] = [];
-	const timers: Array<{ callback: () => void; delayMs: number }> = [];
 	let poll: { callback: () => void; intervalMs: number } | null = null;
 	let pollStopped = false;
 	let parentAlive = true;
@@ -34,11 +29,7 @@ function setup(overrides: { teardown?: () => Promise<void> } = {}) {
 		subscribeSignal: (signal, handler) => {
 			signalHandlers.set(signal, handler);
 		},
-		teardownTerminalHost: overrides.teardown ?? (() => Promise.resolve()),
 		isProcessAlive: () => parentAlive,
-		scheduleTimer: (callback, delayMs) => {
-			timers.push({ callback, delayMs });
-		},
 		scheduleInterval: (callback, intervalMs) => {
 			poll = { callback, intervalMs };
 			return () => {
@@ -56,10 +47,6 @@ function setup(overrides: { teardown?: () => Promise<void> } = {}) {
 				handler(Object.assign(new Error(`write ${code}`), { code }));
 			}
 		},
-		timers,
-		fireTimers: () => {
-			for (const timer of timers.splice(0)) timer.callback();
-		},
 		tickPoll: () => poll?.callback(),
 		pollIntervalMs: () => poll?.intervalMs,
 		isPollStopped: () => pollStopped,
@@ -72,33 +59,12 @@ function setup(overrides: { teardown?: () => Promise<void> } = {}) {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("installDevRunnerExit", () => {
-	test("SIGTERM marks quitting, stops services, and exits once teardown finishes", async () => {
+	test("SIGTERM marks quitting, stops services, and exits", () => {
 		const h = setup();
 		h.signal("SIGTERM");
 		expect(h.markQuitting).toHaveBeenCalledTimes(1);
 		expect(h.stopHostServices).toHaveBeenCalledTimes(1);
-		expect(h.exit).not.toHaveBeenCalled();
-		await settle();
 		expect(h.exit).toHaveBeenCalledWith(0);
-		expect(h.exit).toHaveBeenCalledTimes(1);
-	});
-
-	test("exits at the deadline when teardown never resolves", () => {
-		const h = setup({ teardown: () => new Promise(() => {}) });
-		h.signal("SIGINT");
-		expect(h.exit).not.toHaveBeenCalled();
-		expect(h.timers).toEqual([
-			expect.objectContaining({ delayMs: DEV_EXIT_DEADLINE_MS }),
-		]);
-		h.fireTimers();
-		expect(h.exit).toHaveBeenCalledTimes(1);
-	});
-
-	test("exits only once even when the deadline fires after teardown", async () => {
-		const h = setup();
-		h.signal("SIGTERM");
-		await settle();
-		h.fireTimers();
 		expect(h.exit).toHaveBeenCalledTimes(1);
 	});
 

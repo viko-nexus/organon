@@ -96,10 +96,6 @@ import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
 import { initServers } from "./lib/servers";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
 import { stopV1TerminalHostOnBoot } from "./lib/stop-v1-terminal-host";
-import {
-	disposeTerminalHostClient,
-	getTerminalHostClient,
-} from "./lib/terminal-host/client";
 import { disposeTray, initTray } from "./lib/tray";
 import { getFocusedOrLastWindow } from "./lib/window-registry/window-registry";
 import { sweepNetworkLogs } from "./network-logger-sweep";
@@ -390,14 +386,11 @@ app.on("before-quit", async (event) => {
 		for (const window of BrowserWindow.getAllWindows()) window.hide();
 	}
 	await runQuitCleanup({
-		isDev,
 		forceFullCleanup,
 		isUpdateInstalling,
 		stopHostServices: () =>
 			getHostServiceCoordinator().stopAll({ resumeChats }),
-		teardownTerminalHost,
 		stopPtyDaemons,
-		disposeTerminalHostClient,
 		disposeTray,
 		forceExit: (code) => app.exit(code),
 	});
@@ -407,20 +400,6 @@ app.on("before-quit", async (event) => {
 		if (isUpdateInstalling) app.quit();
 	}
 });
-
-/**
- * Fully stop the v1 terminal-host process. Do not call this for update
- * installs: terminal-host owns the PTY subprocesses, so shutdown is
- * destructive and prevents reattach on next launch.
- */
-async function teardownTerminalHost(): Promise<void> {
-	try {
-		await getTerminalHostClient().shutdownIfRunning({ killSessions: true });
-	} catch (err) {
-		console.warn("[main] terminal-host dev shutdown failed:", err);
-	}
-	disposeTerminalHostClient();
-}
 
 process.on("uncaughtException", (error) => {
 	if (isQuitting) return;
@@ -443,7 +422,6 @@ if (process.env.NODE_ENV === "development") {
 			isQuitting = true;
 		},
 		stopHostServices: () => getHostServiceCoordinator().stopAll(),
-		teardownTerminalHost,
 		exit: (code) => app.exit(code),
 	});
 }
