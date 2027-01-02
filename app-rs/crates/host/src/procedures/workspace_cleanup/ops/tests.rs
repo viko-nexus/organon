@@ -499,6 +499,40 @@ fn the_chmod_pass_skips_a_linked_root() {
     assert_eq!(mode(&target.join("inner")), 0o755);
 }
 
+/// `<root>/feat/escape/../victim` folds to `<root>/feat/victim`, inside, but the kernel takes
+/// `escape/..` as the link target's parent: `rm -rf` would delete `<dir>/victim`.
+#[tokio::test]
+async fn the_guarded_deletes_refuse_dot_dot_after_a_link() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let feat = home.join("worktrees/proj/feat");
+    std::fs::create_dir_all(&feat).expect("dir");
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).expect("dir");
+    symlink(&out, feat.join("escape")).expect("link");
+    let victim = dir.path().join("victim");
+    std::fs::create_dir_all(victim.join("keep")).expect("dir");
+    let path = format!("{}/escape/../victim", s(&feat));
+    assert_eq!(
+        remove_inside_project_root(&path, project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    assert_eq!(
+        remove_tree_inside_project_root(&path, project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    let sessions = home.join("sessions/s1");
+    std::fs::create_dir_all(&sessions).expect("dir");
+    symlink(&out, sessions.join("escape")).expect("link");
+    let session_path = format!("{}/escape/../victim", s(&sessions));
+    assert_eq!(
+        remove_inside_sessions_root(&session_path, &s(&home)).await,
+        Deleted::OutsideRoot
+    );
+    assert!(victim.join("keep").is_dir());
+    assert!(feat.join("escape").exists());
+}
+
 #[tokio::test]
 async fn the_guarded_deletes_leave_outside_paths_alone() {
     let dir = tempfile::tempdir().expect("tempdir");

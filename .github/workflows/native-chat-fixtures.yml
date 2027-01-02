@@ -40,7 +40,7 @@ jobs:
       - name: Test the pty daemon supervisor
         run: cargo +stable test --locked -p organon-next-host --test pty_daemon_supervisor
       - name: Test the worktree delete guard and system detection
-        run: cargo +stable test --locked -p organon-next-host --lib -- workspace_cleanup::ops::tests::canonical system_detect
+        run: cargo +stable test --locked -p organon-next-host --lib -- workspace_cleanup::ops::tests::canonical workspace_cleanup::ops::tests::the_guarded_deletes system_detect
       - name: Test the Rust CLI and its host client
         run: cargo +stable test --locked -p organon-host-client -p organon-cli
       - name: Clippy on the Rust CLI crates and their tests

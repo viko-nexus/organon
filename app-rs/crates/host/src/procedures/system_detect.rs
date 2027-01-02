@@ -93,7 +93,8 @@ async fn run_with(
     let group = child
         .id()
         .and_then(|id| rustix::process::Pid::from_raw(i32::try_from(id).ok()?));
-    // Kept until the group is killed: the child is not reaped meanwhile, so its id stays ours.
+    // Pinned here, not moved into `timeout`, so the child is still ours when the group is killed:
+    // dropping it first would SIGKILL only the child (`kill_on_drop`) and let it be reaped.
     let output = child.wait_with_output();
     tokio::pin!(output);
     let output = match tokio::time::timeout(timeout, &mut output).await {

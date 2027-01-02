@@ -379,7 +379,9 @@ async fn guarded(
 ) -> Deleted {
     let path = path.to_owned();
     tokio::task::spawn_blocking(move || {
-        if !inside(&path) {
+        // The guard checks the path with `..` folded, but the delete's `..` after a link climbs
+        // out of the link's target: a path with `.` or `..` in it is refused, never folded.
+        if path.split('/').any(|part| part == "." || part == "..") || !inside(&path) {
             return Deleted::OutsideRoot;
         }
         match delete(Path::new(&path)) {
