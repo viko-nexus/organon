@@ -1,6 +1,6 @@
 # Phase 32 · Follow-ups from phases 28 to 30
 
-**Status: approved 2027-01-02 (D-137) after its survey. The step list below is fixed (D-129).** Phase 31 (Codex app-server) waits for the Codex quota on 2027-01-21.
+**Status: done 2027-01-02, installed as install-742 (D-137).** Phase 31 (Codex app-server) waits for the Codex quota on 2027-01-21.
 
 ## Survey (2027-01-02, main `5eab16f88e`)
 
@@ -73,7 +73,11 @@ were checked against the code, read-only. None touches the owner's chats.
 
   UNVERIFIED: a `..` delete path through the API (paths come from the DB; unit test) and the
   resource guard (unit test). Evidence: `~/.organon/evidence/phase-32-e2e/` (summary.md), kept local.
-- [ ] Install: one build and install at the end. Rollback: the previous install bundle.
+- [x] Install: one build and install at the end. Rollback: the previous install bundle.
+  Done 2027-01-02 13:06 as install-742 (merge `599688b2f5`, [#742](https://github.com/viko-nexus/organon/pull/742)): signature, bundle and CLI
+  hashes, local API, chats, profile migration and CLI PASS; the owner's `host.db`, `chat.db` and
+  their `-wal`/`-shm` are 0600; `/next/stats` 227 Rust calls, 0 fallback. Rollback:
+  `~/.organon/install-742/Organon-prev.app` (the install-732 app).
 
 ## Follow-ups (from E2E)
 
