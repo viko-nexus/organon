@@ -54,6 +54,12 @@ describe("bundled CLI", () => {
 		);
 	});
 
+	it("a dev build's shim carries the dev app's notifications port", () => {
+		expect(buildBundledCliShim("/bin/organon", "darwin")).toMatch(
+			/\nexport DESKTOP_NOTIFICATIONS_PORT='\d+'\n/,
+		);
+	});
+
 	it("installs an executable managed shim into the terminal bin directory", () => {
 		const status = installBundledCliShim({
 			binDir,

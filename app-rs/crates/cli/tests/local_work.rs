@@ -147,54 +147,14 @@ fn settings_and_config_print_what_the_ts_cli_printed() {
     }
 }
 
-/// The golden's script with the `plugins` group taken out, while the Rust CLI does not have it.
-fn without_plugins(script: &str) -> String {
-    let mut out = Vec::new();
-    let mut in_block = false;
-    for line in script.split_inclusive('\n') {
-        if in_block {
-            in_block = line != "\t\t\t;;\n";
-            continue;
-        }
-        if line.starts_with("\t\t'plugins") && line.ends_with("')\n") {
-            in_block = true;
-            continue;
-        }
-        if line.starts_with("\t\t'plugins") || line.starts_with("\t\t\t\tplugins|plugin)") {
-            continue;
-        }
-        if line.starts_with("\t\t'') echo ") {
-            out.push(line.replacen(" plugins ", " ", 1));
-        } else {
-            out.push(line.to_owned());
-        }
-    }
-    let mut text = out.concat();
-    if let Some(at) = text.find("'plugins:") {
-        let len = text[at..].find("' ").unwrap() + 2;
-        text.replace_range(at..at + len, "");
-    }
-    text
-}
-
 #[test]
 fn completion_matches_the_ts_cli() {
     let rig = Rig::new(json!({}), &[]);
-    let has_plugins = rig.run(&["plugins", "--help"], &[]).0 == 0;
     for shell in ["bash", "zsh"] {
         let golden = golden(&format!("commands/completion.{shell}.txt"));
         let (code, stdout, stderr) = rig.run(&["completion", shell], &[]);
         assert_eq!((code, stderr.as_str()), (0, ""));
-        if has_plugins {
-            assert_eq!(stdout, golden, "{shell}");
-        } else {
-            let expected = without_plugins(&golden);
-            assert!(
-                !expected.contains("'plugins") && !expected.contains(" plugins "),
-                "{shell}"
-            );
-            assert_eq!(stdout, expected, "{shell}");
-        }
+        assert_eq!(stdout, golden, "{shell}");
     }
 }
 

@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { getBinDir } from "@organon/agent-setup/paths";
 import { app } from "electron";
+import { env as sharedEnv } from "shared/env.shared";
 
 export const BUNDLED_CLI_SHIM_MARKER = "# Organon bundled CLI shim v1";
 const SHIM_HEADER_BYTES = 2048;
@@ -58,13 +59,14 @@ function devStackAddresses(): ShimEnv {
 	if (app.isPackaged) return [];
 	const api = process.env.NEXT_PUBLIC_API_URL;
 	const web = process.env.NEXT_PUBLIC_WEB_URL;
-	const realtime = process.env.REALTIME_URL;
 	return [
 		...(api ? ([["ORGANON_API_URL", api]] as Array<[string, string]>) : []),
 		...(web ? ([["ORGANON_WEB_URL", web]] as Array<[string, string]>) : []),
-		...(realtime
-			? ([["REALTIME_URL", realtime]] as Array<[string, string]>)
-			: []),
+		// The CLI reaches the app on this port; a dev app listens on its own.
+		[
+			"DESKTOP_NOTIFICATIONS_PORT",
+			String(sharedEnv.DESKTOP_NOTIFICATIONS_PORT),
+		],
 	];
 }
 

@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	realpathSync,
+	rmSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { cargoPath, findCargo } from "../../../scripts/cargo";
@@ -41,12 +47,22 @@ function main() {
 		);
 	}
 	const home = homedir();
+	const repo = realpathSync(resolve(workspaceDir, ".."));
 	// No build-machine paths in the app: panic locations and C sources name the
-	// home folder unless they are remapped (docs/tech/build.md).
+	// home folder and the checkout unless they are remapped (docs/tech/build.md).
+	// The checkout comes last so it wins when it sits inside the home folder.
 	const env: Record<string, string | undefined> = {
 		...process.env,
-		CARGO_ENCODED_RUSTFLAGS: `--remap-path-prefix=${home}=/home`,
-		CFLAGS: [process.env.CFLAGS, `-ffile-prefix-map=${home}=/home`]
+		// One flag per field, so a path with a space stays one argument.
+		CARGO_ENCODED_RUSTFLAGS: [
+			`--remap-path-prefix=${home}=/home`,
+			`--remap-path-prefix=${repo}=/organon`,
+		].join("\x1f"),
+		CFLAGS: [
+			process.env.CFLAGS,
+			`-ffile-prefix-map=${home}=/home`,
+			`-ffile-prefix-map=${repo}=/organon`,
+		]
 			.filter(Boolean)
 			.join(" "),
 		PATH: cargoPath(command),

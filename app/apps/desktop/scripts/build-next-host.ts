@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	realpathSync,
+	rmSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
@@ -48,15 +54,24 @@ function main() {
 		);
 	}
 	const home = homedir();
+	const repo = realpathSync(resolve(workspaceDir, ".."));
 	// No build-machine paths in the app: panic locations and C sources name the
-	// home folder unless they are remapped (docs/tech/build.md).
-	const rustflags = [`--remap-path-prefix=${home}=/home`];
+	// home folder and the checkout unless they are remapped (docs/tech/build.md).
+	// The checkout comes last so it wins when it sits inside the home folder.
+	const rustflags = [
+		`--remap-path-prefix=${home}=/home`,
+		`--remap-path-prefix=${repo}=/organon`,
+	];
 	const env: Record<string, string | undefined> = {
 		...process.env,
 		// One flag per field, so a home folder with a space stays one argument.
 		// It wins over RUSTFLAGS, which cargo then ignores.
 		CARGO_ENCODED_RUSTFLAGS: rustflags.join("\x1f"),
-		CFLAGS: [process.env.CFLAGS, `-ffile-prefix-map=${home}=/home`]
+		CFLAGS: [
+			process.env.CFLAGS,
+			`-ffile-prefix-map=${home}=/home`,
+			`-ffile-prefix-map=${repo}=/organon`,
+		]
 			.filter(Boolean)
 			.join(" "),
 	};
