@@ -508,8 +508,14 @@ mod tests {
                     bytes_of(&case["outputs"][step]),
                     "case {n} step {step}: output"
                 );
-                // Node ends every reply with ST; this daemon answers a BEL query with BEL.
-                for reply in &mut replies {
+                // Node ends every reply with ST; this daemon answers a BEL query with BEL. Only a
+                // step whose queries all ended in BEL (a BEL and no ST fed) is mapped back, so a
+                // BEL reply to an ST query still fails.
+                let fed = todo.get("feed").map(bytes_of).unwrap_or_default();
+                let bel_only = fed.contains(&7)
+                    && !fed.contains(&0x9c)
+                    && !fed.windows(2).any(|w| w == b"\x1b\\");
+                for reply in replies.iter_mut().filter(|_| bel_only) {
                     if reply.pop_if(|b| *b == 7).is_some() {
                         reply.extend_from_slice(b"\x1b\\");
                     }
