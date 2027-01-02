@@ -559,22 +559,21 @@ async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
     assert_eq!(ns.read(), None);
 }
 
-/// The host binary `cargo test` builds next to this test binary (`target/<profile>/deps/`).
-/// Run these with the integration tests built (`cargo test -p organon-next-host`, not `--lib`).
+/// The host binary `cargo test` builds in `target/<profile>/`, above this test binary: in
+/// `deps/`, or deeper under `build/` with a newer cargo's build-dir layout. Build the
+/// integration tests first (`cargo test -p organon-next-host`, not `--lib` alone).
 pub(crate) fn host_binary() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
-    let binary = exe
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("organon-next-host");
-    assert!(
-        binary.is_file(),
-        "no host binary at {}: run `cargo test -p organon-next-host`, not `--lib`",
-        binary.display()
-    );
-    binary
+    exe.ancestors()
+        .skip(1)
+        .map(|dir| dir.join("organon-next-host"))
+        .find(|binary| binary.is_file())
+        .unwrap_or_else(|| {
+            panic!(
+                "no host binary above {}: run `cargo test -p organon-next-host`, not `--lib`",
+                exe.display()
+            )
+        })
 }
 
 /// The real daemon: spawn, open a shell, adopt it from a second supervisor, keep it through a
