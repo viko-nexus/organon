@@ -37,6 +37,8 @@ export function hostCommandTransport({
 }): CommandTransport {
 	let handlers: Handlers | null = null;
 	let socket: WebSocket | null = null;
+	let socketOpen = false;
+	// Kept until an opened socket closes: the host kills a session only once a socket attached.
 	let session: { hostUrl: string; terminalId: string } | null = null;
 	const decoder = new TextDecoder();
 	const send = (message: Record<string, unknown>) =>
@@ -45,7 +47,8 @@ export function hostCommandTransport({
 	const closeSocket = () => {
 		const current = socket;
 		socket = null;
-		session = null;
+		if (socketOpen) session = null;
+		socketOpen = false;
 		current?.close();
 	};
 
@@ -96,6 +99,7 @@ export function hostCommandTransport({
 			let opened = false;
 			next.onopen = () => {
 				opened = true;
+				if (socket === next) socketOpen = true;
 				resolve();
 			};
 			next.onmessage = (event) => {
@@ -105,13 +109,30 @@ export function hostCommandTransport({
 				if (!opened) reject(new Error(event.reason || "socket closed"));
 				if (socket !== next) return;
 				socket = null;
-				session = null;
+				socketOpen = false;
+				if (opened) session = null;
 				handlers?.onData({
 					type: "disconnect",
 					reason: event.reason || "socket closed",
 				});
 			};
 		});
+
+	const kill = async () => {
+		if (socketOpen) {
+			send({ type: "dispose" });
+			closeSocket();
+			return;
+		}
+		closeSocket();
+		const current = session;
+		session = null;
+		if (!current) return;
+		await deps
+			.sessions(current.hostUrl)
+			.killCommandSession.mutate({ terminalId: current.terminalId })
+			.catch(() => {});
+	};
 
 	return {
 		subscribe(next) {
@@ -120,7 +141,7 @@ export function hostCommandTransport({
 			return {
 				unsubscribe() {
 					handlers = null;
-					closeSocket();
+					void kill();
 				},
 			};
 		},
@@ -141,19 +162,6 @@ export function hostCommandTransport({
 		async resize(size) {
 			send({ type: "resize", ...size });
 		},
-		async kill() {
-			if (socket) {
-				send({ type: "dispose" });
-				closeSocket();
-				return;
-			}
-			const current = session;
-			session = null;
-			if (!current) return;
-			await deps
-				.sessions(current.hostUrl)
-				.killCommandSession.mutate({ terminalId: current.terminalId })
-				.catch(() => {});
-		},
+		kill,
 	};
 }

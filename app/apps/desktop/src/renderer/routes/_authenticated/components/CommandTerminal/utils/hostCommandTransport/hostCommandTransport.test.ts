@@ -130,6 +130,34 @@ test("closing during creation kills the new session without attaching", async ()
 	expect(t.onExit).not.toHaveBeenCalled();
 });
 
+test("closing while the socket connects kills the session over tRPC", async () => {
+	const t = setup();
+	await settle();
+	t.resolveCreate("cmd-3");
+	await settle();
+	expect(t.sockets).toHaveLength(1);
+	t.session.dispose();
+	await settle();
+	expect(t.sockets[0]?.closed).toBe(true);
+	expect(t.killCommandSessionMutate).toHaveBeenCalledWith({
+		terminalId: "cmd-3",
+	});
+});
+
+test("closing an attached session disposes it over the socket only", async () => {
+	const t = setup();
+	await settle();
+	t.resolveCreate();
+	await settle();
+	t.sockets[0]?.onopen?.();
+	await settle();
+	t.session.dispose();
+	await settle();
+	expect(t.sockets[0]?.sent.at(-1)).toEqual({ type: "dispose" });
+	expect(t.sockets[0]?.closed).toBe(true);
+	expect(t.killCommandSessionMutate).not.toHaveBeenCalled();
+});
+
 test("a socket the host closes ends a running session", async () => {
 	const t = setup();
 	await settle();
