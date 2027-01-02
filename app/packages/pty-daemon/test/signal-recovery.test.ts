@@ -1,8 +1,8 @@
-// Real-signal recovery tests: spawn the bundled daemon as a child process,
+// Real-signal recovery tests: spawn the daemon as a child process,
 // then SIGKILL it (no graceful close events) and verify the client surfaces
-// the disconnect cleanly. Different from the existing control-plane tests,
-// which use Server.close() — that's the cooperative shutdown path. Real
-// production crashes don't go through Server.close.
+// the disconnect cleanly. Different from the control-plane tests, which stop
+// the daemon with SIGTERM — the cooperative shutdown path. Real production
+// crashes don't go through it.
 //
 // Runs under Node (`node --experimental-strip-types --test`).
 
@@ -13,31 +13,20 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	CURRENT_PROTOCOL_VERSION,
 	encodeFrame,
 	FrameDecoder,
 	type ServerMessage,
 } from "../src/protocol/index.ts";
-import { EXTERNAL_DAEMON, spawnDaemonProcess } from "./helpers/daemon.ts";
+import { spawnDaemonProcess } from "./helpers/daemon.ts";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DAEMON_BUNDLE = path.resolve(__dirname, "../dist/pty-daemon.js");
 const SOCK = path.join(os.tmpdir(), `pty-daemon-sigkill-${process.pid}.sock`);
 
 let daemonProcess: childProcess.ChildProcess | null = null;
 
 before(async () => {
-	if (!EXTERNAL_DAEMON && !fs.existsSync(DAEMON_BUNDLE)) {
-		throw new Error(
-			`Missing daemon bundle at ${DAEMON_BUNDLE}. Run \`bun run build:daemon\` first.`,
-		);
-	}
-	daemonProcess = await spawnDaemonProcess(
-		[process.execPath, DAEMON_BUNDLE],
-		SOCK,
-	);
+	daemonProcess = await spawnDaemonProcess(SOCK);
 });
 
 after(async () => {

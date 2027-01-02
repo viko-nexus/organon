@@ -1,62 +1,53 @@
-// Starts the daemon under test. With PTY_DAEMON_TEST_COMMAND unset it is the
-// in-process Node Server; with it set, that command runs as a child process
-// (`--socket=` and `--buffer-bytes=` appended), so the same suites pin
-// another daemon that speaks wire protocol v2.
+// Starts the daemon under test: the command in PTY_DAEMON_TEST_COMMAND runs as
+// a child process (`--socket=` and `--buffer-bytes=` appended), so these suites
+// pin any daemon that speaks wire protocol v2, e.g. "organon-next-host pty-daemon".
 
 import * as childProcess from "node:child_process";
 import * as fs from "node:fs";
 import * as net from "node:net";
-import { Server, type ServerOptions } from "../../src/Server/index.ts";
 
 // shortcut: split on whitespace without a shell, so no quoting; wrap a
 // command whose path has spaces in a script.
-const externalCommand = process.env.PTY_DAEMON_TEST_COMMAND?.trim();
-const externalArgv = externalCommand ? externalCommand.split(/\s+/) : null;
-
-export const EXTERNAL_DAEMON = externalArgv !== null;
-
-/** `skip` value for tests that need the in-process Node daemon. */
-export function nodeOnly(reason: string): string | false {
-	return EXTERNAL_DAEMON ? `PTY_DAEMON_TEST_COMMAND is set: ${reason}` : false;
+function daemonArgvFromEnv(): [string, ...string[]] {
+	const [command, ...args] = (process.env.PTY_DAEMON_TEST_COMMAND ?? "")
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean);
+	if (!command) {
+		throw new Error(
+			'set PTY_DAEMON_TEST_COMMAND to the daemon under test, e.g. "organon-next-host pty-daemon"',
+		);
+	}
+	return [command, ...args];
 }
+const [daemonCommand, ...daemonArgs] = daemonArgvFromEnv();
 
 export interface TestDaemon {
 	socketPath: string;
 	close(): Promise<void>;
 }
 
-// The flow-control limits ride as flags (`main.ts`'s `LIMIT_FLAGS`).
+export interface DaemonOptions {
+	socketPath: string;
+	daemonVersion: string;
+	bufferCap?: number;
+	outboundBufferCap?: number;
+	outboundPauseThreshold?: number;
+	pausedConnTimeoutMs?: number;
+}
+
 const LIMIT_FLAGS = {
 	outboundBufferCap: "--outbound-buffer-cap",
 	outboundPauseThreshold: "--outbound-pause-threshold",
 	pausedConnTimeoutMs: "--paused-conn-timeout-ms",
 } as const;
 
-const EXTERNAL_OPTIONS = new Set([
-	"socketPath",
-	"daemonVersion",
-	"bufferCap",
-	...Object.keys(LIMIT_FLAGS),
-]);
-
-export async function startDaemon(opts: ServerOptions): Promise<TestDaemon> {
-	if (!externalArgv) {
-		const server = new Server(opts);
-		await server.listen();
-		return { socketPath: opts.socketPath, close: () => server.close() };
-	}
-	const unsupported = Object.keys(opts).filter((k) => !EXTERNAL_OPTIONS.has(k));
-	if (unsupported.length > 0) {
-		throw new Error(
-			`external daemon cannot take ${unsupported.join(", ")}; skip this test with nodeOnly()`,
-		);
-	}
+export async function startDaemon(opts: DaemonOptions): Promise<TestDaemon> {
 	const limits = Object.entries(LIMIT_FLAGS).flatMap(([key, flag]) => {
 		const value = opts[key as keyof typeof LIMIT_FLAGS];
 		return value === undefined ? [] : [`${flag}=${value}`];
 	});
 	const child = await spawnDaemonProcess(
-		externalArgv,
 		opts.socketPath,
 		opts.bufferCap,
 		{ ORGANON_PTY_DAEMON_VERSION: opts.daemonVersion },
@@ -73,19 +64,15 @@ export async function startDaemon(opts: ServerOptions): Promise<TestDaemon> {
 	};
 }
 
-/**
- * Spawns `argv` as a daemon on `socketPath` and resolves once the socket
- * accepts connections. Defaults to the external command when one is set.
- */
+/** Spawns the daemon on `socketPath` and resolves once the socket accepts connections. */
 export async function spawnDaemonProcess(
-	argv: string[],
 	socketPath: string,
 	bufferBytes?: number,
 	env: NodeJS.ProcessEnv = {},
 	extraArgs: string[] = [],
 ): Promise<childProcess.ChildProcess> {
-	const [command, ...args] = externalArgv ?? argv;
-	if (!command) throw new Error("empty daemon command");
+	const command = daemonCommand;
+	const args = [...daemonArgs];
 	args.push(`--socket=${socketPath}`);
 	if (bufferBytes !== undefined) args.push(`--buffer-bytes=${bufferBytes}`);
 	args.push(...extraArgs);

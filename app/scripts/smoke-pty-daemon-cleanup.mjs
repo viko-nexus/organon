@@ -3,11 +3,13 @@
  * Smoke test for stale PTY child processes.
  *
  * Usage:
- *   node scripts/smoke-pty-daemon-cleanup.mjs [repo-root]
+ *   PTY_DAEMON_TEST_COMMAND="organon-next-host pty-daemon" \
+ *     node scripts/smoke-pty-daemon-cleanup.mjs [repo-root]
  *
- * The script starts the target worktree's real pty-daemon under Node, opens a
- * bash PTY that backgrounds a generic long-running helper in its own process
- * group, closes the daemon session, and fails if the helper survives.
+ * The script starts the daemon command in PTY_DAEMON_TEST_COMMAND (for example
+ * "organon-next-host pty-daemon"), opens a bash PTY that backgrounds a generic
+ * long-running helper in its own process group, closes the daemon session, and
+ * fails if the helper survives.
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -86,7 +88,7 @@ function parseArgs(rawArgs) {
 
 function printUsageAndExit() {
 	console.log(`Usage:
-  node scripts/smoke-pty-daemon-cleanup.mjs [repo-root]
+  PTY_DAEMON_TEST_COMMAND="organon-next-host pty-daemon" node scripts/smoke-pty-daemon-cleanup.mjs [repo-root]
   node scripts/smoke-pty-daemon-cleanup.mjs --repo /path/to/worktree
   node scripts/smoke-pty-daemon-cleanup.mjs --production
   node scripts/smoke-pty-daemon-cleanup.mjs --production --org <organizationId>
@@ -356,18 +358,25 @@ async function main() {
 			console.log(`[smoke] socket: ${socketPath}`);
 		} else {
 			repoRoot = path.resolve(args.repoRoot ?? process.cwd());
-			const daemonEntry = path.join(
-				repoRoot,
-				"packages/pty-daemon/src/main.ts",
-			);
+			const [daemonCommand, ...daemonArgs] = (
+				process.env.PTY_DAEMON_TEST_COMMAND ?? ""
+			)
+				.trim()
+				.split(/\s+/)
+				.filter(Boolean);
+			if (!daemonCommand) {
+				throw new Error(
+					'set PTY_DAEMON_TEST_COMMAND, e.g. "organon-next-host pty-daemon"',
+				);
+			}
 			socketPath = launchedSocketPath;
 			console.log("[smoke] mode: source");
 			console.log(`[smoke] repo: ${repoRoot}`);
-			console.log(`[smoke] daemon: ${daemonEntry}`);
+			console.log(`[smoke] daemon: ${daemonCommand} ${daemonArgs.join(" ")}`);
 
 			daemonProcess = spawn(
-				"node",
-				["--experimental-strip-types", daemonEntry, `--socket=${socketPath}`],
+				daemonCommand,
+				[...daemonArgs, `--socket=${socketPath}`],
 				{
 					cwd: repoRoot,
 					stdio: ["ignore", "ignore", "pipe"],

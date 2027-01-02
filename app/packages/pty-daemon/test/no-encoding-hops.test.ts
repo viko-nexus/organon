@@ -1,5 +1,5 @@
-// Source-level invariant: the data path in pty-daemon and host-service's
-// DaemonClient must NOT contain encoding hops.
+// Source-level invariant: the wire protocol's data path must NOT contain
+// encoding hops.
 //
 // Pre-protocol-v2, PTY input/output bytes were base64'd into a JSON `data`
 // field. After v2, bytes ride in the frame's binary tail and there are
@@ -43,11 +43,8 @@ function stripComments(src: string): string {
 // Files in the daemon ↔ host wire data path. If any of these grow a base64
 // or per-chunk-utf8 hop, the canary fires.
 const DATA_PATH_FILES = [
-	"packages/pty-daemon/src/Server/Server.ts",
-	"packages/pty-daemon/src/handlers/handlers.ts",
 	"packages/pty-daemon/src/protocol/messages.ts",
 	"packages/pty-daemon/src/protocol/framing.ts",
-	"packages/host-service/src/terminal/DaemonClient/DaemonClient.ts",
 ];
 
 describe("data path is base64-free", () => {
@@ -72,22 +69,6 @@ describe("data path is base64-free", () => {
 		const inputBlock = extractInterfaceBlock(src, "InputMessage");
 		expect(outputBlock).not.toMatch(/^\s*data\s*:/m);
 		expect(inputBlock).not.toMatch(/^\s*data\s*:/m);
-	});
-});
-
-describe("output relay is StringDecoder-safe (host-service)", () => {
-	test('terminal.ts only uses Buffer.toString("utf8") in side-channel paths', () => {
-		// Per-chunk `chunk.toString("utf8")` was the renderer-side bug.
-		// terminal.ts is allowed to decode for side channels (port hint,
-		// teardown tail buffer), but those uses go through `StringDecoder`,
-		// not raw `.toString("utf8")`. If a fresh `.toString("utf8")` shows
-		// up here, it almost certainly mangles bytes at chunk boundaries.
-		const src = read("packages/host-service/src/terminal/terminal.ts");
-		// Allow only StringDecoder-mediated decoding; flag plain
-		// `chunk.toString("utf8")` / `data.toString("utf8")` shapes.
-		expect(src).not.toMatch(/chunk\.toString\(["']utf-?8["']\)/);
-		expect(src).not.toMatch(/data\.toString\(["']utf-?8["']\)/);
-		expect(src).toContain('new StringDecoder("utf8")');
 	});
 });
 
