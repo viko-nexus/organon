@@ -24,8 +24,8 @@ run in the host, with automation data in `host.db`. Phase 30 is done (install-73
 the bundled `organon` CLI is the Rust binary from `app-rs/crates/cli`; the TS CLI packages are gone.
 Phase 32 is done (install-742, D-137): follow-ups of phases 28 to 30. Phase 33 is done
 (install-754, D-138, D-139): v1 command terminals run in the Rust host, node-pty is gone, and resume
-moves a chat's journal instead of copying it. Now: the open live checks on the roadmap. Then phase
-31 (Codex through `codex app-server`) after the Codex quota returns on 2027-01-21. Phases are done as one package (D-129).
+moves a chat's journal instead of copying it. Now: phase 34 (bug follow-ups) and the open live checks on the roadmap. Then
+phase 31 (Codex through `codex app-server`) after the Codex quota returns on 2027-01-21. Phases are done as one package (D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
