@@ -88,7 +88,7 @@ fn answer_fail(fail: Fail, path: &str) -> Answer {
 
 fn client() -> Option<&'static reqwest::Client> {
     static CLIENT: LazyLock<Option<reqwest::Client>> =
-        LazyLock::new(|| reqwest::Client::builder().build().ok());
+        LazyLock::new(|| reqwest::Client::builder().no_proxy().build().ok());
     CLIENT.as_ref()
 }
 

@@ -181,6 +181,42 @@ fn the_sessions_root_guard_refuses_anything_outside() {
     assert!(!inside(&dir.path().join("sessions-other/s1")));
 }
 
+/// A home reached through a link, with the base and the worktree not made yet (F-A).
+#[test]
+fn canonical_guard_takes_a_linked_home_with_missing_levels() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let real_home = dir.path().join("real-home");
+    std::fs::create_dir_all(&real_home).expect("dir");
+    let home = dir.path().join("home");
+    symlink(&real_home, &home).expect("link");
+    let root = project("My Repo", None, &home);
+    let inside = |p: &Path| is_inside_project_worktrees_root(&s(p), &root);
+    // `worktrees`, `My Repo` and `feat/deep` are all missing.
+    assert!(inside(&home.join("worktrees/My Repo/feat")));
+    assert!(inside(&home.join("worktrees/My Repo/feat/deep")));
+    assert!(inside(&real_home.join("worktrees/My Repo/feat")));
+    assert!(!inside(&home.join("worktrees/My Repo")));
+    assert!(!inside(&home.join("worktrees/Other/feat")));
+}
+
+#[test]
+fn canonical_guard_refuses_a_link_out_under_missing_levels() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let outside = dir.path().join("outside");
+    std::fs::create_dir_all(&outside).expect("dir");
+    let repo = home.join("worktrees/My Repo");
+    std::fs::create_dir_all(&repo).expect("dir");
+    symlink(&outside, repo.join("escape")).expect("link");
+    symlink(dir.path().join("absent"), repo.join("dangling")).expect("link");
+    let root = project("My Repo", None, &home);
+    let inside = |p: &Path| is_inside_project_worktrees_root(&s(p), &root);
+    assert!(!inside(&repo.join("escape/a/b")));
+    assert!(!inside(&repo.join("dangling/a/b")));
+    assert!(!inside(&repo.join("dangling")));
+    assert!(inside(&repo.join("feat/a/b")));
+}
+
 #[test]
 fn the_worktrees_root_guard_takes_only_the_project_folders() {
     let dir = tempfile::tempdir().expect("tempdir");
@@ -461,6 +497,40 @@ fn the_chmod_pass_skips_a_linked_root() {
     restore_owner_access(rustix::fs::CWD, &target);
     assert_eq!(mode(&target), 0o755);
     assert_eq!(mode(&target.join("inner")), 0o755);
+}
+
+/// `<root>/feat/escape/../victim` folds to `<root>/feat/victim`, inside, but the kernel takes
+/// `escape/..` as the link target's parent: `rm -rf` would delete `<dir>/victim`.
+#[tokio::test]
+async fn the_guarded_deletes_refuse_dot_dot_after_a_link() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let feat = home.join("worktrees/proj/feat");
+    std::fs::create_dir_all(&feat).expect("dir");
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).expect("dir");
+    symlink(&out, feat.join("escape")).expect("link");
+    let victim = dir.path().join("victim");
+    std::fs::create_dir_all(victim.join("keep")).expect("dir");
+    let path = format!("{}/escape/../victim", s(&feat));
+    assert_eq!(
+        remove_inside_project_root(&path, project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    assert_eq!(
+        remove_tree_inside_project_root(&path, project("proj", None, &home)).await,
+        Deleted::OutsideRoot
+    );
+    let sessions = home.join("sessions/s1");
+    std::fs::create_dir_all(&sessions).expect("dir");
+    symlink(&out, sessions.join("escape")).expect("link");
+    let session_path = format!("{}/escape/../victim", s(&sessions));
+    assert_eq!(
+        remove_inside_sessions_root(&session_path, &s(&home)).await,
+        Deleted::OutsideRoot
+    );
+    assert!(victim.join("keep").is_dir());
+    assert!(feat.join("escape").exists());
 }
 
 #[tokio::test]
