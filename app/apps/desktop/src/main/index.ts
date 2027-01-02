@@ -95,8 +95,7 @@ import { initResourceGuard } from "./lib/resource-guard";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
 import { initServers } from "./lib/servers";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
-import { stopMigratedV1SessionsOnBoot } from "./lib/terminal";
-import { readMigratedV1WorkspaceIds } from "./lib/terminal/stop-v1-sessions/migrated-v1-workspaces";
+import { stopV1TerminalHostOnBoot } from "./lib/stop-v1-terminal-host";
 import {
 	disposeTerminalHostClient,
 	getTerminalHostClient,
@@ -627,7 +626,7 @@ if (!gotTheLock) {
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();
 
-		await stopMigratedV1SessionsOnBoot(readMigratedV1WorkspaceIds());
+		await stopV1TerminalHostOnBoot();
 
 		// Must be listening before any host-service spawns: the child learns the
 		// bridge endpoint/secret from its env, so a late bridge means browser

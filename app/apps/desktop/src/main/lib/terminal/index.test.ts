@@ -10,7 +10,6 @@ import {
 import type { ListSessionsResponse } from "main/lib/terminal-host/types";
 import {
 	restartDaemon as restartDaemonWith,
-	stopMigratedV1SessionsOnBoot,
 	type TerminalDaemonDeps,
 	tryListExistingDaemonSessions as tryListExistingDaemonSessionsWith,
 } from "./index";
@@ -85,44 +84,6 @@ describe("terminal index", () => {
 		shutdownIfRunningCalls = 0;
 		shutdownRequests = [];
 		resetCalls = 0;
-	});
-
-	it("on boot stops sessions of migrated workspaces and command terminals", async () => {
-		const killed: string[] = [];
-		await stopMigratedV1SessionsOnBoot(new Set(["w-done"]), {
-			listSessionsIfRunning: async () => ({
-				sessions: [
-					makeSession({ sessionId: "s-done", workspaceId: "w-done" }),
-					makeSession({ sessionId: "s-failed", workspaceId: "w-failed" }),
-					makeSession({
-						sessionId: "s-shell",
-						workspaceId: "command-terminal-1",
-					}),
-				],
-			}),
-			killIfRunning: async ({ sessionId }) => {
-				killed.push(sessionId);
-				return true;
-			},
-			shutdownIfRunning: async (request) => {
-				shutdownRequests.push(request);
-				return { wasRunning: true };
-			},
-		});
-		expect(killed).toEqual(["s-done", "s-shell"]);
-		expect(shutdownRequests).toEqual([]);
-	});
-
-	it("a failed boot stop is logged, not thrown", async () => {
-		await expect(
-			stopMigratedV1SessionsOnBoot(new Set(["w-done"]), {
-				listSessionsIfRunning: async () => {
-					throw new Error("socket gone");
-				},
-				killIfRunning: async () => true,
-				shutdownIfRunning: async () => ({ wasRunning: false }),
-			}),
-		).resolves.toBeUndefined();
 	});
 
 	it("resets the daemon manager when no daemon is running", async () => {
