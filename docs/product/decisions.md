@@ -2725,3 +2725,21 @@ local file and git work.
 - **Why:** one writer of `~/.claude.json`, the Codex config and the plugin ledger. Porting the
   provisioning code to Rust would mean two writers that could drift.
 - **Evidence:** [#730](https://github.com/viko-nexus/organon/pull/730).
+
+## D-137 · 2027-01-02 · Phase 32 scope; the resource guard holds automations only on critical
+
+**Accepted 2027-01-02** by the owner, after the phase 32 survey.
+
+Phase 32 fixes the follow-ups of phases 28 to 30 in seven steps. It defers:
+- dropping the `local.db` automation tables;
+- a scoped CDP token;
+- removing the Node pty daemon code;
+- moving v1 terminals off `node-pty`.
+
+The resource guard keeps putting chats to sleep on `warn`, but holds scheduled automations only
+when memory pressure reaches `critical`.
+
+- **Why:** `warn` is common on the owner's 16 GB Mac, so automations were often late. The deferred
+  items risk data or live terminals.
+- **Evidence:** [phase 32](../plan/phase-32-follow-ups.md) survey.
+
