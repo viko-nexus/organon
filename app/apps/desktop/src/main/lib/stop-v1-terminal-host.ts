@@ -39,14 +39,12 @@ export async function stopV1TerminalHostOnBoot({
 		} catch {
 			return 0;
 		}
-		if (!Number.isInteger(pid) || pid <= 1) return 0;
-		const command = await commandOf(pid);
-		if (
-			!command?.startsWith(launcherPath) ||
-			!command.includes("terminal-host.js")
-		) {
+		if (!Number.isInteger(pid) || pid <= 1 || !isAlive(pid)) {
+			rmSync(pidPath, { force: true });
 			return 0;
 		}
+		const command = await commandOf(pid);
+		if (!command || !isV1DaemonCommand(command, launcherPath)) return 0;
 
 		const table = await readProcessTable();
 		const tree = collectTree(pid, table);
@@ -73,6 +71,17 @@ export async function stopV1TerminalHostOnBoot({
 		console.warn("[terminal-host] Could not stop a leftover v1 daemon:", error);
 		return 0;
 	}
+}
+
+/** `<launcher> <script>`, where the script itself is terminal-host.js. */
+export function isV1DaemonCommand(
+	command: string,
+	launcherPath: string,
+): boolean {
+	if (!command.startsWith(`${launcherPath} `)) return false;
+	// shortcut: ps joins argv with spaces, so a script path with a space is cut here; the v1 client never had one.
+	const script = command.slice(launcherPath.length + 1).split(" ")[0] ?? "";
+	return script.endsWith("/terminal-host.js");
 }
 
 async function commandOf(pid: number): Promise<string | null> {
