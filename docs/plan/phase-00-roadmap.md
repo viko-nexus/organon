@@ -17,14 +17,14 @@ retired (D-130) and every chat runs in Rust (D-128).
 ## Active
 
 - [ ] **32 · [Follow-ups from phases 28 to 30](phase-32-follow-ups.md)** — approved 2027-01-02 (D-137).
-  - [ ] 32-1 DB file permissions 0600
-  - [ ] 32-2 `organon start` from the packaged app
-  - [ ] 32-3 Pty daemon polish
-  - [ ] 32-4 Host small fixes
-  - [ ] 32-5 Hard rules 1 and 2 sweep
-  - [ ] 32-6 Desktop UI fixes
-  - [ ] 32-7 Dev, CI and test upkeep
-  - [ ] E2E in the dev app
+  - [x] 32-1 DB file permissions 0600 ([#735](https://github.com/viko-nexus/organon/pull/735))
+  - [x] 32-2 `organon start` from the packaged app ([#737](https://github.com/viko-nexus/organon/pull/737))
+  - [x] 32-3 Pty daemon polish ([#739](https://github.com/viko-nexus/organon/pull/739))
+  - [x] 32-4 Host small fixes ([#740](https://github.com/viko-nexus/organon/pull/740))
+  - [x] 32-5 Hard rules 1 and 2 sweep ([#736](https://github.com/viko-nexus/organon/pull/736))
+  - [x] 32-6 Desktop UI fixes ([#738](https://github.com/viko-nexus/organon/pull/738))
+  - [x] 32-7 Dev, CI and test upkeep ([#741](https://github.com/viko-nexus/organon/pull/741))
+  - [x] E2E in the dev app: 8 of 8 cases PASS on `4e081ad3c4`
   - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
