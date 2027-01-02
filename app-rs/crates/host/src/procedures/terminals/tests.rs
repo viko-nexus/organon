@@ -122,6 +122,36 @@ async fn without_the_layer_every_terminal_call_is_the_originals() {
     }
 }
 
+/// A command session runs anything on this machine: a caller through the relay is refused
+/// before anything else is looked at (phase 33).
+#[tokio::test]
+async fn command_sessions_refuse_a_relayed_caller() {
+    let relayed = Caller {
+        relayed: true,
+        ..Caller::default()
+    };
+    for path in [
+        "terminal.createCommandSession",
+        "terminal.killCommandSession",
+    ] {
+        assert!(crate::procedures::is_mutation(path), "{path}");
+        let call = Call {
+            path: path.into(),
+            input: Some(json!({ "json": {"terminalId":"c1","command":"true"} })),
+        };
+        let ctx = Ctx::from_env(|_| None);
+        let answer = if path.ends_with("createCommandSession") {
+            super::create_command_session(ctx, call, relayed.clone()).await
+        } else {
+            super::kill_command_session(ctx, call, relayed.clone()).await
+        };
+        let Answer::Error(shape, _) = answer else {
+            panic!("{path} was not refused");
+        };
+        assert_eq!(shape["data"]["code"], "FORBIDDEN", "{path}");
+    }
+}
+
 /// While the layer starts, its calls wait for it instead of going to the original, which has
 /// handed its terminals over; a layer that never comes answers `SERVICE_UNAVAILABLE`.
 #[tokio::test]

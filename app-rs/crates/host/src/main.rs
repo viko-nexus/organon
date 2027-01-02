@@ -145,6 +145,7 @@ async fn serve() -> Result<()> {
     let chats = tokio::spawn(async move {
         stopped().await;
         let _ = stop.send(());
+        door.stop_command_sessions().await;
         door.stop_chats().await;
         acp_stdio::kill_agents();
     });
@@ -288,6 +289,7 @@ fn watch_parent(parent: Option<&str>, door: std::sync::Arc<front_door::FrontDoor
             tokio::time::sleep(std::time::Duration::from_secs(2)).await;
             if std::os::unix::process::parent_id() != parent {
                 println!("[front-door] the desktop ({parent}) is gone: exiting");
+                door.stop_command_sessions().await;
                 door.stop_chats().await;
                 acp_stdio::kill_agents();
                 std::process::exit(0);

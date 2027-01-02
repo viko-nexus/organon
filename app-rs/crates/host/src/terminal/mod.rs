@@ -125,6 +125,8 @@ pub struct LaunchRequest {
     pub root_path: String,
     pub cwd: PathBuf,
     pub theme_type: Option<String>,
+    /// A command session: no default accounts and no attribution token, as v1 gave none.
+    pub command_session: bool,
 }
 
 pub struct Launch {
@@ -207,6 +209,9 @@ pub struct CreateOptions {
     pub adopt_only: bool,
     /// The separator a respawned shell's first replay gets.
     pub restored_notice: bool,
+    /// A one-off command session (phase 33): no workspace row, `initial_command` run as
+    /// `shell -l -c`, never restored.
+    pub command_session: bool,
 }
 
 impl CreateOptions {
@@ -223,6 +228,19 @@ impl CreateOptions {
             rows: None,
             adopt_only: false,
             restored_notice: false,
+            command_session: false,
+        }
+    }
+
+    /// A command session (phase 33): `command` runs as `shell -l -c`, or a login shell without
+    /// one.
+    pub fn command(terminal_id: &str, command: Option<String>, cwd: Option<String>) -> Self {
+        Self {
+            initial_command: command,
+            cwd,
+            listed: false,
+            command_session: true,
+            ..Self::new(terminal_id, "")
         }
     }
 }
@@ -370,6 +388,14 @@ pub(crate) fn path_state(path: &Path) -> &'static str {
             _ => "directory",
         },
     }
+}
+
+/// A command session's folder: the one asked for when it is absolute and a directory, else home.
+pub(crate) fn command_cwd(requested: Option<&str>, home: &Path) -> PathBuf {
+    requested
+        .map(Path::new)
+        .filter(|p| p.is_absolute() && p.is_dir())
+        .map_or_else(|| home.to_owned(), Path::to_owned)
 }
 
 fn resolve_cwd(requested: Option<&str>, worktree: &Path) -> PathBuf {
@@ -866,6 +892,15 @@ impl Terminals {
             {
                 return Err(error);
             }
+            if existing.command != opts.command_session {
+                return Err(fail(
+                    ErrorKind::SessionWrongWorkspace,
+                    format!("Terminal session \"{id}\" is not a command session."),
+                ));
+            }
+            if opts.command_session {
+                return Ok(existing);
+            }
             if opts.listed {
                 existing.set_listed();
             }
@@ -880,6 +915,46 @@ impl Terminals {
         if let Some(error) = wrong_workspace(id, owner, &opts.workspace_id) {
             return Err(error);
         }
+        let (worktree, root_path, cwd) = if opts.command_session {
+            let home = std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from);
+            let cwd = command_cwd(opts.cwd.as_deref(), &home);
+            (cwd.clone(), String::new(), cwd)
+        } else {
+            self.workspace_launch(&opts)?
+        };
+        let cols = session::dimension(opts.cols.as_ref(), MIN_COLS, DEFAULT_COLS);
+        let rows = session::dimension(opts.rows.as_ref(), MIN_ROWS, DEFAULT_ROWS);
+
+        let mut launch = self
+            .hooks
+            .launch(LaunchRequest {
+                terminal_id: id.to_owned(),
+                workspace_id: opts.workspace_id.clone(),
+                workspace_path: worktree.clone(),
+                root_path,
+                cwd: cwd.clone(),
+                theme_type: opts.theme_type.clone(),
+                command_session: opts.command_session,
+            })
+            .await
+            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?;
+        // The command is the shell's own, so the shell ends with it and its exit code is the
+        // command's; nothing waits for a prompt.
+        let command = opts.initial_command.as_deref().filter(|c| !c.is_empty());
+        if opts.command_session
+            && let Some(command) = command
+        {
+            launch.argv = vec!["-l".into(), "-c".into(), command.to_owned()];
+            launch.ready_marker = false;
+        }
+        self.start(id, &opts, launch, cwd, cols, rows).await
+    }
+
+    /// A workspace terminal's worktree, project root and folder.
+    fn workspace_launch(
+        &self,
+        opts: &CreateOptions,
+    ) -> Result<(PathBuf, String, PathBuf), TerminalError> {
         let workspace: Option<(String, Option<String>)> = self
             .db(|c| {
                 c.query_row(
@@ -929,21 +1004,21 @@ impl Terminals {
             })
             .unwrap_or_default();
         let cwd = resolve_cwd(opts.cwd.as_deref(), &worktree);
-        let mut cols = session::dimension(opts.cols.as_ref(), MIN_COLS, DEFAULT_COLS);
-        let mut rows = session::dimension(opts.rows.as_ref(), MIN_ROWS, DEFAULT_ROWS);
+        Ok((worktree, root_path, cwd))
+    }
 
-        let launch = self
-            .hooks
-            .launch(LaunchRequest {
-                terminal_id: id.to_owned(),
-                workspace_id: opts.workspace_id.clone(),
-                workspace_path: worktree.clone(),
-                root_path,
-                cwd: cwd.clone(),
-                theme_type: opts.theme_type.clone(),
-            })
-            .await
-            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?;
+    /// Opens (or adopts) the daemon's session and keeps it in the map.
+    async fn start(
+        self: &Arc<Self>,
+        id: &str,
+        opts: &CreateOptions,
+        launch: Launch,
+        cwd: PathBuf,
+        mut cols: u16,
+        mut rows: u16,
+    ) -> Result<Arc<Session>, TerminalError> {
+        let ended =
+            |r: Option<&Row>| matches!(lifecycle::state(r), State::Disposed | State::Exited);
         let daemon = self.daemon().await.map_err(|e| daemon_error(&e))?;
         let find = |list: Vec<SessionInfo>| list.into_iter().find(|s| s.id == id && s.alive);
         let mut adopted = None;
@@ -998,9 +1073,12 @@ impl Terminals {
             ));
         }
         let created_at = now();
-        // The name stays: the update leaves `custom_title` alone, and it is read back.
-        let custom_title = self
-            .db(|c| {
+        // The name stays: the update leaves `custom_title` alone, and it is read back. A command
+        // session has no row: nothing restores or reaps it by one.
+        let custom_title = if opts.command_session {
+            None
+        } else {
+            self.db(|c| {
                 c.execute(
                     "insert into terminal_sessions (id, origin_workspace_id, status, created_at)
                      values (?1, ?2, 'active', ?3)
@@ -1014,7 +1092,8 @@ impl Terminals {
                     |r| r.get::<_, Option<String>>(0),
                 )
             })
-            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?;
+            .map_err(|e| fail(ErrorKind::TerminalStartFailed, e.to_string()))?
+        };
         let pty: Arc<dyn Pty> = Arc::new(DaemonPty {
             client: daemon.clone(),
             id: id.to_owned(),
@@ -1031,6 +1110,7 @@ impl Terminals {
                 custom_title,
                 // An adopted session kept its shell: nothing was restored.
                 restored_notice: opts.restored_notice && adopted.is_none(),
+                command: opts.command_session,
                 mirror: self.hooks.mirror(cols, rows),
                 shell: shell::Ready::new(
                     &launch.shell,
@@ -1042,7 +1122,9 @@ impl Terminals {
             pty,
         );
         self.map().insert(id.to_owned(), session.clone());
-        self.hooks.watch_ports(id, &opts.workspace_id, pid);
+        if !opts.command_session {
+            self.hooks.watch_ports(id, &opts.workspace_id, pid);
+        }
         // Sized to this machine: where the profile never prints the marker, the full wait would
         // be every launch's delay.
         if let Some(wait) = session.shell.timeout() {
@@ -1113,6 +1195,7 @@ impl Terminals {
                 .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(settled);
         }
         if adopted.is_none()
+            && !opts.command_session
             && let Some(command) = opts.initial_command.as_deref().filter(|c| !c.is_empty())
         {
             shell::queue_initial_command(&session, command, self.hooks.launch_dir());
@@ -1146,6 +1229,9 @@ impl Terminals {
             eprintln!("[terminal] failed to mark agent binding ended for {id}: {error}");
         }
         session.exit(code, signal);
+        if session.command {
+            return;
+        }
         self.hooks.exited(&ExitEvent {
             workspace_id: session.workspace_id.clone(),
             terminal_id: id.to_owned(),
@@ -1266,6 +1352,12 @@ impl Terminals {
 
     /// The row gets its intent to kill first, so a failed kill is retried by the reaper.
     pub async fn dispose_and_wait(self: &Arc<Self>, terminal: &str) -> DisposeResult {
+        if self.session(terminal).is_some_and(|s| s.command) {
+            return self
+                .queue
+                .run(terminal, None, self.dispose_unlocked(terminal))
+                .await;
+        }
         let at = now();
         let _ = self.db(|c| {
             c.execute(
@@ -1312,7 +1404,7 @@ impl Terminals {
                 )
             });
             // The reader is gone, so the exit is announced here.
-            if let Some(session) = session.filter(|s| !s.exited()) {
+            if let Some(session) = session.filter(|s| !s.exited() && !s.command) {
                 self.hooks.exited(&ExitEvent {
                     workspace_id: session.workspace_id.clone(),
                     terminal_id: terminal.to_owned(),
@@ -1326,6 +1418,19 @@ impl Terminals {
             terminal_id: terminal.to_owned(),
             daemon_close_attempted: attempted,
             daemon_close_succeeded: succeeded,
+        }
+    }
+
+    /// Kills every command session: at host stop, as nothing restores them (phase 33).
+    pub async fn close_command_sessions(self: &Arc<Self>) {
+        let ids: Vec<String> = self
+            .map()
+            .values()
+            .filter(|s| s.command)
+            .map(|s| s.terminal_id.clone())
+            .collect();
+        for id in ids {
+            self.dispose_and_wait(&id).await;
         }
     }
 
