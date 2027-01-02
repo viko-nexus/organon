@@ -355,7 +355,7 @@ Use these as templates for the Manual QA Checklist section. Pick categories appr
 
 ### Desktop Packaging & Updates
 - [ ] Packaged build launches (`bun run build` then test .app/.dmg)
-- [ ] Native modules load correctly (node-pty, better-sqlite3)
+- [ ] Native modules load correctly (better-sqlite3, native-keymap)
 - [ ] Auto-updater doesn't crash (if touching update logic)
 - [ ] Dev mode and packaged mode both work
 
