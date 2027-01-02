@@ -1687,12 +1687,7 @@ impl NativeChat {
             .await?;
             return Ok(Some(answer));
         }
-        // One closed by a resume its pane does not know of went on in another, which comes first.
-        let source = rows
-            .iter()
-            .find(|row| Some(row.session_id.as_str()) == replaced)
-            .filter(|row| !row.is_closed() || row.agent_profile_id != first.agent_profile_id)
-            .unwrap_or(first);
+        let source = resume_source(&rows, first, replaced);
         ensure!(
             start.agent_profile_id.is_none()
                 || source.agent_profile_id.is_none()
@@ -5025,9 +5020,62 @@ impl Approval {
     }
 }
 
+/// The chat a resume goes on from. One closed by a resume its pane does not know of went on in
+/// another, which comes first; one that ran under another agent profile than that goes on as
+/// itself. Closed, its journal moved on with its own resume, so the newest of its profile, which
+/// `rows` puts first, stands in.
+fn resume_source<'a>(
+    rows: &'a [ChatSessionRow],
+    first: &'a ChatSessionRow,
+    replaced: Option<&str>,
+) -> &'a ChatSessionRow {
+    rows.iter()
+        .find(|row| Some(row.session_id.as_str()) == replaced)
+        .filter(|row| !row.is_closed() || row.agent_profile_id != first.agent_profile_id)
+        .map(|row| {
+            rows.iter()
+                .filter(|_| row.is_closed())
+                .find(|other| other.agent_profile_id == row.agent_profile_id)
+                .unwrap_or(row)
+        })
+        .unwrap_or(first)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_resume_goes_on_from_the_newest_chat_of_the_replaced_ones_profile() {
+        let row = |id: &str, profile: &str, closed: bool| ChatSessionRow {
+            session_id: id.into(),
+            scope_id: "w".into(),
+            harness: "claude-acp".into(),
+            harness_session_id: Some("native".into()),
+            agent_config_id: None,
+            agent_profile_id: Some(profile.into()),
+            epoch: "e".into(),
+            status: "idle".into(),
+            title: None,
+            queued_count: 0,
+            updated_at: 1,
+            closed_at: closed.then_some(1),
+            closed_by_user: false,
+        };
+        // Open first, then the newest: `dev-old`'s journal moved to `dev-new` when it resumed.
+        let rows = [
+            row("qa", "qa", false),
+            row("dev-new", "dev", true),
+            row("dev-old", "dev", true),
+        ];
+        let pick = |replaced| resume_source(&rows, &rows[0], replaced).session_id.as_str();
+        assert_eq!(pick(Some("dev-old")), "dev-new");
+        assert_eq!(pick(Some("dev-new")), "dev-new");
+        // One of the newest chat's own profile goes on in it, as before.
+        assert_eq!(pick(Some("qa")), "qa");
+        assert_eq!(pick(None), "qa");
+        assert_eq!(pick(Some("gone")), "qa");
+    }
 
     #[tokio::test]
     async fn starts_side_by_side_hold_the_cap_together() {
