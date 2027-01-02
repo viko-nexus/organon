@@ -536,10 +536,10 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
     let with_db = ctx.db_path.is_some();
     match path {
         // No cloud registration (hard rule 1): `RELAY_URL` changes nothing here.
-        "health.check" if ctx.host_version().is_some() => Some(Procedure {
+        "health.check" => Some(Procedure {
             protected: false,
             timeout_ms: None,
-            run: |ctx, _, _| Box::pin(async move { Answer::Value(health_check(&ctx)) }),
+            run: |ctx, _, _| Box::pin(async move { health_check(&ctx) }),
         }),
         "workspace.get" if with_db => Some(Procedure {
             protected: true,
@@ -1676,16 +1676,23 @@ pub(crate) async fn write_db_at<T: Send + 'static>(
 }
 
 /// `health.check` (health.ts): on a laptop host there is no cloud registration.
-/// The desktop compares the version with the one it installed.
-fn health_check(ctx: &Ctx) -> Output {
-    Output::json(json!({
+/// The desktop compares the version with the one it installed. Until this host has migrated its
+/// database it answers 503, so a caller's readiness poll keeps waiting.
+fn health_check(ctx: &Ctx) -> Answer {
+    if ctx.host_version().is_none() {
+        let message = "This host is not ready yet";
+        let (shape, meta) =
+            crate::trpc::procedure_error("SERVICE_UNAVAILABLE", message, "health.check");
+        return Answer::Error(shape, meta);
+    }
+    Answer::Value(Output::json(json!({
         "status": "ok",
         "pid": std::process::id(),
         "version": ctx.host_version(),
         "installSource": ctx.install_source,
         "cloudRegistered": false,
         "registrationError": null,
-    }))
+    })))
 }
 
 #[cfg(test)]
@@ -1716,14 +1723,16 @@ mod tests {
     #[tokio::test]
     async fn health_check_waits_for_this_hosts_migrations_and_gives_its_version() {
         let own = ctx(&[]);
-        assert!(lookup("health.check", &own).is_none());
+        assert!(matches!(health_check(&own), Answer::Error(..)));
         let wait =
             tokio::time::timeout(std::time::Duration::from_millis(1500), own.database_ready());
         assert!(wait.await.is_err());
         own.set_migrated();
         own.database_ready().await;
-        assert!(lookup("health.check", &own).is_some());
-        let version = health_check(&own).json_value()["version"].clone();
+        let Answer::Value(output) = health_check(&own) else {
+            panic!("a migrated host answers its health check");
+        };
+        let version = output.json_value()["version"].clone();
         assert_eq!(version.as_str(), Some(HOST_VERSION.as_str()));
         assert!(!HOST_VERSION.is_empty());
     }
@@ -1756,10 +1765,11 @@ mod tests {
     #[test]
     fn health_check_is_answered_with_a_relay_url() {
         let ctx = ctx(&[("RELAY_URL", "https://relay")]);
-        assert!(lookup("health.check", &ctx).is_none());
         ctx.set_migrated();
-        assert!(lookup("health.check", &ctx).is_some());
-        assert_eq!(health_check(&ctx).json_value()["cloudRegistered"], false);
+        let Answer::Value(output) = health_check(&ctx) else {
+            panic!("a migrated host answers its health check");
+        };
+        assert_eq!(output.json_value()["cloudRegistered"], false);
     }
 
     #[test]
