@@ -9,7 +9,7 @@ use serde_json::json;
 
 const USAGE: &str = "usage: organon-next-host [serve | check-refs | pty-daemon --socket=PATH \
 [--buffer-bytes=N] [--outbound-buffer-cap=N] [--outbound-pause-threshold=N] \
-[--paused-conn-timeout-ms=N]]";
+[--paused-conn-timeout-ms=N] | stop-daemons --home=PATH [--wait-pid=N]...]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -46,6 +46,7 @@ async fn run(args: Vec<String>) -> Result<()> {
     match args.first().map(String::as_str) {
         None | Some("serve") => serve().await,
         Some("check-refs" | "--check-refs") => check_refs().await,
+        Some("stop-daemons") => stop_daemons(&args[1..]).await,
         Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
 }
@@ -158,6 +159,22 @@ async fn serve() -> Result<()> {
     // Dropping the runtime would wait for any blocking file work still running, with no limit;
     // nothing is left to finish once the server has stopped.
     std::process::exit(0)
+}
+
+/// Quit Completely: every pty daemon and its terminals (phase 33-6). Prints what it stopped as
+/// JSON; a daemon that survived SIGKILL fails the command.
+async fn stop_daemons(args: &[String]) -> Result<()> {
+    use organon_next_host::pty_daemon::stop;
+    let (home, pids) = stop::parse_args(args).map_err(|e| anyhow::anyhow!("{e}\n{USAGE}"))?;
+    let result = stop::stop_all(&home, &pids, stop::Timeouts::default()).await;
+    println!(
+        "{}",
+        json!({ "stopped": result.stopped, "failed": result.failed })
+    );
+    if !result.failed.is_empty() {
+        bail!("{}", result.failed.join("; "));
+    }
+    Ok(())
 }
 
 /// `chat.db` is created and migrated here (7-8c-4). A failure is logged: the chats then fail, and

@@ -1,137 +1,63 @@
-import { unlinkSync } from "node:fs";
-import {
-	listPtyDaemonManifests,
-	type PtyDaemonManifest,
-	removePtyDaemonManifest,
-} from "@organon/host-service/daemon-manifest";
-import {
-	type DaemonProbeResult,
-	type ProbeAttemptOutcome,
-	probeDaemonHello,
-} from "@organon/host-service/daemon-probe";
-import {
-	isPositiveInteger,
-	signalProcessTreeAndGroups,
-} from "@organon/pty-daemon/process-tree";
-import { isProcessAlive, readManifest } from "./host-service-manifest";
-
-/** The coordinator SIGKILLs a host-service 5 s after SIGTERM. */
-const HOST_SERVICE_EXIT_TIMEOUT_MS = 6_000;
-/** The daemon drains its PTY kills for up to 2 s before it exits. */
-const DAEMON_EXIT_TIMEOUT_MS = 3_000;
-/** A busy daemon can take seconds to answer; host-service adoption allows 3 s. */
-const PROBE_TOTAL_TIMEOUT_MS = 3_000;
-const PROBE_ATTEMPT_TIMEOUT_MS = 1_000;
-const POLL_INTERVAL_MS = 50;
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { app } from "electron";
+import { ORGANON_HOME_DIR } from "./app-environment";
+import { resolveHostBinary } from "./next-front-door";
 
 export interface StopPtyDaemonsDeps {
-	listManifests: () => PtyDaemonManifest[];
-	isHostServiceRunning: (organizationId: string) => boolean;
-	probe: (socketPath: string) => Promise<DaemonProbeResult | null>;
-	isAlive: (pid: number) => boolean;
-	signalTree: (pid: number, signal: NodeJS.Signals) => void;
-	removeManifest: (manifest: PtyDaemonManifest) => void;
-	sleep: (ms: number) => Promise<void>;
-	hostServiceExitTimeoutMs: number;
-	daemonExitTimeoutMs: number;
+	hostBinary: () => string;
+	home: string;
+	run: (file: string, args: string[]) => Promise<void>;
+	logError: (message: string, error: unknown) => void;
 }
 
 const defaultDeps: StopPtyDaemonsDeps = {
-	listManifests: listPtyDaemonManifests,
-	isHostServiceRunning: (organizationId) => {
-		const manifest = readManifest(organizationId);
-		return manifest !== null && isProcessAlive(manifest.pid);
-	},
-	probe: probeWithRetry,
-	isAlive: isProcessAlive,
-	signalTree: (pid, signal) => {
-		signalProcessTreeAndGroups(pid, signal);
-	},
-	removeManifest: (manifest) => {
-		removePtyDaemonManifest(manifest.organizationId);
-		try {
-			unlinkSync(manifest.socketPath);
-		} catch {
-			// best-effort; a fresh daemon unlinks a stale socket on bind
-		}
-	},
-	sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-	hostServiceExitTimeoutMs: HOST_SERVICE_EXIT_TIMEOUT_MS,
-	daemonExitTimeoutMs: DAEMON_EXIT_TIMEOUT_MS,
+	hostBinary: () =>
+		resolveHostBinary({
+			isPackaged: app.isPackaged,
+			resourcesPath: process.resourcesPath,
+			appPath: app.getAppPath(),
+			exists: existsSync,
+		}),
+	home: ORGANON_HOME_DIR,
+	// No timeout of its own: quit-sequence bounds the wait, and the child outlives
+	// the app, so it can still remove the manifests after the quit.
+	run: (file, args) =>
+		new Promise((resolve, reject) => {
+			const child = spawn(file, args, { stdio: ["ignore", "ignore", "pipe"] });
+			let stderr = "";
+			child.stderr.on("data", (chunk) => {
+				stderr += chunk;
+			});
+			child.on("error", reject);
+			child.on("exit", (code) =>
+				code === 0
+					? resolve()
+					: reject(new Error(stderr.trim() || `stop-daemons exited ${code}`)),
+			);
+		}),
+	logError: (message, error) => console.error(message, error),
 };
 
 /**
- * Kills every pty-daemon and the terminals it owns. Waits for the stopped
- * host-services to exit first: a live host-service respawns a daemon that
- * dies. A daemon whose host-service is still running belongs to another app
- * instance and is left alone.
+ * Quit Completely: the Rust host's `stop-daemons` kills every pty-daemon and
+ * the terminals it owns (phase 33-6). It first waits for the stopped hosts to
+ * exit, since a live host respawns a daemon that dies, and leaves a daemon
+ * whose host still runs (another app instance) alone. An update install never
+ * calls this, so shells survive the update.
  */
 export async function stopPtyDaemons(
 	stoppedHostServicePids: number[],
 	overrides: Partial<StopPtyDaemonsDeps> = {},
 ): Promise<void> {
 	const deps = { ...defaultDeps, ...overrides };
-
-	await waitForExit(
-		stoppedHostServicePids,
-		deps.hostServiceExitTimeoutMs,
-		deps,
-	);
-
-	const results = await Promise.allSettled(
-		deps.listManifests().map(async (manifest) => {
-			if (deps.isHostServiceRunning(manifest.organizationId)) return;
-			// The manifest pid can be recycled; only the socket proves which
-			// process is the daemon.
-			const probe = await deps.probe(manifest.socketPath);
-			if (!probe || !isPositiveInteger(probe.daemonPid)) return;
-			const pid = probe.daemonPid;
-
-			deps.signalTree(pid, "SIGTERM");
-			if (!(await waitForExit([pid], deps.daemonExitTimeoutMs, deps))) {
-				deps.signalTree(pid, "SIGKILL");
-				if (!(await waitForExit([pid], deps.daemonExitTimeoutMs, deps))) {
-					throw new Error(
-						`pty-daemon pid=${pid} for ${manifest.organizationId} survived SIGKILL`,
-					);
-				}
-			}
-			deps.removeManifest(manifest);
-		}),
-	);
-	for (const result of results) {
-		if (result.status === "rejected") {
-			console.error("[quit] pty-daemon stop failed:", result.reason);
-		}
+	try {
+		await deps.run(deps.hostBinary(), [
+			"stop-daemons",
+			`--home=${deps.home}`,
+			...stoppedHostServicePids.map((pid) => `--wait-pid=${pid}`),
+		]);
+	} catch (error) {
+		deps.logError("[quit] pty-daemon stop failed:", error);
 	}
-}
-
-async function probeWithRetry(
-	socketPath: string,
-): Promise<DaemonProbeResult | null> {
-	const deadline = Date.now() + PROBE_TOTAL_TIMEOUT_MS;
-	while (Date.now() < deadline) {
-		const outcome: ProbeAttemptOutcome = {};
-		const probe = await probeDaemonHello(
-			socketPath,
-			Math.min(deadline - Date.now(), PROBE_ATTEMPT_TIMEOUT_MS),
-			outcome,
-		);
-		if (probe || outcome.noListener) return probe;
-		await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-	}
-	return null;
-}
-
-async function waitForExit(
-	pids: number[],
-	timeoutMs: number,
-	deps: StopPtyDaemonsDeps,
-): Promise<boolean> {
-	const deadline = Date.now() + timeoutMs;
-	while (pids.some(deps.isAlive)) {
-		if (Date.now() >= deadline) return false;
-		await deps.sleep(POLL_INTERVAL_MS);
-	}
-	return true;
 }

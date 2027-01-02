@@ -3,11 +3,10 @@ import { appendFile, readdir, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { listPtyDaemonManifests } from "@organon/host-service/daemon-manifest";
 import { rotateLogIfOversized } from "@organon/shared/rotating-log";
 import { app, webContents } from "electron";
 import { ORGANON_HOME_DIR } from "../app-environment";
-import { readManifest } from "../host-service-manifest";
+import { readManifest, readPtyDaemonPid } from "../host-service-manifest";
 import { mainHeapSnapshotTrigger } from "./heap-snapshot";
 import {
 	captureProcessSnapshot,
@@ -170,10 +169,10 @@ export async function readRoots() {
 		const pid = readManifest(organizationId)?.pid;
 		return pid ? [{ organizationId, pid }] : [];
 	});
-	const ptyDaemonPids = listPtyDaemonManifests().map((manifest) => ({
-		organizationId: manifest.organizationId,
-		pid: manifest.pid,
-	}));
+	const ptyDaemonPids = organizationIds.flatMap((organizationId) => {
+		const pid = readPtyDaemonPid(organizationId);
+		return pid ? [{ organizationId, pid }] : [];
+	});
 	return { hostServicePids, ptyDaemonPids };
 }
 
