@@ -1524,9 +1524,6 @@ msgstr "Ще один обліковий запис {name}"
 msgid "another device"
 msgstr "інший пристрій"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Відповідайте на запитання в терміналі нижче, наприклад введіть пароль."
-
 msgid "Answered"
 msgstr "Відповідь надано"
 
@@ -5912,9 +5909,6 @@ msgstr "Встановлено через"
 msgid "Installing..."
 msgstr "Встановлення..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Встановлює Organon на машину, до якої ви маєте доступ через ssh, входить у Organon під вашим обліковим записом і запускає його як службу."
-
 msgid "Instructions"
 msgstr "Інструкції"
 
@@ -7919,9 +7913,6 @@ msgstr "Відкрити з папки"
 
 msgid "Open full screen"
 msgstr "Відкрити на весь екран"
-
-msgid "Open host"
-msgstr "Відкрити хост"
 
 msgid "Open importer"
 msgstr "Відкрити інструмент імпорту"
@@ -10339,12 +10330,6 @@ msgstr "Установити значок: {0}"
 msgid "Set Run"
 msgstr "Задати запуск"
 
-msgid "Set up"
-msgstr "Налаштувати"
-
-msgid "Set up a host over SSH"
-msgstr "Налаштувати хост через SSH"
-
 msgid "Set up as an agent"
 msgstr "Налаштовано як агента"
 
@@ -10377,9 +10362,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Налаштування"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Налаштування зупинено. Причину вказано у виводі нижче."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Під’єднано кілька облікових записів GitHub. Виберіть у вебзастосунку, який від’єднати, або оновіть CLI."
@@ -10615,6 +10597,9 @@ msgstr "Увійдіть, щоб продовжити"
 
 msgid "Sign in to GitHub"
 msgstr "Увійти в GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Увійдіть у GitHub на цьому комп’ютері (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Увійдіть в обліковий запис агента в терміналі, а потім продовжте."
@@ -10855,9 +10840,6 @@ msgstr "Розподіляти"
 
 msgid "Squash and merge"
 msgstr "Squash і злити"
-
-msgid "SSH destination"
-msgstr "Адреса SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent і ключі за замовчуванням"
@@ -11506,9 +11488,6 @@ msgstr "Хост повернувся з версією {0}, а не {targetVers
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Хост не повернувся протягом п'ятнадцяти хвилин."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Хост онлайн. Виберіть його, коли створюватимете робочий простір."
 
 msgid "The host reported a failed update."
 msgstr "Хост повідомив про невдале оновлення."
@@ -12648,9 +12627,6 @@ msgstr "Повідомлення користувача"
 
 msgid "User not found"
 msgstr "Користувача не знайдено"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host, ssh://user@host:2222 або аліас із конфігурації ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

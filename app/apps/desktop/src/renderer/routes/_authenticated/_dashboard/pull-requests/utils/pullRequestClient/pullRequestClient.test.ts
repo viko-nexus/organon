@@ -45,11 +45,7 @@ function gateway() {
 }
 
 let local = gateway();
-let cloud = gateway();
-const deps = {
-	local: () => local,
-	cloud: () => cloud,
-} as unknown as PullRequestGateways;
+const deps = { local: () => local } as unknown as PullRequestGateways;
 const target: PullRequestTarget = {
 	organizationId: "org",
 	repoFullName: "owner/repo",
@@ -58,36 +54,28 @@ const target: PullRequestTarget = {
 
 beforeEach(() => {
 	local = gateway();
-	cloud = gateway();
+	local.status.query.mockResolvedValue({ available: true });
 });
 
 describe("who acts on GitHub", () => {
-	test("the login on this machine, when there is one", async () => {
-		local.status.query.mockResolvedValue({ available: true });
+	test("the login on this machine", async () => {
 		await mergePullRequest(target, { mergeMethod: "squash" }, deps);
 		expect(local.mergePullRequest.mutate).toHaveBeenCalledWith({
 			repoFullName: "owner/repo",
 			number: 12,
 			mergeMethod: "squash",
 		});
-		expect(cloud.mergePullRequest.mutate).not.toHaveBeenCalled();
 	});
 
-	test("the Organon connection otherwise, by organization", async () => {
-		expect((await readPullRequestDetail(target, deps)).title).toBe(
-			"cloud title",
+	test("without a login on this machine, asks for one and calls nothing", async () => {
+		local.status.query.mockResolvedValue({ available: false });
+		await expect(readPullRequestDetail(target, deps)).rejects.toThrow(
+			"Sign in to GitHub on this machine (gh auth login)",
 		);
-		expect(cloud.getPullRequestDetail.query).toHaveBeenCalledWith({
-			organizationId: "org",
-			repoFullName: "owner/repo",
-			number: 12,
-			activity: true,
-		});
 		expect(local.getPullRequestDetail.query).not.toHaveBeenCalled();
 	});
 
 	test("a refusal is final: nothing retries it under another identity", async () => {
-		local.status.query.mockResolvedValue({ available: true });
 		const refused = Object.assign(new Error("Not allowed"), {
 			data: { code: "FORBIDDEN" },
 		});
@@ -99,7 +87,9 @@ describe("who acts on GitHub", () => {
 				deps,
 			),
 		).rejects.toBe(refused);
-		expect(cloud.setPullRequestThreadResolution.mutate).not.toHaveBeenCalled();
+		expect(local.setPullRequestThreadResolution.mutate).toHaveBeenCalledTimes(
+			1,
+		);
 	});
 
 	test("a pull request with no known repository cannot be acted on", async () => {
@@ -111,7 +101,6 @@ describe("who acts on GitHub", () => {
 
 describe("mergeInBackground", () => {
 	test("polls one result id on the same gateway until GitHub settles", async () => {
-		local.status.query.mockResolvedValue({ available: true });
 		local.requestPullRequestMerge.mutate.mockResolvedValue({
 			status: "pending",
 			uuid: "u-1",
@@ -141,15 +130,14 @@ describe("mergeInBackground", () => {
 		});
 		expect(local.getPullRequestMergeResult.query).toHaveBeenCalledTimes(2);
 		expect(waits).toEqual([5, 5]);
-		expect(cloud.requestPullRequestMerge.mutate).not.toHaveBeenCalled();
 	});
 
 	test("stops asking after the poll limit and says the merge is still pending", async () => {
-		cloud.requestPullRequestMerge.mutate.mockResolvedValue({
+		local.requestPullRequestMerge.mutate.mockResolvedValue({
 			status: "pending",
 			uuid: "u-2",
 		});
-		cloud.getPullRequestMergeResult.query.mockResolvedValue({
+		local.getPullRequestMergeResult.query.mockResolvedValue({
 			status: "pending",
 			uuid: "u-2",
 		});
@@ -159,23 +147,23 @@ describe("mergeInBackground", () => {
 				limit: 2,
 			}),
 		).toBe("pending");
-		expect(cloud.getPullRequestMergeResult.query).toHaveBeenCalledTimes(2);
+		expect(local.getPullRequestMergeResult.query).toHaveBeenCalledTimes(2);
 	});
 
 	test("a result read that keeps failing after GitHub accepted reads as pending, not failed", async () => {
-		cloud.requestPullRequestMerge.mutate.mockResolvedValue({
+		local.requestPullRequestMerge.mutate.mockResolvedValue({
 			status: "pending",
 			uuid: "u-3",
 		});
-		cloud.getPullRequestMergeResult.query.mockRejectedValue(new Error("502"));
+		local.getPullRequestMergeResult.query.mockRejectedValue(new Error("502"));
 		expect(
 			await mergeInBackground(target, {}, deps, { sleep: async () => {} }),
 		).toBe("pending");
-		expect(cloud.getPullRequestMergeResult.query).toHaveBeenCalledTimes(3);
+		expect(local.getPullRequestMergeResult.query).toHaveBeenCalledTimes(3);
 	});
 
 	test("an API that predates the background merge reads as unavailable", async () => {
-		cloud.requestPullRequestMerge.mutate.mockRejectedValue(
+		local.requestPullRequestMerge.mutate.mockRejectedValue(
 			new Error(
 				'No procedure found on path "integration.github.requestPullRequestMerge"',
 			),

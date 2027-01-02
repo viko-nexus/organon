@@ -92,6 +92,8 @@ export function showStarNagOnboardingToast() {
 	shownThisSession = true;
 	toast.custom((id) => <StarNagToastContent toastId={id} />, {
 		duration: TOAST_DURATION_MS,
+		// The default bottom-right corner covers the chat composer's Send button.
+		position: "top-right",
 		// Only fires when the toast's own duration elapses naturally — a
 		// manual toast.dismiss() from starring or clicking the X does not
 		// trigger this, so it can't double-count a dismissal.
@@ -106,5 +108,7 @@ export function showStarNagOnboardingToast() {
 export function previewStarNagOnboardingToast() {
 	toast.custom((id) => <StarNagToastContent toastId={id} />, {
 		duration: TOAST_DURATION_MS,
+		// The default bottom-right corner covers the chat composer's Send button.
+		position: "top-right",
 	});
 }

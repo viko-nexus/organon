@@ -54,7 +54,7 @@ describe("guardStep", () => {
 		expect(run([at(0, "normal"), at(5, "normal")]).actions).toEqual([[], []]);
 	});
 
-	test("on warn: sleeps Messages, holds automations and names the heaviest process once", () => {
+	test("on warn: sleeps Messages and names the heaviest process once, automations keep running", () => {
 		const { actions, state } = run([
 			at(0, "normal"),
 			at(5, "warn", [vite, vscodeTsc]),
@@ -62,18 +62,43 @@ describe("guardStep", () => {
 		]);
 		expect(actions[1]).toEqual([
 			{ kind: "sleep_messages" },
-			{ kind: "hold_automations" },
 			{ kind: "pressure", level: "warn", heaviest: vscodeTsc },
 		]);
 		expect(actions[2]).toEqual([]);
+		expect(state.holding).toBe(false);
+	});
+
+	test("holds automations and says so once more when warn turns critical", () => {
+		const { actions, state } = run([at(0, "warn"), at(5, "critical")]);
+		expect(actions[1]).toEqual([
+			{ kind: "hold_automations" },
+			{ kind: "pressure", level: "critical", heaviest: tsc },
+		]);
 		expect(state.holding).toBe(true);
 	});
 
-	test("says so once more when warn turns critical", () => {
-		const { actions } = run([at(0, "warn"), at(5, "critical")]);
-		expect(actions[1]).toEqual([
+	test("after 30 s back on warn, ends the hold but keeps what it paused", () => {
+		const { actions, state } = run([
+			at(0, "critical"),
+			at(20, "critical"),
+			at(25, "warn"),
+			at(50, "warn"),
+			at(55, "warn"),
+			at(60, "warn"),
+			at(65, "critical"),
+		]);
+		expect(actions[0]).toEqual([
+			{ kind: "sleep_messages" },
+			{ kind: "hold_automations" },
 			{ kind: "pressure", level: "critical", heaviest: tsc },
 		]);
+		expect(actions[1]).toEqual([{ kind: "pause", process: tsc }]);
+		expect(actions[2]).toEqual([]);
+		expect(actions[3]).toEqual([]);
+		expect(actions[4]).toEqual([{ kind: "release_automations" }]);
+		expect(actions[5]).toEqual([]);
+		expect(actions[6]).toEqual([{ kind: "hold_automations" }]);
+		expect(state.paused.map((process) => process.pid)).toEqual([10]);
 	});
 
 	test("after 20 s critical, pauses the heaviest agent process of 1 GB or more, 30 s apart", () => {

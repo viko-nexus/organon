@@ -1530,9 +1530,6 @@ msgstr "Akun {name} lain"
 msgid "another device"
 msgstr "perangkat lain"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Jawab pertanyaan di terminal di bawah, misalnya kata sandi."
-
 msgid "Answered"
 msgstr "Dijawab"
 
@@ -5918,9 +5915,6 @@ msgstr "Diinstal melalui"
 msgid "Installing..."
 msgstr "Memasang..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Memasang Organon di mesin yang bisa Anda jangkau dengan ssh, menghubungkan Organon ke akun Anda, dan menjaga Organon tetap berjalan sebagai layanan."
-
 msgid "Instructions"
 msgstr "Instruksi"
 
@@ -7925,9 +7919,6 @@ msgstr "Buka dari folder"
 
 msgid "Open full screen"
 msgstr "Buka layar penuh"
-
-msgid "Open host"
-msgstr "Buka host"
 
 msgid "Open importer"
 msgstr "Buka importer"
@@ -10345,12 +10336,6 @@ msgstr "Setel ikon menjadi {0}"
 msgid "Set Run"
 msgstr "Setel Run"
 
-msgid "Set up"
-msgstr "Siapkan"
-
-msgid "Set up a host over SSH"
-msgstr "Siapkan host lewat SSH"
-
 msgid "Set up as an agent"
 msgstr "Disiapkan sebagai agent"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Setup"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Penyiapan berhenti. Alasannya ada di output di bawah."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Beberapa akun GitHub terhubung. Pilih akun yang ingin diputuskan di aplikasi web, atau perbarui CLI."
@@ -10621,6 +10603,9 @@ msgstr "Masuk untuk melanjutkan"
 
 msgid "Sign in to GitHub"
 msgstr "Masuk ke GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Masuk ke GitHub di mesin ini (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Masuk ke agen di terminal, lalu lanjutkan."
@@ -10861,9 +10846,6 @@ msgstr "Bagi rata"
 
 msgid "Squash and merge"
 msgstr "Squash dan merge"
-
-msgid "SSH destination"
-msgstr "Tujuan SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent dan key bawaan"
@@ -11512,9 +11494,6 @@ msgstr "Host kembali dengan {0}, bukan {targetVersion}."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Host tidak kembali dalam lima belas menit."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Host sudah online. Pilih host ini saat membuat workspace."
 
 msgid "The host reported a failed update."
 msgstr "Host melaporkan pembaruan yang gagal."
@@ -12654,9 +12633,6 @@ msgstr "Pesan pengguna"
 
 msgid "User not found"
 msgstr "Pengguna tidak ditemukan"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host, ssh://user@host:2222, atau alias dari konfigurasi ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

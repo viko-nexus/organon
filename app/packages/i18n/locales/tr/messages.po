@@ -1530,9 +1530,6 @@ msgstr "Başka bir {name} hesabı"
 msgid "another device"
 msgstr "başka bir cihaz"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Aşağıdaki terminalde parola gibi soruları yanıtla."
-
 msgid "Answered"
 msgstr "Yanıtlandı"
 
@@ -5918,9 +5915,6 @@ msgstr "Kurulum yolu"
 msgid "Installing..."
 msgstr "Kuruluyor..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "ssh ile erişebildiğin bir makineye Organon'i kurar, Organon'de hesabınla oturum açar ve Organon'i bir hizmet olarak çalışır durumda tutar."
-
 msgid "Instructions"
 msgstr "Yönergeler"
 
@@ -7925,9 +7919,6 @@ msgstr "Klasörden aç"
 
 msgid "Open full screen"
 msgstr "Tam ekranda aç"
-
-msgid "Open host"
-msgstr "Host'u aç"
 
 msgid "Open importer"
 msgstr "İçe aktarıcıyı aç"
@@ -10345,12 +10336,6 @@ msgstr "Simgeyi şuna ayarla: {0}"
 msgid "Set Run"
 msgstr "Çalıştırmayı ayarla"
 
-msgid "Set up"
-msgstr "Kur"
-
-msgid "Set up a host over SSH"
-msgstr "SSH ile host kur"
-
 msgid "Set up as an agent"
 msgstr "Ajan olarak kuruldu"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Kurulum"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Kurulum durdu. Nedeni aşağıdaki çıktıda."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Birden fazla GitHub hesabı bağlı. Bağlantısını kesmek istediğiniz hesabı web uygulamasında seçin veya CLI'yi güncelleyin."
@@ -10621,6 +10603,9 @@ msgstr "Devam etmek için oturum açın"
 
 msgid "Sign in to GitHub"
 msgstr "GitHub'da oturum aç"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Bu makinede GitHub'a giriş yapın (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
@@ -10861,9 +10846,6 @@ msgstr "Dağıt"
 
 msgid "Squash and merge"
 msgstr "Squash ve birleştir"
-
-msgid "SSH destination"
-msgstr "SSH hedefi"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent ve varsayılan anahtarlar"
@@ -11512,9 +11494,6 @@ msgstr "Ana makine {targetVersion} yerine {0} ile geri döndü."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Ana makine on beş dakika içinde geri gelmedi."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Host çevrimiçi. Bir çalışma alanı oluştururken onu seç."
 
 msgid "The host reported a failed update."
 msgstr "Ana makine başarısız bir güncelleme bildirdi."
@@ -12654,9 +12633,6 @@ msgstr "Kullanıcı mesajları"
 
 msgid "User not found"
 msgstr "Kullanıcı bulunamadı"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "kullanıcı@host, ssh://kullanıcı@host:2222 veya bir ssh yapılandırma takma adı"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

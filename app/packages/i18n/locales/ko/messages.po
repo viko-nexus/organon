@@ -1530,9 +1530,6 @@ msgstr "다른 {name} 계정"
 msgid "another device"
 msgstr "다른 기기"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "아래 터미널에서 비밀번호 등 질문에 답하세요."
-
 msgid "Answered"
 msgstr "응답함"
 
@@ -5918,9 +5915,6 @@ msgstr "설치 경로"
 msgid "Installing..."
 msgstr "설치 중..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "ssh로 접속할 수 있는 머신에 Organon를 설치하고, Organon를 내 계정으로 로그인시킨 뒤 서비스로 계속 실행합니다."
-
 msgid "Instructions"
 msgstr "지침"
 
@@ -7925,9 +7919,6 @@ msgstr "폴더에서 열기"
 
 msgid "Open full screen"
 msgstr "전체 화면으로 열기"
-
-msgid "Open host"
-msgstr "호스트 열기"
 
 msgid "Open importer"
 msgstr "가져오기 도구 열기"
@@ -10345,12 +10336,6 @@ msgstr "아이콘을 {0}(으)로 설정"
 msgid "Set Run"
 msgstr "실행 설정"
 
-msgid "Set up"
-msgstr "설정"
-
-msgid "Set up a host over SSH"
-msgstr "SSH로 호스트 설정"
-
 msgid "Set up as an agent"
 msgstr "에이전트로 설정됨"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "설정"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "설정이 중지되었습니다. 이유는 아래 출력에 있습니다."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "여러 GitHub 계정이 연결되어 있습니다. 웹 앱에서 연결을 해제할 계정을 선택하거나 CLI를 업데이트하세요."
@@ -10621,6 +10603,9 @@ msgstr "계속하려면 로그인하세요"
 
 msgid "Sign in to GitHub"
 msgstr "GitHub에 로그인"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "이 컴퓨터에서 GitHub에 로그인하세요 (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
@@ -10861,9 +10846,6 @@ msgstr "분산"
 
 msgid "Squash and merge"
 msgstr "스쿼시 후 머지"
-
-msgid "SSH destination"
-msgstr "SSH 대상"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent 및 기본 키"
@@ -11512,9 +11494,6 @@ msgstr "호스트가 {targetVersion}이(가) 아닌 {0}(으)로 돌아왔습니�
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "호스트가 15분 이내에 다시 연결되지 않았습니다."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "호스트가 온라인입니다. 워크스페이스를 만들 때 선택하세요."
 
 msgid "The host reported a failed update."
 msgstr "호스트가 업데이트 실패를 보고했습니다."
@@ -12654,9 +12633,6 @@ msgstr "사용자 메시지"
 
 msgid "User not found"
 msgstr "사용자를 찾을 수 없습니다"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host, ssh://user@host:2222 또는 ssh 설정 별칭"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

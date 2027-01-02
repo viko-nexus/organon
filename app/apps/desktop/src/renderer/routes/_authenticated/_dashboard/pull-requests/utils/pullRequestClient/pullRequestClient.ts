@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { i18n } from "@organon/i18n";
 import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import type {
 	AsyncMergeRequest,
@@ -10,7 +12,6 @@ import type {
 	PullRequestThreads,
 } from "@organon/shared/pull-request-github";
 import type { PullRequestStack } from "@organon/shared/pull-request-stack";
-import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { type LocalGithub, localGithub } from "renderer/lib/github/localGithub";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
 import { toPullRequestDetail } from "../toPullRequestDetail";
@@ -27,15 +28,10 @@ export interface PullRequestTarget {
 export interface PullRequestGateways {
 	/** GitHub with the login on this machine, signed in by this machine's host. */
 	local: () => LocalGithub;
-	/** GitHub with the person's Organon connection, run by the API. */
-	cloud: () => typeof cloudTrpcClient.integration.github;
 }
 
 const local = localGithub();
-const gateways: PullRequestGateways = {
-	local: () => local,
-	cloud: () => cloudTrpcClient.integration.github,
-};
+const gateways: PullRequestGateways = { local: () => local };
 
 export function canActOnPullRequest(target: PullRequestTarget): boolean {
 	return Boolean(target.repoFullName);
@@ -155,24 +151,23 @@ function bind<I>(github: GithubProcedures<I>, input: I) {
 }
 
 /**
- * Who acts on GitHub, picked once: the login on this machine when there is
- * one, the person's Organon connection otherwise. Never the workspace's
- * host, and no second try under another identity after GitHub refuses.
+ * Who acts on GitHub: the login on this machine, and nobody else. Never the
+ * workspace's host, and no second try under another identity after GitHub
+ * refuses.
  */
 async function githubFor(target: PullRequestTarget, deps: PullRequestGateways) {
 	const { repoFullName, prNumber: number } = target;
 	if (!repoFullName)
 		throw new Error("The pull request's repository is unknown");
 	const local = deps.local();
-	if ((await local.status.query()).available) {
-		return bind(local, { repoFullName, number });
+	if (!(await local.status.query()).available) {
+		throw new Error(
+			i18n._(
+				msg({ message: "Sign in to GitHub on this machine (gh auth login)" }),
+			),
+		);
 	}
-	if (!target.organizationId) throw new Error("No organization is active");
-	return bind(deps.cloud(), {
-		organizationId: target.organizationId,
-		repoFullName,
-		number,
-	});
+	return bind(local, { repoFullName, number });
 }
 
 export async function readPullRequestDetail(

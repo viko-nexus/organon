@@ -1530,9 +1530,6 @@ msgstr "Tài khoản {name} khác"
 msgid "another device"
 msgstr "thiết bị khác"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "Trả lời các câu hỏi trong terminal bên dưới, chẳng hạn mật khẩu."
-
 msgid "Answered"
 msgstr "Đã trả lời"
 
@@ -5918,9 +5915,6 @@ msgstr "Cài đặt qua"
 msgid "Installing..."
 msgstr "Đang cài đặt..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "Cài Organon lên một máy bạn truy cập được bằng ssh, đăng nhập Organon vào tài khoản của bạn và giữ Organon chạy như một dịch vụ."
-
 msgid "Instructions"
 msgstr "Hướng dẫn"
 
@@ -7925,9 +7919,6 @@ msgstr "Mở từ thư mục"
 
 msgid "Open full screen"
 msgstr "Mở toàn màn hình"
-
-msgid "Open host"
-msgstr "Mở host"
 
 msgid "Open importer"
 msgstr "Mở trình nhập"
@@ -10345,12 +10336,6 @@ msgstr "Đặt biểu tượng thành {0}"
 msgid "Set Run"
 msgstr "Đặt lệnh chạy"
 
-msgid "Set up"
-msgstr "Thiết lập"
-
-msgid "Set up a host over SSH"
-msgstr "Thiết lập host qua SSH"
-
 msgid "Set up as an agent"
 msgstr "Đã thiết lập làm tác tử"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "Thiết lập"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "Quá trình thiết lập đã dừng. Lý do có trong output bên dưới."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Có nhiều tài khoản GitHub đang được kết nối. Hãy chọn tài khoản cần ngắt kết nối trong ứng dụng web hoặc cập nhật CLI."
@@ -10621,6 +10603,9 @@ msgstr "Đăng nhập để tiếp tục"
 
 msgid "Sign in to GitHub"
 msgstr "Đăng nhập GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "Đăng nhập GitHub trên máy này (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
@@ -10861,9 +10846,6 @@ msgstr "Chia đều"
 
 msgid "Squash and merge"
 msgstr "Squash và merge"
-
-msgid "SSH destination"
-msgstr "Đích SSH"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent và các khóa mặc định"
@@ -11512,9 +11494,6 @@ msgstr "Máy chủ đã trở lại với {0}, không phải {targetVersion}."
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "Máy chủ không hoạt động trở lại trong vòng mười lăm phút."
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "Host đã trực tuyến. Hãy chọn nó khi tạo workspace."
 
 msgid "The host reported a failed update."
 msgstr "Máy chủ báo cáo cập nhật thất bại."
@@ -12654,9 +12633,6 @@ msgstr "Tin nhắn người dùng"
 
 msgid "User not found"
 msgstr "Không tìm thấy người dùng"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host, ssh://user@host:2222 hoặc một bí danh trong cấu hình ssh"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"

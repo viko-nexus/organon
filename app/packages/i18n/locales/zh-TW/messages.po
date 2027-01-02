@@ -1530,9 +1530,6 @@ msgstr "另一個 {name} 帳號"
 msgid "another device"
 msgstr "另一臺裝置"
 
-msgid "Answer any questions in the terminal below, such as a password."
-msgstr "請在下方終端機中回答問題，例如輸入密碼。"
-
 msgid "Answered"
 msgstr "已回答"
 
@@ -5918,9 +5915,6 @@ msgstr "安裝方式"
 msgid "Installing..."
 msgstr "正在安裝..."
 
-msgid "Installs Organon on a machine you can reach with ssh, signs Organon in to your account, and keeps it running as a service."
-msgstr "在可透過 ssh 連線的機器上安裝 Organon，將 Organon 登入你的帳戶，並讓它以服務形式持續執行。"
-
 msgid "Instructions"
 msgstr "說明"
 
@@ -7925,9 +7919,6 @@ msgstr "從資料夾開啟"
 
 msgid "Open full screen"
 msgstr "全螢幕開啟"
-
-msgid "Open host"
-msgstr "開啟主機"
 
 msgid "Open importer"
 msgstr "開啟匯入器"
@@ -10345,12 +10336,6 @@ msgstr "將圖示設為{0}"
 msgid "Set Run"
 msgstr "設定執行命令"
 
-msgid "Set up"
-msgstr "設定"
-
-msgid "Set up a host over SSH"
-msgstr "透過 SSH 設定主機"
-
 msgid "Set up as an agent"
 msgstr "已設為代理"
 
@@ -10383,9 +10368,6 @@ msgstr "settings.ts"
 
 msgid "Setup"
 msgstr "初始化"
-
-msgid "Setup stopped. The reason is in the output below."
-msgstr "設定已停止。原因請見下方輸出。"
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "已連接多個 GitHub 帳號。請在網頁應用程式中選擇要中斷連線的帳號，或更新 CLI。"
@@ -10621,6 +10603,9 @@ msgstr "登入以繼續"
 
 msgid "Sign in to GitHub"
 msgstr "登入 GitHub"
+
+msgid "Sign in to GitHub on this machine (gh auth login)"
+msgstr "請在這台機器上登入 GitHub (gh auth login)"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "在終端機中登入代理，然後繼續。"
@@ -10861,9 +10846,6 @@ msgstr "分散使用"
 
 msgid "Squash and merge"
 msgstr "壓縮併合併"
-
-msgid "SSH destination"
-msgstr "SSH 目的地"
 
 msgid "ssh-agent and the default keys"
 msgstr "ssh-agent 和預設金鑰"
@@ -11512,9 +11494,6 @@ msgstr "主機以 {0} 而非 {targetVersion} 恢復。"
 
 msgid "The host did not come back within fifteen minutes."
 msgstr "主機未在十五分鐘內恢復。"
-
-msgid "The host is online. Pick it when you create a workspace."
-msgstr "主機已上線。建立工作區時選擇它。"
 
 msgid "The host reported a failed update."
 msgstr "主機回報更新失敗。"
@@ -12654,9 +12633,6 @@ msgstr "使用者訊息"
 
 msgid "User not found"
 msgstr "未找到使用者"
-
-msgid "user@host, ssh://user@host:2222, or an ssh config alias"
-msgstr "user@host、ssh://user@host:2222 或 ssh 設定中的別名"
 
 #. placeholder {0}: skill.revision
 msgid "v{0}"
