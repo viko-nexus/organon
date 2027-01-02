@@ -16,21 +16,6 @@ retired (D-130) and every chat runs in Rust (D-128).
 
 ## Active
 
-- [ ] **30 · [The `organon` CLI in Rust](phase-30-rust-cli.md)** — approved 2027-01-02 (D-135).
-      Cloud-only commands and self-update are dropped; the CLI ships only with the app.
-  - [x] 30-1 Drop dead cloud commands and self-update from the TS CLI ([#721](https://github.com/viko-nexus/organon/pull/721))
-  - [x] 30-2 Golden fixtures of the TS CLI ([#723](https://github.com/viko-nexus/organon/pull/723))
-  - [x] 30-3 Rust crates `organon-cli` and the shared host client ([#720](https://github.com/viko-nexus/organon/pull/720))
-  - [x] 30-4 `status`, `start`, `stop` ([#722](https://github.com/viko-nexus/organon/pull/722))
-  - [x] 30-5 Host read commands ([#724](https://github.com/viko-nexus/organon/pull/724))
-  - [x] 30-6 Host mutations ([#726](https://github.com/viko-nexus/organon/pull/726))
-  - [x] 30-7 Local-api commands ([#727](https://github.com/viko-nexus/organon/pull/727))
-  - [x] 30-8 Settings, scripts, config, completion ([#729](https://github.com/viko-nexus/organon/pull/729))
-  - [x] 30-9 Terminal attach, `browser cdp` proxy ([#728](https://github.com/viko-nexus/organon/pull/728))
-  - [x] 30-10 Plugins: authoring in Rust, machine commands through the desktop, D-136 ([#730](https://github.com/viko-nexus/organon/pull/730))
-  - [x] 30-11 Switch the bundle to the Rust binary, remove `@organon/cli` ([#731](https://github.com/viko-nexus/organon/pull/731))
-  - [x] E2E in the dev app: 8 of 8 cases PASS on `2b002da9a2`
-  - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
 
@@ -85,6 +70,21 @@ Built and installed; what stays open are checks with real accounts or devices.
 
 Newest first.
 
+- [x] **30 · [The `organon` CLI in Rust](phase-30-rust-cli.md)** — done 2027-01-02 (D-135, D-136).
+      Cloud-only commands and self-update are dropped; the CLI ships only with the app.
+  - [x] 30-1 Drop dead cloud commands and self-update from the TS CLI ([#721](https://github.com/viko-nexus/organon/pull/721))
+  - [x] 30-2 Golden fixtures of the TS CLI ([#723](https://github.com/viko-nexus/organon/pull/723))
+  - [x] 30-3 Rust crates `organon-cli` and the shared host client ([#720](https://github.com/viko-nexus/organon/pull/720))
+  - [x] 30-4 `status`, `start`, `stop` ([#722](https://github.com/viko-nexus/organon/pull/722))
+  - [x] 30-5 Host read commands ([#724](https://github.com/viko-nexus/organon/pull/724))
+  - [x] 30-6 Host mutations ([#726](https://github.com/viko-nexus/organon/pull/726))
+  - [x] 30-7 Local-api commands ([#727](https://github.com/viko-nexus/organon/pull/727))
+  - [x] 30-8 Settings, scripts, config, completion ([#729](https://github.com/viko-nexus/organon/pull/729))
+  - [x] 30-9 Terminal attach, `browser cdp` proxy ([#728](https://github.com/viko-nexus/organon/pull/728))
+  - [x] 30-10 Plugins: authoring in Rust, machine commands through the desktop, D-136 ([#730](https://github.com/viko-nexus/organon/pull/730))
+  - [x] 30-11 Switch the bundle to the Rust binary, remove `@organon/cli` ([#731](https://github.com/viko-nexus/organon/pull/731))
+  - [x] E2E in the dev app: 8 of 8 cases PASS on `2b002da9a2`
+  - [x] Installed as install-732 (merge `ecab4663e2`): the bundled `organon` is the Rust binary (2.0.9); 121 Rust calls, 0 fallback
 - [x] **29 · [Electron main logic in the Rust host](phase-29-rust-main-logic.md)** — done 2027-01-01 (D-134).
   - [x] 29-1 to 29-5: viewer-github, system detection, attachments, automations in the host ([#711](https://github.com/viko-nexus/organon/pull/711)–[#715](https://github.com/viko-nexus/organon/pull/715))
   - [x] Dev-app E2E PASS (real PR data unverified)
