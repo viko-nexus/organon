@@ -15,8 +15,6 @@ import type { BrowserWindow } from "electron";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { appState } from "main/lib/app-state";
 import { localDb } from "main/lib/local-db";
-import { stopV1Sessions } from "main/lib/terminal/stop-v1-sessions";
-import { getTerminalHostClient } from "main/lib/terminal-host/client";
 import { simpleGit } from "simple-git";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
@@ -151,15 +149,6 @@ export const createMigrationRouter = () => {
 				const env = await getProcessEnvWithShellPath();
 				const git = simpleGit(path, userGitSimpleGitOptions(env)).env(env);
 				return branchDetachedWorktree(git, input.branch);
-			}),
-
-		stopV1Panes: publicProcedure
-			.input(z.object({ paneIds: z.array(z.string().min(1)) }))
-			.mutation(async ({ input }) => {
-				const paneIds = new Set(input.paneIds);
-				return stopV1Sessions(getTerminalHostClient(), (session) =>
-					paneIds.has(session.paneId),
-				);
 			}),
 
 		// A hold ends when its window reloads or closes, so a renderer that dies
