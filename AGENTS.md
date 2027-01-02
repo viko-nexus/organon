@@ -22,8 +22,8 @@ third-party plugins removed. Phase 28 is done (install-708, D-133): the pty daem
 Phase 29 is done (install-716, D-134): viewer-github, system detection, attachments and automations
 run in the host, with automation data in `host.db`. Phase 30 is done (install-732, D-135, D-136):
 the bundled `organon` CLI is the Rust binary from `app-rs/crates/cli`; the TS CLI packages are gone.
-Now: phase 32 (follow-ups of phases 28 to 30, D-137). Then phase 31 (Codex through
-`codex app-server`) after the Codex quota returns on 2027-01-21. Phases are done as one package (D-129).
+Phase 32 is done (install-742, D-137): follow-ups of phases 28 to 30. Next: phase 31 (Codex
+through `codex app-server`) after the Codex quota returns on 2027-01-21. Phases are done as one package (D-129).
 
 [Phase 19](docs/plan/phase-19-openbot-agents-and-fallback.md) shipped the Providers page and the
 Agents page and chat panel. The five [terminal roles](roles/README.md) became agents, with
