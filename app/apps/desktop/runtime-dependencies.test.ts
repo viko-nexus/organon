@@ -16,7 +16,6 @@ const NODE_GYP_FILES = [
 describe("packaged native modules", () => {
 	for (const name of [
 		"better-sqlite3",
-		"node-pty",
 		"native-keymap",
 		"@organon/macos-process-metrics",
 	]) {

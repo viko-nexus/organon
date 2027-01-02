@@ -58,12 +58,6 @@ const betterSqliteLeftovers = [
 	"build/Release/*.a",
 	"build/Release/test_extension.node",
 ];
-const nodePtyLeftovers = [
-	...nodeGypLeftovers,
-	"src/**/*",
-	"scripts/**/*",
-	`prebuilds/!(\${platform}-\${arch})/**/*`,
-];
 const parcelWatcherLeftovers = ["src/**/*", "build/Release/obj.target/**/*"];
 
 const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
@@ -73,13 +67,6 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 		buildLeftovers: betterSqliteLeftovers,
 		packagedCopies: [copyWholeModule("better-sqlite3", betterSqliteLeftovers)],
 		asarUnpackGlobs: ["**/node_modules/better-sqlite3/**/*"],
-	},
-	{
-		specifier: "node-pty",
-		materialize: ["node-pty"],
-		buildLeftovers: nodePtyLeftovers,
-		packagedCopies: [copyWholeModule("node-pty", nodePtyLeftovers)],
-		asarUnpackGlobs: ["**/node_modules/node-pty/**/*"],
 	},
 	{
 		specifier: "native-keymap",
