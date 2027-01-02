@@ -16,6 +16,16 @@ retired (D-130) and every chat runs in Rust (D-128).
 
 ## Active
 
+- [ ] **32 · [Follow-ups from phases 28 to 30](phase-32-follow-ups.md)** — approved 2027-01-02 (D-137).
+  - [ ] 32-1 DB file permissions 0600
+  - [ ] 32-2 `organon start` from the packaged app
+  - [ ] 32-3 Pty daemon polish
+  - [ ] 32-4 Host small fixes
+  - [ ] 32-5 Hard rules 1 and 2 sweep
+  - [ ] 32-6 Desktop UI fixes
+  - [ ] 32-7 Dev, CI and test upkeep
+  - [ ] E2E in the dev app
+  - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
 
