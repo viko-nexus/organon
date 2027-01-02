@@ -158,7 +158,9 @@ fn back_up(local_db: &Path) -> Result<()> {
     // Written under another name first: a copy cut short never replaces the backup.
     let partial = local_db.with_file_name(format!("{BACKUP_NAME}.partial"));
     let _ = std::fs::remove_file(&partial);
-    let copied = crate::db::open_read_only(local_db)
+    let copied = crate::migrate::create_private(&partial)
+        .map_err(anyhow::Error::from)
+        .and_then(|()| crate::db::open_read_only(local_db))
         .and_then(|conn| {
             conn.busy_timeout(Duration::from_secs(5))?;
             conn.execute("VACUUM INTO ?1", [partial.to_string_lossy()])?;

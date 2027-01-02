@@ -31,8 +31,8 @@ jobs:
         run: cargo +stable test --locked -p organon-next-host --test front_door
       - name: Test ACP model selection and credential isolation
         run: cargo +stable test --locked -p organon-next-host --lib 'native_chat::tests::'
-      - name: Test automations, their import and host info
-        run: cargo +stable test --locked -p organon-next-host --lib -- automations host_info
+      - name: Test automations, their import, host info and migrations
+        run: cargo +stable test --locked -p organon-next-host --lib -- automations host_info migrate::tests
       - name: Clippy on the host crate and its tests
         run: cargo +stable clippy --locked -p organon-next-host --tests
       - name: Test the host manifest, pty daemon and host id the CLI shares
