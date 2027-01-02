@@ -832,6 +832,7 @@ async fn native_ws(
     let mut live = native.subscribe(&id).await;
     let session = id.clone();
     let replay = chat_db::read_chat_db(door.ctx.db_path.as_deref(), move |conn| {
+        let session = crate::chat_journal::history_holder(conn, &session)?;
         if let Some(cursor) = since {
             return match chat_db::read_since(conn, &session, &cursor)? {
                 ReplayResult::Ok(envelopes) => Ok(Some(envelopes)),

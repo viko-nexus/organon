@@ -82,11 +82,18 @@ impl Reviewer {
         self
     }
 
-    /// Whether the chat is to be read now: at every tenth prompt its owner sent.
-    pub(crate) async fn due(&self, session: &str, prompt: &str, seq: i64) -> Result<bool> {
+    /// The chat to read now, at every tenth prompt its owner sent: `session`, or the chat a resume
+    /// moved its journal to since.
+    pub(crate) async fn due(
+        &self,
+        session: &str,
+        prompt: &str,
+        seq: i64,
+    ) -> Result<Option<String>> {
         let (db, id, item) = (self.db.clone(), session.to_owned(), prompt.to_owned());
-        let sent = tokio::task::spawn_blocking(move || sent(&db, &id, &item, seq)).await??;
-        Ok(sent % REVIEW_EVERY == 0 && sent != 0)
+        let (holder, sent) =
+            tokio::task::spawn_blocking(move || sent(&db, &id, &item, seq)).await??;
+        Ok((sent % REVIEW_EVERY == 0 && sent != 0).then_some(holder))
     }
 
     /// Returns how many entries changed: none when the owner has the review off, another one runs,
@@ -223,10 +230,11 @@ fn enabled(home: &Path) -> bool {
 /// Which of the prompts its owner sent in this chat `item` is, or 0 when it is none or was written
 /// before: a prompt is written again as it changes. Counted from the journal, which a resumed chat
 /// takes along, so a chat whose agent stops often is reviewed as well.
-fn sent(db: &Path, session: &str, item: &str, seq: i64) -> Result<i64> {
+fn sent(db: &Path, session: &str, item: &str, seq: i64) -> Result<(String, i64)> {
     let chat = crate::chat_db::chat_db_path(db).context("The chat database has no folder")?;
     let chat = crate::db::open_read_only(&chat)?;
-    Ok(chat.query_row(
+    let session = crate::chat_journal::history_holder(&chat, session)?;
+    let sent = chat.query_row(
         "with sent as (
             select json_extract(event_json, '$.item.id') id, min(seq) first
               from chat_journal
@@ -244,7 +252,8 @@ fn sent(db: &Path, session: &str, item: &str, seq: i64) -> Result<i64> {
                      then (select count(*) from sent) else 0 end",
         rusqlite::params![session, item, seq],
         |row| row.get(0),
-    )?)
+    )?;
+    Ok((session, sent))
 }
 
 /// Makes the changes the agent asked for, unless the owner turned the review off or closed the chat

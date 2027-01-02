@@ -376,7 +376,9 @@ echo '{"proposals":[{"action":"add","store":"global","text":"Owner likes short a
             )
             .unwrap();
         let id = item["id"].as_str().unwrap();
-        sent(&self.dir.path().join("host.db"), CHAT, id, seq).unwrap()
+        sent(&self.dir.path().join("host.db"), CHAT, id, seq)
+            .unwrap()
+            .1
     }
 }
 
@@ -451,4 +453,34 @@ async fn a_run_is_on_the_list_the_hosts_exit_kills() {
     assert!(crate::acp_stdio::is_listed(group));
     running.await.unwrap().unwrap();
     assert!(!crate::acp_stdio::is_listed(group));
+}
+
+/// A resume that moves the journal before the review reads it: the prompt counts in the chat that
+/// holds it now, which is the one reviewed.
+#[tokio::test]
+async fn a_review_follows_the_journal_a_resume_moved() {
+    let host = Host::new().await;
+    const NEW: &str = "rust:00000000-5678-4234-8234-123456789abc";
+    for seq in 1..=10 {
+        let id = format!("p{seq}");
+        host.write(seq, json!({"id":id,"kind":"user_message","clientId":id}));
+    }
+    assert_eq!(
+        host.reviewer.due(CHAT, "p10", 10).await.unwrap().as_deref(),
+        Some(CHAT)
+    );
+    host.chat
+        .execute_batch(&format!(
+            "update chat_sessions_local set harness_session_id = 'native';
+             insert into chat_sessions_local (session_id, scope_id, harness, harness_session_id,
+                epoch, status, updated_at) values ('{NEW}', 'w', 'agy-acp', 'native', 'e2', 'idle', 2);
+             update chat_journal set session_id = '{NEW}', epoch = 'e2' where session_id = '{CHAT}';
+             update chat_sessions_local set closed_at = 2 where session_id = '{CHAT}';"
+        ))
+        .unwrap();
+    assert_eq!(
+        host.reviewer.due(CHAT, "p10", 10).await.unwrap().as_deref(),
+        Some(NEW)
+    );
+    assert_eq!(host.reviewer.due(CHAT, "p9", 9).await.unwrap(), None);
 }

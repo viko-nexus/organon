@@ -4426,6 +4426,18 @@ async fn native_chats_resume_after_a_restart_with_their_history_and_queue() {
         )
         .unwrap();
     assert!(closed > 0);
+    // A second pane still on the old ID reads the history where it moved, not an empty chat.
+    let mut url = reqwest::Url::parse(&format!("http://{host}/chat-v3/trpc/getItems")).unwrap();
+    url.query_pairs_mut()
+        .append_pair("input", &json!({"sessionId":first}).to_string());
+    let old = client.get(url).bearer_auth("s3cret").send().await.unwrap();
+    let old: Value = serde_json::from_slice(&old.bytes().await.unwrap()).unwrap();
+    let envelopes = old["result"]["data"]["envelopes"].as_array().unwrap();
+    assert!(!envelopes.is_empty(), "{old}");
+    assert!(
+        envelopes.iter().all(|e| e["sessionId"] == second.as_str()),
+        "{old}"
+    );
     let log = std::fs::read_to_string(cwd.join("child-log")).unwrap();
     let load: Value = log
         .lines()

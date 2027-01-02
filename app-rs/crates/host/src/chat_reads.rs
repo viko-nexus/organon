@@ -174,7 +174,7 @@ impl Query {
                 _ => json!({ "live": false, "paused": false, "prompts": [] }),
             },
             Self::Items(input) => {
-                let id = &input.history.session_id;
+                let id = &crate::chat_journal::history_holder(conn, &input.history.session_id)?;
                 let PageResult::Ok {
                     mut envelopes,
                     next_before,
@@ -197,7 +197,7 @@ impl Query {
                 json!({ "ok": true, "envelopes": envelopes, "nextBefore": next_before })
             }
             Self::Outline(input) | Self::Bodies(BodiesInput { history: input, .. }) => {
-                let id = &input.session_id;
+                let id = &crate::chat_journal::history_holder(conn, &input.session_id)?;
                 let Some(row) = chat_db::read_session_row(conn, id)? else {
                     return reset("session_not_found");
                 };
