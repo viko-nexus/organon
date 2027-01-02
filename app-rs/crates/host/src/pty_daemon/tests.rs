@@ -563,7 +563,12 @@ async fn an_adopted_daemon_without_trustd_is_replaced_when_the_host_has_it() {
 /// Run these with the integration tests built (`cargo test -p organon-next-host`, not `--lib`).
 pub(crate) fn host_binary() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
-    let binary = exe.parent().unwrap().parent().unwrap().join("organon-next-host");
+    let binary = exe
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("organon-next-host");
     assert!(
         binary.is_file(),
         "no host binary at {}: run `cargo test -p organon-next-host`, not `--lib`",

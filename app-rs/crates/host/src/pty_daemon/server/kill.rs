@@ -71,7 +71,7 @@ fn ps_command(args: &[&str]) -> std::process::Command {
 
 /// `readProcessTable`: blocking, as Node's `spawnSync`, so a close signals the tree before the
 /// shell can die and orphan it. Empty when ps fails.
-fn table_now() -> Vec<Row> {
+pub(super) fn table_now() -> Vec<Row> {
     let spawned = {
         let _spawning = spawn_lock();
         ps_command(&PS_ARGS).spawn()
@@ -306,8 +306,14 @@ impl TreeKiller {
     /// `signal` None: a name the daemon does not know, so only the escalation acts. Returns the
     /// escalation's task when this call started one.
     pub fn kill(&self, signal: Option<Signal>) -> Option<JoinHandle<()>> {
+        let table = signal.map(|_| table_now()).unwrap_or_default();
+        self.kill_in(signal, &table)
+    }
+
+    /// `kill` with a process table taken once for many sessions, as at shutdown.
+    pub fn kill_in(&self, signal: Option<Signal>, table: &[Row]) -> Option<JoinHandle<()>> {
         if let Some(signal) = signal {
-            self.volley(signal, &table_now());
+            self.volley(signal, table);
             self.signal_root(signal);
         }
         if signal == Some(Signal::KILL) {

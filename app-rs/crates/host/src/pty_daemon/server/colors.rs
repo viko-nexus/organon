@@ -363,13 +363,16 @@ impl Colors {
             .map_or("#000000", String::as_str)
     }
 
-    fn emit(&self, code: &str, index: usize, reply: &mut dyn FnMut(Vec<u8>)) {
+    /// A reply ends as the query did when that was BEL, as xterm answers; ST otherwise. The Node
+    /// daemon always ends it with ST (32-3).
+    fn emit(&self, code: &str, index: usize, end: &[u8], reply: &mut dyn FnMut(Vec<u8>)) {
         let hex = self.color(index);
         let rgb: Vec<String> = [1, 3, 5]
             .iter()
             .map(|at| hex.get(*at..at + 2).unwrap_or_default().repeat(2))
             .collect();
-        reply(format!("\x1b]{code};rgb:{}\x1b\\", rgb.join("/")).into_bytes());
+        let end = if end == b"\x07" { "\x07" } else { "\x1b\\" };
+        reply(format!("\x1b]{code};rgb:{}{end}", rgb.join("/")).into_bytes());
     }
 
     fn set(&mut self, index: usize, value: &str) {
@@ -407,7 +410,7 @@ impl Colors {
                     let index = is_digits(key).then(|| number(key)).filter(|n| *n < 256);
                     match index {
                         Some(index) if value == "?" => {
-                            self.emit(&format!("4;{index}"), index as usize, reply);
+                            self.emit(&format!("4;{index}"), index as usize, end, reply);
                             queried = true;
                         }
                         _ => {
@@ -436,7 +439,7 @@ impl Colors {
                 for (i, value) in parts.iter().enumerate().take(13 - first) {
                     let code = first + i;
                     if *value == "?" {
-                        self.emit(&code.to_string(), 256 + code - 10, reply);
+                        self.emit(&code.to_string(), 256 + code - 10, end, reply);
                     } else {
                         self.set(256 + code - 10, value);
                         retained.push_str(&format!("\x1b]{code};{value}{terminator}"));
@@ -505,6 +508,12 @@ mod tests {
                     bytes_of(&case["outputs"][step]),
                     "case {n} step {step}: output"
                 );
+                // Node ends every reply with ST; this daemon answers a BEL query with BEL.
+                for reply in &mut replies {
+                    if reply.pop_if(|b| *b == 7).is_some() {
+                        reply.extend_from_slice(b"\x1b\\");
+                    }
+                }
                 let want: Vec<Vec<u8>> = case["replies"][step]
                     .as_array()
                     .unwrap()
@@ -513,6 +522,22 @@ mod tests {
                     .collect();
                 assert_eq!(replies, want, "case {n} step {step}: replies");
             }
+        }
+    }
+
+    #[test]
+    fn a_reply_ends_as_its_query_did() {
+        let mut terminal = Colors::new(None, false);
+        for (query, end) in [
+            (&b"\x1b]11;?\x07"[..], &b"\x07"[..]),
+            (b"\x1b]11;?\x1b\\", b"\x1b\\"),
+            (b"\x1b]4;1;?\x07", b"\x07"),
+        ] {
+            let mut replies = Vec::new();
+            terminal.feed(query, &mut |r| replies.push(r));
+            assert_eq!(replies.len(), 1, "{query:?}");
+            assert!(replies[0].ends_with(end), "{:?}", replies[0]);
+            assert!(!replies[0][..replies[0].len() - end.len()].contains(&7));
         }
     }
 }

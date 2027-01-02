@@ -396,7 +396,11 @@ async fn the_layer_runs_terminals_and_agents_on_a_real_daemon() {
 #[tokio::test]
 async fn a_hook_sends_the_bindings_then_the_lifecycle() {
     let (bridge, seen) = crate::bridge::testing::recording();
-    let h = host_with(PathBuf::from("/nonexistent/organon-next-host"), Some(bridge)).await;
+    let h = host_with(
+        PathBuf::from("/nonexistent/organon-next-host"),
+        Some(bridge),
+    )
+    .await;
     crate::db::open_read_write(&h._dir.path().join("host.db"))
         .unwrap()
         .execute(
