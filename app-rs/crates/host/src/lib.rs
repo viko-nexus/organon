@@ -9,6 +9,7 @@ pub mod automations_import;
 pub mod bridge;
 mod chat_db;
 pub mod chat_journal;
+pub mod chat_prune;
 mod chat_reads;
 mod chat_report;
 mod checkpoints;
