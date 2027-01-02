@@ -977,4 +977,3 @@ async fn wait_for_socket(socket: &Path, timeout: Duration) -> bool {
     }
     false
 }
-

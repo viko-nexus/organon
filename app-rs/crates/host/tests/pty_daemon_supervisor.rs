@@ -32,9 +32,13 @@ async fn the_supervisor_starts_the_rust_daemon_and_keeps_it_through_a_refused_up
     });
     let spawned = sup.ensure().await.unwrap();
     let hello = |socket: std::path::PathBuf| async move {
-        probe::hello(&socket, Duration::from_secs(2), &mut probe::Attempt::default())
-            .await
-            .unwrap()
+        probe::hello(
+            &socket,
+            Duration::from_secs(2),
+            &mut probe::Attempt::default(),
+        )
+        .await
+        .unwrap()
     };
     let ack = hello(spawned.socket_path.clone()).await;
     assert_eq!(
@@ -47,7 +51,10 @@ async fn the_supervisor_starts_the_rust_daemon_and_keeps_it_through_a_refused_up
     assert!(sup.update().await.is_err());
     assert_eq!(sup.instance().unwrap().pid, spawned.pid);
     assert!(process_tree::is_alive(spawned.pid));
-    assert_eq!(hello(spawned.socket_path.clone()).await.pid, Some(spawned.pid));
+    assert_eq!(
+        hello(spawned.socket_path.clone()).await.pid,
+        Some(spawned.pid)
+    );
 
     sup.stop().await;
     assert!(!process_tree::is_alive(spawned.pid));

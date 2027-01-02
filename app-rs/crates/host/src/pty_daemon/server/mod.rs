@@ -216,8 +216,16 @@ impl Daemon {
             for id in state.conns.keys().copied().collect::<Vec<_>>() {
                 state.drop_conn(id, false);
             }
+            // One `ps` for every shell, not one each.
+            let table = if state.sessions.is_empty() {
+                Vec::new()
+            } else {
+                kill::table_now()
+            };
             for session in state.sessions.values_mut() {
-                session.killer.kill(Some(rustix::process::Signal::KILL));
+                session
+                    .killer
+                    .kill_in(Some(rustix::process::Signal::KILL), &table);
                 session.pty = None;
             }
             std::mem::take(&mut state.kills)
