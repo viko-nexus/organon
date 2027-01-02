@@ -17,8 +17,8 @@ import {
 } from "./stripe-routes-shim";
 
 const ORG = "00000000-0000-0000-0000-0000000000aa";
-const WEB = "https://app.superset.sh";
-const API = "https://api.superset.sh/api/auth";
+const WEB = "https://app.example.com";
+const API = "https://api.example.com/api/auth";
 
 function stripePlugin() {
 	return stripe({

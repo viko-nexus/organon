@@ -19,7 +19,7 @@ export interface ManagedTomlBlockSpec {
 	fileMode: number;
 	/**
 	 * Orphan recovery: whether a TOML table (header line + body, up to the next
-	 * header) inside a truncated managed block is Superset-owned.
+	 * header) inside a truncated managed block is Organon-owned.
 	 */
 	isManagedTable(tableLines: string[]): boolean;
 	/**

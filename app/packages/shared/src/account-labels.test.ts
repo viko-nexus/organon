@@ -2,26 +2,26 @@ import { describe, expect, test } from "bun:test";
 import { accountIdentity, accountLabels } from "./account-labels";
 
 const GOOGLE = {
-	externalUserLabel: "satya@superset.sh",
-	externalAccountLabel: "satya@superset.sh",
+	externalUserLabel: "satya@example.com",
+	externalAccountLabel: "satya@example.com",
 };
 
 const LINEAR = {
-	externalUserLabel: "satya@superset.sh",
+	externalUserLabel: "satya@example.com",
 	externalAccountLabel: "Organon",
 };
 
 describe("accountLabels", () => {
 	test("a row with one label reads as one line, not the same line twice", () => {
 		expect(accountLabels(GOOGLE, "Google")).toEqual({
-			title: "satya@superset.sh",
+			title: "satya@example.com",
 			subtitle: null,
 		});
 	});
 
 	test("keeps the account the person is in when it is not the title", () => {
 		expect(accountLabels(LINEAR, "Linear")).toEqual({
-			title: "satya@superset.sh",
+			title: "satya@example.com",
 			subtitle: "Organon",
 		});
 	});
@@ -40,6 +40,6 @@ describe("accountLabels", () => {
 	});
 
 	test("identity prefers the user over the account", () => {
-		expect(accountIdentity(LINEAR)).toBe("satya@superset.sh");
+		expect(accountIdentity(LINEAR)).toBe("satya@example.com");
 	});
 });

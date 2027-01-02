@@ -112,11 +112,11 @@ describe("recordUpgradeIntent", () => {
 	});
 
 	test("links to the billing page of the organization that hit the paywall", () => {
-		expect(upgradeNudgeUrl("https://app.paradev.com", "org-1")).toBe(
-			"https://app.paradev.com/settings/billing?organization=org-1",
+		expect(upgradeNudgeUrl("https://app.example.com", "org-1")).toBe(
+			"https://app.example.com/settings/billing?organization=org-1",
 		);
-		expect(upgradeNudgeUrl("https://app.paradev.com", null)).toBe(
-			"https://app.paradev.com/settings/billing",
+		expect(upgradeNudgeUrl("https://app.example.com", null)).toBe(
+			"https://app.example.com/settings/billing",
 		);
 	});
 });

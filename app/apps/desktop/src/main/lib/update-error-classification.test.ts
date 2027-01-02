@@ -50,11 +50,11 @@ const SQUIRREL_CHECK_REENTERED =
 const CACHE_PATH_IS_A_FILE =
 	"ENOTDIR: not a directory, mkdir '/Users/<user>/Library/Caches/@organondesktop-updater/pending'";
 const DOWNLOAD_GATEWAY_TIMEOUT =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 504: ';
+	'Cannot download "https://github.com/viko-nexus/organon/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 504: ';
 const DOWNLOAD_BAD_GATEWAY =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 502: Bad Gateway';
+	'Cannot download "https://github.com/viko-nexus/organon/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 502: Bad Gateway';
 const DOWNLOAD_NOT_FOUND =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 404: Not Found';
+	'Cannot download "https://github.com/viko-nexus/organon/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 404: Not Found';
 const DITTO_STAGING_FILE_MISSING =
 	"ditto: /Users/<user>/Library/Caches/com.vikonexus.organon.ShipIt/update.aBcDeF1/Organon.app/Contents/Resources/app.asar: No such file or directory";
 
@@ -213,7 +213,7 @@ describe("isEnvironmentUpdateError", () => {
 	test("keeps reporting a server error while fetching the feed itself", () => {
 		expect(
 			isEnvironmentUpdateError(
-				'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/latest-mac.yml", status 502: Bad Gateway',
+				'Cannot download "https://github.com/viko-nexus/organon/releases/latest/download/latest-mac.yml", status 502: Bad Gateway',
 				ROOMY_VOLUME,
 			),
 		).toBe(false);
@@ -244,7 +244,7 @@ function httpError(statusCode: number, statusMessage: string, url: string) {
 	return Object.assign(error, { statusCode });
 }
 const FEED_URL =
-	"https://github.com/superset-sh/superset/releases/download/desktop-v1.29.0/latest-mac.yml";
+	"https://github.com/viko-nexus/organon/releases/download/desktop-v1.29.0/latest-mac.yml";
 const ASSET_CDN_URL =
 	"https://release-assets.githubusercontent.com/github-production-release-asset/1/2?jwt=eyJ&response-content-disposition=attachment%3B%20filename%3Dlatest-mac.yml";
 

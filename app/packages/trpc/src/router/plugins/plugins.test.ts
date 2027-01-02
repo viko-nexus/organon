@@ -71,7 +71,7 @@ stub(db, {
 								id: row.id,
 								connector: row.connector,
 								account: null,
-								user: "me@superset.sh",
+								user: "me@example.com",
 							})),
 					);
 				}
@@ -120,7 +120,7 @@ const caller = createCallerFactory(
 )(
 	createTRPCContext({
 		session: {
-			user: { id: USER_ID, email: "me@superset.sh" },
+			user: { id: USER_ID, email: "me@example.com" },
 			session: { activeOrganizationId: null },
 		} as never,
 		auth: {} as never,
@@ -235,7 +235,7 @@ describe("plugins.list", () => {
 
 		expect(plugins.map((plugin) => plugin.name)).not.toContain("notion_mcp");
 		expect(notion).toHaveLength(1);
-		expect(notion[0]?.accounts).toEqual(["me@superset.sh"]);
+		expect(notion[0]?.accounts).toEqual(["me@example.com"]);
 	});
 
 	test("a connection another install claims stays on that install only", async () => {

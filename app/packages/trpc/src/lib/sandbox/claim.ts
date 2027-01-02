@@ -62,7 +62,7 @@ function agentCredentialDigest(signIns: AgentSignIns): string {
 }
 
 /** Commits by a workspace nobody created, such as an automation's. */
-const ORGANON_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@superset.sh" };
+const ORGANON_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@example.com" };
 
 /** A size the org no longer offers falls back to its default at the next start. */
 async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {

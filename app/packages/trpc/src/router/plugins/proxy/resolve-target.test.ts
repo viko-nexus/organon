@@ -366,7 +366,7 @@ describe("resolveTarget with several accounts", () => {
 		{
 			id: "conn-work",
 			authMethod: "oauth2",
-			externalUserLabel: "satya@superset.sh",
+			externalUserLabel: "satya@example.com",
 			externalAccountLabel: null,
 		},
 		{
@@ -425,7 +425,7 @@ describe("resolveTarget with several accounts", () => {
 					connectionId: "conn-personal",
 					userLabel: "satya.personal@gmail.com",
 				},
-				{ connectionId: "conn-work", userLabel: "satya@superset.sh" },
+				{ connectionId: "conn-work", userLabel: "satya@example.com" },
 			],
 		});
 	});

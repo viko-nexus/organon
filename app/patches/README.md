@@ -151,7 +151,7 @@ were built from):
    [xterm.js #6174](https://github.com/xtermjs/xterm.js/pull/6174), commit
    `793883591` (open, not yet released). See the addon-serialize section below.
 
-**IME removal condition:** Follow-up: [Organon #7490](https://github.com/superset-sh/superset/issues/7490). Track [upstream fix #6162](https://github.com/xtermjs/xterm.js/pull/6162)
+**IME removal condition:** Follow-up: [upstream issue #7490](https://github.com/superset-sh/superset/issues/7490). Track [upstream fix #6162](https://github.com/xtermjs/xterm.js/pull/6162)
 and [upstream issue #6161](https://github.com/xtermjs/xterm.js/issues/6161).
 An upstream merge alone is not enough: wait for a published xterm version
 containing the fix and upgrade Organon's pinned dependency to that version.
@@ -369,7 +369,7 @@ daemon (its only children are the pty subprocesses, which go through node-pty),
 keep reporting exactly as before. Two paths stay leaky and are not ours to fix
 here: Squirrel.Mac unzips updates with an in-process `ditto`, and a detached
 daemon started by a pre-1.24.2 install keeps its old handler until the machine
-reboots. A Superset binary a user runs *themselves* in a terminal (e.g. the
+reboots. An Organon binary a user runs *themselves* in a terminal (e.g. the
 bundled `organon` CLI) is on the detached side.
 
 `spawn-helper` is compiled from this source by the node-gyp rebuild that

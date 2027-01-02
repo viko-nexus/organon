@@ -269,7 +269,7 @@ const CODEX_SHARED_FILES = ["config.toml", "AGENTS.md"] as const;
  * `CODEX_HOME` is honoured only when the user set it themselves. Organon
  * injects that same variable into every terminal and agent launch from the
  * Usage tab's account pointer, and any process started from such a terminal
- * inherits it — a host-service restarted from a Superset terminal included.
+ * inherits it — a host-service restarted from an Organon terminal included.
  * Trusting it there is circular: the selected profile would masquerade as the
  * system default, so provisioning would share config *out of* the profile and
  * `discoverCodexHomes` would label it `selection: null`. The

@@ -3,7 +3,7 @@
  * automation in sync-automations.ts sends. Run this before that sync.
  *
  * Usage (dry-run by default, pass --apply to create or update and publish):
- *   RESEND_API_KEY=... NEXT_PUBLIC_MARKETING_URL=https://paradev.com \
+ *   RESEND_API_KEY=... NEXT_PUBLIC_MARKETING_URL=https://example.com \
  *     bun scripts/publish-upgrade-nudge-template.ts [--apply]
  *
  * Resend fills {{{RESEND_UNSUBSCRIBE_URL}}} and adds List-Unsubscribe headers
@@ -26,8 +26,8 @@ const html = await render(
 const template = {
 	name: "Billing: upgrade nudge",
 	alias: ALIAS,
-	from: "Kiet <kiet@hey.paradev.com>",
-	replyTo: "kiet@paradev.com",
+	from: "Organon <noreply@example.com>",
+	replyTo: "noreply@example.com",
 	subject: "Upgrade to Pro to access mobile",
 	html,
 	variables: [

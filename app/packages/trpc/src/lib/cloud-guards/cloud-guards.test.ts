@@ -44,30 +44,30 @@ describe("assertCloudAccess", () => {
 	beforeEach(() => {
 		calls = [];
 		lookups = 0;
-		storedEmail = "stored@superset.sh";
+		storedEmail = "stored@example.com";
 	});
 
 	test("allows an account the flag is enabled for", async () => {
 		flagResult = true;
-		await assertCloudAccess(signedIn("Someone@Superset.sh"), null);
+		await assertCloudAccess(signedIn("Someone@Example.com"), null);
 	});
 
 	test("evaluates cloud-workspaces for the user, by normalized email", async () => {
 		flagResult = true;
-		await assertCloudAccess(signedIn("Someone@Superset.sh"), null);
+		await assertCloudAccess(signedIn("Someone@Example.com"), null);
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0]?.key).toBe("cloud-workspaces");
 		expect(calls[0]?.distinctId).toBe("user-1");
 		expect(calls[0]?.options?.personProperties).toEqual({
-			email: "someone@superset.sh",
+			email: "someone@example.com",
 			plan_tier: "none",
 		});
 	});
 
 	test("spends no query when the loaded session is this user", async () => {
 		flagResult = true;
-		await assertCloudAccess(signedIn("someone@superset.sh"), null);
+		await assertCloudAccess(signedIn("someone@example.com"), null);
 		expect(lookups).toBe(0);
 	});
 
@@ -75,11 +75,11 @@ describe("assertCloudAccess", () => {
 	// loaded row is only usable when it is this user's.
 	test("looks the user up when the session is somebody else", async () => {
 		flagResult = true;
-		await assertCloudAccess(signedIn("other@superset.sh", "user-2"), null);
+		await assertCloudAccess(signedIn("other@example.com", "user-2"), null);
 
 		expect(lookups).toBe(1);
 		expect(calls[0]?.options?.personProperties).toEqual({
-			email: "stored@superset.sh",
+			email: "stored@example.com",
 			plan_tier: "none",
 		});
 	});
@@ -97,7 +97,7 @@ describe("assertCloudAccess", () => {
 	test("refuses when the flag cannot be evaluated", async () => {
 		flagResult = undefined;
 		await expect(
-			assertCloudAccess(signedIn("someone@superset.sh"), null),
+			assertCloudAccess(signedIn("someone@example.com"), null),
 		).rejects.toThrow(/not enabled for/);
 	});
 

@@ -124,7 +124,7 @@ const html = render(<WelcomeEmail userName="Satya" />);
 
 // Send with your email provider (e.g., Resend, SendGrid)
 await resend.emails.send({
-  from: "noreply@superset.sh",
+  from: "noreply@example.com",
   to: user.email,
   subject: "Welcome to Organon!",
   html,

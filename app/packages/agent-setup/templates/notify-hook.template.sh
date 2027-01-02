@@ -16,7 +16,7 @@ fi
 # payload alone must never dispatch.
 [ -n "$ORGANON_TERMINAL_ID" ] || [ -n "$ORGANON_TAB_ID" ] || exit 0
 
-# Which agent this event belongs to. A Superset wrapper exports
+# Which agent this event belongs to. An Organon wrapper exports
 # ORGANON_AGENT_ID for the process it launches (first-wins, so a CLI an
 # agent runs from a tool call keeps the terminal's identity), and every
 # hook config Organon writes inlines ORGANON_HOOK_HARNESS, the harness

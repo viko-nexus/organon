@@ -20,7 +20,7 @@ export function organizationPluginProblem(
 	manifest: PluginManifest,
 ): string | null {
 	if (PLUGIN_CATALOG.some((plugin) => plugin.name === manifest.name)) {
-		return `"${manifest.name}" is the name of a Superset plugin`;
+		return `"${manifest.name}" is the name of a built-in plugin`;
 	}
 
 	const slug = pluginConnector(manifest);

@@ -49,11 +49,11 @@ describe("accountLabel", () => {
 		const second = accountLabel({
 			connectionId: "b",
 			userLabel: "Harshith",
-			accountLabel: "harshith@superset.sh",
+			accountLabel: "harshith@example.com",
 		});
 
 		expect(first).toBe("Harshith · harshith@tegon.ai");
-		expect(second).toBe("Harshith · harshith@superset.sh");
+		expect(second).toBe("Harshith · harshith@example.com");
 		expect(first).not.toBe(second);
 	});
 

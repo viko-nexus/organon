@@ -11,7 +11,7 @@ const pullRequestEvent = {
 	provider: "github",
 	eventType: "pull_request.opened",
 	title: "Add cloud automations",
-	url: "https://github.com/superset-sh/superset/pull/1",
+	url: "https://github.com/viko-nexus/organon/pull/1",
 	actorLogin: "octocat",
 	ref: "refs/heads/feature",
 	repositoryId: "123",

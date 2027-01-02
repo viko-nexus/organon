@@ -358,7 +358,7 @@ export const devProcedure = actorProcedure.use(({ ctx, next }) => {
  * id in this error is usually one the caller never typed. Saying where it
  * came from is what turns "not a member" into something actionable.
  *
- * A Superset terminal sets ORGANON_ORGANIZATION_ID to its workspace's
+ * An Organon terminal sets ORGANON_ORGANIZATION_ID to its workspace's
  * organization. A CLI there that cannot use the app's account (an older host,
  * or ORGANON_API_KEY set) and holds another account's login fails here.
  */

@@ -21,9 +21,9 @@ function loadNoreplyFrom(overrides: Record<string, string> = {}): string {
 
 describe("NOREPLY_FROM", () => {
 	test("equals the production sender when no env var is set", () => {
-		expect(loadNoreplyFrom()).toBe("Organon <noreply@superset.sh>");
+		expect(loadNoreplyFrom()).toBe("Organon <noreply@example.com>");
 		expect(loadNoreplyFrom({ EMAIL_SENDING_DOMAIN: "" })).toBe(
-			"Organon <noreply@superset.sh>",
+			"Organon <noreply@example.com>",
 		);
 	});
 

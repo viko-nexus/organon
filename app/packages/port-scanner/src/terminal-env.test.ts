@@ -162,7 +162,7 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 		async () => {
 			const spawn = (env: Record<string, string>) =>
 				spawnIdle({ env: { ...process.env, ...env } });
-			// The test runner may itself be inside a Superset terminal, so clear
+			// The test runner may itself be inside an Organon terminal, so clear
 			// the inherited ids explicitly rather than relying on their absence.
 			const withId = await spawn({
 				ORGANON_TERMINAL_ID: TERMINAL,

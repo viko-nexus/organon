@@ -174,7 +174,7 @@ describe("callPageTool", () => {
 		version: "1.0.0",
 		kind: "needs-auth",
 		connector: "neon_mcp",
-		connectUrl: "https://app.superset.sh/connect/neon_mcp",
+		connectUrl: "https://app.example.com/connect/neon_mcp",
 	};
 
 	test("a lost pinned account asks again even with one account left", async () => {
@@ -245,7 +245,7 @@ describe("callPageTool", () => {
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_connection",
 			pluginLabel: "Neon",
-			connectUrl: "https://app.superset.sh/connect/neon_mcp",
+			connectUrl: "https://app.example.com/connect/neon_mcp",
 		});
 		expect(d.called).toEqual([]);
 	});
@@ -338,13 +338,13 @@ describe("callPageTool", () => {
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
-				connectUrl: "https://app.superset.sh/connect/neon_mcp",
+				connectUrl: "https://app.example.com/connect/neon_mcp",
 			}),
 		});
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_connection",
 			pluginLabel: "Neon",
-			connectUrl: "https://app.superset.sh/connect/neon_mcp",
+			connectUrl: "https://app.example.com/connect/neon_mcp",
 		});
 	});
 
@@ -503,7 +503,7 @@ describe("pinForGrant", () => {
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
-				connectUrl: "https://app.superset.sh/connect/neon_mcp",
+				connectUrl: "https://app.example.com/connect/neon_mcp",
 			}),
 		).toBeNull();
 	});

@@ -146,7 +146,7 @@ const caller = createCallerFactory(
 )(
 	createTRPCContext({
 		session: {
-			user: { id: "user-1", email: "me@superset.sh" },
+			user: { id: "user-1", email: "me@example.com" },
 			session: { activeOrganizationId: ORG },
 		} as never,
 		auth: {} as never,
