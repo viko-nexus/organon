@@ -1,10 +1,12 @@
 // Types only: host-service no longer runs (phase 13 R6). The Rust host serves
 // terminals; the routers that call these keep their types from here.
+
 import type { TerminalColors } from "@organon/shared/terminal-colors";
 import type { HostDb } from "../db/index.ts";
 import type { EventBus } from "../events/index.ts";
 import type { TerminalAgentStore } from "../terminal-agents/store.ts";
 import type { TerminalAgentBinding } from "../terminal-agents/types.ts";
+import { notServed } from "./not-served.ts";
 
 interface PtyDataDisposer {
 	dispose(): void;
@@ -96,74 +98,77 @@ interface CreateTerminalSessionOptions {
 	restoredNotice?: boolean;
 }
 
-export declare function parseThemeType(
+export const parseThemeType: (
 	value: string | null | undefined,
-): "dark" | "light" | undefined;
-export declare function sessionHasRunningProcess(
+) => "dark" | "light" | undefined = notServed;
+export const sessionHasRunningProcess: (
 	terminalId: string,
 	workspaceId: string,
-): boolean;
-export declare function listTerminalSessionsAsync(options?: {
+) => boolean = notServed;
+export const listTerminalSessionsAsync: (options?: {
 	workspaceId?: string;
 	includeExited?: boolean;
-}): Promise<TerminalSessionSummary[]>;
-export declare function listLiveTerminalSessions(
+}) => Promise<TerminalSessionSummary[]> = notServed;
+export const listLiveTerminalSessions: (
 	db: HostDb,
 	options?: { workspaceId?: string },
-): Promise<TerminalSessionSummary[]>;
-export declare function writeInputToSession(input: {
+) => Promise<TerminalSessionSummary[]> = notServed;
+export const writeInputToSession: (input: {
 	terminalId: string;
 	workspaceId: string;
 	data: string;
-}): { success: true } | TerminalSessionError;
-export declare function writeFramedInputToSession(
+}) => { success: true } | TerminalSessionError = notServed;
+export const writeFramedInputToSession: (
 	input: SessionMessageInput,
-): Promise<TerminalSessionError | { success: true }>;
-export declare function sendAgentMessage(
+) => Promise<TerminalSessionError | { success: true }> = notServed;
+export const sendAgentMessage: (
 	input: SessionMessageInput & {
 		terminalAgentStore: Pick<TerminalAgentStore, "get">;
 		expectedAgent?: TerminalAgentBinding;
 		acquireDelivery?: () => Promise<{ isValid: () => boolean } | null>;
 	},
-): Promise<{ success: true } | TerminalSessionError>;
-export declare function snapshotSession(input: {
+) => Promise<{ success: true } | TerminalSessionError> = notServed;
+export const snapshotSession: (input: {
 	terminalId: string;
 	workspaceId: string;
 	maxLines?: number;
 	db: HostDb;
 	eventBus?: EventBus;
-}): Promise<({ success: true } & TerminalSnapshot) | TerminalSessionError>;
-export declare function transcriptSession(input: {
+}) => Promise<({ success: true } & TerminalSnapshot) | TerminalSessionError> =
+	notServed;
+export const transcriptSession: (input: {
 	terminalId: string;
 	workspaceId: string;
 	maxChars?: number;
 	db: HostDb;
 	eventBus?: EventBus;
-}): Promise<({ success: true } & TerminalTranscript) | TerminalSessionError>;
-export declare function renameTerminalSession(input: {
+}) => Promise<({ success: true } & TerminalTranscript) | TerminalSessionError> =
+	notServed;
+export const renameTerminalSession: (input: {
 	terminalId: string;
 	customTitle: string | null;
 	db: HostDb;
-}): void;
-export declare function disposeSession(terminalId: string, db: HostDb): void;
-export declare function disposeSessionAndWait(
+}) => void = notServed;
+export const disposeSession: (terminalId: string, db: HostDb) => void =
+	notServed;
+export const disposeSessionAndWait: (
 	terminalId: string,
 	db: HostDb,
-): Promise<DisposeSessionResult>;
-export declare function disposeSessionsByWorkspaceId(
+) => Promise<DisposeSessionResult> = notServed;
+export const disposeSessionsByWorkspaceId: (
 	workspaceId: string,
 	db: HostDb,
-): Promise<{ terminated: number; failed: number }>;
-export declare function disposeSessionsByWorktreePath(
+) => Promise<{ terminated: number; failed: number }> = notServed;
+export const disposeSessionsByWorktreePath: (
 	worktreePath: string,
 	db: HostDb,
-): Promise<{ terminated: number; failed: number }>;
-export declare function getPendingTerminalWorkspaceId(
+) => Promise<{ terminated: number; failed: number }> = notServed;
+export const getPendingTerminalWorkspaceId: (
 	terminalId: string,
-): string | undefined;
-export declare function createTerminal(
+) => string | undefined = notServed;
+export const createTerminal: (
 	options: CreateTerminalSessionOptions,
-): Promise<{ terminalId: string } | TerminalSessionError>;
-export declare function createTerminalSessionInternal(
+) => Promise<{ terminalId: string } | TerminalSessionError> = notServed;
+export const createTerminalSessionInternal: (
 	options: CreateTerminalSessionOptions,
-): Promise<TerminalSession | TerminalSessionError>;
+) => Promise<TerminalSession | TerminalSessionError> = notServed;

@@ -1,6 +1,8 @@
 // Types only: host-service no longer runs (phase 13 R6). The Rust host runs the
 // pty daemon (D-133) and answers these calls; the router keeps their types.
+
 import type { SessionInfo } from "@organon/pty-daemon/protocol";
+import { notServed } from "../terminal/not-served.ts";
 
 export interface DaemonHealth {
 	reachable: boolean;
@@ -33,7 +35,6 @@ interface DaemonSupervisor {
 	>;
 }
 
-export declare function getSupervisor(): DaemonSupervisor;
-export declare function waitForDaemonReady(
-	organizationId: string,
-): Promise<void>;
+export const getSupervisor: () => DaemonSupervisor = notServed;
+export const waitForDaemonReady: (organizationId: string) => Promise<void> =
+	notServed;
