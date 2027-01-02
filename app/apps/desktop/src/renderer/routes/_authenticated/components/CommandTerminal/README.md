@@ -21,11 +21,15 @@ that queues input until creation finishes and becomes a no-op after termination.
 Callers own command construction, provider prompts, and account verification.
 The terminal does not parse login output or treat a zero exit as account proof.
 
-`createCommandSession` owns subscription, creation, queued input, resize, and
-cleanup. Its transport functions are bound to one process; no React, xterm, or
-provider logic belongs there. The component connects it to Electron and the
-shared terminal runtime, which already handles layout and font changes.
+`createCommandSession` owns creation, queued input, resize, and cleanup. Its
+transport functions are bound to one process; no React, xterm, or provider logic
+belongs there. `hostCommandTransport` runs the command as a command session on the
+local Rust host: `terminal.createCommandSession`, then the `/terminal/{id}` socket.
+The component connects them to the shared terminal runtime, which already handles
+layout and font changes.
 
-The renderer subscribes before requesting a command. The daemon attaches command
-output before spawning. Preserve both boundaries: a prompt can be emitted before
-the create request resolves. Do not compensate with sleeps or output replay.
+The host keeps the output a command writes before the socket attaches and sends it
+on attach, so a prompt printed before the create request resolves is not lost.
+Attach only after the create resolves. Do not compensate with sleeps or output
+replay. When the local host does not come up, the terminal shows "Host service is
+not running" and `onExit` gets `null`.
