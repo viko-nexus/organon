@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
@@ -40,7 +41,7 @@ export async function stopV1TerminalHostOnBoot({
 			return 0;
 		}
 		if (!Number.isInteger(pid) || pid <= 1 || !isAlive(pid)) {
-			rmSync(pidPath, { force: true });
+			await rm(pidPath, { force: true });
 			return 0;
 		}
 		const command = await commandOf(pid);
@@ -62,7 +63,7 @@ export async function stopV1TerminalHostOnBoot({
 			signalAll(pgids, tree, "SIGKILL");
 			await waitForExit(tree, KILL_GRACE_MS);
 		}
-		rmSync(pidPath, { force: true });
+		await rm(pidPath, { force: true });
 		console.log(
 			`[terminal-host] Stopped a leftover v1 daemon and ${tree.size - 1} process(es) under it`,
 		);
