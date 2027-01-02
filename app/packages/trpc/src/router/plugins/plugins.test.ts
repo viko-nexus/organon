@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@organon/db/client";
 import { connections, members, pluginInstalls } from "@organon/db/schema";
+import { FIRST_PARTY_MANIFESTS } from "@organon/shared/plugins";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -40,6 +41,24 @@ const rows = <T>(value: T[]) =>
 	});
 
 stub(posthog, { capture: () => {} });
+// The first-party bundle is empty since phase 27; these stand in for the published manifests.
+stub(FIRST_PARTY_MANIFESTS, {
+	notion: {
+		name: "notion",
+		version: "1.0.6",
+		extensions: { organon: { connector: { slug: "notion_mcp" } } },
+	},
+	gmail: {
+		name: "gmail",
+		version: "1.1.7",
+		extensions: { organon: { connector: { slug: "google" } } },
+	},
+	"google-calendar": {
+		name: "google-calendar",
+		version: "1.0.2",
+		extensions: { organon: { connector: { slug: "google" } } },
+	},
+});
 stub(proxy, { forgetUpstreamTools: (id: string) => forgotten.push(id) });
 
 stub(pluginConnections, {
