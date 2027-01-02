@@ -1458,9 +1458,6 @@ msgstr "Allow for session"
 msgid "Allow microphone access to use dictation"
 msgstr "Allow microphone access to use dictation"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Allow remote access to this device via relay"
-
 msgid "Allow this action?"
 msgstr "Allow this action?"
 
@@ -4909,9 +4906,6 @@ msgstr "Failed to update name"
 
 msgid "Failed to update role"
 msgstr "Failed to update role"
-
-msgid "Failed to update setting"
-msgstr "Failed to update setting"
 
 msgid "Failed to update task assignee"
 msgstr "Failed to update task assignee"
@@ -9125,9 +9119,6 @@ msgstr "remote"
 msgid "Remote"
 msgstr "Remote"
 
-msgid "Remote access"
-msgstr "Remote access"
-
 msgid "Remote Access"
 msgstr "Remote Access"
 
@@ -9538,12 +9529,6 @@ msgstr "Restart terminal daemon?"
 msgid "Restart terminals"
 msgstr "Restart terminals"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "Restarted {restartedOrgCount} host services"
-
-msgid "Restarted 1 host service"
-msgstr "Restarted 1 host service"
-
 msgid "Restarting"
 msgstr "Restarting"
 
@@ -9552,9 +9537,6 @@ msgstr "Restarting {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Restarting agents on {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Restarting host services…"
 
 msgid "Restarting the agent…"
 msgstr "Restarting the agent…"
@@ -10350,9 +10332,6 @@ msgstr "Set up this project for Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
-
-msgid "Setting saved"
-msgstr "Setting saved"
 
 msgid "Settings"
 msgstr "Settings"
@@ -12846,9 +12825,6 @@ msgstr "When an account wakes up with more cache than this, its cache is cleaned
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Where a link in an email or a chat opens when clicked."

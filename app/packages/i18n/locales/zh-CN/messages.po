@@ -1458,9 +1458,6 @@ msgstr "本次会话内允许"
 msgid "Allow microphone access to use dictation"
 msgstr "请允许麦克风访问以使用语音输入"
 
-msgid "Allow remote access to this device via relay"
-msgstr "允许通过中继远程访问本设备"
-
 msgid "Allow this action?"
 msgstr "允许此操作？"
 
@@ -4909,9 +4906,6 @@ msgstr "更新姓名失败"
 
 msgid "Failed to update role"
 msgstr "更新角色失败"
-
-msgid "Failed to update setting"
-msgstr "更新设置失败"
 
 msgid "Failed to update task assignee"
 msgstr "更新任务负责人失败"
@@ -9125,9 +9119,6 @@ msgstr "远程"
 msgid "Remote"
 msgstr "远程"
 
-msgid "Remote access"
-msgstr "远程访问"
-
 msgid "Remote Access"
 msgstr "远程访问"
 
@@ -9538,12 +9529,6 @@ msgstr "重启终端守护进程？"
 msgid "Restart terminals"
 msgstr "重启终端"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "已重启{restartedOrgCount}个主机服务"
-
-msgid "Restarted 1 host service"
-msgstr "已重启1个主机服务"
-
 msgid "Restarting"
 msgstr "重启中"
 
@@ -9552,9 +9537,6 @@ msgstr "正在重启 {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "正在{accountLabel}上重新启动智能体。"
-
-msgid "Restarting host services…"
-msgstr "正在重启主机服务…"
 
 msgid "Restarting the agent…"
 msgstr "正在重启智能体…"
@@ -10350,9 +10332,6 @@ msgstr "为Organon配置这个项目"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安装的插件改回“可用”后，每个人的副本仍会保留，之后可以自行移除。改为“不可用”会将其移除。"
-
-msgid "Setting saved"
-msgstr "设置已保存"
 
 msgid "Settings"
 msgstr "设置"
@@ -12846,9 +12825,6 @@ msgstr "账号唤醒时如果缓存超过此值，会先清理缓存。登录和
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "内存不足时，让消息休眠、暂缓自动化，并暂停占用大的智能体进程，直到内存空闲。"
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "点击邮件或聊天中的链接时在哪里打开。"

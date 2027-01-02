@@ -1458,9 +1458,6 @@ msgstr "Cho phép trong phiên này"
 msgid "Allow microphone access to use dictation"
 msgstr "Cho phép truy cập micro để dùng đọc chính tả"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Cho phép truy cập từ xa vào thiết bị này qua relay"
-
 msgid "Allow this action?"
 msgstr "Cho phép thao tác này?"
 
@@ -4909,9 +4906,6 @@ msgstr "Không thể cập nhật tên"
 
 msgid "Failed to update role"
 msgstr "Không cập nhật được vai trò"
-
-msgid "Failed to update setting"
-msgstr "Không thể cập nhật cài đặt"
 
 msgid "Failed to update task assignee"
 msgstr "Không cập nhật được người được giao"
@@ -9125,9 +9119,6 @@ msgstr "từ xa"
 msgid "Remote"
 msgstr "Từ xa"
 
-msgid "Remote access"
-msgstr "Truy cập từ xa"
-
 msgid "Remote Access"
 msgstr "Truy cập từ xa"
 
@@ -9538,12 +9529,6 @@ msgstr "Khởi động lại daemon terminal?"
 msgid "Restart terminals"
 msgstr "Khởi động lại terminal"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "Đã khởi động lại {restartedOrgCount} dịch vụ host"
-
-msgid "Restarted 1 host service"
-msgstr "Đã khởi động lại 1 dịch vụ host"
-
 msgid "Restarting"
 msgstr "Đang khởi động lại"
 
@@ -9552,9 +9537,6 @@ msgstr "Đang khởi động lại {label}…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Đang khởi động lại các agent trên {accountLabel}."
-
-msgid "Restarting host services…"
-msgstr "Đang khởi động lại dịch vụ host…"
 
 msgid "Restarting the agent…"
 msgstr "Đang khởi động lại agent…"
@@ -10350,9 +10332,6 @@ msgstr "Thiết lập dự án này cho Organon"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Đặt lại một plugin đã cài thành Khả dụng thì mọi người vẫn giữ bản của mình; sau đó họ có thể gỡ. Không khả dụng sẽ gỡ nó."
-
-msgid "Setting saved"
-msgstr "Đã lưu cài đặt"
 
 msgid "Settings"
 msgstr "Cài đặt"
@@ -12846,9 +12825,6 @@ msgstr "Khi một tài khoản thức dậy với bộ nhớ đệm lớn hơn m
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Khi bộ nhớ thấp, cho Tin nhắn ngủ, giữ các tự động hóa và tạm dừng các tiến trình agent nặng cho đến khi bộ nhớ trống."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Nơi liên kết trong email hoặc cuộc trò chuyện mở ra khi được bấm."

@@ -1458,9 +1458,6 @@ msgstr "セッション中は許可"
 msgid "Allow microphone access to use dictation"
 msgstr "音声入力を使うにはマイクへのアクセスを許可してください"
 
-msgid "Allow remote access to this device via relay"
-msgstr "リレー経由でこのデバイスへのリモートアクセスを許可"
-
 msgid "Allow this action?"
 msgstr "この操作を許可しますか？"
 
@@ -4909,9 +4906,6 @@ msgstr "名前の更新に失敗しました"
 
 msgid "Failed to update role"
 msgstr "ロールを更新できませんでした"
-
-msgid "Failed to update setting"
-msgstr "設定の更新に失敗しました"
 
 msgid "Failed to update task assignee"
 msgstr "タスクの担当者を更新できませんでした"
@@ -9125,9 +9119,6 @@ msgstr "リモート"
 msgid "Remote"
 msgstr "リモート"
 
-msgid "Remote access"
-msgstr "リモートアクセス"
-
 msgid "Remote Access"
 msgstr "リモートアクセス"
 
@@ -9538,12 +9529,6 @@ msgstr "ターミナルデーモンを再起動しますか?"
 msgid "Restart terminals"
 msgstr "ターミナルを再起動"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "{restartedOrgCount}件のホストサービスを再起動しました"
-
-msgid "Restarted 1 host service"
-msgstr "1件のホストサービスを再起動しました"
-
 msgid "Restarting"
 msgstr "再起動中"
 
@@ -9552,9 +9537,6 @@ msgstr "{label}を再起動しています…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "{accountLabel}でエージェントを再起動しています。"
-
-msgid "Restarting host services…"
-msgstr "ホストサービスを再起動中…"
 
 msgid "Restarting the agent…"
 msgstr "エージェントを再起動しています…"
@@ -10350,9 +10332,6 @@ msgstr "このプロジェクトをOrganon向けにセットアップ"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "インストール済みのプラグインを「利用可能」に戻しても、全員のコピーは残り、各自で削除できるようになります。「利用不可」にすると削除されます。"
-
-msgid "Setting saved"
-msgstr "設定を保存しました"
 
 msgid "Settings"
 msgstr "設定"
@@ -12846,9 +12825,6 @@ msgstr "アカウントの起動時にキャッシュがこれを超えている
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "メモリが少なくなったら、メッセージをスリープし、オートメーションを保留し、重いエージェントのプロセスをメモリが空くまで一時停止します。"
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "メールやチャットのリンクをクリックしたときに開く場所。"

@@ -1458,9 +1458,6 @@ msgstr "Oturum boyunca izin ver"
 msgid "Allow microphone access to use dictation"
 msgstr "Sesle yazmak için mikrofon erişimine izin verin"
 
-msgid "Allow remote access to this device via relay"
-msgstr "Bu cihaza röle üzerinden uzaktan erişime izin ver"
-
 msgid "Allow this action?"
 msgstr "Bu işleme izin verilsin mi?"
 
@@ -4909,9 +4906,6 @@ msgstr "Ad güncellenemedi"
 
 msgid "Failed to update role"
 msgstr "Rol güncellenemedi"
-
-msgid "Failed to update setting"
-msgstr "Ayar güncellenemedi"
 
 msgid "Failed to update task assignee"
 msgstr "Görevin atanan kişisi güncellenemedi"
@@ -9125,9 +9119,6 @@ msgstr "uzak"
 msgid "Remote"
 msgstr "Uzak"
 
-msgid "Remote access"
-msgstr "Uzak erişim"
-
 msgid "Remote Access"
 msgstr "Uzaktan erişim"
 
@@ -9538,12 +9529,6 @@ msgstr "Terminal daemon'u yeniden başlatılsın mı?"
 msgid "Restart terminals"
 msgstr "Terminalleri yeniden başlat"
 
-msgid "Restarted {restartedOrgCount} host services"
-msgstr "{restartedOrgCount} host hizmeti yeniden başlatıldı"
-
-msgid "Restarted 1 host service"
-msgstr "1 host hizmeti yeniden başlatıldı"
-
 msgid "Restarting"
 msgstr "Yeniden başlatılıyor"
 
@@ -9552,9 +9537,6 @@ msgstr "{label} yeniden başlatılıyor…"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Ajanlar {accountLabel} üzerinde yeniden başlatılıyor."
-
-msgid "Restarting host services…"
-msgstr "Host hizmetleri yeniden başlatılıyor…"
 
 msgid "Restarting the agent…"
 msgstr "Ajan yeniden başlatılıyor…"
@@ -10350,9 +10332,6 @@ msgstr "Bu projeyi Organon için kur"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Yüklü bir eklentiyi yeniden Kullanılabilir yapmak herkesin kopyasını korur; sonra kaldırabilirler. Kullanılamaz yapmak onu kaldırır."
-
-msgid "Setting saved"
-msgstr "Ayar kaydedildi"
 
 msgid "Settings"
 msgstr "Ayarlar"
@@ -12846,9 +12825,6 @@ msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temi
 
 msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 msgstr "Bellek azaldığında Mesajlar'ı uykuya al, otomasyonları beklet ve ağır ajan işlemlerini bellek boşalana kadar duraklat."
-
-msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
-msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
 
 msgid "Where a link in an email or a chat opens when clicked."
 msgstr "Bir e-posta veya sohbetteki bağlantıya tıklandığında nerede açılacağı."
