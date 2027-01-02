@@ -1,6 +1,6 @@
 # Phase 30 · The `organon` CLI in Rust
 
-**Status: approved 2027-01-02 (D-135) after its survey. The step list below is fixed (D-129). Steps 30-1 to 30-11 merged 2027-01-02.**
+**Status: approved 2027-01-02 (D-135) after its survey. The step list below is fixed (D-129). Done 2027-01-02: installed as install-732.**
 
 ## Survey (2027-01-02, main `08f5f87501`)
 
@@ -70,7 +70,13 @@ Fixed after the survey (D-129, D-135).
   UNVERIFIED: "Stopped before attaching" (a local attach is too fast) and the installed app's
   `~/.organon/bin` shim (checked by the installer). Evidence: `~/.organon/evidence/phase-30-e2e/`
   (summary.md), kept local.
-- [ ] Install: one build and install at the end. Rollback: the previous install bundle.
+- [x] Install: one build and install at the end. Rollback: the previous install bundle.
+  Done 2027-01-02 10:24 as install-732 (merge `ecab4663e2`, [#732](https://github.com/viko-nexus/organon/pull/732)): signature, bundle
+  hashes, local API, chats and profile migration PASS; the bundled CLI is an arm64 Mach-O signed
+  with the local certificate, `schema` and `--help` match the goldens, and `~/.organon/bin/organon
+  --version` prints 2.0.9; `/next/stats` 121 Rust calls, 0 fallback. Rollback:
+  `~/.organon/install-732/Organon-prev.app` (the install-716 app). The installer now reads a WAL
+  `chat.db` with no open connection as `immutable=1` (no `-wal` file, nothing unmerged).
 
 ## Risks
 
