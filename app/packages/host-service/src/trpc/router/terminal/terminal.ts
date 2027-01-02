@@ -24,6 +24,7 @@ import {
 import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, router } from "../../index";
+import { needsRustHost } from "../agent-profiles";
 import { toTerminalSessionError } from "./errors";
 
 export const createSessionInputSchema = z.object({
@@ -133,6 +134,29 @@ export const terminalRouter = router({
 			}),
 		)
 		.mutation(createTerminalSessionFromInput),
+
+	// Answered by the Rust host (app-rs terminal/mod.rs, phase 33), for callers on
+	// this machine: a one-off command, or a login shell, with no workspace. The
+	// host makes the `cmd-` id. Attach at `/terminal/{terminalId}` without a
+	// workspaceId within 60 s; the last socket to close kills it.
+	createCommandSession: protectedProcedure
+		.input(
+			z.object({
+				command: z.string().optional(),
+				cwd: z.string().optional(),
+				themeType: z.string().optional(),
+				colors: terminalColorsSchema.optional(),
+				cols: z.number().int().positive().optional(),
+				rows: z.number().int().positive().optional(),
+			}),
+		)
+		.mutation((): { terminalId: string; status: "active" } => needsRustHost()),
+
+	killCommandSession: protectedProcedure
+		.input(z.object({ terminalId: z.string() }))
+		.mutation((): { terminalId: string; status: "disposed" } =>
+			needsRustHost(),
+		),
 
 	list: protectedProcedure
 		.input(

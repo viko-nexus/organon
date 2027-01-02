@@ -279,6 +279,15 @@ impl Reaper {
         let mut still_rowless = HashSet::new();
         for session in &live {
             match rows.get(&session.id) {
+                // A command session has no row while it runs (phase 33).
+                None if self
+                    .terminals
+                    .session(&session.id)
+                    .is_some_and(|s| s.command) => {}
+                // One a crashed host left: nothing restores it, so it goes at once.
+                None if session.id.starts_with(super::COMMAND_PREFIX) => {
+                    orphans.push((session.id.clone(), true));
+                }
                 None if pending.contains(&session.id) => orphans.push((session.id.clone(), true)),
                 None => {
                     still_rowless.insert(session.id.clone());

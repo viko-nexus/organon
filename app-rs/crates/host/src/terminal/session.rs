@@ -560,6 +560,9 @@ pub struct Session {
     pub workspace_id: String,
     pub created_at: i64,
     pub pid: i64,
+    /// A one-off command session (phase 33): no workspace, no row, killed when its last client
+    /// goes.
+    pub command: bool,
     /// Fresh for every session object: a client anchored to another epoch cannot be caught up.
     pub epoch: String,
     pty: Arc<dyn Pty>,
@@ -584,6 +587,7 @@ pub struct NewSession {
     pub listed: bool,
     pub custom_title: Option<String>,
     pub restored_notice: bool,
+    pub command: bool,
     pub mirror: Box<dyn Mirror>,
     pub shell: super::shell::Ready,
 }
@@ -606,6 +610,7 @@ impl Session {
             workspace_id: new.workspace_id,
             created_at: new.created_at,
             pid: new.pid,
+            command: new.command,
             epoch: random_epoch(),
             pty,
             state: Mutex::new(State {
@@ -894,8 +899,12 @@ impl Session {
         });
     }
 
-    pub fn detach(&self, client: &Client) {
-        self.lock().detach(&*self.pty, client.id);
+    /// True when the client was attached.
+    pub fn detach(&self, client: &Client) -> bool {
+        let mut state = self.lock();
+        let attached = state.clients.iter().any(|c| c.id == client.id);
+        state.detach(&*self.pty, client.id);
+        attached
     }
 
     /// Drops a client that answered pings once and has missed two since; pings the rest.

@@ -414,6 +414,8 @@ pub fn is_mutation(path: &str) -> bool {
                 | "pullRequests.refreshByWorkspaces"
                 | "terminal.createSession"
                 | "terminal.launchSession"
+                | "terminal.createCommandSession"
+                | "terminal.killCommandSession"
                 | "terminal.writeInput"
                 | "terminal.send"
                 | "terminal.rename"
@@ -1272,6 +1274,12 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
                 }
                 "terminal.launchSession" => {
                     |ctx, call, _| Box::pin(terminals::create_session(ctx, call, true))
+                }
+                "terminal.createCommandSession" => |ctx, call, caller| {
+                    Box::pin(terminals::create_command_session(ctx, call, caller))
+                },
+                "terminal.killCommandSession" => {
+                    |ctx, call, caller| Box::pin(terminals::kill_command_session(ctx, call, caller))
                 }
                 "terminal.list" => |ctx, call, _| Box::pin(terminals::list(ctx, call)),
                 "terminal.hasRunningProcess" => {

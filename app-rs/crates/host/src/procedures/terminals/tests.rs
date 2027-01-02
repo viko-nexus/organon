@@ -122,6 +122,36 @@ async fn without_the_layer_every_terminal_call_is_the_originals() {
     }
 }
 
+/// A command session runs anything on this machine: a caller through the relay is refused
+/// before anything else is looked at (phase 33).
+#[tokio::test]
+async fn command_sessions_refuse_a_relayed_caller() {
+    let relayed = Caller {
+        relayed: true,
+        ..Caller::default()
+    };
+    for path in [
+        "terminal.createCommandSession",
+        "terminal.killCommandSession",
+    ] {
+        assert!(crate::procedures::is_mutation(path), "{path}");
+        let call = Call {
+            path: path.into(),
+            input: Some(json!({ "json": {"terminalId":"c1","command":"true"} })),
+        };
+        let ctx = Ctx::from_env(|_| None);
+        let answer = if path.ends_with("createCommandSession") {
+            super::create_command_session(ctx, call, relayed.clone()).await
+        } else {
+            super::kill_command_session(ctx, call, relayed.clone()).await
+        };
+        let Answer::Error(shape, _) = answer else {
+            panic!("{path} was not refused");
+        };
+        assert_eq!(shape["data"]["code"], "FORBIDDEN", "{path}");
+    }
+}
+
 /// While the layer starts, its calls wait for it instead of going to the original, which has
 /// handed its terminals over; a layer that never comes answers `SERVICE_UNAVAILABLE`.
 #[tokio::test]
@@ -247,6 +277,35 @@ impl Host {
         }
         panic!("the screen never showed {text:?}");
     }
+}
+
+/// The host makes a command session's id: one the caller names is ignored, so it cannot reach a
+/// workspace terminal.
+#[tokio::test]
+async fn command_sessions_get_a_host_made_id_and_are_killed_by_id() {
+    let h = host().await;
+    let created = h
+        .call(
+            "terminal.createCommandSession",
+            json!({"terminalId":"t1","command":"sleep 30"}),
+        )
+        .await
+        .unwrap();
+    let id = created["terminalId"].as_str().unwrap().to_owned();
+    assert!(id.starts_with("cmd-") && id != "t1", "{created}");
+    assert!(h.layer.terminals.session(&id).is_some_and(|s| s.command));
+    let killed = h
+        .call("terminal.killCommandSession", json!({"terminalId": id}))
+        .await
+        .unwrap();
+    assert_eq!(killed["status"], "disposed");
+    assert!(h.layer.terminals.session(&id).is_none());
+    let missing = h
+        .call("terminal.killCommandSession", json!({"terminalId":"t1"}))
+        .await
+        .unwrap_err();
+    assert_eq!(missing["data"]["code"], "NOT_FOUND");
+    h.layer.stop().await;
 }
 
 /// The layer on a real daemon, through the procedures: a terminal, its screen, an agent's hook,

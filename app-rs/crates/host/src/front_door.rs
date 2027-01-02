@@ -52,6 +52,14 @@ impl FrontDoor {
         }
     }
 
+    /// Kills the command sessions (phase 33): the daemon outlives this host, and nothing would
+    /// restore them.
+    pub async fn stop_command_sessions(&self) {
+        if let Some(layer) = self.terminals.get() {
+            layer.terminals.close_command_sessions().await;
+        }
+    }
+
     /// Stops the agents of resting chats no pane has shown for this long.
     pub async fn stop_unwatched_chats(&self, after: std::time::Duration) -> usize {
         match self.native.get() {

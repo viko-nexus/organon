@@ -81,6 +81,7 @@ fn session_with(mirror: Box<dyn Mirror>, notice: bool) -> (Arc<Session>, Arc<Fak
             listed: true,
             custom_title: None,
             restored_notice: notice,
+            command: false,
             mirror,
             shell: super::shell::Ready::unsupported(),
         },
@@ -106,6 +107,7 @@ fn shell_session(ready: shell::Ready) -> (Arc<Session>, Arc<FakePty>) {
             listed: true,
             custom_title: None,
             restored_notice: false,
+            command: false,
             mirror: Box::new(NoMirror),
             shell: ready,
         },
@@ -1078,4 +1080,258 @@ async fn the_real_daemon_serves_attaches_survives_a_host_restart_and_is_reaped()
     read_until(&mut third, |_, _| false).await;
     assert!(hooks.lost.lock().unwrap().contains(&"t3".to_owned()));
     assert!(second.session("t3").is_none());
+}
+
+// ---- command sessions (phase 33) ----
+
+#[test]
+fn command_sessions_start_in_the_folder_asked_for_or_home() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    let file = dir.path().join("file");
+    std::fs::write(&file, "").unwrap();
+    let cwd = |requested: Option<&str>| super::command_cwd(requested, &home);
+    assert_eq!(cwd(dir.path().to_str()), dir.path());
+    assert_eq!(cwd(None), home);
+    assert_eq!(cwd(Some("relative/dir")), home);
+    assert_eq!(cwd(file.to_str()), home, "a file is not a folder");
+    assert_eq!(cwd(dir.path().join("gone").to_str()), home);
+}
+
+async fn attach_command(address: &str, id: &str, relayed: bool) -> Socket {
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    let mut request = format!("ws://{address}/terminal/{id}")
+        .into_client_request()
+        .unwrap();
+    if relayed {
+        request
+            .headers_mut()
+            .insert("x-organon-relayed", "1".parse().unwrap());
+    }
+    tokio_tungstenite::connect_async(request).await.unwrap().0
+}
+
+/// Waits until the daemon no longer lists `id` as alive.
+async fn gone_from_daemon(terminals: &Arc<Terminals>, id: &str) -> bool {
+    let daemon = terminals.daemon().await.unwrap();
+    for _ in 0..100 {
+        let list = daemon.list().await.unwrap();
+        if !list.iter().any(|s| s.id == id && s.alive) {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    false
+}
+
+#[tokio::test]
+async fn command_sessions_run_without_a_workspace_and_tell_the_exit_code() {
+    let h = host();
+    let d = daemon().await;
+    let hooks = Arc::new(TestHooks::default());
+    let terminals = Terminals::new(
+        h.db.clone(),
+        DaemonSocket::Fixed(d.socket.clone()),
+        hooks.clone(),
+    );
+    let address = serve(terminals.clone()).await;
+
+    // The folder asked for is not there: the command starts at home.
+    let opts = CreateOptions::command(
+        "cmd-c1",
+        Some("echo ran-$((1+1)) in \"$(pwd)\"; exit 3".into()),
+        Some("/nonexistent-folder".into()),
+    );
+    let session = terminals.create(opts).await.unwrap();
+    assert!(session.command);
+    let rows: i64 = h.sql("select count(*) from terminal_sessions");
+    assert_eq!(rows, 0, "a command session has no row");
+    assert!(terminals.list(None, true).is_empty(), "nor is it listed");
+
+    let mut ws = attach_command(&address, "cmd-c1", false).await;
+    let (json, text) = read_until(&mut ws, |j, _| j.iter().any(|m| m["type"] == "exit")).await;
+    assert_eq!(of_type(&json, "exit")[0]["exitCode"], 3, "{json:?}");
+    let home = std::env::var("HOME").unwrap();
+    assert!(text.contains(&format!("ran-2 in {home}")), "{text:?}");
+    assert!(
+        hooks.exits.lock().unwrap().is_empty(),
+        "no workspace lifecycle"
+    );
+    assert!(hooks.ports.lock().unwrap().is_empty(), "no port scan");
+
+    // The folder asked for, when it is one.
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path().canonicalize().unwrap();
+    let opts = CreateOptions::command(
+        "cmd-c2",
+        Some("pwd -P".into()),
+        Some(folder.display().to_string()),
+    );
+    terminals.create(opts).await.unwrap();
+    let mut ws2 = attach_command(&address, "cmd-c2", false).await;
+    let (json, text) = read_until(&mut ws2, |j, _| j.iter().any(|m| m["type"] == "exit")).await;
+    assert_eq!(of_type(&json, "exit")[0]["exitCode"], 0);
+    assert!(text.contains(&folder.display().to_string()), "{text:?}");
+
+    // The last client gone takes the ended session with it.
+    drop(ws);
+    drop(ws2);
+    for _ in 0..100 {
+        if terminals.session("cmd-c1").is_none() && terminals.session("cmd-c2").is_none() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(terminals.session("cmd-c1").is_none() && terminals.session("cmd-c2").is_none());
+    let rows: i64 = h.sql("select count(*) from terminal_sessions");
+    assert_eq!(rows, 0, "a dispose leaves no row either");
+
+    // A workspace id is not a command session's, and a command id is not a workspace's.
+    let refused = terminals
+        .create(CreateOptions::command("t1", None, None))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(refused.kind, ErrorKind::SessionWrongWorkspace, "no prefix");
+    let workspace_terminal = terminals
+        .create(CreateOptions::new("cmd-w", "w1"))
+        .await
+        .unwrap();
+    let refused = terminals
+        .create(CreateOptions::command("cmd-w", None, None))
+        .await
+        .err()
+        .unwrap();
+    assert_eq!(refused.kind, ErrorKind::SessionWrongWorkspace);
+    terminals
+        .dispose_and_wait(&workspace_terminal.terminal_id)
+        .await;
+
+    // A live daemon session this host does not hold yet (a workspace terminal after a host
+    // restart) is never adopted: its socket close would kill it.
+    let daemon = terminals.daemon().await.unwrap();
+    daemon
+        .open(
+            "cmd-live",
+            json!({"shell":"/bin/sh","argv":["-c","sleep 30"],"cwd":"/tmp","cols":80,"rows":24,"env":{}}),
+        )
+        .await
+        .unwrap();
+    let refused = terminals
+        .create(CreateOptions::command("cmd-live", None, None))
+        .await
+        .err()
+        .unwrap();
+    assert!(refused.error.contains("already exists"), "{refused:?}");
+    assert!(terminals.session("cmd-live").is_none());
+    let alive = daemon.list().await.unwrap();
+    assert!(alive.iter().any(|s| s.id == "cmd-live" && s.alive));
+    daemon.close("cmd-live", "SIGKILL").await.unwrap();
+}
+
+#[tokio::test]
+async fn command_sessions_nothing_attaches_to_and_those_a_crash_left_are_killed() {
+    let h = host();
+    let d = daemon().await;
+    let terminals = Terminals::new(
+        h.db.clone(),
+        DaemonSocket::Fixed(d.socket.clone()),
+        Arc::new(TestHooks::default()),
+    );
+    terminals.set_command_attach_timeout(Duration::from_millis(200));
+    terminals
+        .create(CreateOptions::command(
+            "cmd-n",
+            Some("sleep 30".into()),
+            None,
+        ))
+        .await
+        .unwrap();
+    assert!(gone_from_daemon(&terminals, "cmd-n").await);
+    assert!(terminals.session("cmd-n").is_none());
+
+    // One a crashed host left in the daemon goes on the reaper's first pass.
+    let daemon = terminals.daemon().await.unwrap();
+    daemon
+        .open(
+            "cmd-left",
+            json!({"shell":"/bin/sh","argv":["-c","sleep 30"],"cwd":"/tmp","cols":80,"rows":24,"env":{}}),
+        )
+        .await
+        .unwrap();
+    let reaper = reaper::Reaper::new(terminals.clone());
+    assert_eq!(reaper.pass(true).await.unwrap(), (1, 0));
+    assert!(gone_from_daemon(&terminals, "cmd-left").await);
+}
+
+#[tokio::test]
+async fn command_sessions_are_killed_by_kill_detach_and_host_stop_and_spared_by_the_reaper() {
+    let h = host();
+    let d = daemon().await;
+    let terminals = Terminals::new(
+        h.db.clone(),
+        DaemonSocket::Fixed(d.socket.clone()),
+        Arc::new(TestHooks::default()),
+    );
+    let address = serve(terminals.clone()).await;
+
+    // Kill: a login shell without a command, ended on request.
+    terminals
+        .create(CreateOptions::command("cmd-k1", None, None))
+        .await
+        .unwrap();
+    let result = terminals.dispose_and_wait("cmd-k1").await;
+    assert!(result.daemon_close_succeeded);
+    assert!(terminals.session("cmd-k1").is_none());
+    assert!(gone_from_daemon(&terminals, "cmd-k1").await);
+
+    // The reaper leaves a running one alone, though it has no row.
+    terminals
+        .create(CreateOptions::command(
+            "cmd-k2",
+            Some("sleep 30".into()),
+            None,
+        ))
+        .await
+        .unwrap();
+    let reaper = reaper::Reaper::new(terminals.clone());
+    assert_eq!(reaper.pass(true).await.unwrap(), (0, 0));
+    assert_eq!(reaper.pass(true).await.unwrap(), (0, 0));
+    assert!(terminals.is_live("cmd-k2"));
+
+    // Detach: the last socket to close kills it.
+    let mut ws = attach_command(&address, "cmd-k2", false).await;
+    read_until(&mut ws, |j, _| j.iter().any(|m| m["type"] == "attached")).await;
+    drop(ws);
+    assert!(gone_from_daemon(&terminals, "cmd-k2").await);
+    assert!(terminals.session("cmd-k2").is_none());
+
+    // A caller through the relay is refused, and its socket does not end the session.
+    terminals
+        .create(CreateOptions::command(
+            "cmd-k3",
+            Some("sleep 30".into()),
+            None,
+        ))
+        .await
+        .unwrap();
+    let mut relayed = attach_command(&address, "cmd-k3", true).await;
+    let (json, _) = read_until(&mut relayed, |j, _| j.iter().any(|m| m["type"] == "error")).await;
+    assert_eq!(
+        of_type(&json, "error")[0]["message"],
+        super::routes::COMMAND_RELAYED
+    );
+    drop(relayed);
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(terminals.is_live("cmd-k3"));
+
+    // Host stop: every command session goes, a workspace terminal stays.
+    terminals
+        .create(CreateOptions::new("t1", "w1"))
+        .await
+        .unwrap();
+    terminals.close_command_sessions().await;
+    assert!(gone_from_daemon(&terminals, "cmd-k3").await);
+    assert!(terminals.is_live("t1"));
+    terminals.dispose_and_wait("t1").await;
 }

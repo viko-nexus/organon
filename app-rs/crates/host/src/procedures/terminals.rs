@@ -166,6 +166,82 @@ pub(super) async fn create_session(ctx: Ctx, call: Call, launch: bool) -> Answer
     }
 }
 
+/// `createCommandSession` (phase 33): a one-off command, or a login shell, with no workspace.
+/// It runs anything on this machine, so a relayed caller is refused.
+pub(super) async fn create_command_session(ctx: Ctx, call: Call, caller: super::Caller) -> Answer {
+    if caller.relayed {
+        return error(
+            "FORBIDDEN",
+            crate::terminal::routes::COMMAND_RELAYED,
+            &call.path,
+        );
+    }
+    let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
+        return Answer::Refused;
+    };
+    let read = || -> Result<_, ()> {
+        let command = optional_string(&input, "command")?
+            .map(|c| crate::js::trim(&c).to_owned())
+            .filter(|c| !c.is_empty());
+        let colors = input
+            .get("colors")
+            .map(|c| colors(c).ok_or(()))
+            .transpose()?;
+        Ok((
+            command,
+            optional_string(&input, "cwd")?,
+            optional_string(&input, "themeType")?,
+            colors,
+            optional_positive(&input, "cols")?,
+            optional_positive(&input, "rows")?,
+        ))
+    };
+    let Ok((command, cwd, theme, colors, cols, rows)) = read() else {
+        return Answer::Refused;
+    };
+    // The host makes the id, so a caller cannot name a workspace terminal.
+    let Some(terminal) =
+        crate::js::random_uuid().map(|id| format!("{}{id}", crate::terminal::COMMAND_PREFIX))
+    else {
+        return internal("no random id", &call.path);
+    };
+    let mut opts = CreateOptions::command(&terminal, command, cwd);
+    opts.theme_type = crate::terminal::routes::theme(theme.as_deref());
+    opts.colors = colors;
+    opts.cols = cols.map(Value::from);
+    opts.rows = rows.map(Value::from);
+    match layer.terminals.create(opts).await {
+        Ok(session) => value(json!({ "terminalId": session.terminal_id, "status": "active" })),
+        Err(failure) => terminal_error(&failure, &call.path),
+    }
+}
+
+/// `killCommandSession`: ends a command session; a workspace terminal is not found here.
+pub(super) async fn kill_command_session(ctx: Ctx, call: Call, caller: super::Caller) -> Answer {
+    if caller.relayed {
+        return error(
+            "FORBIDDEN",
+            crate::terminal::routes::COMMAND_RELAYED,
+            &call.path,
+        );
+    }
+    let (Some(layer), Some(input)) = (layer(&ctx), input::object(&call)) else {
+        return Answer::Refused;
+    };
+    let Some(terminal) = string(&input, "terminalId") else {
+        return Answer::Refused;
+    };
+    if !layer
+        .terminals
+        .session(&terminal)
+        .is_some_and(|s| s.command)
+    {
+        return error("NOT_FOUND", "Command session not found", &call.path);
+    }
+    layer.terminals.dispose_and_wait(&terminal).await;
+    value(json!({ "terminalId": terminal, "status": "disposed" }))
+}
+
 pub(super) async fn list(ctx: Ctx, call: Call) -> Answer {
     let (Some(layer), Ok(input)) = (layer(&ctx), input::plain(&call)) else {
         return Answer::Refused;

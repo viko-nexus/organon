@@ -287,7 +287,8 @@ impl HostLaunch {
                 hook_url: &self.hook_url,
             },
         );
-        if let Some(home) = home {
+        // A command session signs in or runs one tool: it picks its own account, as in v1.
+        if let Some(home) = home.filter(|_| !request.command_session) {
             let host = rusqlite::Connection::open(&self.db_path)?;
             env.extend(crate::default_accounts::env(
                 home,
@@ -295,10 +296,12 @@ impl HostLaunch {
                 &crate::default_accounts::Ambient::of_this_host(),
             )?);
         }
-        env.insert(
-            "ORGANON_ACCOUNT_ATTRIBUTION_TOKEN".into(),
-            attribution_token(&request.terminal_id),
-        );
+        if !request.command_session {
+            env.insert(
+                "ORGANON_ACCOUNT_ATTRIBUTION_TOKEN".into(),
+                attribution_token(&request.terminal_id),
+            );
+        }
         let (argv, ready_marker) = match home {
             Some(home) => (
                 launch_args(&shell, home),

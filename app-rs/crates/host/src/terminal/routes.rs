@@ -7,7 +7,7 @@ use super::{CreateOptions, ErrorKind, TerminalError, Terminals, lifecycle};
 use axum::Json;
 use axum::extract::ws::{self, CloseFrame, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use futures_util::{SinkExt, StreamExt};
@@ -113,11 +113,16 @@ async fn attach(
     State(terminals): State<Arc<Terminals>>,
     Path(params): Path<HashMap<String, String>>,
     Query(query): Query<HashMap<String, String>>,
+    headers: HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
     let terminal = terminal_id(params);
-    upgrade.on_upgrade(move |socket| serve(socket, terminals, terminal, query))
+    let relayed = headers.contains_key(RELAYED_HEADER);
+    upgrade.on_upgrade(move |socket| serve(socket, terminals, terminal, query, relayed))
 }
+
+/// `ORGANON_RELAYED_HEADER`: the caller came through the relay, not from this machine.
+const RELAYED_HEADER: &str = "x-organon-relayed";
 
 /// Under the front door's `/terminal/{*rest}` the outer capture is also in the path parameters.
 fn terminal_id(mut params: HashMap<String, String>) -> String {
@@ -157,6 +162,7 @@ struct AttachRequest {
     create: bool,
     theme: Option<String>,
     colors: Option<Value>,
+    relayed: bool,
 }
 
 impl AttachRequest {
@@ -183,6 +189,14 @@ async fn resolve(
         return Err(gone(format!("Terminal session \"{id}\" is disposed.")));
     }
     if let Some(existing) = terminals.session(id) {
+        // A command session runs anything on this machine: only its own callers reach it.
+        if existing.command && request.relayed {
+            return Err(AttachError {
+                error: COMMAND_RELAYED.to_owned(),
+                gone: false,
+                transient: false,
+            });
+        }
         check(&existing.workspace_id)?;
         return Ok(existing);
     }
@@ -230,11 +244,14 @@ async fn resolve(
     Ok(terminals.create(respawn).await?)
 }
 
+pub const COMMAND_RELAYED: &str = "Command sessions are only open to callers on this machine.";
+
 async fn serve(
     socket: WebSocket,
     terminals: Arc<Terminals>,
     terminal: String,
     query: HashMap<String, String>,
+    relayed: bool,
 ) {
     let (client, mut outbox) = Client::new();
     let (mut sink, mut stream) = socket.split();
@@ -268,6 +285,7 @@ async fn serve(
                 .get("colors")
                 .and_then(|c| serde_json::from_str::<Value>(c).ok())
                 .and_then(|c| session::parse_colors(&c)),
+            relayed,
         };
         let seq = session::parse_seq(query.get("seq").map(String::as_str));
         let replay = query.get("replay").is_none_or(|r| r != "0");
@@ -337,7 +355,11 @@ async fn serve(
     }
     client.gone();
     if let Some(session) = terminals.session(&terminal) {
-        session.detach(&client);
+        let attached = session.detach(&client);
+        // One mount owns one process: the last client gone ends it.
+        if attached && session.command && !session.summary().attached {
+            terminals.dispose(&terminal);
+        }
     }
     drop(client);
     let _ = writer.await;
