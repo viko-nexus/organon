@@ -16,6 +16,15 @@ retired (D-130) and every chat runs in Rust (D-128).
 
 ## Active
 
+- [ ] **34 · [Bug follow-ups from phases 32 and 33](phase-34-bug-follow-ups.md)** — started 2027-01-02, bugs only.
+  - [ ] 34-1 Toast covers the New Workspace buttons
+  - [ ] 34-2 Hosts page says "No hosts yet."
+  - [ ] 34-3 `plugins.test.ts` fails on main
+  - [ ] 34-4 `health.check` answered outside Rust after reopen
+  - [ ] 34-5 Old chat ID empty after a resume
+  - [ ] 34-6 Stale terminal-host comment
+  - [ ] E2E in the dev app
+  - [ ] Install
 - [ ] **31 · [Codex through `codex app-server`](phase-31-rust-codex.md)** — planned (D-132), after
       the Codex quota returns on 2027-01-21.
 
