@@ -9,13 +9,13 @@ import type { IDisposable, Terminal } from "@xterm/xterm";
  * Renderer adapter that wires xterm's parser to the shared leaked-input-mode
  * reclaimer (#4949).
  *
- * workspace terminals stream PTY output straight to this xterm and never route
- * through the terminal-host daemon's HeadlessEmulator, so the host-side foreground
- * reclaim never runs for them. A TUI (mastracode/pi-tui, Claude Code) that arms
- * the kitty keyboard protocol / mouse / focus reporting and is killed while
- * attached leaves every keystroke CSI-u encoded — Ctrl+C dead, shell unusable
- * until `reset`. #5519's renderer disarm only fires on cold restore / terminal
- * restart, not a live kill.
+ * Workspace terminals run in the Rust pty daemon, which tracks the same modes
+ * and sends the disarm in its output (app-rs `pty_daemon/server/modes.rs`);
+ * this adapter does the same on the renderer's xterm. A TUI (mastracode/pi-tui,
+ * Claude Code) that arms the kitty keyboard protocol / mouse / focus reporting
+ * and is killed while attached leaves every keystroke CSI-u encoded — Ctrl+C
+ * dead, shell unusable until `reset`. #5519's renderer disarm only fires on
+ * cold restore / terminal restart, not a live kill.
  *
  * This observes mode arming and the OSC 777 shell-ready marker via xterm parser
  * handlers (chunk-safe, exact) and feeds them to the shared reclaimer, which
