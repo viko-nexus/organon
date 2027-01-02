@@ -2743,3 +2743,15 @@ when memory pressure reaches `critical`.
   items risk data or live terminals.
 - **Evidence:** [phase 32](../plan/phase-32-follow-ups.md) survey.
 
+## D-138 · 2027-01-02 · Phase 33: v1 command terminals move to the Rust host, node-pty goes
+
+**Accepted 2027-01-02** by the owner, after the phase 33 survey.
+
+The four one-off command terminals (add account, gh auth, ssh, Laptop shell) move from the v1
+`node-pty` terminal host to Rust host command sessions. The v1 host, `node-pty`, `@xterm/headless`,
+`tree-kill`, the desktop's quit-time daemon stop and the Node pty daemon source are removed. Leftover
+v1 daemons are stopped at boot.
+
+- **Why:** hard rule 7. It is the last `node-pty` and Node terminal code in the app, about 10K lines.
+- **Evidence:** [phase 33](../plan/phase-33-v1-terminals-to-rust.md) survey.
+
