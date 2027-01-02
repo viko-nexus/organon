@@ -543,7 +543,7 @@ impl ChatJournal {
     }
 
     /// The chat that carries on `source` once its agent session is open again. Node gives it a
-    /// new ID and replays the agent's history into it; here the journal itself is copied, which
+    /// new ID and replays the agent's history into it; here the journal itself moves over, which
     /// also keeps approvals, plans and notices. `source` is closed in the same transaction; when
     /// it was Node's, so is every other Node chat on that agent session, so Node starts none.
     /// `config` is the agent configuration it runs under now, which the next reopen keeps.
@@ -602,11 +602,17 @@ impl ChatJournal {
             )? == 1,
             "The chat to resume is still running or no longer exists"
         );
-        // shortcut: every resume copies the whole journal; copy only each item's last version if
-        // chat.db grows from it. Retention deletes the old copies.
+        // The journal moves, as a copy kept every resume's history twice until retention. The old
+        // ID still leads here by its agent session (`newest`, a pane's reopen). One whose agent
+        // lost the conversation goes on under another agent session, so nothing leads from the
+        // old chat here: it keeps its own copy.
         tx.execute(
-            "insert into chat_journal (session_id, epoch, seq, ts, event_json)
-             select ?1, ?2, seq, ts, event_json from chat_journal where session_id = ?3 and epoch = ?4",
+            if launched.lost {
+                "insert into chat_journal (session_id, epoch, seq, ts, event_json)
+                 select ?1, ?2, seq, ts, event_json from chat_journal where session_id = ?3 and epoch = ?4"
+            } else {
+                "update chat_journal set session_id = ?1, epoch = ?2 where session_id = ?3 and epoch = ?4"
+            },
             params![session.id, session.epoch, source.id, source.epoch],
         )?;
         tx.execute(
