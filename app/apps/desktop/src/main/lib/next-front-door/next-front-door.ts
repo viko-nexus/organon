@@ -10,9 +10,9 @@ export const HOST_MIGRATION_FAILED_EXIT_CODE = 78;
 export const HOST_MIGRATION_RETRY_EXIT_CODE = 75;
 
 /**
- * How long the Rust host may take to answer `health.check` while it runs. It answers only once
- * its database is backed up and migrated, which takes minutes for a large database on a slow
- * disk (QA2 L-2 on #684). A host that exits is noticed at once, not at the end of this.
+ * How long the Rust host may take to answer `health.check` with a 2xx while it runs. It answers
+ * 2xx only once its database is backed up and migrated, which takes minutes for a large database
+ * on a slow disk (QA2 L-2 on #684). A host that exits is noticed at once, not at the end of this.
  */
 export const HOST_START_TIMEOUT_MS = 10 * 60_000;
 

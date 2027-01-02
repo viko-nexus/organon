@@ -3416,8 +3416,8 @@ async fn other_requests_are_not_found() {
     assert!(socket.is_err());
 }
 
-/// Until this host's own migrations ran, `health.check` is refused and answers no 2xx: the
-/// desktop and the CLI count any 2xx as a running host (R4).
+/// Until this host's own migrations ran, `health.check` answers 503, no 2xx: the desktop and the
+/// CLI count any 2xx as a running host (R4). It is this host's answer, not a refusal (34-4).
 #[tokio::test]
 async fn health_check_is_not_ok_before_the_migrations_ran() {
     let addr = front_door_with_version(None).await;
@@ -3427,10 +3427,17 @@ async fn health_check_is_not_ok_before_the_migrations_ran() {
         .send()
         .await
         .unwrap();
-    assert!(!response.status().is_success(), "{}", response.status());
-    assert_eq!(response.status(), 400);
+    assert_eq!(response.status(), 503);
     let outcomes = batch(&addr, "health.check", json!({})).await;
-    assert!(not_answered(&outcomes, "health.check"), "{outcomes:?}");
+    assert!(
+        matches!(outcomes.first(), Some(Outcome::Error(shape, _))
+            if shape["data"]["code"] == "SERVICE_UNAVAILABLE"
+                && shape["data"]["path"] == "health.check"),
+        "{outcomes:?}"
+    );
+    let stats = stats_of(&addr).await;
+    assert_eq!(stats["originalCalls"], 0);
+    assert_eq!(stats["rustCalls"], 2);
 
     let addr = front_door().await;
     let response = reqwest::Client::new()
@@ -12123,7 +12130,7 @@ async fn the_host_starts_on_its_own_migrations() {
                     .is_ok_and(|r| r.status() == StatusCode::OK)
             }
         };
-        // Not migrated yet: nothing starts, and `health.check` is refused.
+        // Not migrated yet: nothing starts, and `health.check` answers no 2xx.
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
         assert!(!ok(sessions.clone()).await);
         assert!(!ok(health.clone()).await);
