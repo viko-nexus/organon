@@ -69,6 +69,7 @@ fn open_alone(db: &Path) -> Result<Connection> {
 /// A closed chat with a journal and an agent session, oldest first, so the newest copy stays.
 struct Candidate {
     id: String,
+    updated_at: i64,
     scope: String,
     harness: String,
     native_id: String,
@@ -78,7 +79,8 @@ struct Candidate {
 fn candidates(conn: &Connection, profile: &str) -> Result<Vec<Candidate>> {
     Ok(conn
         .prepare(&format!(
-            "select s.session_id, s.scope_id, s.harness, s.harness_session_id, {profile}
+            "select s.session_id, s.scope_id, s.harness, s.harness_session_id, {profile},
+                    s.updated_at
                from chat_sessions_local s
               where coalesce(s.closed_at, 0) != 0 and s.harness_session_id is not null
                 and exists (select 1 from chat_journal j where j.session_id = s.session_id)
@@ -91,13 +93,15 @@ fn candidates(conn: &Connection, profile: &str) -> Result<Vec<Candidate>> {
                 harness: row.get(2)?,
                 native_id: row.get(3)?,
                 profile: row.get(4)?,
+                updated_at: row.get(5)?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?)
 }
 
 /// Another chat on the same agent session, for the same agent profile, whose current journal has
-/// every row of `chat` with the same seq, time and event. Those `emptied` do not count.
+/// every row of `chat` with the same seq, time and event. Those `emptied` do not count, nor a
+/// closed one older than `chat`, which retention could delete first.
 fn held_elsewhere(
     conn: &Connection,
     chat: &Candidate,
@@ -109,6 +113,7 @@ fn held_elsewhere(
             "select session_id, epoch from chat_sessions_local
               where scope_id = ?1 and harness = ?2 and harness_session_id = ?3
                 and {profile} is ?4 and session_id != ?5
+                and (coalesce(closed_at, 0) = 0 or updated_at >= ?6)
               order by updated_at desc, rowid desc"
         ))?
         .query_map(
@@ -117,7 +122,8 @@ fn held_elsewhere(
                 chat.harness,
                 chat.native_id,
                 chat.profile,
-                chat.id
+                chat.id,
+                chat.updated_at
             ],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?
@@ -190,10 +196,13 @@ pub fn run(options: &Options) -> Result<Value> {
         return Ok(summary);
     }
     if let Some(into) = &options.vacuum_into {
-        ensure!(!into.exists(), "{} already exists", into.display());
+        ensure!(file_bytes(into) == 0, "{} is not empty", into.display());
+        // Made private before SQLite writes to it, which takes an empty file as its own.
+        crate::migrate::create_private(into)?;
+        crate::migrate::make_private(into)?;
         conn.execute("vacuum into ?1", [into.display().to_string()])?;
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(into, std::fs::Permissions::from_mode(0o600))?;
+        // On macOS `sync_all` is F_FULLFSYNC, so the copy is on the disk before it is reported.
+        std::fs::File::open(into)?.sync_all()?;
         summary["vacuumedInto"] = json!(into);
         summary["fileBytesAfter"] = json!(file_bytes(into));
     } else if options.vacuum {
@@ -226,7 +235,9 @@ mod tests {
     }
 
     /// `(id, native, updated, closed, closed_by_user, events)`.
-    fn fixture(chats: &[(&str, &str, i64, bool, bool, &[&str])]) -> Fixture {
+    type Chat<'a> = (&'a str, &'a str, i64, bool, bool, &'a [&'a str]);
+
+    fn fixture(chats: &[Chat]) -> Fixture {
         let dir = tempfile::tempdir().unwrap();
         let db = dir.path().join("chat.db");
         let conn = Connection::open(&db).unwrap();
@@ -304,6 +315,9 @@ mod tests {
             ("twin-2", "n5", 10, true, false, &["t1"]),
             // The same rows on another agent session do not count.
             ("other-agent", "n6", 11, true, false, &["e1", "e2"]),
+            // Held only by a closed chat older than itself, which retention would delete first.
+            ("older-holder", "n7", 12, true, false, &["h1", "h2"]),
+            ("newer-copy", "n7", 13, true, false, &["h1"]),
         ]);
         let dry = run(&Options {
             dry_run: true,
@@ -329,6 +343,8 @@ mod tests {
             ("twin-1", 0),
             ("twin-2", 1),
             ("other-agent", 2),
+            ("older-holder", 2),
+            ("newer-copy", 1),
         ] {
             assert_eq!(journal(&f.db, id), left, "{id}");
             // The row stays as the pointer to the chat that went on.
@@ -346,19 +362,26 @@ mod tests {
             ("a", "n1", 1, true, false, &["e1"]),
             ("b", "n1", 2, false, false, &["e1", "e2"]),
         ]);
+        // A copy of chat.db comes without its -wal and -shm, as the fixture's closed database.
+        for side in ["chat.db-wal", "chat.db-shm"] {
+            assert!(!f.db.with_file_name(side).exists(), "{side}");
+        }
+        // An empty file made ahead, readable by others, is taken and made private.
         let into = f.db.with_file_name("shrunk.db");
+        std::fs::write(&into, "").unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&into, std::fs::Permissions::from_mode(0o644)).unwrap();
         let done = run(&Options {
             vacuum_into: Some(into.clone()),
             ..options(&f.db)
         })
         .unwrap();
         assert_eq!(done["sessions"], 1, "{done}");
-        use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&into).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
         assert_eq!(journal(&into, "b"), 2);
         assert_eq!(journal(&into, "a"), 0);
-        // An existing file is not overwritten.
+        // A file with content is not overwritten.
         assert!(
             run(&Options {
                 vacuum_into: Some(into),
