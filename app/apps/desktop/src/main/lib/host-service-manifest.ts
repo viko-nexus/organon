@@ -44,6 +44,21 @@ export function readManifest(
 	}
 }
 
+/** The pid in the pty daemon's manifest, for the resource journal only. */
+export function readPtyDaemonPid(organizationId: string): number | null {
+	try {
+		const data = JSON.parse(
+			readFileSync(
+				join(manifestDir(organizationId), "pty-daemon-manifest.json"),
+				"utf-8",
+			),
+		);
+		return typeof data.pid === "number" ? data.pid : null;
+	} catch {
+		return null;
+	}
+}
+
 export function removeManifest(organizationId: string): void {
 	const filePath = manifestPath(organizationId);
 	try {

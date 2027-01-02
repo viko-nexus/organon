@@ -8,6 +8,7 @@ pub mod manifest;
 pub mod probe;
 pub mod process_tree;
 pub mod server;
+pub mod stop;
 pub mod supervisor;
 mod trustd;
 
